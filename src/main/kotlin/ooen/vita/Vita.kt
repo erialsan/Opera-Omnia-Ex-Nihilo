@@ -26,6 +26,7 @@ object Vita {
     @JvmStatic @Mod.InstanceFactory private fun modInstance(): Vita = this
 
     private val wateringCans = ToolTier.entries.associateWith(::WateringCan)
+    private val baits = BaitType.entries.associateWith(::AnimalBait)
 
     internal fun starterWateringCan(): ItemStack {
         val can = wateringCans.getValue(ToolTier.WOOD)
@@ -36,6 +37,10 @@ object Vita {
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
+        GameRegistry.registerTileEntity(BaitSpawner::class.java, "ooen_vita:bait")
+        for ((type, bait) in baits) {
+            GameRegistry.registerBlock(bait.setCreativeTab(Fundamentum.creativeTab), type.id)
+        }
         for ((tier, can) in wateringCans) {
             GameRegistry.registerItem(can, "${tier.idPrefix}_watering_can")
             if (tier.material != null) can.setCreativeTab(Fundamentum.creativeTab)
@@ -44,6 +49,7 @@ object Vita {
 
     @Mod.EventHandler
     fun registerRecipes(event: FMLInitializationEvent) {
+        for ((type, bait) in baits) type.registerRecipe(bait)
         for ((tier, can) in wateringCans) {
             val material = tier.material ?: continue
             GameRegistry.addRecipe(
