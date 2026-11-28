@@ -33,6 +33,8 @@ object Transmutatio {
         if (event.side.isClient) crucibleRenderType = CrucibleRenderer.register()
         GameRegistry.registerTileEntity(CrucibleContents::class.java, "ooen_transmutatio:crucible")
 
+        ingredient("witch_water_bucket").setMaxStackSize(1).setContainerItem(Items.bucket)
+
         val barrel = CompostBarrel(null).setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerBlock(barrel, "stone_barrel")
         GameRegistry.addShapedRecipe(

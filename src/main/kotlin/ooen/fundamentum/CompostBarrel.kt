@@ -12,9 +12,12 @@ import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
+import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
 import net.minecraft.util.StatCollector
+import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
+import net.minecraftforge.oredict.OreDictionary
 import ooen.exchangeBucket
 
 internal const val COMPOST_CAPACITY = 8
@@ -25,29 +28,34 @@ internal const val BARREL_LAVA = 11
 private const val BARREL_CLAY = 12
 private const val BARREL_QUARTZ = 13
 private const val BARREL_END_STONE = 14
+private const val BARREL_SOUL_SAND = 15
+// Witch Water keeps the water metadata and is distinguished by its tile entity.
+internal const val BARREL_WITCH_WATER = 16
 
 internal enum class BarrelReaction(
     val liquid: Int,
     val result: Int,
-    val ingredient: () -> Item?,
+    val ingredient: () -> ItemStack?,
     val output: () -> ItemStack,
 ) {
     CLAY(
         BARREL_WATER,
         BARREL_CLAY,
-        { GameRegistry.findItem("ooen_malleus", "dust") },
-        {
-            ItemStack(Blocks.clay)
-        },
+        { GameRegistry.findItem("ooen_malleus", "dust")?.let(::ItemStack) },
+        { ItemStack(Blocks.clay) },
     ),
-    QUARTZ(BARREL_LAVA, BARREL_QUARTZ, { Items.redstone }, { ItemStack(Items.quartz) }),
+    QUARTZ(BARREL_LAVA, BARREL_QUARTZ, { ItemStack(Items.redstone) }, { ItemStack(Items.quartz) }),
     END_STONE(
         BARREL_LAVA,
         BARREL_END_STONE,
-        { Items.glowstone_dust },
-        {
-            ItemStack(Blocks.end_stone)
-        },
+        { ItemStack(Items.glowstone_dust) },
+        { ItemStack(Blocks.end_stone) },
+    ),
+    SOUL_SAND(
+        BARREL_WITCH_WATER,
+        BARREL_SOUL_SAND,
+        { ItemStack(Blocks.sand, 1, OreDictionary.WILDCARD_VALUE) },
+        { ItemStack(Blocks.soul_sand) },
     ),
 }
 
@@ -55,8 +63,17 @@ internal fun barrelBucket(liquid: Int): Item? =
     when (liquid) {
         BARREL_WATER -> Items.water_bucket
         BARREL_LAVA -> Items.lava_bucket
+        BARREL_WITCH_WATER -> GameRegistry.findItem("ooen_transmutatio", "witch_water_bucket")
         else -> null
     }
+
+internal fun barrelContents(world: IBlockAccess, x: Int, y: Int, z: Int, metadata: Int): Int =
+    if (
+        metadata == BARREL_WATER &&
+            (world.getTileEntity(x, y, z) as? BarrelContents)?.isWitchWater == true
+    ) {
+        BARREL_WITCH_WATER
+    } else metadata
 
 internal class CompostBarrel(private val wood: VanillaWood?) :
     Block(if (wood == null) Material.rock else Material.wood) {
@@ -78,6 +95,18 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
 
     override fun getRenderType(): Int = Fundamentum.barrelRenderType
 
+    override fun hasTileEntity(metadata: Int): Boolean = metadata == BARREL_WATER
+
+    override fun createTileEntity(world: World, metadata: Int): TileEntity? =
+        if (hasTileEntity(metadata)) BarrelContents() else null
+
+    override fun onNeighborBlockChange(world: World, x: Int, y: Int, z: Int, block: Block) {
+        if (!world.isRemote && world.getBlockMetadata(x, y, z) == BARREL_WATER) {
+            // Instantiate contents when an older, already-filled barrel gains a neighbor.
+            world.getTileEntity(x, y, z)
+        }
+    }
+
     override fun onBlockActivated(
         world: World,
         x: Int,
@@ -89,7 +118,7 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
         hitY: Float,
         hitZ: Float,
     ): Boolean {
-        val fill = world.getBlockMetadata(x, y, z)
+        val fill = barrelContents(world, x, y, z, world.getBlockMetadata(x, y, z))
         val held = player.currentEquippedItem
         if (held == null) {
             val product = barrelProduct(fill) ?: return false
@@ -99,35 +128,46 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
             return true
         }
         if (held.stackSize <= 0) return false
-        if (held.item == Items.water_bucket || held.item == Items.lava_bucket) {
-            val liquid = if (held.item == Items.water_bucket) BARREL_WATER else BARREL_LAVA
+        val liquid =
+            when (held.item) {
+                Items.water_bucket -> BARREL_WATER
+                Items.lava_bucket -> BARREL_LAVA
+                barrelBucket(BARREL_WITCH_WATER) -> BARREL_WITCH_WATER
+                else -> null
+            }
+        if (liquid != null) {
+            val metadata = if (liquid == BARREL_WITCH_WATER) BARREL_WATER else liquid
             if (
                 fill == 0 &&
-                    (liquid == BARREL_WATER || wood == null) &&
+                    (liquid != BARREL_LAVA || wood == null) &&
                     !world.isRemote &&
-                    world.setBlockMetadataWithNotify(x, y, z, liquid, 3) &&
-                    !player.capabilities.isCreativeMode
+                    world.setBlockMetadataWithNotify(x, y, z, metadata, 3)
             ) {
-                player.exchangeBucket(held, Items.bucket)
+                if (liquid == BARREL_WITCH_WATER) {
+                    (world.getTileEntity(x, y, z) as BarrelContents).makeWitchWater()
+                }
+                if (!player.capabilities.isCreativeMode) player.exchangeBucket(held, Items.bucket)
             }
             return true
         }
         val filledBucket = barrelBucket(fill)
         if (held.item == Items.bucket && filledBucket != null) {
             if (!world.isRemote && world.setBlockMetadataWithNotify(x, y, z, 0, 3)) {
+                world.removeTileEntity(x, y, z)
                 player.exchangeBucket(held, filledBucket)
             }
             return true
         }
         val mixed =
-            BarrelReaction.entries.firstOrNull { it.liquid == fill && it.ingredient() == held.item }
+            BarrelReaction.entries.firstOrNull { reaction ->
+                reaction.liquid == fill &&
+                    reaction.ingredient()?.let { OreDictionary.itemMatches(it, held, false) } ==
+                        true
+            }
         if (mixed != null) {
-            if (
-                !world.isRemote &&
-                    world.setBlockMetadataWithNotify(x, y, z, mixed.result, 3) &&
-                    !player.capabilities.isCreativeMode
-            ) {
-                held.stackSize--
+            if (!world.isRemote && world.setBlockMetadataWithNotify(x, y, z, mixed.result, 3)) {
+                world.removeTileEntity(x, y, z)
+                if (!player.capabilities.isCreativeMode) held.stackSize--
             }
             return true
         }
@@ -146,7 +186,9 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
         }
     }
 
-    @SideOnly(Side.CLIENT) override fun registerBlockIcons(register: IIconRegister) {}
+    @SideOnly(Side.CLIENT)
+    override fun registerBlockIcons(register: IIconRegister) =
+        BarrelRenderer.registerIcons(register)
 
     @SideOnly(Side.CLIENT)
     override fun getIcon(side: Int, metadata: Int): IIcon =
@@ -164,23 +206,24 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
             if (metadata > COMPOST_READY) barrelProduct(metadata)?.let(::add)
         }
 
-    fun compostStatus(metadata: Int): String =
-        when (metadata) {
+    fun contentsStatus(fill: Int): String =
+        when (fill) {
             COMPOST_READY -> StatCollector.translateToLocal("ooen.barrel.ready")
             COMPOST_CAPACITY -> StatCollector.translateToLocal("ooen.barrel.working")
-            BARREL_WATER -> liquidStatus(Blocks.water)
-            BARREL_LAVA -> liquidStatus(Blocks.lava)
+            BARREL_WATER -> liquidStatus(Blocks.water.localizedName)
+            BARREL_LAVA -> liquidStatus(Blocks.lava.localizedName)
+            BARREL_WITCH_WATER -> liquidStatus(StatCollector.translateToLocal("ooen.witch_water"))
             else ->
-                barrelProduct(metadata)?.displayName
+                barrelProduct(fill)?.displayName
                     ?: StatCollector.translateToLocalFormatted(
                         "ooen.barrel.fill",
-                        metadata,
+                        fill,
                         COMPOST_CAPACITY,
                     )
         }
 
-    private fun liquidStatus(block: Block): String =
-        StatCollector.translateToLocalFormatted("ooen.barrel.liquid", block.localizedName, 1000)
+    private fun liquidStatus(name: String): String =
+        StatCollector.translateToLocalFormatted("ooen.barrel.liquid", name, 1000)
 }
 
 internal fun barrelProduct(fill: Int): ItemStack? =
@@ -195,5 +238,6 @@ internal fun barrelSurfaceBlock(fill: Int): Block? =
         BARREL_CLAY -> Blocks.clay
         BARREL_QUARTZ -> Blocks.quartz_block
         BARREL_END_STONE -> Blocks.end_stone
+        BARREL_SOUL_SAND -> Blocks.soul_sand
         else -> null
     }

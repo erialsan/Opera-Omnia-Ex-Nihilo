@@ -61,6 +61,7 @@ object Fundamentum {
         if (event.side.isClient) barrelRenderType = BarrelRenderer.register()
         GameRegistry.registerItem(crook, "crook")
         GameRegistry.registerItem(larva, "silkworm")
+        GameRegistry.registerTileEntity(BarrelContents::class.java, "ooen_fundamentum:barrel")
         GameRegistry.registerBlock(infestedLeaves.setCreativeTab(creativeTab), "infested_leaves")
         GameRegistry.addRecipe(
             ShapedOreRecipe(ItemStack(crook), "SS", " S", " S", 'S', Items.stick)

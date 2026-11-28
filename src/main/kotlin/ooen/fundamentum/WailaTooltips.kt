@@ -34,7 +34,18 @@ internal object WailaTooltips : IWailaDataProvider {
                         block.progressPercent(metadata),
                     )
                 )
-            is CompostBarrel -> tooltip.add(block.compostStatus(metadata))
+            is CompostBarrel -> {
+                val position = accessor.position
+                val fill =
+                    barrelContents(
+                        accessor.world,
+                        position.blockX,
+                        position.blockY,
+                        position.blockZ,
+                        metadata,
+                    )
+                tooltip.add(block.contentsStatus(fill))
+            }
         }
         return tooltip
     }

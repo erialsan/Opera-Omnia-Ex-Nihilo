@@ -10,6 +10,8 @@ import cpw.mods.fml.common.registry.GameRegistry
 import java.text.NumberFormat
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Gui
+import net.minecraft.init.Blocks
+import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.util.StatCollector
@@ -17,12 +19,14 @@ import net.minecraftforge.oredict.OreDictionary
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveRecipes
 import ooen.fundamentum.BARREL_LAVA
+import ooen.fundamentum.BARREL_WITCH_WATER
 import ooen.fundamentum.BarrelReaction
 import ooen.fundamentum.COMPOST_CAPACITY
 import ooen.fundamentum.COMPOST_READY
 import ooen.fundamentum.COMPOST_TICKS
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
+import ooen.fundamentum.WITCH_WATER_SECONDS
 import ooen.fundamentum.barrelBucket
 import ooen.fundamentum.barrelProduct
 import ooen.materia.Tags
@@ -176,14 +180,26 @@ private fun barrelRows(): List<Row> = buildList {
             )
         )
     }
+    barrelBucket(BARREL_WITCH_WATER)?.let { bucket ->
+        add(
+            Row(
+                listOf(listOf(ItemStack(Items.water_bucket)), listOf(ItemStack(Blocks.mycelium))),
+                ItemStack(bucket),
+                StatCollector.translateToLocalFormatted(
+                    "ooen.nei.barrel.witch_water",
+                    WITCH_WATER_SECONDS,
+                ),
+            )
+        )
+    }
     for (reaction in BarrelReaction.entries) {
         val ingredient = reaction.ingredient() ?: continue
         val stoneOnly = reaction.liquid == BARREL_LAVA
         if (stoneOnly && stoneBarrel == null) continue
-        val bucket = requireNotNull(barrelBucket(reaction.liquid))
+        val bucket = barrelBucket(reaction.liquid) ?: continue
         add(
             Row(
-                listOf(listOf(ItemStack(bucket)), listOf(ItemStack(ingredient))),
+                listOf(listOf(ItemStack(bucket)), listOf(ingredient)),
                 reaction.output(),
                 if (stoneOnly) StatCollector.translateToLocal("ooen.nei.barrel.stone") else "",
                 stoneOnly,

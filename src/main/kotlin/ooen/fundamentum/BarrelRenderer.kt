@@ -2,7 +2,9 @@ package ooen.fundamentum
 
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
+import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.init.Blocks
+import net.minecraft.util.IIcon
 import net.minecraft.world.ColorizerFoliage
 import ooen.client.OpenBlockRenderer
 import ooen.client.OpenBlockRenderer.Part
@@ -10,14 +12,22 @@ import ooen.client.OpenBlockRenderer.Surface
 
 @SideOnly(Side.CLIENT)
 internal object BarrelRenderer {
+    private lateinit var witchWater: IIcon
+
+    fun registerIcons(register: IIconRegister) {
+        witchWater = register.registerIcon("ooen_transmutatio:witch_water_still")
+    }
+
     fun register(): Int =
-        OpenBlockRenderer.register(parts, INNER_MIN, INNER_MAX) { _, _, _, _, _, fill ->
+        OpenBlockRenderer.register(parts, INNER_MIN, INNER_MAX) { _, world, x, y, z, metadata ->
+            val fill = barrelContents(world, x, y, z, metadata)
             val contents = barrelSurfaceBlock(fill)
             val height =
                 FLOOR_TOP +
                     (FILL_TOP - FLOOR_TOP) * fill.coerceAtMost(COMPOST_CAPACITY) / COMPOST_CAPACITY
             when {
                 fill == 0 -> null
+                fill == BARREL_WITCH_WATER -> Surface(witchWater, height)
                 contents != null -> Surface(contents.getIcon(1, 0), height)
                 else ->
                     Surface(
