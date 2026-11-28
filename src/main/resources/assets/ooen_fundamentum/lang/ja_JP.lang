@@ -16,3 +16,6 @@ ooen.barrel.liquid=%s：%s mB
 ooen.nei.barrel=バレル
 ooen.nei.barrel.compost=堆肥の材料を合計%s個、%s秒
 ooen.nei.barrel.stone=石の樽専用
+ooen.barrel.summoning=召喚中（残り%s秒）
+ooen.barrel.peaceful=ピースフルでは敵対Mobを召喚できません。
+ooen.barrel.unknown_fluid=不明な液体

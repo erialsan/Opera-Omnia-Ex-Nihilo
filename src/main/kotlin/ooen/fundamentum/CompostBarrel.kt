@@ -13,10 +13,15 @@ import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.tileentity.TileEntity
+import net.minecraft.util.ChatComponentTranslation
 import net.minecraft.util.IIcon
 import net.minecraft.util.StatCollector
+import net.minecraft.world.EnumDifficulty
 import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
+import net.minecraftforge.fluids.FluidContainerRegistry
+import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
+import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
 import ooen.exchangeBucket
 
@@ -29,8 +34,9 @@ private const val BARREL_CLAY = 12
 private const val BARREL_QUARTZ = 13
 private const val BARREL_END_STONE = 14
 private const val BARREL_SOUL_SAND = 15
-// Witch Water keeps the water metadata and is distinguished by its tile entity.
+// Witch Water and other registered summoning fluids share the water metadata.
 internal const val BARREL_WITCH_WATER = 16
+internal const val BARREL_EXTRA_FLUID = 17
 
 internal enum class BarrelReaction(
     val liquid: Int,
@@ -67,13 +73,15 @@ internal fun barrelBucket(liquid: Int): Item? =
         else -> null
     }
 
-internal fun barrelContents(world: IBlockAccess, x: Int, y: Int, z: Int, metadata: Int): Int =
-    if (
-        metadata == BARREL_WATER &&
-            (world.getTileEntity(x, y, z) as? BarrelContents)?.isWitchWater == true
-    ) {
-        BARREL_WITCH_WATER
-    } else metadata
+internal fun barrelContents(world: IBlockAccess, x: Int, y: Int, z: Int, metadata: Int): Int {
+    if (metadata != BARREL_WATER) return metadata
+    val contents = world.getTileEntity(x, y, z) as? BarrelContents ?: return metadata
+    return when {
+        contents.hasExtraFluid -> BARREL_EXTRA_FLUID
+        contents.isWitchWater -> BARREL_WITCH_WATER
+        else -> metadata
+    }
+}
 
 internal class CompostBarrel(private val wood: VanillaWood?) :
     Block(if (wood == null) Material.rock else Material.wood) {
@@ -95,7 +103,8 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
 
     override fun getRenderType(): Int = Fundamentum.barrelRenderType
 
-    override fun hasTileEntity(metadata: Int): Boolean = metadata == BARREL_WATER
+    override fun hasTileEntity(metadata: Int): Boolean =
+        metadata == BARREL_WATER || metadata == BARREL_LAVA
 
     override fun createTileEntity(world: World, metadata: Int): TileEntity? =
         if (hasTileEntity(metadata)) BarrelContents() else null
@@ -119,7 +128,16 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
         hitZ: Float,
     ): Boolean {
         val fill = barrelContents(world, x, y, z, world.getBlockMetadata(x, y, z))
+        val contents = world.getTileEntity(x, y, z) as? BarrelContents
         val held = player.currentEquippedItem
+        contents?.summonSeconds?.let { seconds ->
+            if (!world.isRemote && held == null) {
+                player.addChatComponentMessage(
+                    ChatComponentTranslation("ooen.barrel.summoning", seconds)
+                )
+            }
+            return true
+        }
         if (held == null) {
             val product = barrelProduct(fill) ?: return false
             if (!world.isRemote && world.setBlockMetadataWithNotify(x, y, z, 0, 3)) {
@@ -128,6 +146,54 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
             return true
         }
         if (held.stackSize <= 0) return false
+        val doll = held.item as? SummoningDoll
+        if (doll != null) {
+            val fluidName =
+                when (fill) {
+                    BARREL_LAVA -> "lava"
+                    BARREL_WITCH_WATER -> WITCH_WATER_NAME
+                    BARREL_EXTRA_FLUID -> contents?.extraFluid?.name
+                    else -> null
+                }
+            if (fluidName != doll.fluidName || contents == null) return false
+            if (!world.isRemote) {
+                if (world.difficultySetting == EnumDifficulty.PEACEFUL) {
+                    player.addChatComponentMessage(ChatComponentTranslation("ooen.barrel.peaceful"))
+                } else {
+                    contents.startSummon(held)
+                    if (!player.capabilities.isCreativeMode) held.stackSize--
+                }
+            }
+            return true
+        }
+        if (fill == 0 && wood == null && extraSummoningFluids.isNotEmpty()) {
+            val extra = FluidContainerRegistry.getFluidForFilledItem(held)
+            val fluid = extra?.getFluid()
+            val empty = FluidContainerRegistry.drainFluidContainer(held)
+            if (
+                extra?.amount == BUCKET_VOLUME &&
+                    fluid != null &&
+                    fluid.name in extraSummoningFluids &&
+                    empty?.item == Items.bucket
+            ) {
+                if (!world.isRemote && world.setBlockMetadataWithNotify(x, y, z, BARREL_WATER, 3)) {
+                    (world.getTileEntity(x, y, z) as BarrelContents).fillExtraFluid(fluid)
+                    if (!player.capabilities.isCreativeMode) player.exchangeBucket(held, empty)
+                }
+                return true
+            }
+        }
+        if (fill == BARREL_EXTRA_FLUID && held.item == Items.bucket) {
+            val fluid = contents?.extraFluid ?: return false
+            val bucket =
+                FluidContainerRegistry.fillFluidContainer(FluidStack(fluid, BUCKET_VOLUME), held)
+                    ?: return false
+            if (!world.isRemote && world.setBlockMetadataWithNotify(x, y, z, 0, 3)) {
+                world.removeTileEntity(x, y, z)
+                player.exchangeBucket(held, bucket)
+            }
+            return true
+        }
         val liquid =
             when (held.item) {
                 Items.water_bucket -> BARREL_WATER
@@ -206,13 +272,20 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
             if (metadata > COMPOST_READY) barrelProduct(metadata)?.let(::add)
         }
 
-    fun contentsStatus(fill: Int): String =
-        when (fill) {
+    fun contentsStatus(fill: Int, contents: BarrelContents?): String {
+        contents?.summonSeconds?.let {
+            return StatCollector.translateToLocalFormatted("ooen.barrel.summoning", it)
+        }
+        return when (fill) {
             COMPOST_READY -> StatCollector.translateToLocal("ooen.barrel.ready")
             COMPOST_CAPACITY -> StatCollector.translateToLocal("ooen.barrel.working")
             BARREL_WATER -> liquidStatus(Blocks.water.localizedName)
             BARREL_LAVA -> liquidStatus(Blocks.lava.localizedName)
             BARREL_WITCH_WATER -> liquidStatus(StatCollector.translateToLocal("ooen.witch_water"))
+            BARREL_EXTRA_FLUID ->
+                contents?.extraFluid?.let {
+                    liquidStatus(it.getLocalizedName(FluidStack(it, BUCKET_VOLUME)))
+                } ?: StatCollector.translateToLocal("ooen.barrel.unknown_fluid")
             else ->
                 barrelProduct(fill)?.displayName
                     ?: StatCollector.translateToLocalFormatted(
@@ -221,6 +294,7 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
                         COMPOST_CAPACITY,
                     )
         }
+    }
 
     private fun liquidStatus(name: String): String =
         StatCollector.translateToLocalFormatted("ooen.barrel.liquid", name, 1000)

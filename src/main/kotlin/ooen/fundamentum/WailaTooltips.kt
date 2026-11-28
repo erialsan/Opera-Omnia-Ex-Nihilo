@@ -44,7 +44,7 @@ internal object WailaTooltips : IWailaDataProvider {
                         position.blockZ,
                         metadata,
                     )
-                tooltip.add(block.contentsStatus(fill))
+                tooltip.add(block.contentsStatus(fill, accessor.tileEntity as? BarrelContents))
             }
         }
         return tooltip

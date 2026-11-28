@@ -20,7 +20,8 @@ import ooen.netheriteIngots
     name = "Opera Omnia Ex Nihilo: Vita",
     version = Tags.VERSION,
     acceptedMinecraftVersions = "[1.7.10]",
-    dependencies = "required-after:ooen_fundamentum;$COMMON_DEPENDENCIES",
+    dependencies =
+        "required-after:ooen_fundamentum;required-after:ooen_transmutatio;$COMMON_DEPENDENCIES",
 )
 object Vita {
     @JvmStatic @Mod.InstanceFactory private fun modInstance(): Vita = this
@@ -37,6 +38,7 @@ object Vita {
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
+        Dolls.register()
         GameRegistry.registerTileEntity(BaitSpawner::class.java, "ooen_vita:bait")
         for ((type, bait) in baits) {
             GameRegistry.registerBlock(bait.setCreativeTab(Fundamentum.creativeTab), type.id)

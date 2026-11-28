@@ -28,6 +28,10 @@ internal object BarrelRenderer {
             when {
                 fill == 0 -> null
                 fill == BARREL_WITCH_WATER -> Surface(witchWater, height)
+                fill == BARREL_EXTRA_FLUID -> {
+                    val fluid = (world.getTileEntity(x, y, z) as? BarrelContents)?.extraFluid
+                    fluid?.stillIcon?.let { Surface(it, height, fluid.color) }
+                }
                 contents != null -> Surface(contents.getIcon(1, 0), height)
                 else ->
                     Surface(

@@ -38,13 +38,19 @@
 	}, {
 		"modid": "ooen_vita",
 		"name": "Opera Omnia Ex Nihilo: Vita",
-		"description": "Watering cans for crops and saplings.",
+		"description": "Animal baits, summoning dolls, and watering cans.",
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}"
 	}, {
 		"modid": "ooen_transmutatio",
 		"name": "Opera Omnia Ex Nihilo: Transmutatio",
 		"description": "Barrel reactions, Witch Water, and crucibles for producing water and lava.",
+		"version": "${modVersion}",
+		"mcversion": "${minecraftVersion}"
+	}, {
+		"modid": "ooen_nexus",
+		"name": "Opera Omnia Ex Nihilo: Nexus",
+		"description": "Optional integrations with other mods.",
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}"
 	}, {

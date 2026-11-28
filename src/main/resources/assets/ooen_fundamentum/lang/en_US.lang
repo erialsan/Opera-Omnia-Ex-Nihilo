@@ -16,3 +16,6 @@ ooen.barrel.liquid=%s: %s mB
 ooen.nei.barrel=Barrel
 ooen.nei.barrel.compost=Any %s compostables, %s seconds
 ooen.nei.barrel.stone=Stone barrel only
+ooen.barrel.summoning=Summoning… %s s remaining
+ooen.barrel.peaceful=Hostile mobs cannot be summoned on Peaceful difficulty.
+ooen.barrel.unknown_fluid=Unknown liquid
