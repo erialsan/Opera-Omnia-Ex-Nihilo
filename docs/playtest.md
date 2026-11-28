@@ -61,7 +61,7 @@ Materia の鉱石砂利をハンマーで壊すと、同じ金属の小さい鉱
 6. 石の樽に溶岩を入れ、レッドストーン1個でネザークォーツ、グロウストーンダスト1個でエンドストーンを作る。素手で右クリックすると取り出せる。
 7. 土に菌糸の胞子を使い、菌糸ブロックを作る。菌糸ブロックに面が接するように木のバレルか石の樽を置き、水を1杯入れる。約30秒で水面が紫に変わる。空のバケツでウィッチウォーターをくみ取るか、砂を1個入れて素手で右クリックし、ソウルサンドを回収する。NEI で両方のレシピを確認できる。
 
-磁器るつぼは毎 tick、松明で1 mB、火で2 mB、溶岩で3 mB、ウラニウムブロックで10 mB、プルトニウムブロックで20 mB、Awakened Draconium Block で120 mBを変換する。追加 MOD の熱源は OreDictionary で照合する。 [同梱の熱源表](../src/main/resources/ooen/transmutatio/crucible_heat_sources.json)
+磁器るつぼは毎 tick、松明で1 mB、火で2 mB、溶岩で3 mB、ウラニウムブロックで10 mB、プルトニウムブロックと燃え盛るパイロジウムで20 mB、Awakened Draconium Block で120 mBを変換する。追加 MOD の熱源は液体の登録名か OreDictionary で照合する。 [同梱の熱源表](../src/main/resources/ooen/transmutatio/crucible_heat_sources.json)
 
 ## Vita のじょうろ
 
