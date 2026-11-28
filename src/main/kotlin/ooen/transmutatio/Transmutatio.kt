@@ -3,16 +3,26 @@ package ooen.transmutatio
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
+import cpw.mods.fml.common.eventhandler.Event.Result
+import cpw.mods.fml.common.eventhandler.EventPriority
+import cpw.mods.fml.common.eventhandler.SubscribeEvent
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
+import net.minecraft.util.MovingObjectPosition.MovingObjectType
+import net.minecraftforge.common.MinecraftForge
+import net.minecraftforge.event.entity.player.FillBucketEvent
+import net.minecraftforge.fluids.Fluid
+import net.minecraftforge.fluids.FluidContainerRegistry
+import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
+import ooen.fundamentum.WITCH_WATER_NAME
 import ooen.materia.Tags
 
 @Mod(
@@ -29,12 +39,31 @@ object Transmutatio {
     internal var crucibleRenderType = 0
         private set
 
+    private lateinit var witchWater: WitchWaterBlock
+    private lateinit var witchWaterBucket: Item
+
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         if (event.side.isClient) crucibleRenderType = CrucibleRenderer.register()
         GameRegistry.registerTileEntity(CrucibleContents::class.java, "ooen_transmutatio:crucible")
 
-        ingredient("witch_water_bucket").setMaxStackSize(1).setContainerItem(Items.bucket)
+        val fluid = Fluid(WITCH_WATER_NAME).setUnlocalizedName("ooen.witch_water")
+        FluidRegistry.registerFluid(fluid)
+        witchWater = WitchWaterBlock(fluid)
+        GameRegistry.registerBlock(witchWater, null, "witch_water")
+        witchWaterBucket =
+            WitchWaterBucket(witchWater)
+                .setUnlocalizedName("ooen.witch_water_bucket")
+                .setTextureName("ooen_transmutatio:witch_water_bucket")
+                .setCreativeTab(Fundamentum.creativeTab)
+                .setContainerItem(Items.bucket)
+        GameRegistry.registerItem(witchWaterBucket, "witch_water_bucket")
+        FluidContainerRegistry.registerFluidContainer(
+            fluid,
+            ItemStack(witchWaterBucket),
+            ItemStack(Items.bucket),
+        )
+        MinecraftForge.EVENT_BUS.register(this)
 
         val barrel = CompostBarrel(null).setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerBlock(barrel, "stone_barrel")
@@ -101,7 +130,37 @@ object Transmutatio {
         GameRegistry.addSmelting(unfired, ItemStack(fired), 0.1f)
     }
 
-    @Mod.EventHandler fun loadHeatSources(event: FMLLoadCompleteEvent) = CrucibleHeat.load()
+    @Mod.EventHandler
+    fun loadRecipes(event: FMLLoadCompleteEvent) {
+        CrucibleHeat.load()
+        WitchWaterContact.load()
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    fun fillWitchWaterBucket(event: FillBucketEvent) {
+        if (event.current.item != Items.bucket || event.getResult() != Result.DEFAULT) return
+        val hit = event.target ?: return
+        if (hit.typeOfHit != MovingObjectType.BLOCK) return
+        val world = event.world
+        val x = hit.blockX
+        val y = hit.blockY
+        val z = hit.blockZ
+        if (world.getBlock(x, y, z) !== witchWater || !witchWater.canDrain(world, x, y, z)) return
+        val player = event.entityPlayer
+        if (
+            !world.canMineBlock(player, x, y, z) ||
+                !player.canPlayerEdit(x, y, z, hit.sideHit, event.current)
+        )
+            return
+        if (
+            !world.isRemote && !player.capabilities.isCreativeMode && !world.setBlockToAir(x, y, z)
+        ) {
+            event.isCanceled = true
+            return
+        }
+        event.result = ItemStack(witchWaterBucket)
+        event.setResult(Result.ALLOW)
+    }
 
     private fun ingredient(id: String): Item =
         Item()

@@ -9,5 +9,7 @@ tile.ooen.fired_crucible.name=Porcelain Crucible
 item.ooen.porcelain_clay.name=Porcelain Clay
 item.ooen.unfired_crucible.name=Unfired Porcelain Crucible
 item.ooen.witch_water_bucket.name=Witch Water Bucket
+tile.ooen.witch_water.name=Witch Water
+fluid.ooen.witch_water=Witch Water
 ooen.witch_water=Witch Water
 ooen.nei.barrel.witch_water=Beside mycelium (kept), %s seconds

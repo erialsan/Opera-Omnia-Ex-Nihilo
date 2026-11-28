@@ -1,0 +1,30 @@
+[
+  {
+    "entity": "Skeleton",
+    "match": { "SkeletonType": 0 },
+    "set": { "SkeletonType": 1 },
+    "heldItem": "minecraft:stone_sword",
+    "attackDamage": 4
+  },
+  { "entity": "Spider", "transform": ["CaveSpider"] },
+  { "entity": "Slime", "transform": ["LavaSlime"], "copy": ["Size"] },
+  { "entity": "Creeper", "match": { "powered": false }, "set": { "powered": true } },
+  { "entity": "Pig", "transform": ["PigZombie"] },
+  { "entity": "Cow", "transform": ["MushroomCow"] },
+  { "entity": "Squid", "transform": ["Ghast"] },
+  { "entity": "Villager", "match": { "Profession": 2 }, "transform": ["Witch"] },
+  { "entity": "Villager", "match": { "Profession": 1 }, "transform": ["Evoker", "EvocationIllager"] },
+  { "entity": "Villager", "match": { "Profession": 4 }, "transform": ["Vindicator", "VindicationIllager"] },
+  { "entity": "Villager", "transform": ["Zombie"], "set": { "IsVillager": true } },
+  { "group": "animal", "damage": 1 },
+  { "entity": "Blaze", "damage": 1 },
+  {
+    "group": "player",
+    "effects": [
+      { "potion": "potion.blindness", "ticks": 200, "level": 1 },
+      { "potion": "potion.wither", "ticks": 200, "level": 1 },
+      { "potion": "potion.weakness", "ticks": 200, "level": 3 },
+      { "potion": "potion.moveSlowdown", "ticks": 200, "level": 1 }
+    ]
+  }
+]

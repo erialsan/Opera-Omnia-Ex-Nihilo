@@ -9,5 +9,7 @@ tile.ooen.fired_crucible.name=磁器るつぼ
 item.ooen.porcelain_clay.name=磁器粘土
 item.ooen.unfired_crucible.name=未焼成の磁器るつぼ
 item.ooen.witch_water_bucket.name=ウィッチウォーター入りバケツ
+tile.ooen.witch_water.name=ウィッチウォーター
+fluid.ooen.witch_water=ウィッチウォーター
 ooen.witch_water=ウィッチウォーター
 ooen.nei.barrel.witch_water=隣接する菌糸ブロック（消費しない）、%s秒
