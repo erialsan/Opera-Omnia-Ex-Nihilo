@@ -8,6 +8,7 @@ import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
+import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
@@ -48,14 +49,44 @@ object Transmutatio {
             ItemStack(Blocks.stone_slab),
         )
 
+        val oakCrucible = Crucible(VanillaWood.OAK).setCreativeTab(Fundamentum.creativeTab)
         for (wood in VanillaWood.entries) {
-            val crucible = Crucible(wood).setCreativeTab(Fundamentum.creativeTab)
+            val crucible =
+                if (wood == VanillaWood.OAK) oakCrucible
+                else Crucible(wood).setCreativeTab(Fundamentum.creativeTab)
             GameRegistry.registerBlock(crucible, "wooden_crucible${wood.suffix}")
             val log =
                 if (wood.metadata < 4) ItemStack(Blocks.log, 1, wood.metadata)
                 else ItemStack(Blocks.log2, 1, wood.metadata - 4)
-            GameRegistry.addShapedRecipe(ItemStack(crucible), "L L", "L L", "LLL", 'L', log)
+            GameRegistry.addRecipe(
+                ShapedOreRecipe(
+                    ItemStack(crucible),
+                    "L L",
+                    "LSL",
+                    "T T",
+                    'L',
+                    log,
+                    'S',
+                    ItemStack(Blocks.wooden_slab, 1, wood.metadata),
+                    'T',
+                    "stickWood",
+                )
+            )
         }
+        GameRegistry.addRecipe(
+            ShapedOreRecipe(
+                ItemStack(oakCrucible),
+                "L L",
+                "LSL",
+                "T T",
+                'L',
+                "logWood",
+                'S',
+                "slabWood",
+                'T',
+                "stickWood",
+            )
+        )
 
         val porcelain = ingredient("porcelain_clay")
         val unfired = ingredient("unfired_crucible")
