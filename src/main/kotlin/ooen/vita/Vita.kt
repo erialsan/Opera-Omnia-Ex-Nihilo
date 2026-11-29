@@ -5,7 +5,12 @@ import cpw.mods.fml.common.event.FMLInitializationEvent
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.registry.GameRegistry
+import net.minecraft.block.BlockDispenser
+import net.minecraft.dispenser.BehaviorDefaultDispenseItem
+import net.minecraft.dispenser.IBlockSource
+import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
+import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.ShapedOreRecipe
@@ -42,6 +47,33 @@ object Vita {
         GameRegistry.registerTileEntity(BaitSpawner::class.java, "ooen_vita:bait")
         for ((type, bait) in baits) {
             GameRegistry.registerBlock(bait.setCreativeTab(Fundamentum.creativeTab), type.id)
+            BlockDispenser.dispenseBehaviorRegistry.putObject(
+                Item.getItemFromBlock(bait),
+                object : BehaviorDefaultDispenseItem() {
+                    override fun dispenseStack(source: IBlockSource, stack: ItemStack): ItemStack {
+                        val facing = ForgeDirection.getOrientation(source.blockMetadata and 7)
+                        val x = source.xInt + facing.offsetX
+                        val y = source.yInt + facing.offsetY
+                        val z = source.zInt + facing.offsetZ
+                        val world = source.world
+                        if (
+                            world.canPlaceEntityOnSide(
+                                bait,
+                                x,
+                                y,
+                                z,
+                                false,
+                                facing.ordinal,
+                                null,
+                                stack,
+                            ) && world.setBlock(x, y, z, bait)
+                        ) {
+                            stack.stackSize--
+                        }
+                        return stack
+                    }
+                },
+            )
         }
         for ((tier, can) in wateringCans) {
             GameRegistry.registerItem(can, "${tier.idPrefix}_watering_can")

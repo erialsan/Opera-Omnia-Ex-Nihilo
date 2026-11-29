@@ -186,14 +186,20 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val id: String) :
         slots.isItemValid(slot, stack)
 
     override fun getAccessibleSlotsFromSide(side: Int): IntArray =
-        if (side == ForgeDirection.DOWN.ordinal) OUTPUT_SLOTS.toList().toIntArray()
-        else intArrayOf(INPUT_SLOT)
+        when (ForgeDirection.getOrientation(side)) {
+            ForgeDirection.DOWN -> OUTPUT_SLOTS.toList().toIntArray()
+            ForgeDirection.UP -> intArrayOf(INPUT_SLOT)
+            ForgeDirection.UNKNOWN -> intArrayOf()
+            else -> intArrayOf(INPUT_SLOT, TOOL_SLOT)
+        }
 
     override fun canInsertItem(slot: Int, stack: ItemStack, side: Int): Boolean =
-        side != ForgeDirection.DOWN.ordinal && slot == INPUT_SLOT && isItemValidForSlot(slot, stack)
+        slot in getAccessibleSlotsFromSide(side) &&
+            isItemValidForSlot(slot, stack) &&
+            (slot != TOOL_SLOT || (stack.stackSize == 1 && getStackInSlot(slot) == null))
 
     override fun canExtractItem(slot: Int, stack: ItemStack, side: Int): Boolean =
-        side == ForgeDirection.DOWN.ordinal && slot in OUTPUT_SLOTS
+        slot in getAccessibleSlotsFromSide(side) && (slot in OUTPUT_SLOTS || slot == TOOL_SLOT)
 
     override fun writeToNBT(tag: NBTTagCompound) {
         super.writeToNBT(tag)

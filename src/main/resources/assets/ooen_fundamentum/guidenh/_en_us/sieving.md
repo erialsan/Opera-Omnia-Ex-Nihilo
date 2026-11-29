@@ -18,7 +18,7 @@ item_ids:
 
 # Sieving and ore processing
 
-Place a sieve, then right-click it with a mesh and an input block. Hold right-click to process the block. Sneak and right-click with an empty hand to take the mesh and input back out. Regular sieves placed at the same height can work together up to two blocks away on either axis from the sieve you use.
+Place a sieve, then right-click it with a mesh and an input block. Hold right-click to process the block. Sneak and right-click with an empty hand to take the mesh and input back out. Regular sieves placed at the same height can work together up to two blocks away on either axis from the sieve you use. Waila shows the installed mesh, input block, and progress.
 
 Meshes progress from string to flint, iron, gold, diamond, and emerald. To upgrade one, put the previous mesh in the center and four units of the next material on its sides. Iron and gold use ingots. A registered netherite ingot unlocks the upgrade after emerald.
 

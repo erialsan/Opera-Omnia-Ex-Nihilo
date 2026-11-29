@@ -6,11 +6,9 @@ import net.minecraft.entity.EntityAgeable
 import net.minecraft.entity.EntityLiving
 import net.minecraft.entity.passive.EntityAnimal
 import net.minecraft.entity.passive.EntityWaterMob
-import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.AxisAlignedBB
-import net.minecraft.util.ChatComponentTranslation
 import net.minecraft.world.World
 import net.minecraft.world.WorldServer
 import ooen.fundamentum.VanillaWood
@@ -49,23 +47,8 @@ internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
 
     override fun createTileEntity(world: World, metadata: Int): TileEntity = BaitSpawner()
 
-    override fun onBlockActivated(
-        world: World,
-        x: Int,
-        y: Int,
-        z: Int,
-        player: EntityPlayer,
-        side: Int,
-        hitX: Float,
-        hitY: Float,
-        hitZ: Float,
-    ): Boolean {
-        if (!world.isRemote) {
-            val status = habitatProblem(world, x, y, z) ?: "ready"
-            player.addChatComponentMessage(ChatComponentTranslation("ooen.bait.$status"))
-        }
-        return true
-    }
+    fun habitatStatus(world: World, x: Int, y: Int, z: Int): String =
+        habitatProblem(world, x, y, z) ?: "ready"
 
     private fun habitatProblem(world: World, x: Int, y: Int, z: Int): String? {
         var nearbyBaits = 0

@@ -11,7 +11,6 @@ import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
-import net.minecraft.util.ChatComponentTranslation
 import net.minecraft.util.IIcon
 import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
@@ -22,7 +21,7 @@ import ooen.processingWork
 internal const val FRAME = 0
 internal const val MESH = 1
 internal const val COMPRESSED_SIEVE_ROLLS = 7
-private const val LOADED = 2
+internal const val LOADED = 2
 private const val SIEVE_RADIUS = 2
 
 internal class Sieve(
@@ -121,7 +120,7 @@ internal class Sieve(
             }
             else -> {
                 val data = meshData(world, x, y, z) ?: return false
-                if (!world.isRemote) siftArea(world, x, y, z, data, player)
+                if (!world.isRemote) siftArea(world, x, y, z, data)
             }
         }
         return true
@@ -161,12 +160,11 @@ internal class Sieve(
         y: Int,
         z: Int,
         center: SieveMeshData,
-        player: EntityPlayer,
     ) {
         val input = loadedInput(center) ?: return
         val recipe = SieveRecipes.inputFor(input, center.tier, compressed) ?: return
         val progress = center.progress
-        val centerProgress = sift(world, x, y, z, center, recipe)
+        sift(world, x, y, z, center, recipe)
         forEachNeighbor(world, x, y, z) { sieveX, sieveZ, data ->
             if (
                 world.getBlockMetadata(sieveX, y, sieveZ) >= LOADED &&
@@ -177,11 +175,6 @@ internal class Sieve(
                 sift(world, sieveX, y, sieveZ, data, recipe)
             }
         }
-        if (centerProgress != null && centerProgress < 100) {
-            player.addChatComponentMessage(
-                ChatComponentTranslation("ooen.sieve.progress", centerProgress, 100)
-            )
-        }
     }
 
     private fun sift(
@@ -191,9 +184,9 @@ internal class Sieve(
         z: Int,
         data: SieveMeshData,
         input: Block,
-    ): Int? {
+    ) {
         val installedMesh = data.meshStack(mesh)
-        if (!data.advance(processingWork(installedMesh))) return null
+        if (!data.advance(processingWork(installedMesh))) return
         val progress = data.progress
         if (progress == 100 && world.setBlockMetadataWithNotify(x, y, z, MESH, 3)) {
             val fortune =
@@ -205,7 +198,6 @@ internal class Sieve(
                 }
             }
         }
-        return progress
     }
 
     private inline fun forEachNeighbor(
@@ -243,7 +235,7 @@ internal class Sieve(
         }
 
     private fun contents(stage: Int, data: SieveMeshData?): List<ItemStack> = buildList {
-        add(data?.meshStack(mesh) ?: ItemStack(mesh))
+        add(installedMesh(data))
         if (stage >= LOADED) loadedInput(data)?.copy()?.let(::add)
     }
 
@@ -280,8 +272,10 @@ internal class Sieve(
         return Surface(installedMeshIcon(world, x, y, z), height, doubleSided = true)
     }
 
+    fun installedMesh(data: SieveMeshData?): ItemStack = data?.meshStack(mesh) ?: ItemStack(mesh)
+
     // Older saves only recorded the mesh tier. Every loaded sieve then held dirt.
-    private fun loadedInput(data: SieveMeshData?): ItemStack? =
+    fun loadedInput(data: SieveMeshData?): ItemStack? =
         data?.input ?: if (compressed) null else ItemStack(Blocks.dirt)
 
     private fun meshData(world: IBlockAccess, x: Int, y: Int, z: Int): SieveMeshData? =

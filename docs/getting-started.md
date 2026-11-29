@@ -53,7 +53,7 @@ Materia のホワイトリストの初期値は [同梱 JSON](../src/main/resour
 
 ## 開発用の依存関係
 
-開発環境では GTNH Maven の Waila 1.19.34 を使う。配布環境では任意で導入でき、虫食いの進行度と堆肥バレルの状態を照準先の表示で確認できる。[Waila の配布元](https://github.com/GTNewHorizons/waila)
+開発環境では GTNH Maven の Waila 1.20.3 を使う。配布環境では任意で導入でき、虫食い、樽とるつぼ、篩、動物のエサ、RF 機械の状態を照準先の表示で確認できる。[Waila の配布元](https://github.com/GTNewHorizons/waila)
 
 `dependencies.gradle` で **BugTorch 1.3.1** と **ArchaicFix 0.8.0** を Modrinth Maven から、**JarJar 0.4.2-beta** を GTNH Maven から取得する。いずれも `runtimeOnlyNonPublishable` で開発環境の実行時に使う。
 

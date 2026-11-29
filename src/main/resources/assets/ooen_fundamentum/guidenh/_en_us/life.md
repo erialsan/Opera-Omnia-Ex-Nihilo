@@ -21,8 +21,8 @@ Right-click a water source to fill the can. Hold right-click over crops, sapling
 
 ## Animal bait
 
-Craft two wheat for cow bait, or wheat and wheat seeds for sheep bait. Place bait near water with at least ten matching habitat blocks nearby, then step six blocks away and wait. Cows and sheep need grass blocks. Right-click the bait to see which conditions are missing.
+Craft two wheat for cow bait, or wheat and wheat seeds for sheep bait. Place bait near water with at least ten matching habitat blocks nearby, then step six blocks away and wait. Cows and sheep need grass blocks. Waila shows which habitat conditions are missing. A dispenser can place bait in the block in front of it.
 
 ## Summoning dolls
 
-Set the difficulty to Easy or above. Use a Blazing Doll on lava in a stone barrel for a blaze, or a Creeping Doll on Witch Water for an enderman. Leave the space above the barrel clear. The mob takes about 30 seconds to appear.
+Set the difficulty to Easy or above. Use a Blazing Doll on lava in a stone barrel for a blaze, or a Creeping Doll on Witch Water for an enderman. Leave the space above the barrel clear. The mob takes about 30 seconds to appear. A hopper can supply the doll from above or from a side, and Waila shows the remaining time.

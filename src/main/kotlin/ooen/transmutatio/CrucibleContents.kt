@@ -1,15 +1,33 @@
 package ooen.transmutatio
 
+import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.network.NetworkManager
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity
-import net.minecraft.tileentity.TileEntity
+import net.minecraftforge.common.util.ForgeDirection
+import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
+import net.minecraftforge.fluids.FluidRegistry
+import net.minecraftforge.fluids.FluidStack
+import net.minecraftforge.fluids.FluidTankInfo
+import net.minecraftforge.fluids.IFluidHandler
+import ooen.ProcessingInventory
 
 internal const val CRUCIBLE_CAPACITY = 4 * BUCKET_VOLUME
 
-internal class CrucibleContents : TileEntity() {
-    private var pending = 0
+internal const val CRUCIBLE_INPUT = 0
+
+internal class CrucibleContents :
+    ProcessingInventory("tile.ooen.fired_crucible.name", 1), IFluidHandler {
+    private val crucible: Crucible?
+        get() = getBlockType() as? Crucible
+
+    val fluid: Fluid?
+        get() = crucible?.let { if (it.isWooden) FluidRegistry.WATER else FluidRegistry.LAVA }
+
+    var pending = 0
+        private set
+
     var fluidAmount = 0
         private set
 
@@ -23,16 +41,53 @@ internal class CrucibleContents : TileEntity() {
         return true
     }
 
-    fun takeBucket(): Boolean {
-        if (fluidAmount < BUCKET_VOLUME) return false
-        fluidAmount -= BUCKET_VOLUME
-        changes(sync = true)
-        return true
+    override fun getAccessibleSlotsFromSide(side: Int): IntArray =
+        if (side == ForgeDirection.DOWN.ordinal) intArrayOf() else intArrayOf(CRUCIBLE_INPUT)
+
+    override fun isItemValidForSlot(slot: Int, stack: ItemStack): Boolean =
+        slot == CRUCIBLE_INPUT && stack.stackSize > 0 && crucible?.accepts(stack) == true
+
+    override fun canInsertItem(slot: Int, stack: ItemStack, side: Int): Boolean =
+        side != ForgeDirection.DOWN.ordinal && isItemValidForSlot(slot, stack)
+
+    override fun canExtractItem(slot: Int, stack: ItemStack, side: Int): Boolean = false
+
+    override fun canFill(from: ForgeDirection?, fluid: Fluid?): Boolean = false
+
+    override fun fill(from: ForgeDirection?, resource: FluidStack?, doFill: Boolean): Int = 0
+
+    override fun canDrain(from: ForgeDirection?, fluid: Fluid?): Boolean =
+        fluidAmount > 0 && (fluid == null || fluid == this.fluid)
+
+    override fun drain(
+        from: ForgeDirection?,
+        resource: FluidStack?,
+        doDrain: Boolean,
+    ): FluidStack? {
+        if (resource == null || resource.tag != null || resource.getFluid() != fluid) return null
+        return drain(from, resource.amount, doDrain)
     }
 
+    override fun drain(from: ForgeDirection?, maxDrain: Int, doDrain: Boolean): FluidStack? {
+        val liquid = fluid ?: return null
+        if (maxDrain <= 0 || fluidAmount == 0) return null
+        val amount = minOf(maxDrain, fluidAmount)
+        if (doDrain && !worldObj.isRemote) {
+            fluidAmount -= amount
+            changes(sync = true)
+        }
+        return FluidStack(liquid, amount)
+    }
+
+    override fun getTankInfo(from: ForgeDirection?): Array<FluidTankInfo> =
+        arrayOf(FluidTankInfo(drain(from, fluidAmount, false), CRUCIBLE_CAPACITY))
+
     override fun updateEntity() {
-        if (worldObj.isRemote || pending == 0) return
-        val crucible = getBlockType() as? Crucible ?: return
+        if (worldObj.isRemote) return
+        val crucible = crucible ?: return
+        val stack = getStackInSlot(CRUCIBLE_INPUT)
+        if (stack != null && crucible.accepts(stack) && addInput()) decrStackSize(CRUCIBLE_INPUT, 1)
+        if (pending == 0) return
         val amount = minOf(pending, crucible.rate(worldObj, xCoord, yCoord, zCoord))
         if (amount == 0) return
         val wasEmpty = fluidAmount == 0

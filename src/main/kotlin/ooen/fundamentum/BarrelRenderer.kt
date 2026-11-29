@@ -5,8 +5,10 @@ import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
 import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.init.Blocks
+import net.minecraft.init.Items
 import net.minecraft.util.IIcon
 import net.minecraft.world.ColorizerFoliage
+import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import ooen.client.OpenBlockRenderer
 import ooen.client.OpenBlockRenderer.Part
 import ooen.client.OpenBlockRenderer.Surface
@@ -21,24 +23,28 @@ internal object BarrelRenderer {
 
     fun register(): Int =
         OpenBlockRenderer.register(parts, INNER_MIN, INNER_MAX) { _, world, x, y, z, metadata ->
-            val fill = barrelContents(world, x, y, z, metadata)
+            val barrel = world.getTileEntity(x, y, z) as? BarrelContents
+            val fill = barrel?.fillState ?: metadata
             val contents = barrelSurfaceBlock(fill)
-            val height =
-                FLOOR_TOP +
-                    (FILL_TOP - FLOOR_TOP) * fill.coerceAtMost(COMPOST_CAPACITY) / COMPOST_CAPACITY
+            val fraction =
+                barrel?.liquid?.amount?.div(BUCKET_VOLUME.toDouble())
+                    ?: fill.coerceAtMost(COMPOST_CAPACITY).toDouble() / COMPOST_CAPACITY
+            val height = FLOOR_TOP + (FILL_TOP - FLOOR_TOP) * fraction
             when {
                 fill == 0 -> null
                 fill == BARREL_WITCH_WATER -> Surface(witchWater, height)
                 fill == BARREL_EXTRA_FLUID -> {
-                    val fluid = (world.getTileEntity(x, y, z) as? BarrelContents)?.extraFluid
+                    val fluid = barrel?.liquid?.getFluid()
                     fluid?.stillIcon?.let { Surface(it, height, fluid.color) }
                 }
                 fill == BARREL_EXTRA_PRODUCT -> {
-                    val product = (world.getTileEntity(x, y, z) as? BarrelContents)?.product
+                    val product = barrel?.product
                     product?.let {
-                        val block = Block.getBlockFromItem(it.item)
+                        val block =
+                            if (it.item == Items.quartz) Blocks.quartz_block
+                            else Block.getBlockFromItem(it.item)
                         Surface(
-                            block.getIcon(1, it.itemDamage),
+                            block.getIcon(1, it.itemDamage) ?: Blocks.stone.getIcon(1, 0),
                             height,
                             block.getRenderColor(it.itemDamage),
                         )

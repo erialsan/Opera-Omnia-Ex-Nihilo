@@ -12,6 +12,8 @@ import net.minecraft.item.ItemStack
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
 import net.minecraft.world.World
+import net.minecraftforge.common.util.ForgeDirection
+import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import ooen.exchangeBucket
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
@@ -55,11 +57,24 @@ internal class Crucible(private val wood: VanillaWood?) :
         hitY: Float,
         hitZ: Float,
     ): Boolean {
-        val held = player.currentEquippedItem ?: return false
-        if (held.stackSize <= 0) return false
         val contents = world.getTileEntity(x, y, z) as? CrucibleContents ?: return false
+        val held = player.currentEquippedItem
+        if (held == null) {
+            if (!player.isSneaking || contents.getStackInSlot(CRUCIBLE_INPUT) == null) return false
+            if (!world.isRemote) {
+                contents.getStackInSlotOnClosing(CRUCIBLE_INPUT)?.let {
+                    dropBlockAsItem(world, x, y, z, it)
+                }
+            }
+            return true
+        }
+        if (held.stackSize <= 0) return false
         if (held.item == Items.bucket) {
-            if (!world.isRemote && contents.takeBucket()) {
+            if (
+                !world.isRemote &&
+                    contents.fluidAmount >= BUCKET_VOLUME &&
+                    contents.drain(ForgeDirection.getOrientation(side), BUCKET_VOLUME, true) != null
+            ) {
                 player.exchangeBucket(held, if (isWooden) Items.water_bucket else Items.lava_bucket)
             }
             return true
@@ -70,9 +85,17 @@ internal class Crucible(private val wood: VanillaWood?) :
         return true
     }
 
-    private fun accepts(stack: ItemStack): Boolean =
+    fun accepts(stack: ItemStack): Boolean =
         if (isWooden) PlantInputs.accepts(stack)
         else Block.getBlockFromItem(stack.item) == Blocks.cobblestone && stack.itemDamage == 0
+
+    override fun breakBlock(world: World, x: Int, y: Int, z: Int, block: Block, metadata: Int) {
+        if (!world.isRemote) {
+            val contents = world.getTileEntity(x, y, z) as? CrucibleContents
+            contents?.getStackInSlot(CRUCIBLE_INPUT)?.let { dropBlockAsItem(world, x, y, z, it) }
+        }
+        super.breakBlock(world, x, y, z, block, metadata)
+    }
 
     fun rate(world: World, x: Int, y: Int, z: Int): Int =
         if (isWooden) 5

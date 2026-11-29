@@ -13,3 +13,5 @@ tile.ooen.witch_water.name=Witch Water
 fluid.ooen.witch_water=Witch Water
 ooen.witch_water=Witch Water
 ooen.nei.barrel.witch_water=Beside mycelium (kept), %s seconds
+ooen.crucible.liquid=%s: %s/%s mB
+ooen.crucible.pending=Melting: %s mB remaining (%s mB/t)

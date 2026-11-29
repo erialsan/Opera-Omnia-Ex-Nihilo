@@ -19,6 +19,12 @@ item_ids:
 
 Add redstone to a lava-filled stone barrel for Nether quartz, or glowstone dust for End Stone.
 
+## Hoppers and pipes
+
+Feed barrels and crucibles from above or from a side. Collect a barrel's solid products from below. Fluid pipes can fill or drain barrels and drain the water or lava produced by crucibles. A barrel needs 1,000 mB before it can use a reaction ingredient or a summoning doll.
+
+Look at a vessel with Waila to see its contents and any queued input. Sneak and right-click with an empty hand to take back queued items.
+
 ## Witch Water
 
 Use mycelium spores on dirt. Place a water-filled barrel with one face against the mycelium. The water turns purple after about 30 seconds.
