@@ -50,3 +50,5 @@ Genesis の Void World は、Ex Deorum の初期スポーン時の植樹と、Le
 糸のメッシュはクライアントで白い羊毛のテクスチャから格子を生成する。生成した格子を、アイテムアイコンと篩に張った状態の上面に使う。
 
 木製バレルは Creatio の木製バレルと同じく、木材に対応するバニラの板材テクスチャを使う。[Creatio の木製バレルモデル](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/models/block/block_barrel0.json)
+
+Industria の自動篩は **Ex Astris** の本体と網のテクスチャを使う。Mike Lydeamore（insaneau）と LoveHoly のプロジェクトで、上流 README はテクスチャ協力者として Nark を記載している。2枚とも MIT ライセンスで配布された Ex Astris 1.16-36 の画像と一致する。MIT ライセンスは [ExAstris-MIT.txt](../src/main/resources/META-INF/licenses/ExAstris-MIT.txt) として同梱する。 [本体の画像](https://github.com/MikeLydeamore/Ex-Astris/blob/fe6bd1b736c1eaf87306ccfc4a1e1ac7b39e811c/src/main/resources/assets/exastris/textures/blocks/ModelSieveAutomatic.png) · [網の画像](https://github.com/MikeLydeamore/Ex-Astris/blob/fe6bd1b736c1eaf87306ccfc4a1e1ac7b39e811c/src/main/resources/assets/exastris/textures/blocks/IconSieveMesh.png) · [配布元のライセンス](https://www.curseforge.com/minecraft/mc-mods/ex-astris/license)

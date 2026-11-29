@@ -20,7 +20,7 @@ Minecraft **1.7.10**、Forge **10.13.4.1614**、MCP **stable 12** を使う。�
 2. Wayland 環境に合わせ、クライアントは **`./gradlew runClient25`** でタイトルまで起動する（クライアントの実行環境は Java 25）。JAOPCA を追加していない基準構成では、FML ログに `Materia metals: count=2 names=[Gold, Iron]` が出る。
 3. `./gradlew runServer25` で開発用専用サーバーも起動する。初回の EULA 確認には、内容に同意する場合のみ応答する。サーバーでも同じログを確認し、`stop` で終了する。本番ワールドは使わない。
 
-`./gradlew build` が出力する配布用ファイルは `build/libs/opera-omnia-ex-nihilo-<version>.jar`。Fundamentum、Materia、Cribrum、Malleus、Transmutatio、Vita、Genesis、Nexus、Compressio がこの1本に入る。版番号の後ろにさらに `-dev`、`-predowngrade`、`-sources` が付く JAR は開発用。
+`./gradlew build` が出力する配布用ファイルは `build/libs/opera-omnia-ex-nihilo-<version>.jar`。Fundamentum、Materia、Cribrum、Malleus、Transmutatio、Vita、Genesis、Nexus、Compressio、Industria がこの1本に入る。版番号の後ろにさらに `-dev`、`-predowngrade`、`-sources` が付く JAR は開発用。
 
 Kotlin 移行後の実測（2026-11-26）：`build` と `runClient25` が成功。Forgelin が Kotlin 2.4.10 をロードし、Materia のロード完了時に `ingotIron entries=1` を確認した。MaterialsLib・JAOPCA は未導入。`runServer25` は初回の EULA 確認で停止したため、専用サーバーは未検証。
 
@@ -41,10 +41,13 @@ GitHub の **Actions → Release → Run workflow** で対象ブランチを選�
 - [Forgelin 2.4.3-2.4.10](https://github.com/LegacyModdingMC/Forgelin/releases/tag/2.4.3-2.4.10)：Kotlin コンパイラは提供されるランタイムと同じ 2.4.10 を使う。通常版は初回起動時に Kotlin ランタイムを取得する。
 - [FalsePatternLib 1.12.2](https://github.com/FalsePattern/FalsePatternLib/releases/tag/1.12.2)
 - [GTNHLib 0.12.11](https://www.curseforge.com/minecraft/mc-mods/gtnhlib/files/9830849)：Fundamentum、Cribrum、Materia の必須依存。手動導入時は GTNHLib が指定する GTNHExtLib と UniMixins も入れる。
+- [ModularUI2 2.4.4-1.7.10](https://github.com/GTNewHorizons/ModularUI2/releases/tag/2.4.4-1.7.10) は Industria の画面に使う必須依存。
 
 Forgelin が未導入か必要な版より古い場合、クライアントは Forge の必須 MOD 不足画面に `forgelin` を表示する。専用サーバーでは Forge のログに不足した依存関係が出て、起動を中断する。
 
 金属カタログは標準構成で OreDictionary を参照する。JAOPCA の金属判定と別名を使う場合は、実行環境に [JAOPCA 1.7.10-W.0.8.32](https://www.curseforge.com/minecraft/mc-mods/jaopca/files/8859967) を追加する。
+
+Industria の自動篩を有効にするには、クライアントとサーバーに Minecraft 1.7.10 向けの [CoFH Core](https://www.curseforge.com/minecraft/mc-mods/cofh-core) を入れる。開発環境では `./gradlew runClient25 -PooenCoFHCore` で追加できる。
 
 Materia のホワイトリストの初期値は [同梱 JSON](../src/main/resources/ooen/materia/metal_whitelist.json) にある。既存の `config/ooen_materia.cfg` にホワイトリストがあれば、その値を使う。
 

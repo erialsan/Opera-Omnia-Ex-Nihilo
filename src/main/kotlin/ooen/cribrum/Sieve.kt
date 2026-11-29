@@ -192,10 +192,7 @@ internal class Sieve(
         input: Block,
     ): Int? {
         val installedMesh = data.meshStack(mesh)
-        val efficiency =
-            EnchantmentHelper.getEnchantmentLevel(Enchantment.efficiency.effectId, installedMesh)
-                .coerceIn(0, Enchantment.efficiency.maxLevel)
-        if (!data.advance(10 + 5 * efficiency)) return null
+        if (!data.advance(sieveWorkPerStroke(installedMesh))) return null
         val progress = data.progress
         if (progress == 100 && world.setBlockMetadataWithNotify(x, y, z, MESH, 3)) {
             val fortune =

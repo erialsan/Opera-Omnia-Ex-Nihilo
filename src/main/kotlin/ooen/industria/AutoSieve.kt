@@ -1,0 +1,54 @@
+package ooen.industria
+
+import com.cleanroommc.modularui.factory.GuiFactories
+import net.minecraft.block.Block
+import net.minecraft.block.material.Material
+import net.minecraft.entity.player.EntityPlayer
+import net.minecraft.entity.player.EntityPlayerMP
+import net.minecraft.world.World
+
+internal class AutoSieve : Block(Material.iron) {
+    init {
+        setBlockName("ooen.auto_sieve")
+        setBlockTextureName("iron_block")
+        setHardness(3f)
+        setStepSound(soundTypeMetal)
+        setHarvestLevel("pickaxe", 1)
+    }
+
+    override fun isOpaqueCube(): Boolean = false
+
+    override fun renderAsNormalBlock(): Boolean = false
+
+    override fun getRenderType(): Int = -1
+
+    override fun hasTileEntity(metadata: Int): Boolean = true
+
+    override fun createTileEntity(world: World, metadata: Int): AutoSieveTile = AutoSieveTile()
+
+    override fun onBlockActivated(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        player: EntityPlayer,
+        side: Int,
+        hitX: Float,
+        hitY: Float,
+        hitZ: Float,
+    ): Boolean {
+        val tile = world.getTileEntity(x, y, z) as? AutoSieveTile ?: return false
+        if (player is EntityPlayerMP && !world.isRemote && tile.isUseableByPlayer(player)) {
+            GuiFactories.tileEntity().open(player, tile)
+        }
+        return true
+    }
+
+    override fun breakBlock(world: World, x: Int, y: Int, z: Int, block: Block, metadata: Int) {
+        if (!world.isRemote) {
+            val tile = world.getTileEntity(x, y, z) as? AutoSieveTile
+            tile?.removeContents()?.forEach { dropBlockAsItem(world, x, y, z, it) }
+        }
+        super.breakBlock(world, x, y, z, block, metadata)
+    }
+}

@@ -1,0 +1,91 @@
+package ooen.industria
+
+import com.cleanroommc.modularui.api.drawable.IKey
+import com.cleanroommc.modularui.drawable.GuiTextures
+import com.cleanroommc.modularui.drawable.UITexture
+import com.cleanroommc.modularui.screen.ModularPanel
+import com.cleanroommc.modularui.value.DoubleValue
+import com.cleanroommc.modularui.value.sync.DoubleSyncValue
+import com.cleanroommc.modularui.value.sync.IntSyncValue
+import com.cleanroommc.modularui.value.sync.PanelSyncManager
+import com.cleanroommc.modularui.widgets.ProgressWidget
+import com.cleanroommc.modularui.widgets.SlotGroupWidget
+import com.cleanroommc.modularui.widgets.slot.ItemSlot
+import com.cleanroommc.modularui.widgets.slot.ModularSlot
+import net.minecraftforge.common.util.ForgeDirection
+
+internal fun autoSievePanel(tile: AutoSieveTile, sync: PanelSyncManager): ModularPanel {
+    val energy = IntSyncValue { tile.getEnergyStored(ForgeDirection.UNKNOWN) }
+    val progress = DoubleSyncValue { tile.progress }
+    sync.syncValue("energy", energy)
+    sync.syncValue("progress", progress)
+    sync.registerSlotGroup("inputs", 2)
+
+    val slotBackground =
+        UITexture.builder()
+            .location("ooen_industria", "gui/auto_sieve")
+            .imageSize(256, 256)
+            .subAreaXYWH(7, 34, 18, 18)
+            .build()
+
+    // CoFHCore's 32×64 RF sprite contains the empty and full 16×42 bars side by side.
+    val rf = UITexture.fullImage("cofh", "textures/gui/elements/Energy.png")
+    val energyBar =
+        ProgressWidget()
+            .texture(
+                rf.getSubArea(0f, 0f, 0.5f, 42f / 64),
+                rf.getSubArea(0.5f, 0f, 1f, 42f / 64),
+                42,
+            )
+            .direction(ProgressWidget.Direction.UP)
+            .value(DoubleValue.Dynamic({ energy.intValue.toDouble() / ENERGY_CAPACITY }, null))
+            .size(16, 42)
+            .pos(8, 28)
+            .tooltipDynamic { tooltip ->
+                tooltip.addLine(
+                    IKey.lang("ooen.auto_sieve.energy", energy.intValue, ENERGY_CAPACITY)
+                )
+            }
+
+    val panel =
+        ModularPanel.defaultPanel("ooen_auto_sieve", 176, 176)
+            .child(IKey.lang(tile.inventoryName).asWidget().pos(8, 7))
+            .child(IKey.lang("ooen.auto_sieve.input").asWidget().pos(36, 22))
+            .child(IKey.lang("ooen.auto_sieve.mesh").asWidget().pos(36, 51))
+            .child(IKey.lang("ooen.auto_sieve.output").asWidget().pos(108, 14))
+            .child(IKey.lang("container.inventory").asWidget().pos(8, 83))
+            .child(energyBar)
+            .child(
+                ItemSlot()
+                    .slot(ModularSlot(tile.slots, INPUT_SLOT).slotGroup("inputs"))
+                    .background(slotBackground)
+                    .pos(36, 31)
+            )
+            .child(
+                ItemSlot()
+                    .slot(ModularSlot(tile.slots, MESH_SLOT).slotGroup("inputs"))
+                    .background(slotBackground)
+                    .pos(36, 60)
+            )
+            .child(
+                ProgressWidget()
+                    .texture(GuiTextures.PROGRESS_ARROW, 20)
+                    .syncHandler("progress")
+                    .size(24, 16)
+                    .pos(72, 43)
+            )
+            .child(
+                SlotGroupWidget.playerInventory(7, true) { _, slot ->
+                    slot.background(slotBackground)
+                }
+            )
+    for ((index, slot) in OUTPUT_SLOTS.withIndex()) {
+        panel.child(
+            ItemSlot()
+                .slot(ModularSlot(tile.slots, slot).canPut(false))
+                .background(slotBackground)
+                .pos(108 + index % 3 * 18, 24 + index / 3 * 18)
+        )
+    }
+    return panel
+}

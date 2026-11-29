@@ -36,6 +36,12 @@
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}"
 	}, {
+		"modid": "ooen_industria",
+		"name": "Opera Omnia Ex Nihilo: Industria",
+		"description": "RF-powered SkyBlock automation.",
+		"version": "${modVersion}",
+		"mcversion": "${minecraftVersion}"
+	}, {
 		"modid": "ooen_malleus",
 		"name": "Opera Omnia Ex Nihilo: Malleus",
 		"description": "Hand hammers for resource processing.",

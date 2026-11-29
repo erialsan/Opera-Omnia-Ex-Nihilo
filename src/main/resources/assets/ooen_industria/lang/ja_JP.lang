@@ -1,0 +1,5 @@
+tile.ooen.auto_sieve.name=自動篩
+ooen.auto_sieve.input=素材
+ooen.auto_sieve.mesh=メッシュ
+ooen.auto_sieve.output=出力
+ooen.auto_sieve.energy=%s / %s RF
