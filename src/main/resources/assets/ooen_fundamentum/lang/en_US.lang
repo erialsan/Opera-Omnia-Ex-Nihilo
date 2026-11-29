@@ -1,6 +1,7 @@
 itemGroup.ooen=Opera Omnia Ex Nihilo
 item.ooen.crook.name=Wooden Crook
 item.ooen.silkworm.name=Silkworm
+item.ooen.cooked_silkworm.name=Cooked Silkworm
 tile.ooen.infested_leaves.name=Silkworm Leaves
 ooen.infested_leaves.progress=Leaf infestation: %s%%
 tile.ooen.barrel.name=Oak Compost Barrel

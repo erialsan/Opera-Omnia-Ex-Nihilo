@@ -1,6 +1,7 @@
 itemGroup.ooen=Opera Omnia Ex Nihilo
 item.ooen.crook.name=木のクローク
 item.ooen.silkworm.name=蚕蛾の幼虫
+item.ooen.cooked_silkworm.name=焼いた蚕蛾の幼虫
 tile.ooen.infested_leaves.name=虫食いの葉
 ooen.infested_leaves.progress=虫食いの進行度：%s%%
 tile.ooen.barrel.name=オークの堆肥バレル

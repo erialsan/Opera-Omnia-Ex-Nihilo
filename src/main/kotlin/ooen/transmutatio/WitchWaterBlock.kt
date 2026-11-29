@@ -38,6 +38,11 @@ internal class WitchWaterBlock(private val liquid: Fluid) :
 }
 
 internal class WitchWaterBucket(private val liquid: WitchWaterBlock) : ItemBucket(liquid) {
+    @SideOnly(Side.CLIENT)
+    override fun registerIcons(register: IIconRegister) {
+        itemIcon = registerWitchWaterBucketIcon(register, iconString)
+    }
+
     override fun tryPlaceContainedLiquid(world: World, x: Int, y: Int, z: Int): Boolean {
         if (y !in 0 until world.height || !world.blockExists(x, y, z)) return false
         val target = world.getBlock(x, y, z)

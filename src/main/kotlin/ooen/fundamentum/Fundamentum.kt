@@ -15,6 +15,7 @@ import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.Item
+import net.minecraft.item.ItemFood
 import net.minecraft.item.ItemStack
 import net.minecraft.world.World
 import net.minecraftforge.common.MinecraftForge
@@ -61,6 +62,13 @@ object Fundamentum {
         if (event.side.isClient) barrelRenderType = BarrelRenderer.register()
         GameRegistry.registerItem(crook, "crook")
         GameRegistry.registerItem(larva, "silkworm")
+        val cookedSilkworm =
+            CookedSilkworm()
+                .setUnlocalizedName("ooen.cooked_silkworm")
+                .setTextureName("ooen_fundamentum:cooked_silkworm")
+                .setCreativeTab(creativeTab)
+        GameRegistry.registerItem(cookedSilkworm, "cooked_silkworm")
+        GameRegistry.addSmelting(larva, ItemStack(cookedSilkworm), 0.7f)
         GameRegistry.registerTileEntity(BarrelContents::class.java, "ooen_fundamentum:barrel")
         GameRegistry.registerBlock(infestedLeaves.setCreativeTab(creativeTab), "infested_leaves")
         GameRegistry.addRecipe(
@@ -152,6 +160,12 @@ private class Silkworm(private val leaves: InfestedLeaves) : Item() {
         if (!player.capabilities.isCreativeMode) stack.stackSize--
         return true
     }
+}
+
+private class CookedSilkworm : ItemFood(2, 0.6f, false) {
+    @SideOnly(Side.CLIENT)
+    override fun getCreativeTabs(): Array<CreativeTabs> =
+        arrayOf(Fundamentum.creativeTab, CreativeTabs.tabFood)
 }
 
 private class Crook : Item() {
