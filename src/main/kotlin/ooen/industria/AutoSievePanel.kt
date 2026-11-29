@@ -50,9 +50,6 @@ internal fun autoSievePanel(tile: AutoSieveTile, sync: PanelSyncManager): Modula
     val panel =
         ModularPanel.defaultPanel("ooen_auto_sieve", 176, 176)
             .child(IKey.lang(tile.inventoryName).asWidget().pos(8, 7))
-            .child(IKey.lang("ooen.auto_sieve.input").asWidget().pos(36, 22))
-            .child(IKey.lang("ooen.auto_sieve.mesh").asWidget().pos(36, 51))
-            .child(IKey.lang("ooen.auto_sieve.output").asWidget().pos(108, 14))
             .child(IKey.lang("container.inventory").asWidget().pos(8, 83))
             .child(energyBar)
             .child(

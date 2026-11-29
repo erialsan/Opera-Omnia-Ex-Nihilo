@@ -1,5 +1,2 @@
 tile.ooen.auto_sieve.name=Automatic Sieve
-ooen.auto_sieve.input=Input
-ooen.auto_sieve.mesh=Mesh
-ooen.auto_sieve.output=Output
 ooen.auto_sieve.energy=%s / %s RF
