@@ -18,12 +18,7 @@ internal object SieveRenderer {
                         MESH_HEIGHT,
                         doubleSided = true,
                     )
-                else ->
-                    Surface(
-                        (block as Sieve).loadedInputIcon(world, x, y, z),
-                        INPUT_HEIGHT,
-                        doubleSided = true,
-                    )
+                else -> (block as Sieve).loadedInputSurface(world, x, y, z, INPUT_HEIGHT)
             }
         }
 

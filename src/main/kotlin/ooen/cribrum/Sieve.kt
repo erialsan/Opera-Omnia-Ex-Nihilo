@@ -15,6 +15,7 @@ import net.minecraft.util.ChatComponentTranslation
 import net.minecraft.util.IIcon
 import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
+import ooen.client.OpenBlockRenderer.Surface
 import ooen.fundamentum.VanillaWood
 
 internal const val FRAME = 0
@@ -264,11 +265,21 @@ internal class Sieve(
         meshIcons[(meshData(world, x, y, z)?.tier ?: MeshTier.STRING).ordinal]
 
     @SideOnly(Side.CLIENT)
-    fun loadedInputIcon(world: IBlockAccess, x: Int, y: Int, z: Int): IIcon {
-        val stack =
-            loadedInput(meshData(world, x, y, z)) ?: return installedMeshIcon(world, x, y, z)
-        val block = Block.getBlockFromItem(stack.item)
-        return block.getIcon(1, stack.itemDamage) ?: installedMeshIcon(world, x, y, z)
+    fun loadedInputSurface(world: IBlockAccess, x: Int, y: Int, z: Int, height: Double): Surface {
+        val stack = loadedInput(meshData(world, x, y, z))
+        if (stack != null) {
+            val block = Block.getBlockFromItem(stack.item)
+            val icon = block.getIcon(1, stack.itemDamage)
+            if (icon != null) {
+                return Surface(
+                    icon,
+                    height,
+                    block.getRenderColor(stack.itemDamage),
+                    doubleSided = true,
+                )
+            }
+        }
+        return Surface(installedMeshIcon(world, x, y, z), height, doubleSided = true)
     }
 
     // Older saves only recorded the mesh tier. Every loaded sieve then held dirt.

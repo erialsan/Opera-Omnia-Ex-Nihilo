@@ -41,5 +41,24 @@
   { "input": "ooen_malleus:dust", "minimumTier": 1, "output": "minecraft:redstone", "percent": 20 },
   { "input": "ooen_malleus:dust", "minimumTier": 1, "output": "minecraft:dye", "metadata": 15, "percent": 25 },
   { "input": "ooen_malleus:dust", "minimumTier": 2, "output": "minecraft:glowstone_dust", "percent": 15 },
-  { "input": "ooen_malleus:dust", "minimumTier": 2, "output": "minecraft:blaze_powder", "percent": 10 }
+  { "input": "ooen_malleus:dust", "minimumTier": 2, "output": "minecraft:blaze_powder", "percent": 10 },
+
+  {
+    "input": "ooen_malleus:dust",
+    "metal": "Draconium",
+    "form": "DUST",
+    "meshChances": { "IRON": 1, "DIAMOND": 4, "EMERALD": 5, "NETHERITE": 8 }
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "metal": "Draconium",
+    "form": "DUST",
+    "meshChances": { "IRON": 4, "DIAMOND": 8, "EMERALD": 10, "NETHERITE": 15 }
+  },
+  {
+    "input": "ooen_malleus:crushed_end_stone",
+    "metal": "Draconium",
+    "form": "DUST",
+    "meshChances": { "IRON": 15, "DIAMOND": 30, "EMERALD": 35, "NETHERITE": 40 }
+  }
 ]

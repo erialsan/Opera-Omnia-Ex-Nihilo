@@ -13,6 +13,7 @@ import thelm.jaopca.api.materials.IMaterial
 
 internal enum class MetalForm(private val orePrefix: String, val texture: String) {
     INGOT("ingot", "ingot"),
+    DUST("dust", "dust"),
     GRAVEL("ooenOreGravel", "ore_gravel"),
     SAND("ooenOreSand", "ore_sand"),
     POWDER("ooenOrePowder", "ore_dust"),

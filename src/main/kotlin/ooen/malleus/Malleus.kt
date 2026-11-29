@@ -61,15 +61,13 @@ object Malleus {
             Blocks.gravel to Blocks.sand,
             Blocks.sand to dust,
         )
-    private val extraCrushedBlocks = mutableMapOf<Block, MutableMap<Int, Block>>()
-
-    internal fun registerCrushing(input: Block, metadata: Int, output: Block) {
-        extraCrushedBlocks.getOrPut(input, ::mutableMapOf)[metadata] = output
-    }
+    private val rawRockCrushes = mutableMapOf<Block, Block>()
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         GameRegistry.registerBlock(dust.setCreativeTab(Fundamentum.creativeTab), "dust")
+        registerCrushedRock(Blocks.netherrack, "crushed_netherrack", 0xB84E55)
+        registerCrushedRock(Blocks.end_stone, "crushed_end_stone", 0xFFF5B8)
         MinecraftForge.EVENT_BUS.register(this)
         for ((tier, variants) in hammers) {
             val (hammer, compressed) = variants
@@ -99,6 +97,12 @@ object Malleus {
                     .setMirrored(false)
             )
         }
+    }
+
+    internal fun registerCrushedRock(input: Block, id: String, color: Int) {
+        val crushed = CrushedRock(id, color)
+        GameRegistry.registerBlock(crushed, id)
+        rawRockCrushes[input] = crushed
     }
 
     @Mod.EventHandler
@@ -153,9 +157,7 @@ object Malleus {
 
     private fun crushResult(block: Block, metadata: Int?): Block? =
         crushedBlocks[block]
-            ?: extraCrushedBlocks[block]?.let { results ->
-                if (metadata == null) results.values.firstOrNull() else results[metadata]
-            }
+            ?: if (metadata == null || metadata == 0) rawRockCrushes[block] else null
 
     private fun compressedCrushResult(block: Block, metadata: Int?): Block? =
         crushedBlocks.entries

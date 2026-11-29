@@ -89,7 +89,7 @@ internal object SieveRecipes {
             byMesh.entrySet().isNotEmpty() &&
                 minimumTier == null &&
                 !row.has("percent") &&
-                !row.has("form")
+                (!row.has("form") || row.has("metal"))
         ) {
             "meshChances requires explicit outputs and replaces minimumTier and percent"
         }
@@ -112,7 +112,8 @@ internal object SieveRecipes {
         when {
             row.has("form") -> {
                 val form = MetalForm.valueOf(row.get("form").asString)
-                metals.mapNotNull { MetalCatalog.candidates(it, form).firstOrNull() }
+                val outputMetals = row.get("metal")?.asString?.let(::listOf) ?: metals
+                outputMetals.mapNotNull { MetalCatalog.candidates(it, form).firstOrNull() }
             }
             row.has("ore") -> {
                 val stack = concreteOreStacks(row.get("ore").asString).firstOrNull()

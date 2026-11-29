@@ -11,3 +11,5 @@ item.ooen.compressed_diamond_hammer.name=Compressed Diamond Hammer
 item.ooen.compressed_emerald_hammer.name=Compressed Emerald Hammer
 item.ooen.compressed_netherite_hammer.name=Compressed Netherite Hammer
 tile.ooen.dust.name=Dust
+tile.ooen.crushed_netherrack.name=Crushed Netherrack
+tile.ooen.crushed_end_stone.name=Crushed End Stone
