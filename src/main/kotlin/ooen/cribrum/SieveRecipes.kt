@@ -9,6 +9,7 @@ import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
 import ooen.BundledJson
 import ooen.addStackCopies
+import ooen.compressio.CompressedBlocks
 import ooen.concreteOreStacks
 import ooen.fortuneMultiplier
 import ooen.materia.MetalCatalog
@@ -95,9 +96,14 @@ internal object SieveRecipes {
             }
         }
 
-    fun inputFor(stack: ItemStack, tier: MeshTier): Block? {
-        if (stack.stackSize <= 0 || stack.itemDamage != 0) return null
-        val block = Block.getBlockFromItem(stack.item)
+    fun inputFor(stack: ItemStack, tier: MeshTier, compressed: Boolean): Block? {
+        if (stack.stackSize <= 0) return null
+        val block =
+            if (compressed) CompressedBlocks.baseFor(stack) ?: return null
+            else {
+                if (stack.itemDamage != 0) return null
+                Block.getBlockFromItem(stack.item)
+            }
         return block.takeIf { drops[it].orEmpty().any { drop -> tier.oreTier >= drop.minimumTier } }
     }
 

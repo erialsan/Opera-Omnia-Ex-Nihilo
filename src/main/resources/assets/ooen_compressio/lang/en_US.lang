@@ -1,0 +1,17 @@
+tile.ooen.compressed_cobblestone.name=Compressed Cobblestone
+tile.ooen.compressed_dirt.name=Compressed Dirt
+tile.ooen.compressed_gravel.name=Compressed Gravel
+tile.ooen.compressed_sand.name=Compressed Sand
+tile.ooen.compressed_dust.name=Compressed Dust
+tile.ooen.compressed_soul_sand.name=Compressed Soul Sand
+tile.ooen.compressed_netherrack.name=Compressed Netherrack
+tile.ooen.compressed_end_stone.name=Compressed End Stone
+tile.ooen.compressed_flint.name=Compressed Flint
+tile.ooen.compressed_sieve.name=Oak Compressed Sieve
+tile.ooen.compressed_sieve_spruce.name=Spruce Compressed Sieve
+tile.ooen.compressed_sieve_birch.name=Birch Compressed Sieve
+tile.ooen.compressed_sieve_jungle.name=Jungle Compressed Sieve
+tile.ooen.compressed_sieve_acacia.name=Acacia Compressed Sieve
+tile.ooen.compressed_sieve_dark_oak.name=Dark Oak Compressed Sieve
+ooen.nei.compressed_sieve=Compressed Sieve
+ooen.nei.compressed_sieve.chance=%s rolls. Without Fortune, per roll: %s

@@ -1,5 +1,8 @@
 package ooen.fundamentum
 
+import net.minecraft.block.Block
+import net.minecraft.init.Blocks
+
 internal enum class VanillaWood(val suffix: String) {
     OAK(""),
     SPRUCE("_spruce"),
@@ -11,4 +14,10 @@ internal enum class VanillaWood(val suffix: String) {
     // The vanilla planks and wooden slabs share this metadata order.
     val metadata: Int
         get() = ordinal
+
+    val log: Block
+        get() = if (metadata < 4) Blocks.log else Blocks.log2
+
+    val logMetadata: Int
+        get() = metadata and 3
 }

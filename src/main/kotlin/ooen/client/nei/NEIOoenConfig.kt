@@ -16,6 +16,8 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.util.StatCollector
 import net.minecraftforge.oredict.OreDictionary
+import ooen.compressio.CompressedBlocks
+import ooen.cribrum.COMPRESSED_SIEVE_ROLLS
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveRecipes
 import ooen.fundamentum.BARREL_LAVA
@@ -48,7 +50,8 @@ class NEIOoenConfig : IConfigureNEI {
 
 private enum class Category(val id: String, val modId: String) {
     BARREL("barrel", "ooen_fundamentum"),
-    SIEVE("sieve", "ooen_cribrum");
+    SIEVE("sieve", "ooen_cribrum"),
+    COMPRESSED_SIEVE("compressed_sieve", "ooen_compressio");
 
     val machines: List<Item> by lazy {
         val wooden = VanillaWood.entries.mapNotNull { GameRegistry.findItem(modId, id + it.suffix) }
@@ -142,7 +145,8 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
     private fun rows(): List<Row> =
         when (category) {
             Category.BARREL -> barrelRows()
-            Category.SIEVE -> sieveRows()
+            Category.SIEVE -> sieveRows(compressed = false)
+            Category.COMPRESSED_SIEVE -> sieveRows(compressed = true)
         }
 
     private inner class Display(row: Row, selected: ItemStack? = null) : CachedRecipe() {
@@ -210,11 +214,13 @@ private fun barrelRows(): List<Row> = buildList {
 
 private class SieveOutput(val tier: Int, val stack: ItemStack, val chance: Double)
 
-private fun sieveRows(): List<Row> = buildList {
+private fun sieveRows(compressed: Boolean): List<Row> = buildList {
     val mesh = requireNotNull(GameRegistry.findItem("ooen_cribrum", "string_mesh"))
     val tiers = MeshTier.entries.filter(MeshTier::isAvailable)
     val percent = NumberFormat.getPercentInstance().apply { maximumFractionDigits = 2 }
     for ((block, drops) in SieveRecipes.entries()) {
+        val inputs = if (compressed) CompressedBlocks.variants(block) else listOf(ItemStack(block))
+        if (inputs.isEmpty()) continue
         val outputs = drops.flatMap { drop ->
             // One randomly chosen output per successful roll.
             drop.outputs.groupBy(::stackKey).values.map {
@@ -240,9 +246,16 @@ private fun sieveRows(): List<Row> = buildList {
                     }
             add(
                 Row(
-                    listOf(listOf(ItemStack(block)), meshes),
+                    listOf(inputs, meshes),
                     first.stack,
-                    StatCollector.translateToLocalFormatted("ooen.nei.sieve.chance", chances),
+                    if (compressed) {
+                        StatCollector.translateToLocalFormatted(
+                            "ooen.nei.compressed_sieve.chance",
+                            COMPRESSED_SIEVE_ROLLS,
+                            chances,
+                        )
+                    } else
+                        StatCollector.translateToLocalFormatted("ooen.nei.sieve.chance", chances),
                 )
             )
         }

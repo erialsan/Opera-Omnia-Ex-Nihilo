@@ -15,7 +15,7 @@ internal class SieveMeshData : TileEntity() {
 
     private var meshTag: NBTTagCompound? = null
 
-    var input: Block? = null
+    var input: ItemStack? = null
         private set
 
     var progress = 0
@@ -34,8 +34,8 @@ internal class SieveMeshData : TileEntity() {
             it.tagCompound = meshTag?.copy() as? NBTTagCompound
         }
 
-    fun updateInput(input: Block?) {
-        this.input = input
+    fun updateInput(input: ItemStack?) {
+        this.input = input?.copy()?.apply { stackSize = 1 }
         progress = 0
         markDirty()
         worldObj.markBlockForUpdate(xCoord, yCoord, zCoord)
@@ -56,10 +56,9 @@ internal class SieveMeshData : TileEntity() {
         val storedMeshTag = meshTag
         if (storedMeshTag == null) tag.removeTag("MeshTag")
         else tag.setTag("MeshTag", storedMeshTag.copy())
-        tag.setString(
-            "SieveInput",
-            input?.let { Block.blockRegistry.getNameForObject(it) }.orEmpty(),
-        )
+        val storedInput = input
+        if (storedInput == null) tag.removeTag("SieveInput")
+        else tag.setTag("SieveInput", storedInput.writeToNBT(NBTTagCompound()))
         tag.setInteger("SieveProgress", progress)
     }
 
@@ -69,11 +68,16 @@ internal class SieveMeshData : TileEntity() {
         meshTag =
             if (tag.hasKey("MeshTag", 10)) tag.getCompoundTag("MeshTag").copy() as? NBTTagCompound
             else null
-        val inputId = tag.getString("SieveInput")
         input =
-            if (Block.blockRegistry.containsKey(inputId))
-                Block.blockRegistry.getObject(inputId) as? Block
-            else null
+            if (tag.hasKey("SieveInput", 10)) {
+                ItemStack.loadItemStackFromNBT(tag.getCompoundTag("SieveInput"))?.apply {
+                    stackSize = 1
+                }
+            } else {
+                // Older saves recorded the block's registry name without item metadata.
+                val block = Block.blockRegistry.getObject(tag.getString("SieveInput")) as? Block
+                block?.let(Item::getItemFromBlock)?.let(::ItemStack)
+            }
         progress = tag.getInteger("SieveProgress").coerceIn(0, 99)
     }
 

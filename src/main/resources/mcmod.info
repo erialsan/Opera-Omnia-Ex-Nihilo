@@ -30,6 +30,12 @@
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}"
 	}, {
+		"modid": "ooen_compressio",
+		"name": "Opera Omnia Ex Nihilo: Compressio",
+		"description": "Compressed blocks and dedicated sieves.",
+		"version": "${modVersion}",
+		"mcversion": "${minecraftVersion}"
+	}, {
 		"modid": "ooen_malleus",
 		"name": "Opera Omnia Ex Nihilo: Malleus",
 		"description": "Hand hammers for resource processing.",

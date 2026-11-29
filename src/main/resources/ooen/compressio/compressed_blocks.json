@@ -1,0 +1,65 @@
+[
+  {
+    "id": "compressed_cobblestone",
+    "base": "minecraft:cobblestone",
+    "ores": ["compressed1xCobblestone", "compressedCobblestone1x"],
+    "legacy": [
+      { "block": "ExtraUtilities:cobblestone_compressed", "metadata": 0 },
+      { "block": "excompressum:compressed_dust", "metadata": 1 }
+    ]
+  },
+  {
+    "id": "compressed_dirt",
+    "base": "minecraft:dirt",
+    "ores": ["compressed1xDirt", "compressedDirt1x"],
+    "legacy": [
+      { "block": "ExtraUtilities:cobblestone_compressed", "metadata": 8 },
+      { "block": "excompressum:compressed_dust", "metadata": 4 }
+    ]
+  },
+  {
+    "id": "compressed_gravel",
+    "base": "minecraft:gravel",
+    "ores": ["compressed1xGravel", "compressedGravel1x"],
+    "legacy": [
+      { "block": "ExtraUtilities:cobblestone_compressed", "metadata": 12 },
+      { "block": "excompressum:compressed_dust", "metadata": 2 }
+    ]
+  },
+  {
+    "id": "compressed_sand",
+    "base": "minecraft:sand",
+    "ores": ["compressed1xSand", "compressedSand1x"],
+    "legacy": [
+      { "block": "ExtraUtilities:cobblestone_compressed", "metadata": 14 },
+      { "block": "excompressum:compressed_dust", "metadata": 3 }
+    ]
+  },
+  {
+    "id": "compressed_dust",
+    "base": "ooen_malleus:dust",
+    "ores": ["compressed1xDust", "compressedDust1x"]
+  },
+  {
+    "id": "compressed_soul_sand",
+    "base": "minecraft:soul_sand",
+    "ores": ["compressed1xSoulsand", "compressed1xSoulSand", "compressedSoulSand1x", "compressedSoulsand1x"]
+  },
+  {
+    "id": "compressed_netherrack",
+    "base": "minecraft:netherrack",
+    "ores": ["compressed1xNetherrack", "compressedNetherrack1x"],
+    "legacy": [{ "block": "excompressum:compressed_dust", "metadata": 7 }]
+  },
+  {
+    "id": "compressed_end_stone",
+    "base": "minecraft:end_stone",
+    "ores": ["compressed1xEndStone", "compressedEndStone1x"]
+  },
+  {
+    "id": "compressed_flint",
+    "base": "minecraft:flint",
+    "ores": ["compressed1xFlint", "compressedFlint1x"],
+    "legacy": [{ "block": "excompressum:compressed_dust", "metadata": 5 }]
+  }
+]

@@ -84,9 +84,6 @@ object Transmutatio {
                 if (wood == VanillaWood.OAK) oakCrucible
                 else Crucible(wood).setCreativeTab(Fundamentum.creativeTab)
             GameRegistry.registerBlock(crucible, "wooden_crucible${wood.suffix}")
-            val log =
-                if (wood.metadata < 4) ItemStack(Blocks.log, 1, wood.metadata)
-                else ItemStack(Blocks.log2, 1, wood.metadata - 4)
             GameRegistry.addRecipe(
                 ShapedOreRecipe(
                     ItemStack(crucible),
@@ -94,7 +91,7 @@ object Transmutatio {
                     "LSL",
                     "T T",
                     'L',
-                    log,
+                    ItemStack(wood.log, 1, wood.logMetadata),
                     'S',
                     ItemStack(Blocks.wooden_slab, 1, wood.metadata),
                     'T',

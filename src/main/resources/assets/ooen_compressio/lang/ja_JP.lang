@@ -1,0 +1,17 @@
+tile.ooen.compressed_cobblestone.name=圧縮丸石
+tile.ooen.compressed_dirt.name=圧縮土
+tile.ooen.compressed_gravel.name=圧縮砂利
+tile.ooen.compressed_sand.name=圧縮砂
+tile.ooen.compressed_dust.name=圧縮塵
+tile.ooen.compressed_soul_sand.name=圧縮ソウルサンド
+tile.ooen.compressed_netherrack.name=圧縮ネザーラック
+tile.ooen.compressed_end_stone.name=圧縮エンドストーン
+tile.ooen.compressed_flint.name=圧縮火打石
+tile.ooen.compressed_sieve.name=オークの圧縮篩
+tile.ooen.compressed_sieve_spruce.name=マツの圧縮篩
+tile.ooen.compressed_sieve_birch.name=シラカバの圧縮篩
+tile.ooen.compressed_sieve_jungle.name=ジャングルの木の圧縮篩
+tile.ooen.compressed_sieve_acacia.name=アカシアの圧縮篩
+tile.ooen.compressed_sieve_dark_oak.name=ダークオークの圧縮篩
+ooen.nei.compressed_sieve=圧縮篩
+ooen.nei.compressed_sieve.chance=抽選%s回。幸運なしの1回あたり：%s
