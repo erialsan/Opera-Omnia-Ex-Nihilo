@@ -49,6 +49,9 @@ class NEIOoenConfig : IConfigureNEI {
     }
 }
 
+private const val OUTPUT_COLUMNS = 7
+private const val OUTPUTS_PER_PAGE = OUTPUT_COLUMNS * 4
+
 private enum class Category(val id: String, val modId: String) {
     BARREL("barrel", "ooen_fundamentum"),
     SIEVE("sieve", "ooen_cribrum"),
@@ -56,7 +59,11 @@ private enum class Category(val id: String, val modId: String) {
 
     val machines: List<Item> by lazy {
         val wooden = VanillaWood.entries.mapNotNull { GameRegistry.findItem(modId, id + it.suffix) }
-        if (this == BARREL) wooden + listOfNotNull(stoneBarrel) else wooden
+        when (this) {
+            BARREL -> wooden + listOfNotNull(stoneBarrel)
+            SIEVE -> wooden + listOfNotNull(GameRegistry.findItem("ooen_industria", "auto_sieve"))
+            COMPRESSED_SIEVE -> wooden
+        }
     }
 }
 
@@ -65,10 +72,21 @@ private val stoneBarrel: Item?
 
 private class Row(
     val inputs: List<List<ItemStack>>,
-    val output: ItemStack,
-    val details: String,
+    val outputs: List<Output>,
+    val details: String = "",
     val stoneOnly: Boolean = false,
-)
+) {
+    constructor(
+        inputs: List<List<ItemStack>>,
+        output: ItemStack,
+        details: String,
+        stoneOnly: Boolean = false,
+    ) : this(inputs, listOf(Output(output)), details, stoneOnly)
+}
+
+private class Output(val stack: ItemStack, val chance: String? = null) {
+    fun matches(other: ItemStack): Boolean = OreDictionary.itemMatches(stack, other, false)
+}
 
 private class ProcessHandler(private val category: Category) : TemplateRecipeHandler() {
     override fun getRecipeName(): String = StatCollector.translateToLocal("ooen.nei.${category.id}")
@@ -83,7 +101,7 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
 
     override fun loadCraftingRecipes(outputId: String, vararg results: Any) {
         if (outputId == overlayIdentifier || outputId == "all") {
-            for (row in rows()) arecipes.add(Display(row))
+            for (row in rows()) addPages(row)
         } else {
             super.loadCraftingRecipes(outputId, *results)
         }
@@ -91,7 +109,7 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
 
     override fun loadCraftingRecipes(result: ItemStack) {
         for (row in rows()) {
-            if (OreDictionary.itemMatches(row.output, result, false)) arecipes.add(Display(row))
+            if (row.outputs.any { it.matches(result) }) addPages(row, result = result)
         }
     }
 
@@ -99,13 +117,13 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
         val machine = ingredient.item in category.machines
         for (row in rows()) {
             if (machine && (!row.stoneOnly || ingredient.item == stoneBarrel)) {
-                arecipes.add(Display(row))
+                addPages(row)
             } else if (
                 row.inputs.any { slot ->
                     slot.any { OreDictionary.itemMatches(it, ingredient, false) }
                 }
             ) {
-                arecipes.add(Display(row, ingredient))
+                addPages(row, ingredient = ingredient)
             }
         }
     }
@@ -117,13 +135,13 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
 
     override fun drawBackground(recipe: Int) {
         val display = arecipes[recipe] as Display
-        for (slot in display.ingredients + display.result) {
+        for (slot in display.ingredients + display.outputSlots) {
             Gui.drawRect(
                 slot.relx - 1,
                 slot.rely - 1,
                 slot.relx + 17,
                 slot.rely + 17,
-                0xff555555.toInt(),
+                if (slot in display.highlighted) 0xffcc8918.toInt() else 0xff555555.toInt(),
             )
             Gui.drawRect(slot.relx, slot.rely, slot.relx + 17, slot.rely + 17, 0xff8b8b8b.toInt())
         }
@@ -131,9 +149,18 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
 
     override fun drawExtras(recipe: Int) {
         val font = Minecraft.getMinecraft().fontRenderer
-        val details = (arecipes[recipe] as Display).details
+        val display = arecipes[recipe] as Display
+        if (category != Category.BARREL) {
+            font.drawString("→", 26, 24, 0x404040)
+            font.drawString(display.details, 6, 82, 0x404040)
+            display.pageLabel?.let {
+                font.drawString(it, 160 - font.getStringWidth(it), 82, 0x404040)
+            }
+            return
+        }
+
         font.drawString("→", 91, 16, 0x404040)
-        for ((line, text) in font.listFormattedStringToWidth(details, 144).withIndex()) {
+        for ((line, text) in font.listFormattedStringToWidth(display.details, 144).withIndex()) {
             font.drawString(
                 text,
                 (166 - font.getStringWidth(text)) / 2,
@@ -150,7 +177,24 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
             Category.COMPRESSED_SIEVE -> sieveRows(compressed = true)
         }
 
-    private inner class Display(row: Row, selected: ItemStack? = null) : CachedRecipe() {
+    private fun addPages(row: Row, ingredient: ItemStack? = null, result: ItemStack? = null) {
+        val pages = row.outputs.chunked(OUTPUTS_PER_PAGE).withIndex().toList()
+        val ordered =
+            if (result == null) pages
+            else pages.sortedByDescending { page -> page.value.any { it.matches(result) } }
+        for ((index, outputs) in ordered) {
+            val pageLabel = if (pages.size > 1) "${index + 1}/${pages.size}" else null
+            arecipes.add(Display(row, outputs, ingredient, result, pageLabel))
+        }
+    }
+
+    private inner class Display(
+        row: Row,
+        outputs: List<Output>,
+        selected: ItemStack?,
+        result: ItemStack?,
+        val pageLabel: String?,
+    ) : CachedRecipe() {
         val details = row.details
         private val inputSlots =
             row.inputs.mapIndexed { index, stacks ->
@@ -159,14 +203,31 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
                         .firstOrNull { OreDictionary.itemMatches(it, stack, false) }
                         ?.let { stack.copy().apply { stackSize = it.stackSize } }
                 }
-                PositionedStack(matching ?: stacks.map(ItemStack::copy), 30 + index * 29, 12)
+                val (x, y) =
+                    if (category == Category.BARREL) (30 + index * 29) to 12
+                    else 6 to (6 + index * 24)
+                PositionedStack(matching ?: stacks.map(ItemStack::copy), x, y)
             }
+
+        val outputSlots = outputs.mapIndexed { index, output ->
+            val (x, y) =
+                if (category == Category.BARREL) 117 to 12
+                else (36 + (index % OUTPUT_COLUMNS) * 18) to (6 + (index / OUTPUT_COLUMNS) * 18)
+            PositionedStack(output.stack.copy(), x, y).apply {
+                output.chance?.let { setTooltip(listOf(it)) }
+            }
+        }
+        val highlighted =
+            if (category == Category.BARREL || result == null) emptySet()
+            else outputSlots.filterIndexed { index, _ -> outputs[index].matches(result) }.toSet()
 
         override fun getIngredients(): List<PositionedStack> = inputSlots
 
-        override fun getResult(): PositionedStack = output
+        override fun getResult(): PositionedStack? =
+            if (category == Category.BARREL) outputSlots.first() else null
 
-        private val output = PositionedStack(row.output.copy(), 117, 12)
+        override fun getOtherStacks(): List<PositionedStack> =
+            if (category == Category.BARREL) emptyList() else outputSlots
     }
 }
 
@@ -226,8 +287,6 @@ private fun barrelRows(): List<Row> = buildList {
     }
 }
 
-private class SieveOutput(val meshes: List<MeshTier>, val stack: ItemStack, val chance: Double)
-
 private fun sieveRows(compressed: Boolean): List<Row> = buildList {
     val mesh = requireNotNull(GameRegistry.findItem("ooen_cribrum", "string_mesh"))
     val tiers = MeshTier.entries.filter(MeshTier::isAvailable)
@@ -235,42 +294,45 @@ private fun sieveRows(compressed: Boolean): List<Row> = buildList {
     for ((block, drops) in SieveRecipes.entries()) {
         val inputs = if (compressed) CompressedBlocks.variants(block) else listOf(ItemStack(block))
         if (inputs.isEmpty()) continue
-        val outputs = drops.flatMap { drop ->
-            // One randomly chosen output per successful roll.
-            val items = drop.outputs.groupBy(::stackKey)
-            drop.chances.entries.groupBy({ it.value }, { it.key }).flatMap { (chance, meshes) ->
-                items.values.map {
-                    SieveOutput(meshes, it.first(), chance / 100.0 * it.size / drop.outputs.size)
+        for (tier in tiers) {
+            val rolls = drops.flatMap { drop ->
+                val chance = drop.chances[tier] ?: return@flatMap emptyList()
+                // A successful roll picks one entry, including repeated entries of the same item.
+                drop.outputs.groupBy(::stackKey).values.map { copies ->
+                    copies.first() to (chance / 100.0 * copies.size / drop.outputs.size)
                 }
             }
-        }
-        for (rolls in outputs.groupBy { it.meshes to stackKey(it.stack) }.values) {
-            val first = rolls.first()
-            val meshes = tiers.filter { it in first.meshes }.map { ItemStack(mesh, 1, it.ordinal) }
-            if (meshes.isEmpty()) continue
-            val chances =
+            val outputs =
                 rolls
-                    .groupingBy { it.chance }
-                    .eachCount()
-                    .entries
-                    .joinToString(" + ") { (chance, count) ->
-                        val formatted = percent.format(chance)
-                        if (count == 1) formatted else "$formatted × $count"
-                    }
-            add(
-                Row(
-                    listOf(inputs, meshes),
-                    first.stack,
-                    if (compressed) {
-                        StatCollector.translateToLocalFormatted(
-                            "ooen.nei.compressed_sieve.chance",
-                            COMPRESSED_SIEVE_ROLLS,
-                            chances,
+                    .groupBy { stackKey(it.first) }
+                    .values
+                    .map { itemRolls ->
+                        val chances =
+                            itemRolls
+                                .groupingBy { it.second }
+                                .eachCount()
+                                .entries
+                                .joinToString(" + ") { (chance, count) ->
+                                    val formatted = percent.format(chance)
+                                    if (count == 1) formatted else "$formatted × $count"
+                                }
+                        val key =
+                            if (compressed) "ooen.nei.compressed_sieve.chance"
+                            else "ooen.nei.sieve.chance"
+                        Output(
+                            itemRolls.first().first,
+                            StatCollector.translateToLocalFormatted(key, chances),
                         )
-                    } else
-                        StatCollector.translateToLocalFormatted("ooen.nei.sieve.chance", chances),
-                )
-            )
+                    }
+            if (outputs.isEmpty()) continue
+            val details =
+                if (compressed) {
+                    StatCollector.translateToLocalFormatted(
+                        "ooen.nei.compressed_sieve.rolls",
+                        COMPRESSED_SIEVE_ROLLS,
+                    )
+                } else ""
+            add(Row(listOf(inputs, listOf(ItemStack(mesh, 1, tier.ordinal))), outputs, details))
         }
     }
 }

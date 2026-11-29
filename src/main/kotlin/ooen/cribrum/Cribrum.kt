@@ -15,6 +15,7 @@ import net.minecraftforge.event.AnvilUpdateEvent
 import net.minecraftforge.oredict.RecipeSorter
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
+import ooen.SIEVE_NEI_HEIGHT
 import ooen.applyBookEnchantments
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
@@ -44,7 +45,7 @@ object Cribrum {
     fun preInit(event: FMLPreInitializationEvent) {
         if (event.side.isClient) {
             sieveRenderType = SieveRenderer.register()
-            registerNeiMetadata("ooen_cribrum", "sieve")
+            registerNeiMetadata("ooen_cribrum", "sieve", SIEVE_NEI_HEIGHT)
         }
         mesh.setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerItem(mesh, "string_mesh")

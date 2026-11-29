@@ -7,6 +7,7 @@ import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
+import ooen.SIEVE_NEI_HEIGHT
 import ooen.cribrum.Sieve
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
@@ -42,7 +43,9 @@ object Compressio {
                 )
             )
         }
-        if (event.side.isClient) registerNeiMetadata("ooen_compressio", "compressed_sieve")
+        if (event.side.isClient) {
+            registerNeiMetadata("ooen_compressio", "compressed_sieve", SIEVE_NEI_HEIGHT)
+        }
     }
 
     @Mod.EventHandler

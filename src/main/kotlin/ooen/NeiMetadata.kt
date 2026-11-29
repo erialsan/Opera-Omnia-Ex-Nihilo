@@ -3,7 +3,9 @@ package ooen
 import cpw.mods.fml.common.event.FMLInterModComms
 import net.minecraft.nbt.NBTTagCompound
 
-internal fun registerNeiMetadata(modId: String, machine: String) {
+internal const val SIEVE_NEI_HEIGHT = 94
+
+internal fun registerNeiMetadata(modId: String, machine: String, height: Int = 54) {
     FMLInterModComms.sendMessage(
         "NotEnoughItems",
         "registerHandlerInfo",
@@ -12,7 +14,7 @@ internal fun registerNeiMetadata(modId: String, machine: String) {
             setString("modId", modId)
             setString("modName", "Opera Omnia Ex Nihilo")
             setString("itemName", "$modId:$machine")
-            setInteger("handlerHeight", 54)
+            setInteger("handlerHeight", height)
             setBoolean("multipleWidgetsAllowed", true)
             setBoolean("showOverlayButton", false)
         },

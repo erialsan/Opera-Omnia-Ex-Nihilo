@@ -14,4 +14,5 @@ tile.ooen.compressed_sieve_jungle.name=ジャングルの木の圧縮篩
 tile.ooen.compressed_sieve_acacia.name=アカシアの圧縮篩
 tile.ooen.compressed_sieve_dark_oak.name=ダークオークの圧縮篩
 ooen.nei.compressed_sieve=圧縮篩
-ooen.nei.compressed_sieve.chance=抽選%s回。幸運なしの1回あたり：%s
+ooen.nei.compressed_sieve.chance=幸運なしの1回あたり：%s
+ooen.nei.compressed_sieve.rolls=素材1個につき%s回抽選
