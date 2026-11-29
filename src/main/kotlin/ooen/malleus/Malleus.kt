@@ -23,6 +23,8 @@ import ooen.COMMON_DEPENDENCIES
 import ooen.ToolTier
 import ooen.addStackCopies
 import ooen.applyBookEnchantments
+import ooen.compressio.COMPRESSION_AMOUNT
+import ooen.compressio.CompressedBlocks
 import ooen.fortuneMultiplier
 import ooen.fundamentum.Fundamentum
 import ooen.materia.MetalCatalog
@@ -42,24 +44,42 @@ import ooen.netheriteIngots
 object Malleus {
     @JvmStatic @Mod.InstanceFactory private fun modInstance(): Malleus = this
 
-    private const val NETHERITE_ID = "netherite_hammer"
-    private val netheriteHammer = Hammer(NETHERITE_ID)
+    private val hammers =
+        ToolTier.entries.associateWith { tier ->
+            val id = "${tier.idPrefix}_hammer"
+            listOf(Hammer(id), Hammer(id, compressed = true))
+        }
     private val dust =
         (object : Block(Material.sand) {})
             .setBlockName("ooen.dust")
             .setBlockTextureName("ooen_malleus:dust")
             .setHardness(0.5f)
             .setStepSound(Block.soundTypeSand)
+    private val crushedBlocks =
+        mapOf(
+            Blocks.cobblestone to Blocks.gravel,
+            Blocks.gravel to Blocks.sand,
+            Blocks.sand to dust,
+        )
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         GameRegistry.registerBlock(dust.setCreativeTab(Fundamentum.creativeTab), "dust")
         MinecraftForge.EVENT_BUS.register(this)
-        for (tier in ToolTier.entries) {
+        for ((tier, variants) in hammers) {
+            val (hammer, compressed) = variants
+            // Keep the netherite registry IDs stable across worlds with different optional mods.
+            for (variant in variants) GameRegistry.registerItem(variant, variant.registryId)
+            GameRegistry.addShapedRecipe(
+                ItemStack(compressed),
+                "HHH",
+                "HHH",
+                "HHH",
+                'H',
+                hammer,
+            )
             val material = tier.material ?: continue
-            val id = "${tier.idPrefix}_hammer"
-            val hammer = Hammer(id).setCreativeTab(Fundamentum.creativeTab)
-            GameRegistry.registerItem(hammer, id)
+            for (variant in variants) variant.setCreativeTab(Fundamentum.creativeTab)
             GameRegistry.addRecipe(
                 ShapedOreRecipe(
                         ItemStack(hammer),
@@ -74,13 +94,15 @@ object Malleus {
                     .setMirrored(false)
             )
         }
-        // Keep the registry ID stable across worlds with different optional mods.
-        GameRegistry.registerItem(netheriteHammer, NETHERITE_ID)
     }
 
     @Mod.EventHandler
     fun enableNetherite(event: FMLLoadCompleteEvent) {
-        if (netheriteIngots().isNotEmpty()) netheriteHammer.setCreativeTab(Fundamentum.creativeTab)
+        if (netheriteIngots().isNotEmpty()) {
+            for (hammer in hammers.getValue(ToolTier.NETHERITE)) {
+                hammer.setCreativeTab(Fundamentum.creativeTab)
+            }
+        }
     }
 
     @SubscribeEvent
@@ -93,10 +115,18 @@ object Malleus {
         val player = event.harvester ?: return
         if (event.world.isRemote || player.capabilities.isCreativeMode || event.isSilkTouching)
             return
-        if (player.currentEquippedItem?.item !is Hammer) return
+        val hammer = player.currentEquippedItem?.item as? Hammer ?: return
+        if (hammer.compressed) {
+            val output = compressedCrushResult(event.block, event.blockMetadata)
+            if (output != null) {
+                event.drops.clear()
+                event.drops.add(ItemStack(output, COMPRESSION_AMOUNT))
+                return
+            }
+        }
         val metal = oreGravelMetal(event.block)
         val output =
-            if (metal == null) ItemStack(crushedBlock(event.block) ?: return)
+            if (metal == null) ItemStack(crushedBlocks[event.block] ?: return)
             else MetalCatalog.candidates(metal, MetalForm.SMALL_SAND).firstOrNull() ?: return
         val quantity =
             if (metal == null) 1
@@ -111,33 +141,42 @@ object Malleus {
         event.drops.addStackCopies(output, quantity)
     }
 
-    internal fun canCrush(block: Block): Boolean =
-        oreGravelMetal(block) != null || crushedBlock(block) != null
+    internal fun canCrush(block: Block, compressed: Boolean, metadata: Int? = null): Boolean =
+        oreGravelMetal(block) != null ||
+            block in crushedBlocks ||
+            (compressed && compressedCrushResult(block, metadata) != null)
+
+    private fun compressedCrushResult(block: Block, metadata: Int?): Block? =
+        crushedBlocks.entries
+            .firstOrNull { (base, _) ->
+                CompressedBlocks.hasVariant(base, block, metadata)
+            }
+            ?.value
 
     private fun oreGravelMetal(block: Block): String? =
         (block as? OreBlock)?.takeIf { it.form == MetalForm.GRAVEL }?.metal
-
-    private fun crushedBlock(block: Block): Block? =
-        when (block) {
-            Blocks.cobblestone -> Blocks.gravel
-            Blocks.gravel -> Blocks.sand
-            Blocks.sand -> dust
-            else -> null
-        }
 }
 
-private class Hammer(id: String) : Item() {
+private class Hammer(id: String, val compressed: Boolean = false) : Item() {
+    val registryId = if (compressed) "compressed_$id" else id
+
     init {
-        setUnlocalizedName("ooen.$id")
+        setUnlocalizedName("ooen.$registryId")
         setTextureName("ooen_malleus:$id")
         setMaxStackSize(1)
         setFull3D()
     }
 
-    override fun canHarvestBlock(block: Block, stack: ItemStack): Boolean = Malleus.canCrush(block)
+    override fun canHarvestBlock(block: Block, stack: ItemStack): Boolean =
+        Malleus.canCrush(block, compressed)
 
     override fun getDigSpeed(stack: ItemStack, block: Block, metadata: Int): Float =
-        if (Malleus.canCrush(block)) 4f else super.getDigSpeed(stack, block, metadata)
+        if (Malleus.canCrush(block, compressed, metadata)) 4f
+        else super.getDigSpeed(stack, block, metadata)
+
+    @SideOnly(Side.CLIENT)
+    override fun getColorFromItemStack(stack: ItemStack, pass: Int): Int =
+        if (compressed) 0xB0B0B0 else super.getColorFromItemStack(stack, pass)
 
     @SideOnly(Side.CLIENT)
     override fun getSubItems(item: Item, tab: CreativeTabs?, items: MutableList<ItemStack>) {

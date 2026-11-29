@@ -26,6 +26,8 @@ internal object CompressedBlocks {
         val oreKeys: List<String>,
         val legacyBlocks: List<Pair<String, Int>>,
     ) {
+        val baseBlock: Block? = Block.getBlockFromItem(base).takeUnless { it == Blocks.air }
+
         fun stacks(): Sequence<ItemStack> =
             (oreKeys.asSequence().flatMap(::concreteOreStacks) +
                     legacyBlocks.asSequence().mapNotNull { (id, metadata) ->
@@ -66,12 +68,7 @@ internal object CompressedBlocks {
     fun registerMissing() {
         for (definition in definitions) {
             if (definition.stacks().any()) continue
-            val baseBlock = Block.getBlockFromItem(definition.base)
-            val block =
-                CompressedBlock(
-                    definition.id,
-                    if (baseBlock == Blocks.air) Blocks.gravel else baseBlock,
-                )
+            val block = CompressedBlock(definition.id, definition.baseBlock ?: Blocks.gravel)
             GameRegistry.registerBlock(block, definition.id)
             val compressed = ItemStack(block)
             OreDictionary.registerOre(definition.oreKeys.first(), compressed)
@@ -93,18 +90,19 @@ internal object CompressedBlocks {
     fun baseFor(stack: ItemStack): Block? =
         definitions
             .firstOrNull { definition -> definition.stacks().any { it.isItemEqual(stack) } }
-            ?.let { Block.getBlockFromItem(it.base) }
-            ?.takeUnless { it == Blocks.air }
+            ?.baseBlock
+
+    fun hasVariant(base: Block, block: Block, metadata: Int?): Boolean =
+        variantStacks(base).any { stack ->
+            Block.getBlockFromItem(stack.item) == block &&
+                (metadata == null || stack.item.getMetadata(stack.itemDamage) == metadata)
+        }
 
     fun variants(base: Block): List<ItemStack> =
-        definitions
-            .firstOrNull { it.base == Item.getItemFromBlock(base) }
-            ?.stacks()
-            ?.map { stack ->
-                stack.copy().apply { stackSize = 1 }
-            }
-            ?.toList()
-            .orEmpty()
+        variantStacks(base).map { stack -> stack.copy().apply { stackSize = 1 } }.toList()
+
+    private fun variantStacks(base: Block): Sequence<ItemStack> =
+        definitions.firstOrNull { it.baseBlock == base }?.stacks().orEmpty()
 }
 
 private class CompressedBlock(id: String, private val base: Block) : Block(base.material) {
