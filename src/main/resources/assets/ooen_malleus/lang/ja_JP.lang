@@ -10,6 +10,7 @@ item.ooen.compressed_iron_hammer.name=鉄の圧縮ハンマー
 item.ooen.compressed_diamond_hammer.name=ダイヤモンドの圧縮ハンマー
 item.ooen.compressed_emerald_hammer.name=エメラルドの圧縮ハンマー
 item.ooen.compressed_netherite_hammer.name=ネザライトの圧縮ハンマー
+item.ooen.ore_smasher.name=鉱石粉砕ハンマー
 tile.ooen.dust.name=塵
 tile.ooen.crushed_netherrack.name=砕いたネザーラック
 tile.ooen.crushed_end_stone.name=砕いたエンドストーン

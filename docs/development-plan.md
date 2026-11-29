@@ -47,6 +47,8 @@ Ex Nihilo 系の SkyBlock 向け資源獲得・加工をモジュール単位で
 | Genesis | `ooen_genesis` | SkyBlock ワールド生成 |
 | Nexus | `ooen_nexus` | 外部 MOD 連携。GregTech 固有の処理の置き場 |
 
+Industria の歯車式自動化は Create バックポートとの連携を想定し、バックポートが安定してから着手する。
+
 ## 素材設計の有力案
 
 GTNH 側の正式表記は **MaterialsLib**。同プロジェクトは素材関連処理を扱う。JAOPCA はアイテムとレシピの動的追加を目的とし、作者は Minecraft 1.7.10 向けの W.0 系を実験的な AOBD 代替と位置づけている。OOEN から使える API、外部からの登録、生成対象の制御、両者の併用は採用前に検証する。[^materialslib][^jaopca]

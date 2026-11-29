@@ -6,15 +6,17 @@ import net.minecraft.item.ItemStack
 import ooen.malleus.CrushingRecipe
 import ooen.malleus.Hammer
 import ooen.malleus.Malleus
+import ooen.malleus.PoweredHammer
 
 internal class AutoHammerTile : AutoMachineTile<CrushingRecipe>("auto_hammer") {
     override fun acceptsInput(stack: ItemStack): Boolean = crushingRecipe(stack, true) != null
 
-    override fun acceptsTool(stack: ItemStack): Boolean = stack.item is Hammer
+    override fun acceptsTool(stack: ItemStack): Boolean =
+        stack.item is Hammer || stack.item is PoweredHammer
 
     override fun findRecipe(input: ItemStack, tool: ItemStack): CrushingRecipe? {
-        val hammer = tool.item as? Hammer ?: return null
-        return crushingRecipe(input, hammer.compressed)
+        if (!acceptsTool(tool)) return null
+        return crushingRecipe(input, (tool.item as? Hammer)?.compressed == true)
     }
 
     override fun roll(recipe: CrushingRecipe, random: Random, fortune: Int): List<ItemStack> =

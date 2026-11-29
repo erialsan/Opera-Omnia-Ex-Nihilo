@@ -19,6 +19,8 @@
   { "input": "minecraft:dirt", "minimumTier": 0, "output": "ooen_cribrum:stone_pebble", "percent": 10 },
   { "input": "minecraft:dirt", "minimumTier": 0, "output": "ooen_cribrum:stone_pebble", "percent": 10 },
   { "input": "minecraft:gravel", "minimumTier": 0, "output": "minecraft:flint", "percent": 100 },
+  { "input": "minecraft:gravel", "minimumTier": 0, "output": "minecraft:coal", "percent": 12 },
+  { "input": "minecraft:gravel", "minimumTier": 1, "output": "minecraft:dye", "metadata": 4, "percent": 5 },
   { "input": "ooen_malleus:dust", "minimumTier": 0, "output": "minecraft:gunpowder", "percent": 15 },
 
   { "input": "minecraft:gravel", "minimumTier": 1, "form": "SMALL_GRAVEL", "percent": 40 },

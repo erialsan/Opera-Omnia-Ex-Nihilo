@@ -99,6 +99,13 @@ object Malleus {
                     .setMirrored(false)
             )
         }
+        val smasher = OreSmasher()
+        GameRegistry.registerItem(smasher, "ore_smasher")
+        GameRegistry.addShapelessRecipe(
+            ItemStack(smasher),
+            hammers.getValue(ToolTier.DIAMOND).first(),
+            Blocks.crafting_table,
+        )
     }
 
     internal fun registerCrushedRock(input: Block, id: String, color: Int) {
@@ -118,7 +125,11 @@ object Malleus {
 
     @SubscribeEvent
     fun enchantHammer(event: AnvilUpdateEvent) {
-        if (event.left.item is Hammer || event.left.item is PoweredHammer) {
+        if (
+            event.left.item is Hammer ||
+                event.left.item is PoweredHammer ||
+                event.left.item is OreSmasher
+        ) {
             event.applyBookEnchantments(Enchantment.fortune, Enchantment.efficiency)
         }
     }
@@ -131,7 +142,9 @@ object Malleus {
         val tool = player.currentEquippedItem ?: return
         val hammer = tool.item as? Hammer
         val powered = tool.item as? PoweredHammer
-        if (hammer == null && powered == null) return
+        val oreOnly = tool.item is OreSmasher
+        if (hammer == null && powered == null && !oreOnly) return
+        if (oreOnly && !canCrushOre(event.block)) return
         val recipe =
             crushingRecipe(event.block, event.blockMetadata, hammer?.compressed == true) ?: return
         if (powered != null && !powered.consumeHarvestEnergy(tool)) return
@@ -154,17 +167,18 @@ object Malleus {
                 return CrushingRecipe(ItemStack(output), CrushingRecipe.Kind.COMPRESSED)
             }
         }
-        val metal = oreGravelMetal(block)
-        if (metal != null) {
-            val output = MetalCatalog.candidates(metal, MetalForm.SMALL_SAND).firstOrNull()
-            return output?.let { CrushingRecipe(it, CrushingRecipe.Kind.ORE_GRAVEL) }
+        val ore = block as? OreBlock
+        if (ore != null) {
+            val oreForm = crushedOreForm(ore.form) ?: return null
+            val output = MetalCatalog.candidates(ore.metal, oreForm).firstOrNull()
+            return output?.let { CrushingRecipe(it, CrushingRecipe.Kind.ORE) }
         }
         val output = crushResult(block, metadata) ?: return null
         return CrushingRecipe(ItemStack(output), CrushingRecipe.Kind.NORMAL)
     }
 
     internal fun canCrush(block: Block, compressed: Boolean, metadata: Int? = null): Boolean =
-        oreGravelMetal(block) != null ||
+        canCrushOre(block) ||
             crushResult(block, metadata) != null ||
             (compressed && compressedCrushResult(block, metadata) != null)
 
@@ -179,8 +193,15 @@ object Malleus {
             }
             ?.value
 
-    private fun oreGravelMetal(block: Block): String? =
-        (block as? OreBlock)?.takeIf { it.form == MetalForm.GRAVEL }?.metal
+    internal fun canCrushOre(block: Block): Boolean =
+        block is OreBlock && crushedOreForm(block.form) != null
+
+    private fun crushedOreForm(form: MetalForm): MetalForm? =
+        when (form) {
+            MetalForm.GRAVEL -> MetalForm.SMALL_SAND
+            MetalForm.SAND -> MetalForm.SMALL_POWDER
+            else -> null
+        }
 }
 
 internal interface PoweredHammer : PoweredHarvestTool
@@ -189,7 +210,7 @@ internal class CrushingRecipe(private val output: ItemStack, val kind: Kind) {
     enum class Kind {
         NORMAL,
         COMPRESSED,
-        ORE_GRAVEL,
+        ORE,
     }
 
     fun roll(random: Random, fortune: Int): List<ItemStack> {
@@ -197,7 +218,7 @@ internal class CrushingRecipe(private val output: ItemStack, val kind: Kind) {
             when (kind) {
                 Kind.NORMAL -> 1
                 Kind.COMPRESSED -> COMPRESSION_AMOUNT
-                Kind.ORE_GRAVEL -> (4 + random.nextInt(2)) * fortuneMultiplier(random, fortune)
+                Kind.ORE -> (4 + random.nextInt(2)) * fortuneMultiplier(random, fortune)
             }
         return buildList { addStackCopies(output, quantity) }
     }
