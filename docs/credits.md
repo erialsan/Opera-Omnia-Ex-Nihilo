@@ -29,6 +29,10 @@ Vita のエサは、BlayTheNinth の **Ex Compressum** のレシピとスポー�
 
 Vita と Nexus のドールは **Ex Nihilo** の召喚方法と **Ex Nihilo: Creatio** のレシピを参考にした。木のるつぼの配置も Creatio に準拠する。 [Ex Nihilo Wiki のドール解説](https://ex-nihilo-minecraft.fandom.com/wiki/Dolls) · [Minecraft Japan Wiki の Ex Nihilo 解説](https://minecraftjapan.miraheze.org/wiki/MOD%E8%A7%A3%E8%AA%AC/ExNihilo) · [Creatio の木のるつぼのレシピ](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/recipes/crucible_wood.json)
 
+## AE2 連携レシピ
+
+Nexus の AE2 連携は、NovaMachina Mods の **Ex Nihilo: Sequentia - AE Addon** の粉砕・篩・溶岩バレルのレシピを参考に、Minecraft 1.7.10 の AE2 と OOEN のメッシュ構成に合わせて実装した。 [ExNihiloAE のレシピ](https://github.com/NovaMachina-Mods/ExNihiloAE/tree/e1fd3601645a66ac493eaba2c995ec80a274e799/src/generated/resources/data/exnihiloae/recipes)
+
 ## ワールド生成
 
 Genesis の Void World は、Ex Deorum の初期スポーン時の植樹と、LexManos の YUNoMakeGoodMap の空のワールドタイプを参考に、Forge 1.7.10 向けに実装した。 [Ex Deorum のスポーン処理](https://github.com/thedarkcolour/ExDeorum/blob/1.21.1/src/main/java/thedarkcolour/exdeorum/event/EventHandler.java) · [YUNoMakeGoodMap のワールドタイプ](https://github.com/LexManos/YUNoMakeGoodMap/blob/master/src/main/java/net/minecraftforge/lex/yunomakegoodmap/VoidWorldType.java)

@@ -2,6 +2,7 @@ package ooen.fundamentum
 
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
+import net.minecraft.block.Block
 import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.init.Blocks
 import net.minecraft.util.IIcon
@@ -31,6 +32,12 @@ internal object BarrelRenderer {
                 fill == BARREL_EXTRA_FLUID -> {
                     val fluid = (world.getTileEntity(x, y, z) as? BarrelContents)?.extraFluid
                     fluid?.stillIcon?.let { Surface(it, height, fluid.color) }
+                }
+                fill == BARREL_EXTRA_PRODUCT -> {
+                    val product = (world.getTileEntity(x, y, z) as? BarrelContents)?.product
+                    product?.let {
+                        Surface(Block.getBlockFromItem(it.item).getIcon(1, it.itemDamage), height)
+                    }
                 }
                 contents != null -> Surface(contents.getIcon(1, 0), height)
                 else ->

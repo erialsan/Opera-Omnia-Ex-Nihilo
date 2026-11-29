@@ -61,6 +61,11 @@ object Malleus {
             Blocks.gravel to Blocks.sand,
             Blocks.sand to dust,
         )
+    private val extraCrushedBlocks = mutableMapOf<Block, MutableMap<Int, Block>>()
+
+    internal fun registerCrushing(input: Block, metadata: Int, output: Block) {
+        extraCrushedBlocks.getOrPut(input, ::mutableMapOf)[metadata] = output
+    }
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
@@ -126,7 +131,7 @@ object Malleus {
         }
         val metal = oreGravelMetal(event.block)
         val output =
-            if (metal == null) ItemStack(crushedBlocks[event.block] ?: return)
+            if (metal == null) ItemStack(crushResult(event.block, event.blockMetadata) ?: return)
             else MetalCatalog.candidates(metal, MetalForm.SMALL_SAND).firstOrNull() ?: return
         val quantity =
             if (metal == null) 1
@@ -143,8 +148,14 @@ object Malleus {
 
     internal fun canCrush(block: Block, compressed: Boolean, metadata: Int? = null): Boolean =
         oreGravelMetal(block) != null ||
-            block in crushedBlocks ||
+            crushResult(block, metadata) != null ||
             (compressed && compressedCrushResult(block, metadata) != null)
+
+    private fun crushResult(block: Block, metadata: Int?): Block? =
+        crushedBlocks[block]
+            ?: extraCrushedBlocks[block]?.let { results ->
+                if (metadata == null) results.values.firstOrNull() else results[metadata]
+            }
 
     private fun compressedCrushResult(block: Block, metadata: Int?): Block? =
         crushedBlocks.entries

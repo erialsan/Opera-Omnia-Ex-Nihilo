@@ -20,11 +20,16 @@ internal object SieveRecipes {
     private const val METAL_TIERS = "/ooen/cribrum/metal_tiers.json"
     private const val DEFAULT_METAL_TIER = 2
 
-    class Drop(val minimumTier: Int, val outputs: List<ItemStack>, val percent: Int)
+    class Drop(val outputs: List<ItemStack>, val chances: Map<MeshTier, Int>)
 
+    private val recipeResources = mutableListOf(RESOURCE)
     private lateinit var drops: Map<Block, List<Drop>>
 
     fun entries(): Map<Block, List<Drop>> = drops
+
+    fun addRecipeResource(path: String) {
+        recipeResources.add(path)
+    }
 
     fun load() {
         val metalTiers = buildMap {
@@ -41,33 +46,66 @@ internal object SieveRecipes {
         }
         val metalsByTier = MetalCatalog.names().groupBy { metalTiers[it] ?: DEFAULT_METAL_TIER }
         drops =
-            BundledJson.readArray(RESOURCE)
-                .mapIndexedNotNull { index, element ->
-                    try {
-                        val row = element.asJsonObject
-                        val inputId = row.get("input").asString
-                        require(Block.blockRegistry.containsKey(inputId)) {
-                            "Unknown input block: $inputId"
-                        }
-                        val input = Block.blockRegistry.getObject(inputId) as Block
-                        require(Item.getItemFromBlock(input) != null) {
-                            "Input block has no item: $inputId"
-                        }
-                        val tier = row.get("minimumTier").asBigDecimal.intValueExact()
-                        require(tier in 0..4) { "minimumTier must be from 0 to 4" }
-                        val percent = row.get("percent").asBigDecimal.intValueExact()
-                        require(percent in 1..100) { "percent must be from 1 to 100" }
-                        val outputs = resolveOutputs(row, metalsByTier[tier].orEmpty())
-                        if (outputs.isEmpty()) return@mapIndexedNotNull null
-                        input to Drop(tier, outputs, percent)
-                    } catch (exception: RuntimeException) {
-                        throw IllegalArgumentException(
-                            "$RESOURCE, entry ${index + 1}: ${exception.message}",
-                            exception,
-                        )
-                    }
-                }
+            recipeResources
+                .flatMap { readDrops(it, metalsByTier) }
                 .groupBy({ it.first }, { it.second })
+    }
+
+    private fun readDrops(path: String, metalsByTier: Map<Int, List<String>>) =
+        BundledJson.readArray(path).mapIndexedNotNull { index, element ->
+            try {
+                val row = element.asJsonObject
+                val inputId = row.get("input").asString
+                require(Block.blockRegistry.containsKey(inputId)) {
+                    "Unknown input block: $inputId"
+                }
+                val input = Block.blockRegistry.getObject(inputId) as Block
+                require(Item.getItemFromBlock(input) != null) {
+                    "Input block has no item: $inputId"
+                }
+                val tier = row.get("minimumTier")?.asBigDecimal?.intValueExact()
+                require(tier == null || tier in 0..4) { "minimumTier must be from 0 to 4" }
+                val chances = readChances(row, tier)
+                val outputs = resolveOutputs(row, tier?.let(metalsByTier::get).orEmpty())
+                if (outputs.isEmpty()) return@mapIndexedNotNull null
+                input to Drop(outputs, chances)
+            } catch (exception: RuntimeException) {
+                throw IllegalArgumentException(
+                    "$path, entry ${index + 1}: ${exception.message}",
+                    exception,
+                )
+            }
+        }
+
+    private fun readChances(row: JsonObject, minimumTier: Int?): Map<MeshTier, Int> {
+        val byMesh = row.getAsJsonObject("meshChances")
+        if (byMesh == null) {
+            val tier = requireNotNull(minimumTier) { "Missing minimumTier" }
+            val percent = row.get("percent").asBigDecimal.intValueExact()
+            require(percent in 1..100) { "percent must be from 1 to 100" }
+            return MeshTier.entries.filter { it.oreTier >= tier }.associateWith { percent }
+        }
+        require(
+            byMesh.entrySet().isNotEmpty() &&
+                minimumTier == null &&
+                !row.has("percent") &&
+                !row.has("form")
+        ) {
+            "meshChances requires explicit outputs and replaces minimumTier and percent"
+        }
+        val overrides =
+            byMesh.entrySet().associate { (mesh, chance) ->
+                val percent = chance.asBigDecimal.intValueExact()
+                require(percent in 1..100) { "meshChances percentages must be from 1 to 100" }
+                MeshTier.valueOf(mesh) to percent
+            }
+        return buildMap {
+            var percent = 0
+            for (mesh in MeshTier.entries) {
+                percent = overrides[mesh] ?: percent
+                if (percent > 0) put(mesh, percent)
+            }
+        }
     }
 
     private fun resolveOutputs(row: JsonObject, metals: List<String>): List<ItemStack> =
@@ -104,16 +142,14 @@ internal object SieveRecipes {
                 if (stack.itemDamage != 0) return null
                 Block.getBlockFromItem(stack.item)
             }
-        return block.takeIf { drops[it].orEmpty().any { drop -> tier.oreTier >= drop.minimumTier } }
+        return block.takeIf { drops[it].orEmpty().any { drop -> tier in drop.chances } }
     }
 
     fun roll(input: Block, tier: MeshTier, random: Random, fortune: Int = 0): List<ItemStack> =
         buildList {
             for (drop in drops[input].orEmpty()) {
-                if (
-                    tier.oreTier >= drop.minimumTier &&
-                        (drop.percent == 100 || random.nextInt(100) < drop.percent)
-                ) {
+                val chance = drop.chances[tier] ?: continue
+                if (chance == 100 || random.nextInt(100) < chance) {
                     val outputs = drop.outputs
                     val output =
                         if (outputs.size == 1) outputs.first()

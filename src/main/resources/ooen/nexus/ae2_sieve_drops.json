@@ -1,0 +1,32 @@
+[
+  {
+    "input": "ooen_malleus:dust",
+    "output": "appliedenergistics2:item.ItemMultiMaterial",
+    "metadata": 45,
+    "meshChances": { "FLINT": 10, "IRON": 20, "DIAMOND": 30 }
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "output": "appliedenergistics2:item.ItemMultiMaterial",
+    "metadata": 2,
+    "meshChances": { "IRON": 15 }
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "output": "appliedenergistics2:item.ItemMultiMaterial",
+    "metadata": 8,
+    "meshChances": { "DIAMOND": 3, "EMERALD": 6 }
+  },
+  {
+    "input": "ooen_nexus:crushed_sky_stone",
+    "output": "appliedenergistics2:item.ItemMultiMaterial",
+    "metadata": 0,
+    "meshChances": { "IRON": 70, "DIAMOND": 80 }
+  },
+  {
+    "input": "ooen_nexus:crushed_sky_stone",
+    "output": "appliedenergistics2:item.ItemMultiMaterial",
+    "metadata": 1,
+    "meshChances": { "DIAMOND": 10 }
+  }
+]

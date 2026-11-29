@@ -31,6 +31,7 @@ import ooen.fundamentum.VanillaWood
 import ooen.fundamentum.WITCH_WATER_SECONDS
 import ooen.fundamentum.barrelBucket
 import ooen.fundamentum.barrelProduct
+import ooen.fundamentum.extraLavaReactions
 import ooen.materia.Tags
 
 class NEIOoenConfig : IConfigureNEI {
@@ -210,9 +211,21 @@ private fun barrelRows(): List<Row> = buildList {
             )
         )
     }
+    if (stoneBarrel != null) {
+        for ((input, output) in extraLavaReactions) {
+            add(
+                Row(
+                    listOf(listOf(ItemStack(Items.lava_bucket)), listOf(input)),
+                    output,
+                    StatCollector.translateToLocal("ooen.nei.barrel.stone"),
+                    true,
+                )
+            )
+        }
+    }
 }
 
-private class SieveOutput(val tier: Int, val stack: ItemStack, val chance: Double)
+private class SieveOutput(val meshes: List<MeshTier>, val stack: ItemStack, val chance: Double)
 
 private fun sieveRows(compressed: Boolean): List<Row> = buildList {
     val mesh = requireNotNull(GameRegistry.findItem("ooen_cribrum", "string_mesh"))
@@ -223,18 +236,17 @@ private fun sieveRows(compressed: Boolean): List<Row> = buildList {
         if (inputs.isEmpty()) continue
         val outputs = drops.flatMap { drop ->
             // One randomly chosen output per successful roll.
-            drop.outputs.groupBy(::stackKey).values.map {
-                SieveOutput(
-                    drop.minimumTier,
-                    it.first(),
-                    drop.percent / 100.0 * it.size / drop.outputs.size,
-                )
+            val items = drop.outputs.groupBy(::stackKey)
+            drop.chances.entries.groupBy({ it.value }, { it.key }).flatMap { (chance, meshes) ->
+                items.values.map {
+                    SieveOutput(meshes, it.first(), chance / 100.0 * it.size / drop.outputs.size)
+                }
             }
         }
-        for (rolls in outputs.groupBy { it.tier to stackKey(it.stack) }.values) {
+        for (rolls in outputs.groupBy { it.meshes to stackKey(it.stack) }.values) {
             val first = rolls.first()
-            val meshes =
-                tiers.filter { it.oreTier >= first.tier }.map { ItemStack(mesh, 1, it.ordinal) }
+            val meshes = tiers.filter { it in first.meshes }.map { ItemStack(mesh, 1, it.ordinal) }
+            if (meshes.isEmpty()) continue
             val chances =
                 rolls
                     .groupingBy { it.chance }

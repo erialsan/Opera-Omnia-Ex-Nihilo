@@ -22,6 +22,8 @@ internal class BarrelContents : TileEntity() {
     private var extraFluidName: String? = null
     private var doll: ItemStack? = null
     private var remainingSeconds = 0
+    var product: ItemStack? = null
+        private set
 
     val isWitchWater: Boolean
         get() = soakedSeconds == WITCH_WATER_SECONDS
@@ -67,6 +69,11 @@ internal class BarrelContents : TileEntity() {
 
     fun fillExtraFluid(fluid: Fluid) {
         extraFluidName = fluid.name
+        sync()
+    }
+
+    fun storeProduct(stack: ItemStack) {
+        product = stack.copy()
         sync()
     }
 
@@ -118,6 +125,7 @@ internal class BarrelContents : TileEntity() {
         tag.setInteger("SoakedSeconds", soakedSeconds)
         extraFluidName?.let { tag.setString("ExtraFluid", it) }
         doll?.let { tag.setTag("SummoningDoll", it.writeToNBT(NBTTagCompound())) }
+        product?.let { tag.setTag("Product", it.writeToNBT(NBTTagCompound())) }
         tag.setInteger("SummonSeconds", remainingSeconds)
     }
 
@@ -130,6 +138,7 @@ internal class BarrelContents : TileEntity() {
                 it.item is SummoningDoll
             }
         remainingSeconds = tag.getInteger("SummonSeconds").coerceIn(0, SUMMON_SECONDS)
+        product = ItemStack.loadItemStackFromNBT(tag.getCompoundTag("Product"))
     }
 
     override fun getDescriptionPacket(): S35PacketUpdateTileEntity {

@@ -18,13 +18,15 @@ private const val PYROTHEUM = "pyrotheum"
     name = "Opera Omnia Ex Nihilo: Nexus",
     version = Tags.VERSION,
     acceptedMinecraftVersions = "[1.7.10]",
-    dependencies = "required-after:ooen_vita;after:ThermalFoundation;$COMMON_DEPENDENCIES",
+    dependencies =
+        "required-after:ooen_vita;required-after:ooen_cribrum;after:ThermalFoundation;after:appliedenergistics2;$COMMON_DEPENDENCIES",
 )
 object Nexus {
     @JvmStatic @Mod.InstanceFactory private fun modInstance(): Nexus = this
 
     @Mod.EventHandler
     fun postInit(event: FMLPostInitializationEvent) {
+        if (Loader.isModLoaded(AE2_MOD_ID)) registerAe2Recipes()
         if (
             !Loader.isModLoaded("ThermalFoundation") || !FluidRegistry.isFluidRegistered(PYROTHEUM)
         ) {

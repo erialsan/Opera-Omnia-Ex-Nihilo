@@ -34,9 +34,12 @@ private const val BARREL_CLAY = 12
 private const val BARREL_QUARTZ = 13
 private const val BARREL_END_STONE = 14
 private const val BARREL_SOUL_SAND = 15
-// Witch Water and other registered summoning fluids share the water metadata.
+// Synthetic fill states are stored in the tile entity under the water or lava metadata.
 internal const val BARREL_WITCH_WATER = 16
 internal const val BARREL_EXTRA_FLUID = 17
+internal const val BARREL_EXTRA_PRODUCT = 18
+
+internal val extraLavaReactions = mutableListOf<Pair<ItemStack, ItemStack>>()
 
 internal enum class BarrelReaction(
     val liquid: Int,
@@ -74,8 +77,11 @@ internal fun barrelBucket(liquid: Int): Item? =
     }
 
 internal fun barrelContents(world: IBlockAccess, x: Int, y: Int, z: Int, metadata: Int): Int {
-    if (metadata != BARREL_WATER) return metadata
+    if (metadata != BARREL_WATER && metadata != BARREL_LAVA) return metadata
     val contents = world.getTileEntity(x, y, z) as? BarrelContents ?: return metadata
+    if (metadata == BARREL_LAVA) {
+        return if (contents.product != null) BARREL_EXTRA_PRODUCT else metadata
+    }
     return when {
         contents.hasExtraFluid -> BARREL_EXTRA_FLUID
         contents.isWitchWater -> BARREL_WITCH_WATER
@@ -139,8 +145,9 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
             return true
         }
         if (held == null) {
-            val product = barrelProduct(fill) ?: return false
+            val product = barrelProduct(fill, contents) ?: return false
             if (!world.isRemote && world.setBlockMetadataWithNotify(x, y, z, 0, 3)) {
+                if (fill == BARREL_EXTRA_PRODUCT) world.removeTileEntity(x, y, z)
                 dropBlockAsItem(world, x, y, z, product)
             }
             return true
@@ -237,6 +244,17 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
             }
             return true
         }
+        if (fill == BARREL_LAVA && contents != null) {
+            val product =
+                extraLavaReactions.firstOrNull { (input, _) -> input.isItemEqual(held) }?.second
+            if (product != null) {
+                if (!world.isRemote) {
+                    contents.storeProduct(product)
+                    if (!player.capabilities.isCreativeMode) held.stackSize--
+                }
+                return true
+            }
+        }
         if (fill >= COMPOST_CAPACITY || !PlantInputs.accepts(held)) return false
         if (!world.isRemote && world.setBlockMetadataWithNotify(x, y, z, fill + 1, 3)) {
             if (!player.capabilities.isCreativeMode) held.stackSize--
@@ -269,8 +287,39 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
         fortune: Int,
     ): ArrayList<ItemStack> =
         super.getDrops(world, x, y, z, metadata, fortune).apply {
-            if (metadata > COMPOST_READY) barrelProduct(metadata)?.let(::add)
+            if (metadata > COMPOST_READY) {
+                val fill = barrelContents(world, x, y, z, metadata)
+                val contents = world.getTileEntity(x, y, z) as? BarrelContents
+                barrelProduct(fill, contents)?.let(::add)
+            }
         }
+
+    override fun removedByPlayer(
+        world: World,
+        player: EntityPlayer,
+        x: Int,
+        y: Int,
+        z: Int,
+        willHarvest: Boolean,
+    ): Boolean {
+        // Keep the stored product accessible to getDrops during a survival harvest.
+        if (willHarvest && (world.getTileEntity(x, y, z) as? BarrelContents)?.product != null)
+            return true
+        return super.removedByPlayer(world, player, x, y, z, willHarvest)
+    }
+
+    override fun harvestBlock(
+        world: World,
+        player: EntityPlayer,
+        x: Int,
+        y: Int,
+        z: Int,
+        metadata: Int,
+    ) {
+        val storedProduct = (world.getTileEntity(x, y, z) as? BarrelContents)?.product
+        super.harvestBlock(world, player, x, y, z, metadata)
+        if (storedProduct != null && world.getBlock(x, y, z) == this) world.setBlockToAir(x, y, z)
+    }
 
     fun contentsStatus(fill: Int, contents: BarrelContents?): String {
         contents?.summonSeconds?.let {
@@ -287,7 +336,7 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
                     liquidStatus(it.getLocalizedName(FluidStack(it, BUCKET_VOLUME)))
                 } ?: StatCollector.translateToLocal("ooen.barrel.unknown_fluid")
             else ->
-                barrelProduct(fill)?.displayName
+                barrelProduct(fill, contents)?.displayName
                     ?: StatCollector.translateToLocalFormatted(
                         "ooen.barrel.fill",
                         fill,
@@ -300,9 +349,12 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
         StatCollector.translateToLocalFormatted("ooen.barrel.liquid", name, 1000)
 }
 
-internal fun barrelProduct(fill: Int): ItemStack? =
-    if (fill == COMPOST_READY) ItemStack(Blocks.dirt)
-    else BarrelReaction.entries.firstOrNull { it.result == fill }?.output?.invoke()
+internal fun barrelProduct(fill: Int, contents: BarrelContents? = null): ItemStack? =
+    when (fill) {
+        COMPOST_READY -> ItemStack(Blocks.dirt)
+        BARREL_EXTRA_PRODUCT -> contents?.product?.copy()
+        else -> BarrelReaction.entries.firstOrNull { it.result == fill }?.output?.invoke()
+    }
 
 internal fun barrelSurfaceBlock(fill: Int): Block? =
     when (fill) {
