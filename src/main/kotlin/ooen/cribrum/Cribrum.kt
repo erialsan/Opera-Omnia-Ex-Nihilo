@@ -68,6 +68,13 @@ object Cribrum {
             ),
             "mycelium_spores",
         )
+        for (wood in VanillaWood.entries) {
+            val id = "${wood.name.lowercase()}_seeds"
+            GameRegistry.registerItem(
+                TreeSeed(id, "ooen_cribrum:$id", listOf(Blocks.sapling), wood.metadata),
+                id,
+            )
+        }
         MinecraftForge.EVENT_BUS.register(this)
         RecipeSorter.register(
             "ooen_cribrum:mesh_upgrade",
