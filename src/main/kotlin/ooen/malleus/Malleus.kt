@@ -21,6 +21,7 @@ import net.minecraftforge.event.AnvilUpdateEvent
 import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
+import ooen.PoweredHarvestTool
 import ooen.ToolTier
 import ooen.addStackCopies
 import ooen.applyBookEnchantments
@@ -117,7 +118,7 @@ object Malleus {
 
     @SubscribeEvent
     fun enchantHammer(event: AnvilUpdateEvent) {
-        if (event.left.item is Hammer) {
+        if (event.left.item is Hammer || event.left.item is PoweredHammer) {
             event.applyBookEnchantments(Enchantment.fortune, Enchantment.efficiency)
         }
     }
@@ -127,8 +128,13 @@ object Malleus {
         val player = event.harvester ?: return
         if (event.world.isRemote || player.capabilities.isCreativeMode || event.isSilkTouching)
             return
-        val hammer = player.currentEquippedItem?.item as? Hammer ?: return
-        val recipe = crushingRecipe(event.block, event.blockMetadata, hammer.compressed) ?: return
+        val tool = player.currentEquippedItem ?: return
+        val hammer = tool.item as? Hammer
+        val powered = tool.item as? PoweredHammer
+        if (hammer == null && powered == null) return
+        val recipe =
+            crushingRecipe(event.block, event.blockMetadata, hammer?.compressed == true) ?: return
+        if (powered != null && !powered.consumeHarvestEnergy(tool)) return
         if (recipe.kind == CrushingRecipe.Kind.COMPRESSED) {
             event.drops.clear()
         } else {
@@ -176,6 +182,8 @@ object Malleus {
     private fun oreGravelMetal(block: Block): String? =
         (block as? OreBlock)?.takeIf { it.form == MetalForm.GRAVEL }?.metal
 }
+
+internal interface PoweredHammer : PoweredHarvestTool
 
 internal class CrushingRecipe(private val output: ItemStack, val kind: Kind) {
     enum class Kind {

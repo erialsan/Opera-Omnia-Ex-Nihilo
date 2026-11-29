@@ -36,7 +36,12 @@ internal object BarrelRenderer {
                 fill == BARREL_EXTRA_PRODUCT -> {
                     val product = (world.getTileEntity(x, y, z) as? BarrelContents)?.product
                     product?.let {
-                        Surface(Block.getBlockFromItem(it.item).getIcon(1, it.itemDamage), height)
+                        val block = Block.getBlockFromItem(it.item)
+                        Surface(
+                            block.getIcon(1, it.itemDamage),
+                            height,
+                            block.getRenderColor(it.itemDamage),
+                        )
                     }
                 }
                 contents != null -> Surface(contents.getIcon(1, 0), height)

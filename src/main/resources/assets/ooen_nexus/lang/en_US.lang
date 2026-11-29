@@ -6,3 +6,7 @@ item.ooen.crushing_doll.name=Crushing Doll
 item.ooen.crushing_doll.desc=Use on a stone barrel full of Blazing Pyrotheum to summon a Basalz.
 tile.ooen.crushed_sky_stone.name=Crushed Sky Stone
 item.ooen.rubber_seeds.name=Rubber Tree Seeds
+tile.ooen.magical_dirt.name=Magical Dirt
+item.ooen.flux_crook.name=Flux-Infused Crook
+item.ooen.flux_hammer.name=Flux-Infused Hammer
+ooen.flux_tool.empowered=Empowered

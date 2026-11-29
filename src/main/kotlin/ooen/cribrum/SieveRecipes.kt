@@ -123,15 +123,15 @@ internal object SieveRecipes {
             }
             else -> {
                 val outputId = row.get("output").asString
-                val item =
-                    requireNotNull(Item.itemRegistry.getObject(outputId) as? Item) {
-                        "Unknown output item: $outputId"
-                    }
                 val metadata = row.get("metadata")?.asBigDecimal?.intValueExact() ?: 0
                 require(metadata in 0..<OreDictionary.WILDCARD_VALUE) {
                     "Invalid metadata: $metadata"
                 }
-                listOf(ItemStack(item, 1, metadata))
+                val item = Item.itemRegistry.getObject(outputId) as? Item
+                require(item != null || row.get("optional")?.asBoolean == true) {
+                    "Unknown output item: $outputId"
+                }
+                if (item == null) emptyList() else listOf(ItemStack(item, 1, metadata))
             }
         }
 

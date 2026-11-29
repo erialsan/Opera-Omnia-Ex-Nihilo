@@ -39,7 +39,13 @@ internal const val BARREL_WITCH_WATER = 16
 internal const val BARREL_EXTRA_FLUID = 17
 internal const val BARREL_EXTRA_PRODUCT = 18
 
-internal val extraLavaReactions = mutableListOf<Pair<ItemStack, ItemStack>>()
+internal class ExtraBarrelReaction(
+    val liquid: Int,
+    val ingredient: ItemStack,
+    val output: ItemStack,
+)
+
+internal val extraBarrelReactions = mutableListOf<ExtraBarrelReaction>()
 
 internal enum class BarrelReaction(
     val liquid: Int,
@@ -79,9 +85,8 @@ internal fun barrelBucket(liquid: Int): Item? =
 internal fun barrelContents(world: IBlockAccess, x: Int, y: Int, z: Int, metadata: Int): Int {
     if (metadata != BARREL_WATER && metadata != BARREL_LAVA) return metadata
     val contents = world.getTileEntity(x, y, z) as? BarrelContents ?: return metadata
-    if (metadata == BARREL_LAVA) {
-        return if (contents.product != null) BARREL_EXTRA_PRODUCT else metadata
-    }
+    if (contents.product != null) return BARREL_EXTRA_PRODUCT
+    if (metadata == BARREL_LAVA) return metadata
     return when {
         contents.hasExtraFluid -> BARREL_EXTRA_FLUID
         contents.isWitchWater -> BARREL_WITCH_WATER
@@ -244,9 +249,11 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
             }
             return true
         }
-        if (fill == BARREL_LAVA && contents != null) {
+        if (contents != null) {
             val product =
-                extraLavaReactions.firstOrNull { (input, _) -> input.isItemEqual(held) }?.second
+                extraBarrelReactions
+                    .firstOrNull { it.liquid == fill && it.ingredient.isItemEqual(held) }
+                    ?.output
             if (product != null) {
                 if (!world.isRemote) {
                     contents.storeProduct(product)

@@ -31,7 +31,7 @@ import ooen.fundamentum.VanillaWood
 import ooen.fundamentum.WITCH_WATER_SECONDS
 import ooen.fundamentum.barrelBucket
 import ooen.fundamentum.barrelProduct
-import ooen.fundamentum.extraLavaReactions
+import ooen.fundamentum.extraBarrelReactions
 import ooen.materia.Tags
 
 class NEIOoenConfig : IConfigureNEI {
@@ -211,17 +211,18 @@ private fun barrelRows(): List<Row> = buildList {
             )
         )
     }
-    if (stoneBarrel != null) {
-        for ((input, output) in extraLavaReactions) {
-            add(
-                Row(
-                    listOf(listOf(ItemStack(Items.lava_bucket)), listOf(input)),
-                    output,
-                    StatCollector.translateToLocal("ooen.nei.barrel.stone"),
-                    true,
-                )
+    for (reaction in extraBarrelReactions) {
+        val stoneOnly = reaction.liquid == BARREL_LAVA
+        if (stoneOnly && stoneBarrel == null) continue
+        val bucket = barrelBucket(reaction.liquid) ?: continue
+        add(
+            Row(
+                listOf(listOf(ItemStack(bucket)), listOf(reaction.ingredient)),
+                reaction.output,
+                if (stoneOnly) StatCollector.translateToLocal("ooen.nei.barrel.stone") else "",
+                stoneOnly,
             )
-        }
+        )
     }
 }
 

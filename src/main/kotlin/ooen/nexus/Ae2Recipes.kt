@@ -7,7 +7,9 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.ShapelessOreRecipe
 import ooen.cribrum.SieveRecipes
-import ooen.fundamentum.extraLavaReactions
+import ooen.fundamentum.BARREL_LAVA
+import ooen.fundamentum.ExtraBarrelReaction
+import ooen.fundamentum.extraBarrelReactions
 import ooen.malleus.Malleus
 
 internal const val AE2_MOD_ID = "appliedenergistics2"
@@ -25,7 +27,13 @@ internal fun registerAe2Recipes() {
 
     val skyStone = GameRegistry.findBlock(AE2_MOD_ID, "tile.BlockSkyStone") ?: return
     Malleus.registerCrushedRock(skyStone, CRUSHED_SKY_STONE, 0x80808C)
-    extraLavaReactions.add(ItemStack(materials, 1, SKY_STONE_DUST) to ItemStack(skyStone))
+    extraBarrelReactions.add(
+        ExtraBarrelReaction(
+            BARREL_LAVA,
+            ItemStack(materials, 1, SKY_STONE_DUST),
+            ItemStack(skyStone),
+        )
+    )
     SieveRecipes.addRecipeResource("/ooen/nexus/ae2_sieve_drops.json")
 }
 

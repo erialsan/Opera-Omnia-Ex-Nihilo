@@ -1,0 +1,21 @@
+[
+  { "input": "ooen_nexus:magical_dirt", "output": "Thaumcraft:blockCustomPlant", "metadata": 0, "minimumTier": 0, "percent": 5, "optional": true },
+  { "input": "ooen_nexus:magical_dirt", "output": "Thaumcraft:blockCustomPlant", "metadata": 1, "minimumTier": 0, "percent": 5, "optional": true },
+  { "input": "ooen_nexus:magical_dirt", "output": "arsmagica2:saplingWitchwood", "minimumTier": 0, "percent": 5, "optional": true },
+  { "input": "ooen_nexus:magical_dirt", "output": "integrateddynamics:menril_sapling", "minimumTier": 0, "percent": 5, "optional": true },
+
+  { "input": "minecraft:sand", "output": "Thaumcraft:ItemShard", "metadata": 0, "minimumTier": 3, "percent": 5, "optional": true },
+  { "input": "minecraft:sand", "output": "Thaumcraft:ItemShard", "metadata": 1, "minimumTier": 3, "percent": 5, "optional": true },
+  { "input": "minecraft:sand", "output": "Thaumcraft:ItemShard", "metadata": 2, "minimumTier": 3, "percent": 5, "optional": true },
+  { "input": "minecraft:sand", "output": "Thaumcraft:ItemShard", "metadata": 3, "minimumTier": 3, "percent": 5, "optional": true },
+  { "input": "minecraft:sand", "output": "Thaumcraft:ItemShard", "metadata": 4, "minimumTier": 3, "percent": 5, "optional": true },
+  { "input": "minecraft:sand", "output": "Thaumcraft:ItemShard", "metadata": 5, "minimumTier": 3, "percent": 5, "optional": true },
+  { "input": "minecraft:sand", "output": "Thaumcraft:ItemShard", "metadata": 6, "minimumTier": 3, "percent": 5, "optional": true },
+
+  { "input": "minecraft:sand", "output": "arsmagica2:itemOre", "metadata": 4, "minimumTier": 3, "percent": 5, "optional": true },
+  { "input": "minecraft:sand", "output": "arsmagica2:itemOre", "metadata": 5, "minimumTier": 3, "percent": 5, "optional": true },
+  { "input": "minecraft:sand", "output": "arsmagica2:itemOre", "metadata": 6, "minimumTier": 3, "percent": 5, "optional": true },
+  { "input": "minecraft:sand", "output": "arsmagica2:itemOre", "metadata": 7, "minimumTier": 3, "percent": 5, "optional": true },
+  { "input": "ooen_malleus:dust", "output": "arsmagica2:itemOre", "metadata": 0, "minimumTier": 3, "percent": 10, "optional": true },
+  { "input": "ooen_malleus:dust", "output": "ProjRed|Core:projectred.core.part", "metadata": 56, "minimumTier": 3, "percent": 10, "optional": true }
+]

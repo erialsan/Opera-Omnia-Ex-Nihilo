@@ -23,6 +23,7 @@ import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
+import ooen.PoweredHarvestTool
 import ooen.materia.Tags
 import ooen.registerNeiMetadata
 
@@ -101,21 +102,24 @@ object Fundamentum {
     fun harvestLeaves(event: HarvestDropsEvent) {
         val player = event.harvester ?: return
         val tool = player.currentEquippedItem ?: return
-        if (event.world.isRemote || player.capabilities.isCreativeMode || tool.item != crook) return
-        if (event.isSilkTouching) return
+        if (event.world.isRemote || player.capabilities.isCreativeMode || event.isSilkTouching)
+            return
+        val powered = tool.item as? PoweredCrook
+        if (tool.item != crook && powered == null) return
 
-        if (event.block == infestedLeaves) {
+        val infested = event.block == infestedLeaves
+        val item = Item.getItemFromBlock(event.block) ?: return
+        if (!infested && !event.block.isLeaves(event.world, event.x, event.y, event.z)) {
+            val leaf = ItemStack(item, 1, event.block.damageDropped(event.blockMetadata))
+            if (!matchesOre(leaf, "treeLeaves")) return
+        }
+        if (powered != null && !powered.consumeHarvestEnergy(tool)) return
+
+        if (infested) {
             if (infestedLeaves.isMature(event.blockMetadata)) {
                 event.drops.add(ItemStack(Items.string, 2))
             }
         } else {
-            val item = Item.getItemFromBlock(event.block) ?: return
-            val leaf = ItemStack(item, 1, event.block.damageDropped(event.blockMetadata))
-            if (
-                !event.block.isLeaves(event.world, event.x, event.y, event.z) &&
-                    !matchesOre(leaf, "treeLeaves")
-            )
-                return
             event.drops.removeAll { it.item == item }
             // The original harvest is the first of Creatio's four default rolls.
             repeat(3) {
@@ -134,10 +138,14 @@ object Fundamentum {
             }
             if (event.world.rand.nextInt(10) == 0) event.drops.add(ItemStack(larva))
         }
-        tool.damageItem(1, player)
-        if (tool.stackSize == 0) player.destroyCurrentEquippedItem()
+        if (powered == null) {
+            tool.damageItem(1, player)
+            if (tool.stackSize == 0) player.destroyCurrentEquippedItem()
+        }
     }
 }
+
+internal interface PoweredCrook : PoweredHarvestTool
 
 private class Silkworm(private val leaves: InfestedLeaves) : Item() {
     override fun onItemUse(

@@ -45,7 +45,8 @@ internal class BarrelContents : TileEntity() {
             tickSummon(pending)
             return
         }
-        if (isWitchWater || hasExtraFluid || getBlockMetadata() != BARREL_WATER) return
+        if (product != null || isWitchWater || hasExtraFluid || getBlockMetadata() != BARREL_WATER)
+            return
         val hasMycelium =
             ForgeDirection.VALID_DIRECTIONS.any { side ->
                 val x = xCoord + side.offsetX
