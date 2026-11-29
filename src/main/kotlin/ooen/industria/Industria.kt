@@ -4,6 +4,7 @@ import cpw.mods.fml.common.Loader
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.registry.GameRegistry
+import net.minecraft.block.Block
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
@@ -26,26 +27,40 @@ object Industria {
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         if (!Loader.isModLoaded("CoFHCore")) return
-        val sieve = AutoSieve().setCreativeTab(Fundamentum.creativeTab)
+        val sieve =
+            AutoMachineBlock("auto_sieve", ::AutoSieveTile).setCreativeTab(Fundamentum.creativeTab)
+        val hammer =
+            AutoMachineBlock("auto_hammer", ::AutoHammerTile)
+                .setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerBlock(sieve, "auto_sieve")
+        GameRegistry.registerBlock(hammer, "auto_hammer")
         GameRegistry.registerTileEntity(AutoSieveTile::class.java, "ooen_industria:auto_sieve")
-        if (event.side.isClient) AutoSieveRenderer.register(sieve)
+        GameRegistry.registerTileEntity(AutoHammerTile::class.java, "ooen_industria:auto_hammer")
+        if (event.side.isClient) {
+            AutoSieveRenderer.register(sieve, AutoSieveTile::class.java)
+            AutoHammerRenderer.register(hammer, AutoHammerTile::class.java)
+        }
         for (wood in VanillaWood.entries) {
             val manual = GameRegistry.findBlock("ooen_cribrum", "sieve${wood.suffix}") ?: continue
-            GameRegistry.addShapedRecipe(
-                ItemStack(sieve),
-                "IRI",
-                "ISI",
-                "IHI",
-                'I',
-                Items.iron_ingot,
-                'R',
-                Items.redstone,
-                'S',
-                manual,
-                'H',
-                Blocks.hopper,
-            )
+            registerRecipe(sieve, manual)
         }
+        registerRecipe(hammer, Blocks.piston)
+    }
+
+    private fun registerRecipe(machine: Block, center: Block) {
+        GameRegistry.addShapedRecipe(
+            ItemStack(machine),
+            "IRI",
+            "ISI",
+            "IHI",
+            'I',
+            Items.iron_ingot,
+            'R',
+            Items.redstone,
+            'S',
+            center,
+            'H',
+            Blocks.hopper,
+        )
     }
 }

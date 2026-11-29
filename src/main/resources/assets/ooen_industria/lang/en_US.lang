@@ -1,2 +1,3 @@
 tile.ooen.auto_sieve.name=Automatic Sieve
-ooen.auto_sieve.energy=%s / %s RF
+tile.ooen.auto_hammer.name=Automatic Hammer
+ooen.industria.energy=%s / %s RF

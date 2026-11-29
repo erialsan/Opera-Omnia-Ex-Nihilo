@@ -14,7 +14,7 @@ import com.cleanroommc.modularui.widgets.slot.ItemSlot
 import com.cleanroommc.modularui.widgets.slot.ModularSlot
 import net.minecraftforge.common.util.ForgeDirection
 
-internal fun autoSievePanel(tile: AutoSieveTile, sync: PanelSyncManager): ModularPanel {
+internal fun autoMachinePanel(tile: AutoMachineTile<*>, sync: PanelSyncManager): ModularPanel {
     val energy = IntSyncValue { tile.getEnergyStored(ForgeDirection.UNKNOWN) }
     val progress = DoubleSyncValue { tile.progress }
     sync.syncValue("energy", energy)
@@ -43,12 +43,12 @@ internal fun autoSievePanel(tile: AutoSieveTile, sync: PanelSyncManager): Modula
             .pos(8, 28)
             .tooltipDynamic { tooltip ->
                 tooltip.addLine(
-                    IKey.lang("ooen.auto_sieve.energy", energy.intValue, ENERGY_CAPACITY)
+                    IKey.lang("ooen.industria.energy", energy.intValue, ENERGY_CAPACITY)
                 )
             }
 
     val panel =
-        ModularPanel.defaultPanel("ooen_auto_sieve", 176, 176)
+        ModularPanel.defaultPanel("ooen_${tile.id}", 176, 176)
             .child(IKey.lang(tile.inventoryName).asWidget().pos(8, 7))
             .child(IKey.lang("container.inventory").asWidget().pos(8, 83))
             .child(energyBar)
@@ -60,7 +60,7 @@ internal fun autoSievePanel(tile: AutoSieveTile, sync: PanelSyncManager): Modula
             )
             .child(
                 ItemSlot()
-                    .slot(ModularSlot(tile.slots, MESH_SLOT).slotGroup("inputs"))
+                    .slot(ModularSlot(tile.slots, TOOL_SLOT).slotGroup("inputs"))
                     .background(slotBackground)
                     .pos(36, 60)
             )

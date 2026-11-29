@@ -4,11 +4,19 @@ import java.util.Random
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.enchantment.EnchantmentHelper
 import net.minecraft.init.Items
+import net.minecraft.item.ItemStack
 import net.minecraftforge.event.AnvilUpdateEvent
 
 internal fun fortuneMultiplier(random: Random, fortune: Int): Int {
     val level = fortune.coerceIn(0, Enchantment.fortune.maxLevel)
     return if (level == 0) 1 else random.nextInt(level + 2).coerceAtLeast(1)
+}
+
+internal fun processingWork(tool: ItemStack): Int {
+    val efficiency =
+        EnchantmentHelper.getEnchantmentLevel(Enchantment.efficiency.effectId, tool)
+            .coerceIn(0, Enchantment.efficiency.maxLevel)
+    return 10 + 5 * efficiency
 }
 
 internal fun AnvilUpdateEvent.applyBookEnchantments(vararg supported: Enchantment) {

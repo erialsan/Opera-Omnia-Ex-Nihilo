@@ -47,7 +47,7 @@ Forgelin が未導入か必要な版より古い場合、クライアントは F
 
 金属カタログは標準構成で OreDictionary を参照する。JAOPCA の金属判定と別名を使う場合は、実行環境に [JAOPCA 1.7.10-W.0.8.32](https://www.curseforge.com/minecraft/mc-mods/jaopca/files/8859967) を追加する。
 
-Industria の自動篩を有効にするには、クライアントとサーバーに Minecraft 1.7.10 向けの [CoFH Core](https://www.curseforge.com/minecraft/mc-mods/cofh-core) を入れる。開発環境では `./gradlew runClient25 -PooenCoFHCore` で追加できる。
+Industria の自動篩と自動ハンマーを有効にするには、クライアントとサーバーに Minecraft 1.7.10 向けの [CoFH Core](https://www.curseforge.com/minecraft/mc-mods/cofh-core) を入れる。開発環境では `./gradlew runClient25 -PooenCoFHCore` で追加できる。
 
 Materia のホワイトリストの初期値は [同梱 JSON](../src/main/resources/ooen/materia/metal_whitelist.json) にある。既存の `config/ooen_materia.cfg` にホワイトリストがあれば、その値を使う。
 

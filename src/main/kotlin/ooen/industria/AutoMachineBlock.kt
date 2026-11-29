@@ -7,9 +7,10 @@ import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.entity.player.EntityPlayerMP
 import net.minecraft.world.World
 
-internal class AutoSieve : Block(Material.iron) {
+internal class AutoMachineBlock(id: String, private val createTile: () -> AutoMachineTile<*>) :
+    Block(Material.iron) {
     init {
-        setBlockName("ooen.auto_sieve")
+        setBlockName("ooen.$id")
         setBlockTextureName("iron_block")
         setHardness(3f)
         setStepSound(soundTypeMetal)
@@ -24,7 +25,7 @@ internal class AutoSieve : Block(Material.iron) {
 
     override fun hasTileEntity(metadata: Int): Boolean = true
 
-    override fun createTileEntity(world: World, metadata: Int): AutoSieveTile = AutoSieveTile()
+    override fun createTileEntity(world: World, metadata: Int): AutoMachineTile<*> = createTile()
 
     override fun onBlockActivated(
         world: World,
@@ -37,7 +38,7 @@ internal class AutoSieve : Block(Material.iron) {
         hitY: Float,
         hitZ: Float,
     ): Boolean {
-        val tile = world.getTileEntity(x, y, z) as? AutoSieveTile ?: return false
+        val tile = world.getTileEntity(x, y, z) as? AutoMachineTile<*> ?: return false
         if (player is EntityPlayerMP && !world.isRemote && tile.isUseableByPlayer(player)) {
             GuiFactories.tileEntity().open(player, tile)
         }
@@ -46,7 +47,7 @@ internal class AutoSieve : Block(Material.iron) {
 
     override fun breakBlock(world: World, x: Int, y: Int, z: Int, block: Block, metadata: Int) {
         if (!world.isRemote) {
-            val tile = world.getTileEntity(x, y, z) as? AutoSieveTile
+            val tile = world.getTileEntity(x, y, z) as? AutoMachineTile<*>
             tile?.removeContents()?.forEach { dropBlockAsItem(world, x, y, z, it) }
         }
         super.breakBlock(world, x, y, z, block, metadata)

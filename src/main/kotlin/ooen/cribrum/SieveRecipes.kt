@@ -4,8 +4,6 @@ import com.google.gson.JsonObject
 import com.gtnewhorizon.gtnhlib.util.ItemUtil
 import java.util.Random
 import net.minecraft.block.Block
-import net.minecraft.enchantment.Enchantment
-import net.minecraft.enchantment.EnchantmentHelper
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
@@ -16,13 +14,6 @@ import ooen.concreteOreStacks
 import ooen.fortuneMultiplier
 import ooen.materia.MetalCatalog
 import ooen.materia.MetalForm
-
-internal fun sieveWorkPerStroke(mesh: ItemStack): Int {
-    val efficiency =
-        EnchantmentHelper.getEnchantmentLevel(Enchantment.efficiency.effectId, mesh)
-            .coerceIn(0, Enchantment.efficiency.maxLevel)
-    return 10 + 5 * efficiency
-}
 
 internal object SieveRecipes {
     private const val RESOURCE = "/ooen/cribrum/sieve_drops.json"

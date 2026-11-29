@@ -7,6 +7,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
+import java.util.Random
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.creativetab.CreativeTabs
@@ -116,7 +117,9 @@ object Malleus {
 
     @SubscribeEvent
     fun enchantHammer(event: AnvilUpdateEvent) {
-        if (event.left.item is Hammer) event.applyBookEnchantments(Enchantment.fortune)
+        if (event.left.item is Hammer) {
+            event.applyBookEnchantments(Enchantment.fortune, Enchantment.efficiency)
+        }
     }
 
     @SubscribeEvent
@@ -125,29 +128,33 @@ object Malleus {
         if (event.world.isRemote || player.capabilities.isCreativeMode || event.isSilkTouching)
             return
         val hammer = player.currentEquippedItem?.item as? Hammer ?: return
-        if (hammer.compressed) {
-            val output = compressedCrushResult(event.block, event.blockMetadata)
+        val recipe = crushingRecipe(event.block, event.blockMetadata, hammer.compressed) ?: return
+        if (recipe.kind == CrushingRecipe.Kind.COMPRESSED) {
+            event.drops.clear()
+        } else {
+            val original = Item.getItemFromBlock(event.block)
+            event.drops.removeAll { stack ->
+                stack.item == original ||
+                    (event.block == Blocks.gravel && stack.item == Items.flint)
+            }
+        }
+        event.drops.addAll(recipe.roll(event.world.rand, event.fortuneLevel))
+    }
+
+    internal fun crushingRecipe(block: Block, metadata: Int, compressed: Boolean): CrushingRecipe? {
+        if (compressed) {
+            val output = compressedCrushResult(block, metadata)
             if (output != null) {
-                event.drops.clear()
-                event.drops.add(ItemStack(output, COMPRESSION_AMOUNT))
-                return
+                return CrushingRecipe(ItemStack(output), CrushingRecipe.Kind.COMPRESSED)
             }
         }
-        val metal = oreGravelMetal(event.block)
-        val output =
-            if (metal == null) ItemStack(crushResult(event.block, event.blockMetadata) ?: return)
-            else MetalCatalog.candidates(metal, MetalForm.SMALL_SAND).firstOrNull() ?: return
-        val quantity =
-            if (metal == null) 1
-            else {
-                val random = event.world.rand
-                (4 + random.nextInt(2)) * fortuneMultiplier(random, event.fortuneLevel)
-            }
-        val original = Item.getItemFromBlock(event.block)
-        event.drops.removeAll { stack ->
-            stack.item == original || (event.block == Blocks.gravel && stack.item == Items.flint)
+        val metal = oreGravelMetal(block)
+        if (metal != null) {
+            val output = MetalCatalog.candidates(metal, MetalForm.SMALL_SAND).firstOrNull()
+            return output?.let { CrushingRecipe(it, CrushingRecipe.Kind.ORE_GRAVEL) }
         }
-        event.drops.addStackCopies(output, quantity)
+        val output = crushResult(block, metadata) ?: return null
+        return CrushingRecipe(ItemStack(output), CrushingRecipe.Kind.NORMAL)
     }
 
     internal fun canCrush(block: Block, compressed: Boolean, metadata: Int? = null): Boolean =
@@ -170,7 +177,25 @@ object Malleus {
         (block as? OreBlock)?.takeIf { it.form == MetalForm.GRAVEL }?.metal
 }
 
-private class Hammer(id: String, val compressed: Boolean = false) : Item() {
+internal class CrushingRecipe(private val output: ItemStack, val kind: Kind) {
+    enum class Kind {
+        NORMAL,
+        COMPRESSED,
+        ORE_GRAVEL,
+    }
+
+    fun roll(random: Random, fortune: Int): List<ItemStack> {
+        val quantity =
+            when (kind) {
+                Kind.NORMAL -> 1
+                Kind.COMPRESSED -> COMPRESSION_AMOUNT
+                Kind.ORE_GRAVEL -> (4 + random.nextInt(2)) * fortuneMultiplier(random, fortune)
+            }
+        return buildList { addStackCopies(output, quantity) }
+    }
+}
+
+internal class Hammer(id: String, val compressed: Boolean = false) : Item() {
     val registryId = if (compressed) "compressed_$id" else id
 
     init {

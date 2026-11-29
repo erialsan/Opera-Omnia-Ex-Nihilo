@@ -17,6 +17,7 @@ import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
 import ooen.client.OpenBlockRenderer.Surface
 import ooen.fundamentum.VanillaWood
+import ooen.processingWork
 
 internal const val FRAME = 0
 internal const val MESH = 1
@@ -192,7 +193,7 @@ internal class Sieve(
         input: Block,
     ): Int? {
         val installedMesh = data.meshStack(mesh)
-        if (!data.advance(sieveWorkPerStroke(installedMesh))) return null
+        if (!data.advance(processingWork(installedMesh))) return null
         val progress = data.progress
         if (progress == 100 && world.setBlockMetadataWithNotify(x, y, z, MESH, 3)) {
             val fortune =
