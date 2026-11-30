@@ -26,14 +26,12 @@ import ooen.cribrum.SieveRecipes
 import ooen.fundamentum.BARREL_WITCH_WATER
 import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.COMPOST_CAPACITY
-import ooen.fundamentum.COMPOST_READY
 import ooen.fundamentum.COMPOST_TICKS
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
 import ooen.fundamentum.WITCH_WATER_SECONDS
 import ooen.fundamentum.barrelBucket
 import ooen.fundamentum.barrelLiquid
-import ooen.fundamentum.barrelProduct
 import ooen.materia.Tags
 
 class NEIOoenConfig : IConfigureNEI {
@@ -239,7 +237,7 @@ private fun barrelRows(): List<Row> = buildList {
         add(
             Row(
                 listOf(compost),
-                requireNotNull(barrelProduct(COMPOST_READY)),
+                ItemStack(Blocks.dirt),
                 StatCollector.translateToLocalFormatted(
                     "ooen.nei.barrel.compost",
                     COMPOST_CAPACITY,

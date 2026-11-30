@@ -29,7 +29,6 @@ internal const val BARREL_INPUT = 0
 internal const val BARREL_OUTPUT = 1
 
 internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2), IFluidHandler {
-    private var initialized = false
     private var compostFill = 0
     private var compostTicks = COMPOST_TICKS
     private var brewTicks = 0
@@ -38,21 +37,14 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
     private var doll: ItemStack? = null
     private var remainingSeconds = 0
 
-    private var legacyFluidName: String? = null
-    private var legacyProduct: ItemStack? = null
-
     val product: ItemStack?
         get() = getStackInSlot(BARREL_OUTPUT)
 
     val liquid: FluidStack?
-        get() {
-            initialize()
-            return storedLiquid?.copy()
-        }
+        get() = storedLiquid?.copy()
 
     val fillState: Int
         get() {
-            initialize()
             if (product != null) return BARREL_EXTRA_PRODUCT
             return storedLiquid?.getFluid()?.let { barrelLiquid(it.name) } ?: compostFill
         }
@@ -63,41 +55,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
     val summonSeconds: Int?
         get() = remainingSeconds.takeIf { doll != null }
 
-    // Older saves kept the compost level and several finished recipes in block metadata.
-    fun initialize(metadata: Int = getBlockMetadata()) {
-        if (initialized) return
-        initialized = true
-        compostFill = metadata.takeIf { it in 1..COMPOST_CAPACITY } ?: 0
-        val output = legacyProduct ?: barrelProduct(metadata)
-        if (output != null) {
-            super.setInventorySlotContents(BARREL_OUTPUT, output)
-        } else {
-            val fluid =
-                when (metadata) {
-                    BARREL_LAVA -> FluidRegistry.LAVA
-                    BARREL_WATER ->
-                        when {
-                            legacyFluidName != null -> FluidRegistry.getFluid(legacyFluidName)
-                            brewTicks >= WITCH_WATER_TICKS ->
-                                FluidRegistry.getFluid(WITCH_WATER_NAME)
-                            else -> FluidRegistry.WATER
-                        }
-                    else -> null
-                }
-            storedLiquid = fluid?.let { FluidStack(it, BUCKET_VOLUME) }
-        }
-        if (storedLiquid?.getFluid() != FluidRegistry.WATER) brewTicks = 0
-        legacyFluidName = null
-        legacyProduct = null
-    }
-
-    override fun getStackInSlot(slot: Int): ItemStack? {
-        initialize()
-        return super.getStackInSlot(slot)
-    }
-
     override fun setInventorySlotContents(slot: Int, stack: ItemStack?) {
-        initialize()
         super.setInventorySlotContents(slot, stack)
         if (slot == BARREL_OUTPUT) sync()
     }
@@ -197,7 +155,6 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
 
     override fun updateEntity() {
         if (worldObj.isRemote) return
-        initialize()
         if (compostFill == COMPOST_CAPACITY) {
             if (--compostTicks <= 0) finishCompost() else markDirty()
         }
@@ -383,13 +340,10 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
     }
 
     override fun writeToNBT(tag: NBTTagCompound) {
-        if (worldObj != null) initialize()
         super.writeToNBT(tag)
         tag.setInteger("WitchWaterTicks", brewTicks)
         storedLiquid?.let { tag.setTag("Liquid", it.writeToNBT(NBTTagCompound())) }
-        if (initialized) tag.setInteger("CompostFill", compostFill)
-        legacyFluidName?.let { tag.setString("ExtraFluid", it) }
-        legacyProduct?.let { tag.setTag("Product", it.writeToNBT(NBTTagCompound())) }
+        tag.setInteger("CompostFill", compostFill)
         doll?.let { tag.setTag("SummoningDoll", it.writeToNBT(NBTTagCompound())) }
         tag.setInteger("SummonSeconds", remainingSeconds)
         tag.setInteger("CompostTicks", compostTicks)
@@ -397,16 +351,8 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
 
     override fun readFromNBT(tag: NBTTagCompound) {
         super.readFromNBT(tag)
-        initialized = tag.hasKey("CompostFill")
         compostFill = tag.getInteger("CompostFill").coerceIn(0, COMPOST_CAPACITY)
-        val oldSoak = tag.getInteger("SoakedSeconds").coerceIn(0, 30)
-        brewTicks =
-            if (tag.hasKey("WitchWaterTicks"))
-                tag.getInteger("WitchWaterTicks").coerceIn(0, WITCH_WATER_TICKS - 1)
-            else if (initialized) {
-                if (oldSoak < 30) oldSoak * WITCH_WATER_TICKS / 30 else 0
-            } else oldSoak * WITCH_WATER_TICKS / 30
-        legacyFluidName = tag.getString("ExtraFluid").ifEmpty { null }
+        brewTicks = tag.getInteger("WitchWaterTicks").coerceIn(0, WITCH_WATER_TICKS - 1)
         storedLiquid =
             FluidStack.loadFluidStackFromNBT(tag.getCompoundTag("Liquid"))
                 ?.apply { amount = amount.coerceAtMost(BUCKET_VOLUME) }
@@ -416,7 +362,6 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
                 it.item is SummoningDoll
             }
         remainingSeconds = tag.getInteger("SummonSeconds").coerceIn(0, SUMMON_SECONDS)
-        legacyProduct = ItemStack.loadItemStackFromNBT(tag.getCompoundTag("Product"))
         compostTicks =
             if (tag.hasKey("CompostTicks"))
                 tag.getInteger("CompostTicks").coerceIn(1, COMPOST_TICKS)

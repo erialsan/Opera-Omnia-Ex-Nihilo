@@ -22,10 +22,9 @@ internal object BarrelRenderer {
     }
 
     fun register(): Int =
-        OpenBlockRenderer.register(parts, INNER_MIN, INNER_MAX) { _, world, x, y, z, metadata ->
+        OpenBlockRenderer.register(parts, INNER_MIN, INNER_MAX) { _, world, x, y, z, _ ->
             val barrel = world.getTileEntity(x, y, z) as? BarrelContents
-            val fill = barrel?.fillState ?: metadata
-            val contents = barrelSurfaceBlock(fill)
+            val fill = barrel?.fillState ?: 0
             val brewing = barrel?.witchWaterProgress
             val fraction =
                 barrel?.liquid?.amount?.div(BUCKET_VOLUME.toDouble())
@@ -56,7 +55,8 @@ internal object BarrelRenderer {
                         )
                     }
                 }
-                contents != null -> Surface(contents.getIcon(1, 0), height)
+                fill == BARREL_WATER -> Surface(Blocks.water.getIcon(1, 0), height)
+                fill == BARREL_LAVA -> Surface(Blocks.lava.getIcon(1, 0), height)
                 else ->
                     Surface(
                         Blocks.leaves.getIcon(1, 0),
