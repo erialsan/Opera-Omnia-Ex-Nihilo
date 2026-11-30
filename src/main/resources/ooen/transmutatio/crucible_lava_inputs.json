@@ -1,0 +1,10 @@
+[
+  { "ore": "cobblestone", "item": "minecraft:cobblestone", "millibuckets": 250 },
+  { "ore": "stone", "item": "minecraft:stone", "millibuckets": 250 },
+  { "ore": "gravel", "item": "minecraft:gravel", "millibuckets": 200 },
+  { "ore": "sand", "item": "minecraft:sand", "millibuckets": 100 },
+  { "item": "minecraft:sand", "metadata": 1, "millibuckets": 100 },
+  { "item": "ooen_malleus:dust", "millibuckets": 50 },
+  { "ore": "netherrack", "item": "minecraft:netherrack", "millibuckets": 1000 },
+  { "ore": "obsidian", "item": "minecraft:obsidian", "millibuckets": 1000 }
+]

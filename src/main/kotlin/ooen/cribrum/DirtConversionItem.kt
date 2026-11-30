@@ -1,7 +1,5 @@
 package ooen.cribrum
 
-import cpw.mods.fml.relauncher.Side
-import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
@@ -14,7 +12,6 @@ internal class DirtConversionItem(
     private val result: Block,
     id: String,
     texture: String,
-    private val color: Int,
 ) : Item() {
     init {
         setUnlocalizedName("ooen.$id")
@@ -44,7 +41,4 @@ internal class DirtConversionItem(
         if (!player.capabilities.isCreativeMode) stack.stackSize--
         return true
     }
-
-    @SideOnly(Side.CLIENT)
-    override fun getColorFromItemStack(stack: ItemStack, pass: Int): Int = color
 }

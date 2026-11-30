@@ -54,22 +54,26 @@ internal object WailaTooltips : IWailaDataProvider {
     ): MutableList<String> {
         val metadata = accessor.metadata
         when (val block = accessor.block) {
-            is InfestedLeaves ->
+            is InfestedLeaves -> {
+                val pos = accessor.position
                 tooltip.add(
-                    StatCollector.translateToLocalFormatted(
+                    text(
                         "ooen.infested_leaves.progress",
-                        block.progressPercent(metadata),
+                        block.progressPercent(accessor.world, pos.blockX, pos.blockY, pos.blockZ),
                     )
                 )
+            }
             is CompostBarrel -> {
                 val contents = accessor.tileEntity as? BarrelContents ?: return tooltip
                 val liquid = contents.liquid
                 val product = contents.product
                 val seconds = contents.summonSeconds
+                val brewing = contents.witchWaterProgress
                 when {
                     seconds != null &&
                         accessor.world.difficultySetting != EnumDifficulty.PEACEFUL ->
                         tooltip.add(text("ooen.barrel.summoning", seconds))
+                    brewing != null -> tooltip.add(text("ooen.barrel.brewing", brewing))
                     product != null -> tooltip.add(text("ooen.tooltip.output", product.displayName))
                     liquid != null -> {
                         val fluidName = liquid.getFluid().name

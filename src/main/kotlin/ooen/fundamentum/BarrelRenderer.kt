@@ -26,12 +26,18 @@ internal object BarrelRenderer {
             val barrel = world.getTileEntity(x, y, z) as? BarrelContents
             val fill = barrel?.fillState ?: metadata
             val contents = barrelSurfaceBlock(fill)
+            val brewing = barrel?.witchWaterProgress
             val fraction =
                 barrel?.liquid?.amount?.div(BUCKET_VOLUME.toDouble())
                     ?: fill.coerceAtMost(COMPOST_CAPACITY).toDouble() / COMPOST_CAPACITY
             val height = FLOOR_TOP + (FILL_TOP - FLOOR_TOP) * fraction
             when {
                 fill == 0 -> null
+                brewing != null && fill == BARREL_WATER -> {
+                    val icon = if (brewing < 50) Blocks.water.getIcon(1, 0) else witchWater
+                    val shade = 255 * kotlin.math.abs(50 - brewing) / 50
+                    Surface(icon, height, (shade shl 16) or (shade shl 8) or shade)
+                }
                 fill == BARREL_WITCH_WATER -> Surface(witchWater, height)
                 fill == BARREL_EXTRA_FLUID -> {
                     val fluid = barrel?.liquid?.getFluid()

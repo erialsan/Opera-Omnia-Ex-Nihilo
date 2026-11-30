@@ -12,10 +12,13 @@ import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.creativetab.CreativeTabs
 import net.minecraft.enchantment.Enchantment
+import net.minecraft.entity.EntityLivingBase
+import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
+import net.minecraft.world.World
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.event.AnvilUpdateEvent
 import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent
@@ -48,8 +51,16 @@ object Malleus {
 
     private val hammers =
         ToolTier.entries.associateWith { tier ->
-            val id = "${tier.idPrefix}_hammer"
-            listOf(Hammer(id), Hammer(id, compressed = true))
+            val durability =
+                when (tier) {
+                    ToolTier.WOOD -> 64
+                    ToolTier.STONE -> 128
+                    ToolTier.IRON -> 512
+                    ToolTier.DIAMOND,
+                    ToolTier.EMERALD,
+                    ToolTier.NETHERITE -> 4096
+                }
+            hammerVariants("${tier.idPrefix}_hammer", durability)
         }
     private val dust =
         (object : Block(Material.sand) {})
@@ -71,40 +82,45 @@ object Malleus {
         registerCrushedRock(Blocks.netherrack, "crushed_netherrack", 0xB84E55)
         registerCrushedRock(Blocks.end_stone, "crushed_end_stone", 0xFFF5B8)
         MinecraftForge.EVENT_BUS.register(this)
-        for ((tier, variants) in hammers) {
-            val (hammer, compressed) = variants
-            // Keep the netherite registry IDs stable across worlds with different optional mods.
-            for (variant in variants) GameRegistry.registerItem(variant, variant.registryId)
-            GameRegistry.addShapedRecipe(
-                ItemStack(compressed),
-                "HHH",
-                "HHH",
-                "HHH",
-                'H',
-                hammer,
-            )
-            val material = tier.material ?: continue
-            for (variant in variants) variant.setCreativeTab(Fundamentum.creativeTab)
-            GameRegistry.addRecipe(
-                ShapedOreRecipe(
-                        ItemStack(hammer),
-                        " M ",
-                        " SM",
-                        "S  ",
-                        'M',
-                        material,
-                        'S',
-                        "stickWood",
-                    )
-                    .setMirrored(false)
-            )
-        }
+        for ((tier, variants) in hammers) registerHammers(variants, tier.material)
+        registerHammers(hammerVariants("golden_hammer", 64), "ingotGold")
         val smasher = OreSmasher()
         GameRegistry.registerItem(smasher, "ore_smasher")
         GameRegistry.addShapelessRecipe(
             ItemStack(smasher),
             hammers.getValue(ToolTier.DIAMOND).first(),
             Blocks.crafting_table,
+        )
+    }
+
+    private fun hammerVariants(id: String, durability: Int) =
+        listOf(Hammer(id, durability), Hammer(id, durability, compressed = true))
+
+    private fun registerHammers(variants: List<Hammer>, material: String?) {
+        val (hammer, compressed) = variants
+        for (variant in variants) GameRegistry.registerItem(variant, variant.registryId)
+        GameRegistry.addShapedRecipe(
+            ItemStack(compressed),
+            "HHH",
+            "HHH",
+            "HHH",
+            'H',
+            hammer,
+        )
+        if (material == null) return
+        for (variant in variants) variant.setCreativeTab(Fundamentum.creativeTab)
+        GameRegistry.addRecipe(
+            ShapedOreRecipe(
+                    ItemStack(hammer),
+                    " M ",
+                    " SM",
+                    "S  ",
+                    'M',
+                    material,
+                    'S',
+                    "stickWood",
+                )
+                .setMirrored(false)
         )
     }
 
@@ -137,8 +153,7 @@ object Malleus {
     @SubscribeEvent
     fun crushHarvest(event: HarvestDropsEvent) {
         val player = event.harvester ?: return
-        if (event.world.isRemote || player.capabilities.isCreativeMode || event.isSilkTouching)
-            return
+        if (event.world.isRemote || player.capabilities.isCreativeMode) return
         val tool = player.currentEquippedItem ?: return
         val hammer = tool.item as? Hammer
         val powered = tool.item as? PoweredHammer
@@ -147,7 +162,14 @@ object Malleus {
         if (oreOnly && !canCrushOre(event.block)) return
         val recipe =
             crushingRecipe(event.block, event.blockMetadata, hammer?.compressed == true) ?: return
-        if (powered != null && !powered.consumeHarvestEnergy(tool)) return
+        if (
+            hammer != null &&
+                event.block.getBlockHardness(event.world, event.x, event.y, event.z) != 0f
+        ) {
+            tool.damageItem(1, player)
+            if (tool.stackSize <= 0) player.destroyCurrentEquippedItem()
+        }
+        if (event.isSilkTouching || (powered != null && !powered.consumeHarvestEnergy(tool))) return
         if (recipe.kind == CrushingRecipe.Kind.COMPRESSED) {
             event.drops.clear()
         } else {
@@ -224,13 +246,14 @@ internal class CrushingRecipe(private val output: ItemStack, val kind: Kind) {
     }
 }
 
-internal class Hammer(id: String, val compressed: Boolean = false) : Item() {
+internal class Hammer(id: String, durability: Int, val compressed: Boolean = false) : Item() {
     val registryId = if (compressed) "compressed_$id" else id
 
     init {
         setUnlocalizedName("ooen.$registryId")
         setTextureName("ooen_malleus:$id")
         setMaxStackSize(1)
+        setMaxDamage(durability)
         setFull3D()
     }
 
@@ -240,6 +263,36 @@ internal class Hammer(id: String, val compressed: Boolean = false) : Item() {
     override fun getDigSpeed(stack: ItemStack, block: Block, metadata: Int): Float =
         if (Malleus.canCrush(block, compressed, metadata)) 4f
         else super.getDigSpeed(stack, block, metadata)
+
+    override fun hitEntity(
+        stack: ItemStack,
+        target: EntityLivingBase,
+        attacker: EntityLivingBase,
+    ): Boolean {
+        stack.damageItem(2, attacker)
+        return true
+    }
+
+    override fun onBlockDestroyed(
+        stack: ItemStack,
+        world: World,
+        block: Block,
+        x: Int,
+        y: Int,
+        z: Int,
+        user: EntityLivingBase,
+    ): Boolean {
+        // Forge reads the held hammer when collecting drops. Spend the use in the harvest event.
+        val metadata = world.getBlockMetadata(x, y, z)
+        val handledOnHarvest =
+            user is EntityPlayer &&
+                block.canHarvestBlock(user, metadata) &&
+                Malleus.crushingRecipe(block, metadata, compressed) != null
+        if (!world.isRemote && !handledOnHarvest && block.getBlockHardness(world, x, y, z) != 0f) {
+            stack.damageItem(1, user)
+        }
+        return true
+    }
 
     @SideOnly(Side.CLIENT)
     override fun getColorFromItemStack(stack: ItemStack, pass: Int): Int =

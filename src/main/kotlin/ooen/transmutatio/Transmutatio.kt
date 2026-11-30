@@ -7,6 +7,7 @@ import cpw.mods.fml.common.eventhandler.Event.Result
 import cpw.mods.fml.common.eventhandler.EventPriority
 import cpw.mods.fml.common.eventhandler.SubscribeEvent
 import cpw.mods.fml.common.registry.GameRegistry
+import net.minecraft.block.Block
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.Item
@@ -19,6 +20,8 @@ import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
+import ooen.concreteOreStacks
+import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
@@ -39,6 +42,7 @@ object Transmutatio {
     internal var crucibleRenderType = 0
         private set
 
+    private lateinit var endCake: Block
     private lateinit var witchWater: WitchWaterBlock
     private lateinit var witchWaterBucket: Item
 
@@ -64,6 +68,9 @@ object Transmutatio {
             ItemStack(Items.bucket),
         )
         MinecraftForge.EVENT_BUS.register(this)
+
+        endCake = EndCake().setCreativeTab(Fundamentum.creativeTab)
+        GameRegistry.registerBlock(endCake, "end_cake")
 
         val barrel = CompostBarrel(null).setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerBlock(barrel, "stone_barrel")
@@ -129,8 +136,25 @@ object Transmutatio {
 
     @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
+        BarrelReactions.load()
+        CrucibleLavaInputs.load()
         CrucibleHeat.load()
         WitchWaterContact.load()
+        val crystal =
+            concreteOreStacks("endCrystal").firstOrNull()
+                ?: GameRegistry.findItem("etfuturum", "end_crystal")?.let(::ItemStack)
+        GameRegistry.addShapedRecipe(
+            ItemStack(endCake),
+            "ECE",
+            "EKE",
+            "ECE",
+            'E',
+            Items.ender_eye,
+            'K',
+            Items.cake,
+            'C',
+            crystal ?: ItemStack(Items.ghast_tear),
+        )
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

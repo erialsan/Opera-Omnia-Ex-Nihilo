@@ -15,6 +15,9 @@ import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.util.StatCollector
+import net.minecraftforge.fluids.Fluid
+import net.minecraftforge.fluids.FluidContainerRegistry
+import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
 import ooen.compressio.CompressedBlocks
 import ooen.cribrum.COMPRESSED_SIEVE_ROLLS
@@ -22,7 +25,7 @@ import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveRecipes
 import ooen.fundamentum.BARREL_LAVA
 import ooen.fundamentum.BARREL_WITCH_WATER
-import ooen.fundamentum.BarrelReaction
+import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.COMPOST_CAPACITY
 import ooen.fundamentum.COMPOST_READY
 import ooen.fundamentum.COMPOST_TICKS
@@ -30,6 +33,7 @@ import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
 import ooen.fundamentum.WITCH_WATER_SECONDS
 import ooen.fundamentum.barrelBucket
+import ooen.fundamentum.barrelLiquid
 import ooen.fundamentum.barrelProduct
 import ooen.fundamentum.extraBarrelReactions
 import ooen.materia.Tags
@@ -258,19 +262,47 @@ private fun barrelRows(): List<Row> = buildList {
             )
         )
     }
-    for (reaction in BarrelReaction.entries) {
-        val ingredient = reaction.ingredient() ?: continue
-        val stoneOnly = reaction.liquid == BARREL_LAVA
-        if (stoneOnly && stoneBarrel == null) continue
-        val bucket = barrelBucket(reaction.liquid) ?: continue
-        add(
-            Row(
-                listOf(listOf(ItemStack(bucket)), listOf(ingredient)),
-                reaction.output(),
-                if (stoneOnly) StatCollector.translateToLocal("ooen.nei.barrel.stone") else "",
-                stoneOnly,
+    fun bucket(fluid: Fluid): ItemStack? =
+        barrelBucket(barrelLiquid(fluid.name))?.let(::ItemStack)
+            ?: FluidContainerRegistry.fillFluidContainer(
+                FluidStack(fluid, FluidContainerRegistry.BUCKET_VOLUME),
+                ItemStack(Items.bucket),
             )
-        )
+
+    for (reaction in BarrelReactions.entries) {
+        val inputBucket = bucket(reaction.fluid) ?: continue
+        val stoneOnly = reaction.fluid.temperature >= 301
+        if (stoneOnly && stoneBarrel == null) continue
+        val variants = if (reaction.copyMetadata) 0..15 else 0..0
+        for (meta in variants) {
+            val ingredient = reaction.ingredient.copy()
+            if (reaction.copyMetadata) ingredient.itemDamage = meta
+            val output = reaction.output(meta) ?: reaction.liquid?.let(::bucket) ?: continue
+            add(
+                Row(
+                    listOf(listOf(inputBucket), listOf(ingredient)),
+                    output,
+                    if (stoneOnly) StatCollector.translateToLocal("ooen.nei.barrel.stone") else "",
+                    stoneOnly,
+                )
+            )
+        }
+    }
+    if (stoneBarrel != null) {
+        for ((first, above, output) in
+            listOf(
+                Triple(Items.water_bucket, Items.lava_bucket, Blocks.cobblestone),
+                Triple(Items.lava_bucket, Items.water_bucket, Blocks.obsidian),
+            )) {
+            add(
+                Row(
+                    listOf(listOf(ItemStack(first)), listOf(ItemStack(above))),
+                    ItemStack(output),
+                    StatCollector.translateToLocal("ooen.nei.barrel.fluid_above"),
+                    first == Items.lava_bucket,
+                )
+            )
+        }
     }
     for (reaction in extraBarrelReactions) {
         val stoneOnly = reaction.liquid == BARREL_LAVA
@@ -291,8 +323,12 @@ private fun sieveRows(compressed: Boolean): List<Row> = buildList {
     val mesh = requireNotNull(GameRegistry.findItem("ooen_cribrum", "string_mesh"))
     val tiers = MeshTier.entries.filter(MeshTier::isAvailable)
     val percent = NumberFormat.getPercentInstance().apply { maximumFractionDigits = 2 }
-    for ((block, drops) in SieveRecipes.entries()) {
-        val inputs = if (compressed) CompressedBlocks.variants(block) else listOf(ItemStack(block))
+    for ((input, drops) in SieveRecipes.entries()) {
+        val inputs =
+            if (compressed) {
+                if (input.metadata != 0) continue
+                CompressedBlocks.variants(input.block)
+            } else listOf(ItemStack(input.block, 1, input.metadata))
         if (inputs.isEmpty()) continue
         for (tier in tiers) {
             val rolls = drops.flatMap { drop ->

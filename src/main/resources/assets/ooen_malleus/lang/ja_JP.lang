@@ -14,3 +14,5 @@ item.ooen.ore_smasher.name=鉱石粉砕ハンマー
 tile.ooen.dust.name=塵
 tile.ooen.crushed_netherrack.name=砕いたネザーラック
 tile.ooen.crushed_end_stone.name=砕いたエンドストーン
+item.ooen.golden_hammer.name=金のハンマー
+item.ooen.compressed_golden_hammer.name=圧縮金のハンマー

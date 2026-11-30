@@ -17,7 +17,6 @@ import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
-import net.minecraftforge.oredict.OreDictionary
 import ooen.exchangeBucket
 
 internal const val COMPOST_CAPACITY = 8
@@ -41,33 +40,6 @@ internal class ExtraBarrelReaction(
 )
 
 internal val extraBarrelReactions = mutableListOf<ExtraBarrelReaction>()
-
-internal enum class BarrelReaction(
-    val liquid: Int,
-    val result: Int,
-    val ingredient: () -> ItemStack?,
-    val output: () -> ItemStack,
-) {
-    CLAY(
-        BARREL_WATER,
-        BARREL_CLAY,
-        { GameRegistry.findItem("ooen_malleus", "dust")?.let(::ItemStack) },
-        { ItemStack(Blocks.clay) },
-    ),
-    QUARTZ(BARREL_LAVA, BARREL_QUARTZ, { ItemStack(Items.redstone) }, { ItemStack(Items.quartz) }),
-    END_STONE(
-        BARREL_LAVA,
-        BARREL_END_STONE,
-        { ItemStack(Items.glowstone_dust) },
-        { ItemStack(Blocks.end_stone) },
-    ),
-    SOUL_SAND(
-        BARREL_WITCH_WATER,
-        BARREL_SOUL_SAND,
-        { ItemStack(Blocks.sand, 1, OreDictionary.WILDCARD_VALUE) },
-        { ItemStack(Blocks.soul_sand) },
-    ),
-}
 
 internal fun barrelBucket(liquid: Int): Item? =
     when (liquid) {
@@ -189,7 +161,11 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
 internal fun barrelProduct(fill: Int): ItemStack? =
     when (fill) {
         COMPOST_READY -> ItemStack(Blocks.dirt)
-        else -> BarrelReaction.entries.firstOrNull { it.result == fill }?.output?.invoke()
+        BARREL_CLAY -> ItemStack(Blocks.clay)
+        BARREL_QUARTZ -> ItemStack(Items.quartz)
+        BARREL_END_STONE -> ItemStack(Blocks.end_stone)
+        BARREL_SOUL_SAND -> ItemStack(Blocks.soul_sand)
+        else -> null
     }
 
 internal fun barrelSurfaceBlock(fill: Int): Block? =

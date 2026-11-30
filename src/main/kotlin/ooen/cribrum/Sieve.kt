@@ -9,8 +9,10 @@ import net.minecraft.enchantment.Enchantment
 import net.minecraft.enchantment.EnchantmentHelper
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
+import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
+import net.minecraft.potion.Potion
 import net.minecraft.util.IIcon
 import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
@@ -115,12 +117,12 @@ internal class Sieve(
             MESH -> {
                 if (held == null) return false
                 val data = meshData(world, x, y, z) ?: return false
-                if (SieveRecipes.inputFor(held, data.tier, compressed) == null) return false
+                if (SieveRecipes.manualInput(held, data.tier, compressed) == null) return false
                 if (!world.isRemote) loadArea(world, x, y, z, data, held, player)
             }
             else -> {
                 val data = meshData(world, x, y, z) ?: return false
-                if (!world.isRemote) siftArea(world, x, y, z, data)
+                if (!world.isRemote) siftArea(world, x, y, z, data, player)
             }
         }
         return true
@@ -160,11 +162,12 @@ internal class Sieve(
         y: Int,
         z: Int,
         center: SieveMeshData,
+        player: EntityPlayer,
     ) {
         val input = loadedInput(center) ?: return
-        val recipe = SieveRecipes.inputFor(input, center.tier, compressed) ?: return
+        val recipe = SieveRecipes.manualInput(input, center.tier, compressed) ?: return
         val progress = center.progress
-        sift(world, x, y, z, center, recipe)
+        sift(world, x, y, z, center, recipe, player)
         forEachNeighbor(world, x, y, z) { sieveX, sieveZ, data ->
             if (
                 world.getBlockMetadata(sieveX, y, sieveZ) >= LOADED &&
@@ -172,7 +175,7 @@ internal class Sieve(
                     data.progress == progress &&
                     ItemStack.areItemStacksEqual(loadedInput(data), input)
             ) {
-                sift(world, sieveX, y, sieveZ, data, recipe)
+                sift(world, sieveX, y, sieveZ, data, recipe, player)
             }
         }
     }
@@ -183,18 +186,40 @@ internal class Sieve(
         y: Int,
         z: Int,
         data: SieveMeshData,
-        input: Block,
+        input: SieveRecipes.Input,
+        player: EntityPlayer,
     ) {
         val installedMesh = data.meshStack(mesh)
-        if (!data.advance(processingWork(installedMesh))) return
+        val haste = player.getActivePotionEffect(Potion.digSpeed)?.let { it.amplifier + 1 } ?: 0
+        if (!data.advance(processingWork(installedMesh) * (1 + haste))) return
         val progress = data.progress
         if (progress == 100 && world.setBlockMetadataWithNotify(x, y, z, MESH, 3)) {
             val fortune =
                 EnchantmentHelper.getEnchantmentLevel(Enchantment.fortune.effectId, installedMesh)
             data.updateInput(null)
             repeat(if (compressed) COMPRESSED_SIEVE_ROLLS else 1) {
-                for (stack in SieveRecipes.roll(input, data.tier, world.rand, fortune)) {
+                for (stack in SieveRecipes.rollManually(input, data.tier, world.rand, fortune)) {
                     dropBlockAsItem(world, x, y, z, stack)
+                }
+            }
+            val fishingLuck =
+                EnchantmentHelper.getEnchantmentLevel(LUCK_OF_THE_SEA.effectId, installedMesh)
+                    .coerceIn(0, LUCK_OF_THE_SEA.maxLevel)
+            if (fishingLuck > 0) {
+                val count =
+                    Math.round(world.rand.nextGaussian() + fishingLuck / 2.0)
+                        .toInt()
+                        .coerceIn(0, fishingLuck)
+                repeat(count) {
+                    val variant =
+                        when (world.rand.nextInt(7)) {
+                            3,
+                            4 -> 1
+                            5 -> 2
+                            6 -> 3
+                            else -> 0
+                        }
+                    dropBlockAsItem(world, x, y, z, ItemStack(Items.fish, 1, variant))
                 }
             }
         }
