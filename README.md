@@ -1,31 +1,54 @@
 ---
 type: Project Overview
 title: Opera Omnia Ex Nihilo
-description: A SkyBlock resource gathering and processing mod for Minecraft 1.7.10, with gameplay and development documentation.
+description: Installation, gameplay, and modules for a Minecraft 1.7.10 SkyBlock mod.
 ---
 
 # Opera Omnia Ex Nihilo
 
 **English** · [日本語](README.ja.md) · [简体中文](README.cn.md)
 
-A SkyBlock mod for Minecraft 1.7.10. With Fundamentum and Cribrum, you can start with wood and leaves and work your way up to your first sieve. Materia filters the metals detected by JAOPCA through an allowlist and looks up the processing forms already registered in your mod setup.
+**Opera Omnia Ex Nihilo (OOEN)** is a Minecraft 1.7.10 SkyBlock mod. Start with wood and leaves, make string and dirt, sieve for seeds and ores, then scale up with compression and RF machines.
 
-## Run the development client
+## Install and play
 
-Run this command from the repository root with JDK 25.
+1. Set up Minecraft **1.7.10** with Forge **10.13.4.1614**. Download the JAR from [GitHub Releases](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/latest). The latest stable version is **0.1.2**.
+2. Place OOEN, Forgelin, FalsePatternLib, GTNHLib, ModularUI2, and their required dependencies in `mods/`. For multiplayer, install them on both the client and server. [Required versions and downloads](docs/getting-started.md#必須依存)
+3. Choose **Void World** to start from a single tree, or play in a regular world. Use a crook on leaves to find silkworms, make a string mesh, compost dirt, and run it through your first sieve. [Play guide (Japanese)](docs/playtest.md)
+
+Optional integrations include CoFH Core for RF machines, Waila for tooltips, NEI for recipes, GuideNH for the English and Japanese in-game guide, and JAOPCA for metal classification and aliases.
+
+When updating to **0.1.2**, empty barrels whose contents or progress were saved only in legacy block metadata or legacy NBT. Those values will be lost on upgrade. [0.1.2 release notes (Japanese)](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.2)
+
+## What OOEN offers
+
+- **Pure Kotlin without `!!`.** The entire mod is written in Kotlin. CI forbids non-null assertions, and the code explicitly handles missing values at integration points.
+- **100% modern Minecraft 1.7.10 libraries for required dependencies.** OOEN uses Forgelin, FalsePatternLib, GTNHLib, and ModularUI2. [Dependencies](docs/getting-started.md#必須依存)
+- **Broad mod compatibility and backports from later Ex Nihilo forks.** OOEN supports OreDictionary and optional JAOPCA and integrates with mods such as AE2 and the Thermal series. Features include Creatio sieving and conversions, Ex Compressum-style compression and animal bait, and watering inspired by Ex Deorum. [Credits and sources](docs/credits.md)
+
+## Modules
+
+All ten modules ship together in one JAR. Integrations become available when the corresponding mods are installed.
+
+| Module | What it does |
+| --- | --- |
+| **Fundamentum** | Crooks, silkworms, infested leaves, and compost barrels turn wood and leaves into string and dirt. |
+| **Cribrum** | Manual sieves and upgradeable meshes recover seeds and resources from dirt, sand, gravel, dust, and leaves. |
+| **Materia** | The metal catalogue and allowlist govern ore fragments and ore blocks, which can be smelted into ingots. |
+| **Malleus** | Hammers and the Ore Smasher crush stone and process ore blocks. |
+| **Transmutatio** | Stone barrels, wooden and porcelain crucibles, witch water, and End Cake provide conversions and access to the End. |
+| **Industria** | Automatic sieves and hammers run on RF with CoFH Core and support hopper automation. |
+| **Compressio** | Compressed blocks, sieves, and hammers process materials in batches. |
+| **Vita** | Watering cans, animal bait, and summoning dolls support farming and mob spawning. |
+| **Genesis** | Void World starts you with one tree. Dedicated servers can use `level-type=ooen_void`. |
+| **Nexus** | Integrations include AE2 presses and sky stone, Thermal dolls, Redstone Arsenal tools, and rubber trees from IC2 and MineFactory Reloaded. |
+
+## Docs and development
+
+[Play guide](docs/playtest.md) · [Documentation index](docs/index.md) · [Changelog](docs/log.md) · [Credits and licenses](docs/credits.md) · [OKF bundle](index.md)
+
+Run the development client with JDK 25. [Development setup (Japanese)](docs/getting-started.md)
 
 ```sh
 VERSION=0.0.0-dev ./gradlew runClient25
 ```
-
-The development guide covers the build setup and required mods. The playtest guide walks through the in-game steps. Both guides are in Japanese. [Development setup](docs/getting-started.md) · [From wood to your first sieve](docs/playtest.md)
-
-## Documentation
-
-- [Documentation index](docs/index.md)
-- [Development plan v0.2](docs/development-plan.md)
-- [Changelog](docs/log.md)
-- [Credits and licenses](docs/credits.md)
-- [OKF v0.3 bundle index](index.md)
-
-The wooden crook and silkworm textures come from Ex Nihilo: Creatio (© 2019 Wolforce). The credits list the texture sources and the MIT license. [Credits and licenses](docs/credits.md)
