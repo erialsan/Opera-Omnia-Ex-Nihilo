@@ -23,15 +23,13 @@ import ooen.compressio.CompressedBlocks
 import ooen.cribrum.COMPRESSED_SIEVE_ROLLS
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveRecipes
-import ooen.fundamentum.BARREL_WITCH_WATER
 import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.COMPOST_CAPACITY
 import ooen.fundamentum.COMPOST_TICKS
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
+import ooen.fundamentum.WITCH_WATER_NAME
 import ooen.fundamentum.WITCH_WATER_SECONDS
-import ooen.fundamentum.barrelBucket
-import ooen.fundamentum.barrelLiquid
 import ooen.materia.Tags
 
 class NEIOoenConfig : IConfigureNEI {
@@ -246,7 +244,7 @@ private fun barrelRows(): List<Row> = buildList {
             )
         )
     }
-    barrelBucket(BARREL_WITCH_WATER)?.let { bucket ->
+    GameRegistry.findItem("ooen_transmutatio", "witch_water_bucket")?.let { bucket ->
         add(
             Row(
                 listOf(listOf(ItemStack(Items.water_bucket)), listOf(ItemStack(Blocks.mycelium))),
@@ -259,7 +257,12 @@ private fun barrelRows(): List<Row> = buildList {
         )
     }
     fun bucket(fluid: Fluid): ItemStack? =
-        barrelBucket(barrelLiquid(fluid.name))?.let(::ItemStack)
+        when (fluid.name) {
+            "water" -> Items.water_bucket
+            "lava" -> Items.lava_bucket
+            WITCH_WATER_NAME -> GameRegistry.findItem("ooen_transmutatio", "witch_water_bucket")
+            else -> null
+        }?.let(::ItemStack)
             ?: FluidContainerRegistry.fillFluidContainer(
                 FluidStack(fluid, FluidContainerRegistry.BUCKET_VOLUME),
                 ItemStack(Items.bucket),

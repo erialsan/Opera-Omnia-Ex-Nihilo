@@ -24,45 +24,45 @@ internal object BarrelRenderer {
     fun register(): Int =
         OpenBlockRenderer.register(parts, INNER_MIN, INNER_MAX) { _, world, x, y, z, _ ->
             val barrel = world.getTileEntity(x, y, z) as? BarrelContents
-            val fill = barrel?.fillState ?: 0
-            val brewing = barrel?.witchWaterProgress
+            barrel ?: return@register null
+            val product = barrel.product
+            val liquid = barrel.liquid
+            val fluid = liquid?.getFluid()
+            val brewing = barrel.witchWaterProgress
             val fraction =
-                barrel?.liquid?.amount?.div(BUCKET_VOLUME.toDouble())
-                    ?: fill.coerceAtMost(COMPOST_CAPACITY).toDouble() / COMPOST_CAPACITY
+                when {
+                    liquid != null -> liquid.amount / BUCKET_VOLUME.toDouble()
+                    product != null -> 1.0
+                    else -> barrel.compostFill / COMPOST_CAPACITY.toDouble()
+                }
             val height = FLOOR_TOP + (FILL_TOP - FLOOR_TOP) * fraction
             when {
-                fill == 0 -> null
-                brewing != null && fill == BARREL_WATER -> {
+                product != null -> {
+                    val block =
+                        if (product.item == Items.quartz) Blocks.quartz_block
+                        else Block.getBlockFromItem(product.item)
+                    Surface(
+                        block.getIcon(1, product.itemDamage) ?: Blocks.stone.getIcon(1, 0),
+                        height,
+                        block.getRenderColor(product.itemDamage),
+                    )
+                }
+                brewing != null && fluid?.name == "water" -> {
                     val icon = if (brewing < 50) Blocks.water.getIcon(1, 0) else witchWater
                     val shade = 255 * kotlin.math.abs(50 - brewing) / 50
                     Surface(icon, height, (shade shl 16) or (shade shl 8) or shade)
                 }
-                fill == BARREL_WITCH_WATER -> Surface(witchWater, height)
-                fill == BARREL_EXTRA_FLUID -> {
-                    val fluid = barrel?.liquid?.getFluid()
-                    fluid?.stillIcon?.let { Surface(it, height, fluid.color) }
-                }
-                fill == BARREL_EXTRA_PRODUCT -> {
-                    val product = barrel?.product
-                    product?.let {
-                        val block =
-                            if (it.item == Items.quartz) Blocks.quartz_block
-                            else Block.getBlockFromItem(it.item)
-                        Surface(
-                            block.getIcon(1, it.itemDamage) ?: Blocks.stone.getIcon(1, 0),
-                            height,
-                            block.getRenderColor(it.itemDamage),
-                        )
-                    }
-                }
-                fill == BARREL_WATER -> Surface(Blocks.water.getIcon(1, 0), height)
-                fill == BARREL_LAVA -> Surface(Blocks.lava.getIcon(1, 0), height)
-                else ->
+                fluid?.name == WITCH_WATER_NAME -> Surface(witchWater, height)
+                fluid?.name == "water" -> Surface(Blocks.water.getIcon(1, 0), height)
+                fluid?.name == "lava" -> Surface(Blocks.lava.getIcon(1, 0), height)
+                fluid != null -> fluid.stillIcon?.let { Surface(it, height, fluid.color) }
+                barrel.compostFill > 0 ->
                     Surface(
                         Blocks.leaves.getIcon(1, 0),
                         height,
                         ColorizerFoliage.getFoliageColorBasic(),
                     )
+                else -> null
             }
         }
 

@@ -1,6 +1,5 @@
 package ooen.fundamentum
 
-import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
@@ -9,7 +8,6 @@ import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
-import net.minecraft.item.Item
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
 import net.minecraft.world.World
@@ -20,27 +18,6 @@ import ooen.exchangeBucket
 
 internal const val COMPOST_CAPACITY = 8
 internal const val COMPOST_TICKS = 200
-internal const val BARREL_WATER = 10
-internal const val BARREL_LAVA = 11
-internal const val BARREL_WITCH_WATER = 16
-internal const val BARREL_EXTRA_FLUID = 17
-internal const val BARREL_EXTRA_PRODUCT = 18
-
-internal fun barrelBucket(liquid: Int): Item? =
-    when (liquid) {
-        BARREL_WATER -> Items.water_bucket
-        BARREL_LAVA -> Items.lava_bucket
-        BARREL_WITCH_WATER -> GameRegistry.findItem("ooen_transmutatio", "witch_water_bucket")
-        else -> null
-    }
-
-internal fun barrelLiquid(name: String): Int =
-    when (name) {
-        "water" -> BARREL_WATER
-        "lava" -> BARREL_LAVA
-        WITCH_WATER_NAME -> BARREL_WITCH_WATER
-        else -> BARREL_EXTRA_FLUID
-    }
 
 internal class CompostBarrel(private val wood: VanillaWood?) :
     Block(if (wood == null) Material.rock else Material.wood) {

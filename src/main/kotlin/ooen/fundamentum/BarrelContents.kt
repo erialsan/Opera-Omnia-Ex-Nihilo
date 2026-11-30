@@ -29,7 +29,9 @@ internal const val BARREL_INPUT = 0
 internal const val BARREL_OUTPUT = 1
 
 internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2), IFluidHandler {
-    private var compostFill = 0
+    var compostFill = 0
+        private set
+
     private var compostTicks = COMPOST_TICKS
     private var brewTicks = 0
     private var ticksUntilCheck = 20
@@ -42,12 +44,6 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
 
     val liquid: FluidStack?
         get() = storedLiquid?.copy()
-
-    val fillState: Int
-        get() {
-            if (product != null) return BARREL_EXTRA_PRODUCT
-            return storedLiquid?.getFluid()?.let { barrelLiquid(it.name) } ?: compostFill
-        }
 
     val witchWaterProgress: Int?
         get() = if (brewTicks > 0) brewTicks * 100 / WITCH_WATER_TICKS else null

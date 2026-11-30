@@ -90,10 +90,12 @@ internal object WailaTooltips : IWailaDataProvider {
                         )
                             tooltip.add(text("ooen.barrel.peaceful"))
                     }
-                    contents.fillState == COMPOST_CAPACITY ->
+                    contents.compostFill == COMPOST_CAPACITY ->
                         tooltip.add(text("ooen.barrel.working"))
                     else ->
-                        tooltip.add(text("ooen.barrel.fill", contents.fillState, COMPOST_CAPACITY))
+                        tooltip.add(
+                            text("ooen.barrel.fill", contents.compostFill, COMPOST_CAPACITY)
+                        )
                 }
                 bufferedInput(accessor, tooltip)
             }
