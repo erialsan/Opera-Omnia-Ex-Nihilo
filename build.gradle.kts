@@ -31,6 +31,20 @@ val regressionTest = tasks.register<JavaExec>("regressionTest") {
 
 tasks.check { dependsOn(regressionTest) }
 
+if (providers.gradleProperty("ooenClientSmoke").isPresent) {
+  val clientSmokeSources = sourceSets.create("clientSmoke") {
+    compileClasspath += sourceSets.main.get().compileClasspath
+  }
+  val clientSmokeJar = tasks.register<Jar>("clientSmokeJar") {
+    archiveFileName.set("ooen-client-smoke.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("client-smoke"))
+    from(clientSmokeSources.output)
+  }
+  tasks.named<JavaExec>("runClient25") {
+    classpath(clientSmokeJar)
+  }
+}
+
 tasks.withType<AbstractArchiveTask>().configureEach {
   isPreserveFileTimestamps = false
   isReproducibleFileOrder = true

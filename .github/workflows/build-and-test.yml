@@ -83,3 +83,16 @@ jobs:
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
       - name: Compare two fresh builds
         run: nix develop --no-write-lock-file --command scripts/check-reproducible-build.sh
+
+  client-startup:
+    if: inputs.release_version == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+      - name: Draw the Minecraft title screen
+        run: nix develop .#clientSmoke --no-write-lock-file --command scripts/check-client-startup.sh
