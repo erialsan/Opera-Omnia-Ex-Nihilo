@@ -353,7 +353,7 @@ private fun sieveRows(compressed: Boolean): List<Row> = buildList {
                         COMPRESSED_SIEVE_ROLLS,
                     )
                 } else ""
-            add(Row(listOf(inputs, listOf(ItemStack(mesh, 1, tier.ordinal))), outputs, details))
+            add(Row(listOf(inputs, listOf(ItemStack(mesh, 1, tier.metadata))), outputs, details))
         }
     }
 }

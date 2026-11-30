@@ -112,7 +112,7 @@ internal object SieveRecipes {
             }
         return buildMap {
             var percent = 0.0
-            for (mesh in MeshTier.entries) {
+            for (mesh in MeshTier.progression) {
                 percent = overrides[mesh] ?: percent
                 if (percent > 0) put(mesh, percent)
             }

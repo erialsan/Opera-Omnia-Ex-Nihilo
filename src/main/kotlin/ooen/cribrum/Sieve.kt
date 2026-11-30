@@ -103,7 +103,7 @@ internal class Sieve(
         when (stage) {
             FRAME -> {
                 if (held == null || held.item != mesh) return false
-                val tier = MeshTier.entries.getOrNull(held.itemDamage) ?: return false
+                val tier = MeshTier.fromMetadata(held.itemDamage) ?: return false
                 if (!tier.isAvailable()) return false
                 val data = meshData(world, x, y, z) ?: return false
                 if (changeStage(MESH)) {

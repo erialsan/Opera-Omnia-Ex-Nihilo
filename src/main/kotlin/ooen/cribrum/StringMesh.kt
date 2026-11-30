@@ -29,14 +29,14 @@ internal class StringMesh : Item() {
     }
 
     override fun getUnlocalizedName(stack: ItemStack): String {
-        val tier = MeshTier.entries.getOrNull(stack.itemDamage) ?: MeshTier.STRING
+        val tier = MeshTier.fromMetadata(stack.itemDamage) ?: MeshTier.STRING
         return "item.ooen.${tier.key}"
     }
 
     @SideOnly(Side.CLIENT)
     override fun getSubItems(item: Item, tab: CreativeTabs?, items: MutableList<ItemStack>) {
         for (tier in MeshTier.entries) {
-            if (tier.isAvailable()) items.add(ItemStack(item, 1, tier.ordinal))
+            if (tier.isAvailable()) items.add(ItemStack(item, 1, tier.metadata))
         }
     }
 
@@ -47,7 +47,8 @@ internal class StringMesh : Item() {
     }
 
     @SideOnly(Side.CLIENT)
-    override fun getIconFromDamage(metadata: Int): IIcon = icons.getOrNull(metadata) ?: itemIcon
+    override fun getIconFromDamage(metadata: Int): IIcon =
+        MeshTier.fromMetadata(metadata)?.let { icons[it.ordinal] } ?: itemIcon
 }
 
 @SideOnly(Side.CLIENT)

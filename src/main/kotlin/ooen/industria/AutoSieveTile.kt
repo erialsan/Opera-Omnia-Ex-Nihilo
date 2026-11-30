@@ -30,7 +30,7 @@ internal class AutoSieveTile : AutoMachineTile<Pair<SieveRecipes.Input, MeshTier
     }
 
     private fun meshTier(stack: ItemStack): MeshTier? =
-        MeshTier.entries.getOrNull(stack.itemDamage)?.takeIf {
+        MeshTier.fromMetadata(stack.itemDamage)?.takeIf {
             stack.item is StringMesh && it.isAvailable()
         }
 }
