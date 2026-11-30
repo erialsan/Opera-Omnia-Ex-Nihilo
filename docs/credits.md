@@ -16,6 +16,7 @@ description: 同梱テクスチャと参照した実装の出所、クレジッ�
 - [Creatio の篩の操作と連鎖処理](https://github.com/BloodyMods/ExNihiloCreatio/blob/1.12/src/main/java/exnihilocreatio/blocks/BlockSieve.java)
 - [Creatio の篩のクールダウンと進捗処理](https://github.com/BloodyMods/ExNihiloCreatio/blob/1.12/src/main/java/exnihilocreatio/tiles/TileSieve.java)
 - [小石の排出率の参照元になった Creatio の既定レシピ](https://github.com/BloodyMods/ExNihiloCreatio/blob/1.12/src/main/java/exnihilocreatio/recipes/defaults/ExNihilo.kt)
+- 通常・圧縮篩の枠と脚の寸法を参照した。 [Creatio の篩モデル](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/models/block/block_sieve.json)
 
 ## じょうろ
 
@@ -28,6 +29,8 @@ Vita のエサは、BlayTheNinth の **Ex Compressum** のレシピとスポー�
 ## ドールと木のるつぼ
 
 Vita と Nexus のドールは **Ex Nihilo** の召喚方法と **Ex Nihilo: Creatio** のレシピを参考にした。木のるつぼの配置も Creatio に準拠する。 [Ex Nihilo Wiki のドール解説](https://ex-nihilo-minecraft.fandom.com/wiki/Dolls) · [Minecraft Japan Wiki の Ex Nihilo 解説](https://minecraftjapan.miraheze.org/wiki/MOD%E8%A7%A3%E8%AA%AC/ExNihilo) · [Creatio の木のるつぼのレシピ](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/recipes/crucible_wood.json)
+
+木製・焼成るつぼの寸法は Creatio の標準モデルを参照した。 [Creatio のるつぼモデル](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/models/block/block_crucible_big.json)
 
 ## AE2 連携レシピ
 

@@ -35,7 +35,6 @@ internal class Sieve(
         setBlockName("ooen.$id${wood.suffix}")
         setHardness(1.5f)
         setStepSound(soundTypeWood)
-        setBlockBounds(0f, 0f, 0f, 1f, 0.75f, 1f)
     }
 
     override fun isOpaqueCube(): Boolean = false

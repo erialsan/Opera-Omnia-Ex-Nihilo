@@ -33,7 +33,6 @@ internal class Crucible(private val wood: VanillaWood?) :
             setHardness(1.5f)
             setStepSound(soundTypeWood)
         }
-        setBlockBounds(2f / 16, 0f, 2f / 16, 14f / 16, 13f / 16, 14f / 16)
     }
 
     override fun isOpaqueCube(): Boolean = false

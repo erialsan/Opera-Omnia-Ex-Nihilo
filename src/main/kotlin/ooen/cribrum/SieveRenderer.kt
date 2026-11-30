@@ -22,24 +22,23 @@ internal object SieveRenderer {
             }
         }
 
-    private const val OUTER_MIN = 1.0 / 16
-    private const val OUTER_MAX = 15.0 / 16
-    private const val INNER_MIN = 3.0 / 16
-    private const val INNER_MAX = 13.0 / 16
-    private const val RIM_BASE = 9.0 / 16
-    private const val RIM_TOP = 12.0 / 16
-    private const val MESH_HEIGHT = 10.0 / 16
-    private const val INPUT_HEIGHT = 11.0 / 16
+    private const val INNER_MIN = 1.0 / 16
+    private const val INNER_MAX = 15.0 / 16
+    private const val NEAR_LEG_END = 2.0 / 16
+    private const val FAR_LEG_START = 14.0 / 16
+    private const val RIM_BASE = 11.0 / 16
+    private const val MESH_HEIGHT = 13.5 / 16
+    private const val INPUT_HEIGHT = 15.0 / 16
 
     private val frame =
         listOf(
-            Part(OUTER_MIN, 0.0, OUTER_MIN, INNER_MIN, RIM_BASE, INNER_MIN),
-            Part(INNER_MAX, 0.0, OUTER_MIN, OUTER_MAX, RIM_BASE, INNER_MIN),
-            Part(OUTER_MIN, 0.0, INNER_MAX, INNER_MIN, RIM_BASE, OUTER_MAX),
-            Part(INNER_MAX, 0.0, INNER_MAX, OUTER_MAX, RIM_BASE, OUTER_MAX),
-            Part(OUTER_MIN, RIM_BASE, OUTER_MIN, OUTER_MAX, RIM_TOP, INNER_MIN),
-            Part(OUTER_MIN, RIM_BASE, INNER_MAX, OUTER_MAX, RIM_TOP, OUTER_MAX),
-            Part(OUTER_MIN, RIM_BASE, INNER_MIN, INNER_MIN, RIM_TOP, INNER_MAX),
-            Part(INNER_MAX, RIM_BASE, INNER_MIN, OUTER_MAX, RIM_TOP, INNER_MAX),
+            Part(INNER_MIN, 0.0, INNER_MIN, NEAR_LEG_END, 1.0, NEAR_LEG_END),
+            Part(FAR_LEG_START, 0.0, INNER_MIN, INNER_MAX, 1.0, NEAR_LEG_END),
+            Part(INNER_MIN, 0.0, FAR_LEG_START, NEAR_LEG_END, 1.0, INNER_MAX),
+            Part(FAR_LEG_START, 0.0, FAR_LEG_START, INNER_MAX, 1.0, INNER_MAX),
+            Part(0.0, RIM_BASE, 0.0, 1.0, 1.0, INNER_MIN),
+            Part(0.0, RIM_BASE, INNER_MAX, 1.0, 1.0, 1.0),
+            Part(0.0, RIM_BASE, INNER_MIN, INNER_MIN, 1.0, INNER_MAX),
+            Part(INNER_MAX, RIM_BASE, INNER_MIN, 1.0, 1.0, INNER_MAX),
         )
 }
