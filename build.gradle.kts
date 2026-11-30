@@ -12,6 +12,30 @@ dependencies {
   compileOnly(kotlin("stdlib"))
 }
 
+val regressionTestSources = sourceSets.create("regressionTest") {
+  compileClasspath += sourceSets.main.get().compileClasspath
+}
+kotlin.target.compilations.named(regressionTestSources.name) {
+  associateWith(kotlin.target.compilations.getByName("main"))
+}
+
+val regressionTest = tasks.register<JavaExec>("regressionTest") {
+  description = "Runs the headless Forge registry and NBT regression checks."
+  group = "verification"
+  classpath = regressionTestSources.output + sourceSets.main.get().output + regressionTestSources.compileClasspath
+  mainClass.set("ooen.RegressionTestLauncher")
+  javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(25)) })
+  workingDir = layout.buildDirectory.dir("regression-test").get().asFile
+  doFirst { workingDir.mkdirs() }
+}
+
+tasks.check { dependsOn(regressionTest) }
+
+tasks.withType<AbstractArchiveTask>().configureEach {
+  isPreserveFileTimestamps = false
+  isReproducibleFileOrder = true
+}
+
 configure<com.diffplug.gradle.spotless.SpotlessExtension> {
   kotlin {
     // The inherited ktfmt 0.39 cannot parse GraalVM's JDK 25 version string.

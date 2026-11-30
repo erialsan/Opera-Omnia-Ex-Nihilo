@@ -1,0 +1,167 @@
+package ooen
+
+import cpw.mods.fml.common.DummyModContainer
+import cpw.mods.fml.common.LoadController
+import cpw.mods.fml.common.Loader
+import cpw.mods.fml.common.ModMetadata
+import cpw.mods.fml.common.registry.GameRegistry
+import cpw.mods.fml.relauncher.FMLRelaunchLog
+import cpw.mods.fml.relauncher.Side
+import java.io.File
+import net.minecraft.block.Block
+import net.minecraft.block.material.Material
+import net.minecraft.init.Blocks
+import net.minecraft.init.Bootstrap
+import net.minecraft.init.Items
+import net.minecraft.item.Item
+import net.minecraft.item.ItemStack
+import net.minecraft.nbt.NBTTagCompound
+import net.minecraft.nbt.NBTTagList
+import net.minecraftforge.fluids.Fluid
+import net.minecraftforge.fluids.FluidRegistry
+import net.minecraftforge.fluids.FluidStack
+import ooen.cribrum.MeshTier
+import ooen.cribrum.SieveMeshData
+import ooen.fundamentum.BarrelContents
+import ooen.fundamentum.BarrelReactions
+import ooen.fundamentum.WITCH_WATER_NAME
+import ooen.industria.AutoSieveTile
+import ooen.malleus.CrushingRecipes
+
+internal object RegressionTests {
+    @JvmStatic
+    fun run() {
+        Loader.injectData("7", "10", "0", "1614", "1.7.10", "9.05", File("."), emptyList<String>())
+        FMLRelaunchLog::class
+            .java
+            .getDeclaredField("side")
+            .apply { isAccessible = true }
+            .set(null, Side.SERVER)
+        Bootstrap.func_151354_b()
+        FluidRegistry.registerFluid(Fluid(WITCH_WATER_NAME))
+
+        val loader = Loader.instance()
+        val controller = LoadController(loader)
+        Loader::class
+            .java
+            .getDeclaredField("modController")
+            .apply { isAccessible = true }
+            .set(loader, controller)
+
+        checkMeshMetadata()
+        checkBundledRecipes(controller)
+        checkBarrelSave()
+        checkMachineSave()
+        println("Passed four Forge regression checks.")
+    }
+
+    private fun checkMeshMetadata() {
+        val expected =
+            listOf(
+                MeshTier.STRING,
+                MeshTier.FLINT,
+                MeshTier.IRON,
+                MeshTier.GOLD,
+                MeshTier.DIAMOND,
+                MeshTier.EMERALD,
+                MeshTier.NETHERITE,
+            )
+        for ((metadata, tier) in expected.withIndex()) {
+            check(MeshTier.fromMetadata(metadata) == tier) { "Mesh metadata $metadata changed" }
+            check(tier.previous() == expected.getOrNull(metadata - 1)) {
+                "Wrong upgrade order for $tier"
+            }
+            val sieve = SieveMeshData()
+            sieve.readFromNBT(NBTTagCompound().apply { setInteger("MeshTier", metadata) })
+            check(sieve.tier == tier && sieve.meshStack(Items.string).itemDamage == metadata) {
+                "Saved sieve did not restore $tier"
+            }
+        }
+    }
+
+    private fun checkBundledRecipes(controller: LoadController) {
+        setActiveMod(controller, "ooen_malleus")
+        registerBlock("dust")
+        val crushedNetherrack = registerBlock("crushed_netherrack")
+        registerBlock("crushed_end_stone")
+        BarrelReactions.load()
+        CrushingRecipes.load()
+        check(BarrelReactions.entries.none { it.ingredient.itemDamage == 45 }) {
+            "An AE2 barrel reaction loaded without its ingredients"
+        }
+        check(CrushingRecipes.output(Blocks.netherrack, 0) == crushedNetherrack)
+        check(CrushingRecipes.output(Blocks.netherrack, 1) == null)
+
+        setActiveMod(controller, "appliedenergistics2")
+        val materials = Item()
+        GameRegistry.registerItem(materials, "item.ItemMultiMaterial")
+        val skyStone = registerBlock("tile.BlockSkyStone")
+        setActiveMod(controller, "ooen_nexus")
+        val crushedSkyStone = registerBlock("crushed_sky_stone")
+
+        BarrelReactions.load()
+        CrushingRecipes.load()
+        val reaction = BarrelReactions.entries.single { it.ingredient.item == materials }
+        check(reaction.fluid == FluidRegistry.LAVA)
+        check(reaction.matches(ItemStack(materials, 1, 45)))
+        check(!reaction.matches(ItemStack(materials, 1, 44)))
+        check(reaction.output(45)?.item == Item.getItemFromBlock(skyStone))
+        check(CrushingRecipes.output(skyStone, 0) == crushedSkyStone)
+    }
+
+    private fun checkBarrelSave() {
+        GameRegistry.registerTileEntity(BarrelContents::class.java, "ooen_fundamentum:barrel")
+        val barrel = BarrelContents()
+        barrel.readFromNBT(
+            NBTTagCompound().apply {
+                setTag("Liquid", FluidStack(FluidRegistry.WATER, 275).writeToNBT(NBTTagCompound()))
+            }
+        )
+        val saved = NBTTagCompound().also(barrel::writeToNBT)
+        val reloaded = BarrelContents().apply { readFromNBT(saved) }
+        check(reloaded.liquid?.amount == 275) { "Barrel liquid was lost on reload" }
+    }
+
+    private fun checkMachineSave() {
+        GameRegistry.registerTileEntity(AutoSieveTile::class.java, "ooen_industria:auto_sieve")
+        val machine = AutoSieveTile()
+        machine.readFromNBT(
+            NBTTagCompound().apply {
+                setInteger("Work", 170)
+                setTag(
+                    "ProcessingInput",
+                    ItemStack(Blocks.leaves, 1, 1).writeToNBT(NBTTagCompound()),
+                )
+                setTag("ProcessingMesh", ItemStack(Items.string).writeToNBT(NBTTagCompound()))
+                setTag(
+                    "Pending",
+                    NBTTagList().apply {
+                        appendTag(ItemStack(Items.redstone, 3).writeToNBT(NBTTagCompound()))
+                    },
+                )
+            }
+        )
+        val saved = NBTTagCompound().also(machine::writeToNBT)
+        check(saved.getInteger("Work") == 170)
+        check(saved.getCompoundTag("ProcessingInput").getShort("Damage").toInt() == 1)
+        check(
+            ItemStack.loadItemStackFromNBT(saved.getCompoundTag("ProcessingTool"))?.item ==
+                Items.string
+        )
+        val restored = AutoSieveTile().apply { readFromNBT(saved) }
+        check(restored.outputBlocked)
+        check(restored.removeContents().single().stackSize == 3) { "Pending output was lost" }
+    }
+
+    private fun registerBlock(name: String): Block =
+        GameRegistry.registerBlock(object : Block(Material.rock) {}, name)
+
+    private fun setActiveMod(controller: LoadController, id: String) {
+        val metadata = ModMetadata().apply { modId = id }
+        LoadController::class
+            .java
+            .getDeclaredField("activeContainer")
+            .apply { isAccessible = true }
+            .set(controller, DummyModContainer(metadata))
+    }
+}
