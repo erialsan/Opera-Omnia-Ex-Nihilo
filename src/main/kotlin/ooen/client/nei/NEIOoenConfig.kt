@@ -307,7 +307,7 @@ private fun barrelRows(): List<Row> = buildList {
 
 private fun sieveRows(compressed: Boolean): List<Row> = buildList {
     val mesh = requireNotNull(GameRegistry.findItem("ooen_cribrum", "string_mesh"))
-    val tiers = MeshTier.entries.filter(MeshTier::isAvailable)
+    val tiers = MeshTier.progression.filter(MeshTier::isAvailable)
     val percent = NumberFormat.getPercentInstance().apply { maximumFractionDigits = 2 }
     for ((input, drops) in SieveRecipes.entries()) {
         val inputs =

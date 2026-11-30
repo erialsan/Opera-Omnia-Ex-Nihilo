@@ -146,12 +146,20 @@ internal object SieveRecipes {
             }
         }
 
+    fun acceptsInput(stack: ItemStack): Boolean {
+        val input = resolveInput(stack, compressed = false) ?: return false
+        return drops[input].orEmpty().any { drop -> drop.chances.keys.any(MeshTier::isAvailable) }
+    }
+
     fun inputFor(stack: ItemStack, tier: MeshTier, compressed: Boolean = false): Input? {
-        if (stack.stackSize <= 0) return null
-        val input =
-            if (compressed) Input(CompressedBlocks.baseFor(stack) ?: return null)
-            else Input(Block.getBlockFromItem(stack.item), stack.itemDamage)
+        val input = resolveInput(stack, compressed) ?: return null
         return input.takeIf { drops[it].orEmpty().any { drop -> tier in drop.chances } }
+    }
+
+    private fun resolveInput(stack: ItemStack, compressed: Boolean): Input? {
+        if (stack.stackSize <= 0) return null
+        return if (compressed) Input(CompressedBlocks.baseFor(stack) ?: return null)
+        else Input(Block.getBlockFromItem(stack.item), stack.itemDamage)
     }
 
     fun roll(

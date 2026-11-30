@@ -7,8 +7,7 @@ import ooen.cribrum.SieveRecipes
 import ooen.cribrum.StringMesh
 
 internal class AutoSieveTile : AutoMachineTile<Pair<SieveRecipes.Input, MeshTier>>("auto_sieve") {
-    override fun acceptsInput(stack: ItemStack): Boolean =
-        MeshTier.entries.any { it.isAvailable() && SieveRecipes.inputFor(stack, it) != null }
+    override fun acceptsInput(stack: ItemStack): Boolean = SieveRecipes.acceptsInput(stack)
 
     override fun acceptsTool(stack: ItemStack): Boolean = meshTier(stack) != null
 

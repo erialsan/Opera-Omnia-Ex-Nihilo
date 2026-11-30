@@ -35,7 +35,7 @@ internal class StringMesh : Item() {
 
     @SideOnly(Side.CLIENT)
     override fun getSubItems(item: Item, tab: CreativeTabs?, items: MutableList<ItemStack>) {
-        for (tier in MeshTier.entries) {
+        for (tier in MeshTier.progression) {
             if (tier.isAvailable()) items.add(ItemStack(item, 1, tier.metadata))
         }
     }

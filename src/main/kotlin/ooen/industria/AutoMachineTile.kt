@@ -31,11 +31,11 @@ private const val WORK_PER_BATCH = 400
 
 internal abstract class AutoMachineTile<Recipe : Any>(internal val id: String) :
     TileEntity(), IEnergyReceiver, ISidedInventory, IGuiHolder<PosGuiData> {
+    private class Batch(val input: ItemStack, val tool: ItemStack, var work: Int = 0)
+
     private val energy = EnergyStorage(ENERGY_CAPACITY, 200, ENERGY_PER_TICK)
     private val pending = ArrayDeque<ItemStack>()
-    private var work = 0
-    private var processingInput: ItemStack? = null
-    private var processingTool: ItemStack? = null
+    private var batch: Batch? = null
 
     protected abstract fun acceptsInput(stack: ItemStack): Boolean
 
@@ -82,7 +82,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val id: String) :
         get() = inventory
 
     internal val progress: Double
-        get() = work.toDouble() / WORK_PER_BATCH
+        get() = (batch?.work ?: 0).toDouble() / WORK_PER_BATCH
 
     internal val outputBlocked: Boolean
         get() = pending.isNotEmpty()
@@ -95,40 +95,39 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val id: String) :
         }
         val input = slots.getStackInSlot(INPUT_SLOT)?.takeIf { it.stackSize > 0 }
         val tool = slots.getStackInSlot(TOOL_SLOT)?.takeIf { it.stackSize > 0 }
-        if (work > 0 && (!matches(processingInput, input) || !matches(processingTool, tool))) {
-            resetBatch()
+        val previous = batch
+        if (
+            previous != null && (!matches(previous.input, input) || !matches(previous.tool, tool))
+        ) {
+            batch = null
             markDirty()
         }
         if (input == null || tool == null || energy.energyStored < ENERGY_PER_TICK) return
         val recipe = findRecipe(input, tool) ?: return
 
-        if (work == 0) {
-            processingInput = input.copy().apply { stackSize = 1 }
-            processingTool = tool.copy().apply { stackSize = 1 }
-        }
+        val active =
+            batch
+                ?: Batch(
+                        input.copy().apply { stackSize = 1 },
+                        tool.copy().apply { stackSize = 1 },
+                    )
+                    .also { batch = it }
         energy.extractEnergy(ENERGY_PER_TICK, false)
-        work += processingWork(tool)
-        if (work >= WORK_PER_BATCH) {
+        active.work += processingWork(tool)
+        if (active.work >= WORK_PER_BATCH) {
             val drops = roll(recipe, worldObj.rand, tool)
             slots.extractItem(INPUT_SLOT, 1, false)
             pending.addAll(drops)
-            resetBatch()
+            batch = null
             flushOutput()
         }
         markDirty()
     }
 
-    private fun matches(previous: ItemStack?, current: ItemStack?): Boolean =
-        previous != null &&
-            current != null &&
+    private fun matches(previous: ItemStack, current: ItemStack?): Boolean =
+        current != null &&
             previous.isItemEqual(current) &&
             ItemStack.areItemStackTagsEqual(previous, current)
-
-    private fun resetBatch() {
-        work = 0
-        processingInput = null
-        processingTool = null
-    }
 
     private fun flushOutput() {
         // Try each reserved drop once so a blocked stack cannot hold up other outputs.
@@ -223,11 +222,14 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val id: String) :
         super.writeToNBT(tag)
         energy.writeToNBT(tag)
         tag.setTag("Inventory", slots.serializeNBT())
-        tag.setInteger("Work", work)
+        val active = batch
+        tag.setInteger("Work", active?.work ?: 0)
         tag.removeTag("ProcessingInput")
         tag.removeTag("ProcessingTool")
-        processingInput?.let { tag.setTag("ProcessingInput", it.writeToNBT(NBTTagCompound())) }
-        processingTool?.let { tag.setTag("ProcessingTool", it.writeToNBT(NBTTagCompound())) }
+        if (active != null) {
+            tag.setTag("ProcessingInput", active.input.writeToNBT(NBTTagCompound()))
+            tag.setTag("ProcessingTool", active.tool.writeToNBT(NBTTagCompound()))
+        }
         val outputs = NBTTagList()
         for (stack in pending) {
             val output = stack.writeToNBT(NBTTagCompound())
@@ -243,12 +245,12 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val id: String) :
         val savedInventory = tag.getCompoundTag("Inventory").copy() as NBTTagCompound
         savedInventory.setInteger("Size", OUTPUT_SLOTS.last + 1)
         slots.deserializeNBT(savedInventory)
-        work = tag.getInteger("Work").coerceIn(0, WORK_PER_BATCH - 1)
-        processingInput = ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingInput"))
-        processingTool =
+        val work = tag.getInteger("Work").coerceIn(0, WORK_PER_BATCH - 1)
+        val input = ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingInput"))
+        val tool =
             ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingTool"))
                 ?: ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingMesh"))
-        if (work == 0 || processingInput == null || processingTool == null) resetBatch()
+        batch = if (work > 0 && input != null && tool != null) Batch(input, tool, work) else null
         val outputs = tag.getTagList("Pending", NBT.TAG_COMPOUND)
         pending.clear()
         for (index in 0 until outputs.tagCount()) {
