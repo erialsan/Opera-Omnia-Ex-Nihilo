@@ -12,13 +12,13 @@ description: Minecraft 1.7.10 向け SkyBlock MOD の導入、遊び方、モジ
 
 ## 導入と遊び方
 
-1. Minecraft **1.7.10** と Forge **10.13.4.1614** の環境を用意し、[GitHub Releases](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/latest) から配布 JAR を取得します。最新の正式版は **0.1.2** です。
+1. Minecraft **1.7.10** と Forge **10.13.4.1614** の環境を用意し、[GitHub Releases](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/latest) から配布 JAR を取得します。最新の正式版は **0.1.3** です。
 2. OOEN と、Forgelin・FalsePatternLib・GTNHLib・ModularUI2 および各ライブラリが指定する依存 MOD を `mods/` に置きます。マルチプレイではクライアントとサーバーの両方に導入します。 [必要バージョンと配布元](docs/getting-started.md#必須依存)
 3. 新規ワールドで **Void World** を選ぶと、木1本から始められます。通常ワールドでも遊べます。クロークで葉からシルクワームを集め、糸のメッシュと堆肥の土を用意して、最初の篩にかけましょう。 [プレイガイド](docs/playtest.md)
 
 **任意の連携**として、CoFH Core を入れると RF 機械、Waila で照準先の状態表示、NEI でレシピ、GuideNH で日英のゲーム内ガイドが使えます。JAOPCA は金属の判定と別名の照合に使えます。 [連携と使い方](docs/playtest.md)
 
-**0.1.2 への更新**では、旧ブロックメタデータや旧 NBT だけに保存された樽の内容・進捗は引き継がれません。更新前に該当する樽の中身を回収してください。 [0.1.2 リリースノート](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.2)
+**0.1.1 以前からの更新**では、旧ブロックメタデータや旧 NBT だけに保存された樽の内容・進捗は引き継がれません。更新前に該当する樽の中身を回収してください。 [0.1.2 リリースノート](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.2)
 
 ## OOEN の長所
 

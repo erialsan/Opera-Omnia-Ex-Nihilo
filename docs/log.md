@@ -1,5 +1,9 @@
 # OOEN 更新履歴
 
+## 0.1.3（2026-11-30）
+
+- 通常・圧縮篩の枠が隣の枠に接するようにし、木製・焼成るつぼも Creatio の寸法に調整。CI に回帰テスト、JAR の再現性チェック、Wayland の起動確認を追加。 [0.1.3 リリースノート](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.3)
+
 ## 0.1.2（2026-11-30）
 
 - Creatio 準拠の篩抽選、自動機械の搬出待ち、樽と Malleus の JSON レシピ、圧縮ブロックと素材 ID の登録、樽の保存形式を更新。 [0.1.2 リリースノート](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.2)
