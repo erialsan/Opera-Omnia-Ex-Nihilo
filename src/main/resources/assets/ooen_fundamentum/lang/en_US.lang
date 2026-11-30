@@ -21,3 +21,5 @@ ooen.barrel.peaceful=Hostile mobs cannot be summoned on Peaceful difficulty.
 ooen.tooltip.input=Input: %s
 ooen.tooltip.output=Output: %s
 ooen.tooltip.buffer=Waiting: %s × %s
+ooen.barrel.brewing=Transforming into witch water: %s%%
+ooen.nei.barrel.fluid_above=Place the second fluid above the barrel

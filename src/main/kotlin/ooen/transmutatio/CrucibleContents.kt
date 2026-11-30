@@ -34,9 +34,10 @@ internal class CrucibleContents :
     val total: Int
         get() = pending + fluidAmount
 
-    fun addInput(): Boolean {
-        if (total + INPUT_VOLUME > CRUCIBLE_CAPACITY) return false
-        pending += INPUT_VOLUME
+    fun addInput(stack: ItemStack): Boolean {
+        val amount = crucible?.inputVolume(stack) ?: return false
+        if (amount <= 0 || total + amount > CRUCIBLE_CAPACITY) return false
+        pending += amount
         changes(sync = true)
         return true
     }
@@ -86,7 +87,7 @@ internal class CrucibleContents :
         if (worldObj.isRemote) return
         val crucible = crucible ?: return
         val stack = getStackInSlot(CRUCIBLE_INPUT)
-        if (stack != null && crucible.accepts(stack) && addInput()) decrStackSize(CRUCIBLE_INPUT, 1)
+        if (stack != null && addInput(stack)) decrStackSize(CRUCIBLE_INPUT, 1)
         if (pending == 0) return
         val amount = minOf(pending, crucible.rate(worldObj, xCoord, yCoord, zCoord))
         if (amount == 0) return
@@ -122,9 +123,5 @@ internal class CrucibleContents :
     override fun onDataPacket(net: NetworkManager, packet: S35PacketUpdateTileEntity) {
         readFromNBT(packet.func_148857_g())
         worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord)
-    }
-
-    private companion object {
-        const val INPUT_VOLUME = BUCKET_VOLUME / 4
     }
 }

@@ -25,3 +25,7 @@ ooen.nei.sieve.chance=Without Fortune: %s
 ooen.sieve.no_mesh=Mesh missing
 ooen.sieve.mesh=Mesh: %s
 ooen.sieve.progress=Sifting: %s%%
+item.ooen.cactus_seeds.name=Cactus Seeds
+item.ooen.sugarcane_seeds.name=Sugar Cane Seeds
+item.ooen.carrot_seeds.name=Carrot Seeds
+item.ooen.potato_seeds.name=Potato Seeds

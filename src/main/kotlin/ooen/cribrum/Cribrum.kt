@@ -12,6 +12,7 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.event.AnvilUpdateEvent
+import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.RecipeSorter
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
@@ -22,6 +23,10 @@ import ooen.fundamentum.VanillaWood
 import ooen.materia.Tags
 import ooen.netheriteIngots
 import ooen.registerNeiMetadata
+
+// The vanilla 1.7.10 fishing enchantment (Luck of the Sea).
+internal val LUCK_OF_THE_SEA: Enchantment
+    get() = Enchantment.field_151370_z
 
 @Mod(
     modid = "ooen_cribrum",
@@ -57,18 +62,22 @@ object Cribrum {
         GameRegistry.registerItem(pebble, "stone_pebble")
         GameRegistry.addShapedRecipe(ItemStack(Blocks.cobblestone), "PP", "PP", 'P', pebble)
         GameRegistry.registerItem(
-            DirtConversionItem(Blocks.grass, "grass_seeds", "minecraft:seeds_wheat", 0xADFF70),
+            DirtConversionItem(Blocks.grass, "grass_seeds", "ooen_cribrum:grass_seeds"),
             "grass_seeds",
         )
         GameRegistry.registerItem(
             DirtConversionItem(
                 Blocks.mycelium,
                 "mycelium_spores",
-                "minecraft:seeds_melon",
-                0xD5A5DC,
+                "ooen_cribrum:mycelium_spores",
             ),
             "mycelium_spores",
         )
+        for (crop in CropSeed.Crop.entries) {
+            val seed = CropSeed(crop)
+            GameRegistry.registerItem(seed, crop.id)
+            OreDictionary.registerOre("listAllseed", seed)
+        }
         for (wood in VanillaWood.entries) {
             val id = "${wood.name.lowercase()}_seeds"
             GameRegistry.registerItem(
@@ -122,7 +131,11 @@ object Cribrum {
     @SubscribeEvent
     fun enchantMesh(event: AnvilUpdateEvent) {
         if (event.left.item == mesh) {
-            event.applyBookEnchantments(Enchantment.fortune, Enchantment.efficiency)
+            event.applyBookEnchantments(
+                Enchantment.fortune,
+                Enchantment.efficiency,
+                LUCK_OF_THE_SEA,
+            )
         }
     }
 

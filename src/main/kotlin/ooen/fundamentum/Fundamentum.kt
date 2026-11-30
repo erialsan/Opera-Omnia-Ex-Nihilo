@@ -72,6 +72,10 @@ object Fundamentum {
         GameRegistry.addSmelting(larva, ItemStack(cookedSilkworm), 0.7f)
         GameRegistry.registerTileEntity(BarrelContents::class.java, "ooen_fundamentum:barrel")
         GameRegistry.registerBlock(infestedLeaves.setCreativeTab(creativeTab), "infested_leaves")
+        GameRegistry.registerTileEntity(
+            InfestedLeafData::class.java,
+            "ooen_fundamentum:infested_leaf",
+        )
         GameRegistry.addRecipe(
             ShapedOreRecipe(ItemStack(crook), "SS", " S", " S", 'S', Items.stick)
         )
@@ -101,47 +105,44 @@ object Fundamentum {
     @SubscribeEvent
     fun harvestLeaves(event: HarvestDropsEvent) {
         val player = event.harvester ?: return
-        val tool = player.currentEquippedItem ?: return
         if (event.world.isRemote || player.capabilities.isCreativeMode || event.isSilkTouching)
             return
-        val powered = tool.item as? PoweredCrook
-        if (tool.item != crook && powered == null) return
+        if (event.block == infestedLeaves) return
 
-        val infested = event.block == infestedLeaves
         val item = Item.getItemFromBlock(event.block) ?: return
-        if (!infested && !event.block.isLeaves(event.world, event.x, event.y, event.z)) {
+        if (!event.block.isLeaves(event.world, event.x, event.y, event.z)) {
             val leaf = ItemStack(item, 1, event.block.damageDropped(event.blockMetadata))
             if (!matchesOre(leaf, "treeLeaves")) return
         }
-        if (powered != null && !powered.consumeHarvestEnergy(tool)) return
+        if (!useCrook(player)) return
 
-        if (infested) {
-            if (infestedLeaves.isMature(event.blockMetadata)) {
-                event.drops.add(ItemStack(Items.string, 2))
-            }
-        } else {
-            event.drops.removeAll { it.item == item }
-            // The original harvest is the first of Creatio's four default rolls.
-            repeat(3) {
-                event.block
-                    .getDrops(
-                        event.world,
-                        event.x,
-                        event.y,
-                        event.z,
-                        event.blockMetadata,
-                        event.fortuneLevel,
-                    )
-                    .filterTo(event.drops) {
-                        it.item == Items.apple || matchesOre(it, "treeSapling")
-                    }
-            }
-            if (event.world.rand.nextInt(10) == 0) event.drops.add(ItemStack(larva))
+        event.drops.removeAll { it.item == item }
+        // The original harvest is the first of Creatio's four default rolls.
+        repeat(3) {
+            event.block
+                .getDrops(
+                    event.world,
+                    event.x,
+                    event.y,
+                    event.z,
+                    event.blockMetadata,
+                    event.fortuneLevel,
+                )
+                .filterTo(event.drops) {
+                    it.item == Items.apple || matchesOre(it, "treeSapling")
+                }
         }
-        if (powered == null) {
-            tool.damageItem(1, player)
-            if (tool.stackSize == 0) player.destroyCurrentEquippedItem()
-        }
+        if (event.world.rand.nextInt(10) == 0) event.drops.add(ItemStack(larva))
+    }
+
+    internal fun useCrook(player: EntityPlayer): Boolean {
+        val tool = player.currentEquippedItem ?: return false
+        val powered = tool.item as? PoweredCrook
+        if (powered != null) return powered.consumeHarvestEnergy(tool)
+        if (tool.item != crook) return false
+        tool.damageItem(1, player)
+        if (tool.stackSize <= 0) player.destroyCurrentEquippedItem()
+        return true
     }
 }
 

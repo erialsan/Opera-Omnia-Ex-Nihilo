@@ -25,3 +25,7 @@ ooen.nei.sieve.chance=幸運なし：%s
 ooen.sieve.no_mesh=メッシュ未装着
 ooen.sieve.mesh=メッシュ：%s
 ooen.sieve.progress=篩の進捗：%s%%
+item.ooen.cactus_seeds.name=サボテンの種
+item.ooen.sugarcane_seeds.name=サトウキビの種
+item.ooen.carrot_seeds.name=ニンジンの種
+item.ooen.potato_seeds.name=ジャガイモの種

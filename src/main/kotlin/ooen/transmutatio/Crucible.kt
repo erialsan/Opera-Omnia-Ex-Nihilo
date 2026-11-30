@@ -80,14 +80,17 @@ internal class Crucible(private val wood: VanillaWood?) :
             return true
         }
         if (!accepts(held)) return false
-        if (!world.isRemote && contents.addInput() && !player.capabilities.isCreativeMode)
+        if (!world.isRemote && contents.addInput(held) && !player.capabilities.isCreativeMode)
             held.stackSize--
         return true
     }
 
-    fun accepts(stack: ItemStack): Boolean =
-        if (isWooden) PlantInputs.accepts(stack)
-        else Block.getBlockFromItem(stack.item) == Blocks.cobblestone && stack.itemDamage == 0
+    fun inputVolume(stack: ItemStack): Int =
+        if (isWooden) {
+            if (PlantInputs.accepts(stack)) BUCKET_VOLUME / 4 else 0
+        } else CrucibleLavaInputs.volume(stack)
+
+    fun accepts(stack: ItemStack): Boolean = inputVolume(stack) > 0
 
     override fun breakBlock(world: World, x: Int, y: Int, z: Int, block: Block, metadata: Int) {
         if (!world.isRemote) {

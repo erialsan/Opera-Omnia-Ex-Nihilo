@@ -1,0 +1,10 @@
+[
+  { "fluid": "water", "ingredient": "ooen_malleus:dust", "ore": "dust", "output": "minecraft:clay" },
+  { "fluid": "lava", "ingredient": "minecraft:redstone", "ore": "dustRedstone", "output": "minecraft:netherrack" },
+  { "fluid": "lava", "ingredient": "minecraft:glowstone_dust", "ore": "dustGlowstone", "output": "minecraft:end_stone" },
+  { "fluid": "witch_water", "ingredient": "minecraft:sand", "ore": "sand", "output": "minecraft:soul_sand", "anyMetadata": true },
+  { "fluid": "water", "ingredient": "ooen_cribrum:mycelium_spores", "outputFluid": "witch_water", "optional": true },
+  { "fluid": "milk", "fallbackFluid": "witch_water", "ingredient": "minecraft:brown_mushroom", "output": "etfuturum:slime", "spawn": "Slime", "optional": true },
+  { "fluid": "milk", "fallbackFluid": "witch_water", "ingredient": "minecraft:red_mushroom", "output": "etfuturum:slime", "spawn": "Slime", "optional": true },
+  { "fluid": "water", "ingredient": "etfuturum:concrete_powder", "output": "etfuturum:concrete", "copyMetadata": true, "optional": true }
+]

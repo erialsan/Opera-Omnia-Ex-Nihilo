@@ -20,12 +20,14 @@ internal object SieveRecipes {
     private const val METAL_TIERS = "/ooen/cribrum/metal_tiers.json"
     private const val DEFAULT_METAL_TIER = 2
 
-    class Drop(val outputs: List<ItemStack>, val chances: Map<MeshTier, Int>)
+    data class Input(val block: Block, val metadata: Int = 0)
+
+    class Drop(val outputs: List<ItemStack>, val chances: Map<MeshTier, Double>)
 
     private val recipeResources = mutableListOf(RESOURCE)
-    private lateinit var drops: Map<Block, List<Drop>>
+    private lateinit var drops: Map<Input, List<Drop>>
 
-    fun entries(): Map<Block, List<Drop>> = drops
+    fun entries(): Map<Input, List<Drop>> = drops
 
     fun addRecipeResource(path: String) {
         recipeResources.add(path)
@@ -68,7 +70,9 @@ internal object SieveRecipes {
                 val chances = readChances(row, tier)
                 val outputs = resolveOutputs(row, tier?.let(metalsByTier::get).orEmpty())
                 if (outputs.isEmpty()) return@mapIndexedNotNull null
-                input to Drop(outputs, chances)
+                val metadata = row.get("inputMetadata")?.asBigDecimal?.intValueExact() ?: 0
+                require(metadata in 0..15) { "Invalid input metadata: $metadata" }
+                Input(input, metadata) to Drop(outputs, chances)
             } catch (exception: RuntimeException) {
                 throw IllegalArgumentException(
                     "$path, entry ${index + 1}: ${exception.message}",
@@ -77,12 +81,14 @@ internal object SieveRecipes {
             }
         }
 
-    private fun readChances(row: JsonObject, minimumTier: Int?): Map<MeshTier, Int> {
+    private fun readChances(row: JsonObject, minimumTier: Int?): Map<MeshTier, Double> {
         val byMesh = row.getAsJsonObject("meshChances")
         if (byMesh == null) {
             val tier = requireNotNull(minimumTier) { "Missing minimumTier" }
-            val percent = row.get("percent").asBigDecimal.intValueExact()
-            require(percent in 1..100) { "percent must be from 1 to 100" }
+            val percent = row.get("percent").asDouble
+            require(percent > 0 && percent <= 100) {
+                "percent must be greater than zero and at most 100"
+            }
             return MeshTier.entries.filter { it.oreTier >= tier }.associateWith { percent }
         }
         require(
@@ -95,12 +101,14 @@ internal object SieveRecipes {
         }
         val overrides =
             byMesh.entrySet().associate { (mesh, chance) ->
-                val percent = chance.asBigDecimal.intValueExact()
-                require(percent in 1..100) { "meshChances percentages must be from 1 to 100" }
+                val percent = chance.asDouble
+                require(percent > 0 && percent <= 100) {
+                    "meshChances percentages must be greater than zero and at most 100"
+                }
                 MeshTier.valueOf(mesh) to percent
             }
         return buildMap {
-            var percent = 0
+            var percent = 0.0
             for (mesh in MeshTier.entries) {
                 percent = overrides[mesh] ?: percent
                 if (percent > 0) put(mesh, percent)
@@ -135,28 +143,43 @@ internal object SieveRecipes {
             }
         }
 
-    fun inputFor(stack: ItemStack, tier: MeshTier, compressed: Boolean): Block? {
+    // Industria uses the same drop table for its existing metadata-zero inputs.
+    fun inputFor(stack: ItemStack, tier: MeshTier, compressed: Boolean): Block? =
+        manualInput(stack, tier, compressed)?.takeIf { it.metadata == 0 }?.block
+
+    fun manualInput(stack: ItemStack, tier: MeshTier, compressed: Boolean): Input? {
         if (stack.stackSize <= 0) return null
-        val block =
-            if (compressed) CompressedBlocks.baseFor(stack) ?: return null
-            else {
-                if (stack.itemDamage != 0) return null
-                Block.getBlockFromItem(stack.item)
-            }
-        return block.takeIf { drops[it].orEmpty().any { drop -> tier in drop.chances } }
+        val input =
+            if (compressed) Input(CompressedBlocks.baseFor(stack) ?: return null)
+            else Input(Block.getBlockFromItem(stack.item), stack.itemDamage)
+        return input.takeIf { drops[it].orEmpty().any { drop -> tier in drop.chances } }
     }
 
     fun roll(input: Block, tier: MeshTier, random: Random, fortune: Int = 0): List<ItemStack> =
-        buildList {
-            for (drop in drops[input].orEmpty()) {
-                val chance = drop.chances[tier] ?: continue
-                if (chance == 100 || random.nextInt(100) < chance) {
-                    val outputs = drop.outputs
+        roll(Input(input), tier, random, fortune, false)
+
+    fun rollManually(input: Input, tier: MeshTier, random: Random, fortune: Int): List<ItemStack> =
+        roll(input, tier, random, fortune, true)
+
+    private fun roll(
+        input: Input,
+        tier: MeshTier,
+        random: Random,
+        fortune: Int,
+        repeatChance: Boolean,
+    ): List<ItemStack> = buildList {
+        for (drop in drops[input].orEmpty()) {
+            val chance = drop.chances[tier] ?: continue
+            val rolls = if (repeatChance) fortuneMultiplier(random, fortune) else 1
+            repeat(rolls) {
+                if (chance == 100.0 || random.nextDouble() * 100 < chance) {
                     val output =
-                        if (outputs.size == 1) outputs.first()
-                        else outputs[random.nextInt(outputs.size)]
-                    addStackCopies(output, output.stackSize * fortuneMultiplier(random, fortune))
+                        if (drop.outputs.size == 1) drop.outputs.first()
+                        else drop.outputs[random.nextInt(drop.outputs.size)]
+                    val count = if (repeatChance) 1 else fortuneMultiplier(random, fortune)
+                    addStackCopies(output, output.stackSize * count)
                 }
             }
         }
+    }
 }

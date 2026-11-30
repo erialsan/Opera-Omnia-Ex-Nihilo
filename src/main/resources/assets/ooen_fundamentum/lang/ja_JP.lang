@@ -21,3 +21,5 @@ ooen.barrel.peaceful=ピースフルでは敵対Mobを召喚できません。
 ooen.tooltip.input=投入素材：%s
 ooen.tooltip.output=生成物：%s
 ooen.tooltip.buffer=投入待ち：%s × %s
+ooen.barrel.brewing=ウィッチウォーターに変換中：%s%%
+ooen.nei.barrel.fluid_above=2つ目の液体を樽の真上に置く
