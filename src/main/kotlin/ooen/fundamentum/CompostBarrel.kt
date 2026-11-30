@@ -33,14 +33,6 @@ internal const val BARREL_WITCH_WATER = 16
 internal const val BARREL_EXTRA_FLUID = 17
 internal const val BARREL_EXTRA_PRODUCT = 18
 
-internal class ExtraBarrelReaction(
-    val liquid: Int,
-    val ingredient: ItemStack,
-    val output: ItemStack,
-)
-
-internal val extraBarrelReactions = mutableListOf<ExtraBarrelReaction>()
-
 internal fun barrelBucket(liquid: Int): Item? =
     when (liquid) {
         BARREL_WATER -> Items.water_bucket

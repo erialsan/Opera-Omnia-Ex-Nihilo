@@ -55,10 +55,19 @@ internal object BarrelReactions {
                     return@mapNotNull null
                 }
                 val copyMetadata = row.get("copyMetadata")?.asBoolean == true
+                val anyMetadata = row.get("anyMetadata")?.asBoolean == true
+                val inputMetadata = row.get("inputMetadata")?.asBigDecimal?.intValueExact()
+                require(
+                    inputMetadata == null ||
+                        (inputMetadata in 0..<OreDictionary.WILDCARD_VALUE &&
+                            !copyMetadata &&
+                            !anyMetadata)
+                ) {
+                    "$RESOURCE: invalid or conflicting inputMetadata for $inputId"
+                }
                 val metadata =
-                    if (copyMetadata || row.get("anyMetadata")?.asBoolean == true) {
-                        OreDictionary.WILDCARD_VALUE
-                    } else 0
+                    if (copyMetadata || anyMetadata) OreDictionary.WILDCARD_VALUE
+                    else inputMetadata ?: 0
                 Reaction(
                     fluid,
                     ItemStack(input, 1, metadata),

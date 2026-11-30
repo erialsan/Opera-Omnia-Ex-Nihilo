@@ -123,7 +123,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         }
         val summoningDoll = stack.item as? SummoningDoll
         return if (summoningDoll != null) summoningDoll.fluidName == fluid.getFluid().name
-        else reaction(fluid, stack) != null || extraOutput(fluid, stack) != null
+        else reaction(fluid, stack) != null
     }
 
     fun process(stack: ItemStack): Boolean {
@@ -144,27 +144,20 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
             sync()
             return true
         }
-        val reaction = reaction(fluid, stack)
-        val outputFluid = reaction?.liquid
+        val reaction = reaction(fluid, stack) ?: return false
+        val outputFluid = reaction.liquid
         if (outputFluid != null) {
             setLiquid(FluidStack(outputFluid, BUCKET_VOLUME))
             return true
         }
-        val output = reaction?.output(stack.itemDamage) ?: extraOutput(fluid, stack) ?: return false
+        val output = reaction.output(stack.itemDamage) ?: return false
         finishReaction(output)
-        reaction?.spawn?.let(::spawnReactionMobs)
+        reaction.spawn?.let(::spawnReactionMobs)
         return true
     }
 
     private fun reaction(fluid: FluidStack, stack: ItemStack): BarrelReactions.Reaction? =
         BarrelReactions.entries.firstOrNull { it.fluid == fluid.getFluid() && it.matches(stack) }
-
-    private fun extraOutput(fluid: FluidStack, stack: ItemStack): ItemStack? =
-        extraBarrelReactions
-            .firstOrNull {
-                it.liquid == barrelLiquid(fluid.getFluid().name) && it.ingredient.isItemEqual(stack)
-            }
-            ?.output
 
     private fun finishReaction(output: ItemStack) {
         storedLiquid = null

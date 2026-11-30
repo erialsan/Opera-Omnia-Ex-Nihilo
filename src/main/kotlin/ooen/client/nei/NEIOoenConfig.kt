@@ -23,7 +23,6 @@ import ooen.compressio.CompressedBlocks
 import ooen.cribrum.COMPRESSED_SIEVE_ROLLS
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveRecipes
-import ooen.fundamentum.BARREL_LAVA
 import ooen.fundamentum.BARREL_WITCH_WATER
 import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.COMPOST_CAPACITY
@@ -35,7 +34,6 @@ import ooen.fundamentum.WITCH_WATER_SECONDS
 import ooen.fundamentum.barrelBucket
 import ooen.fundamentum.barrelLiquid
 import ooen.fundamentum.barrelProduct
-import ooen.fundamentum.extraBarrelReactions
 import ooen.materia.Tags
 
 class NEIOoenConfig : IConfigureNEI {
@@ -303,19 +301,6 @@ private fun barrelRows(): List<Row> = buildList {
                 )
             )
         }
-    }
-    for (reaction in extraBarrelReactions) {
-        val stoneOnly = reaction.liquid == BARREL_LAVA
-        if (stoneOnly && stoneBarrel == null) continue
-        val bucket = barrelBucket(reaction.liquid) ?: continue
-        add(
-            Row(
-                listOf(listOf(ItemStack(bucket)), listOf(reaction.ingredient)),
-                reaction.output,
-                if (stoneOnly) StatCollector.translateToLocal("ooen.nei.barrel.stone") else "",
-                stoneOnly,
-            )
-        )
     }
 }
 
