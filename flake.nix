@@ -20,7 +20,7 @@
         clientSmoke = pkgs.mkShell (buildShell // {
           packages = buildShell.packages ++ (with pkgs; [ weston xwayland-run ]);
           LD_LIBRARY_PATH = nixpkgs.lib.makeLibraryPath (with pkgs; [
-            libGL libxkbcommon mesa openal wayland
+            libGL libxkbcommon mesa openal udev wayland
           ]);
           LIBGL_DRIVERS_PATH = "${pkgs.mesa}/lib/dri";
           LIBGL_ALWAYS_SOFTWARE = "1";

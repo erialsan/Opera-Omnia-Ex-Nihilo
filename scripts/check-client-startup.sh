@@ -8,7 +8,7 @@ game="$(mktemp -d "$output/game.XXXXXX")"
 trap 'rm -rf "$game"' EXIT
 
 # runClient25 uses lwjgl3ify. Unset DISPLAY so the client can only use Wayland.
-env -u DISPLAY -u WAYLAND_DISPLAY XDG_SESSION_TYPE=wayland timeout --kill-after=10s 8m \
+env -u DISPLAY -u WAYLAND_DISPLAY XDG_SESSION_TYPE=wayland SDL_VIDEO_DRIVER=wayland timeout --kill-after=10s 8m \
     wlheadless-run -c weston --renderer gl -- \
     scripts/nix-gradle.sh --console=plain -PooenClientSmoke \
     "-PrunClientWorkingDirectory=$game" -x setupHotswapAgent25 runClient25 2>&1 | tee "$output/startup.log"
