@@ -26,6 +26,7 @@ for copy in first second; do
             "-Porg.gradle.java.installations.paths=$OOEN_JDK_PATHS"
             -Porg.gradle.java.installations.auto-detect=false
             -Porg.gradle.java.installations.auto-download=false
+            -Pkotlin.compiler.execution.strategy=in-process
         )
         if [[ "$copy" == second ]]; then options+=(--offline); fi
         ./gradlew "${options[@]}" assemble
