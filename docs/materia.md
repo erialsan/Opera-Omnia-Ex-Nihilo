@@ -9,9 +9,9 @@ description: 金属の検出、ホワイトリスト、鉱石素材の登録と�
 
 初期値は [同梱ホワイトリスト](../src/main/resources/ooen/materia/metal_whitelist.json) を参照。既存の設定ファイルを使う場合は、必要な素材名を手動で追記する。
 
-Materia はホワイトリストにあり、OreDictionary に具体的なインゴットが登録された金属を使う。JAOPCA がある場合は、JAOPCA の金属判定と別名も使う。Forge がインゴット扱いするバニラのレンガは対象外。
+Materia はホワイトリストにある各金属のブロックと小片の ID を登録する。対応インゴットが見つかった金属は、クリエイティブタブと加工レシピにも現れる。JAOPCA がある場合は、JAOPCA の金属判定と別名も使う。Forge がインゴット扱いするバニラのレンガは対象外。
 
-同じ金属・形態の小片アイテム4個を 2×2 に並べると、Materia の鉱石砂利・鉱石砂・鉱石塵ブロックになる。ブロックは設置でき、かまどで対応するインゴット1個に精錬できる。テクスチャは砂利・砂・塵を金属ごとに着色する。小片は OreDictionary に対応するアイテム登録があれば再利用する。
+同じ金属・形態の小片アイテム4個を 2×2 に並べると、Materia の鉱石砂利・鉱石砂・鉱石塵ブロックになる。篩や粉砕からは Materia の小片が出る。OreDictionary に登録された他 MOD の小片もクラフトに使える。精錬先は対応するインゴットから選び、同じ OreDictionary キーではバニラを優先し、登録 ID とメタデータの順で決める。
 
 `MetalCatalog.candidates("Iron", MetalForm.GRAVEL)` のように素材名と形態を指定して候補を取得できる。鉱石ブロックの場合は Materia のブロックが返る。ブロックは `ooenOreGravel`、`ooenOreSand`、`ooenOrePowder`、小片は `ooenSmallOreGravel`、`ooenSmallOreSand`、`ooenSmallOrePowder` を接頭辞に使う。
 

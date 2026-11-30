@@ -48,6 +48,7 @@ object Materia {
     @Mod.EventHandler
     fun onLoadComplete(event: FMLLoadCompleteEvent) {
         // JAOPCA sorts after all mods and discovers its materials before load completion.
+        MateriaOreItems.registerRecipes()
         val metals = MetalCatalog.names()
         LogManager.getLogger(MOD_ID).info("Materia metals: count={} names={}", metals.size, metals)
     }

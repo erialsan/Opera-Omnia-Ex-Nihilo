@@ -4,6 +4,7 @@ import com.gtnewhorizon.gtnhlib.util.ItemUtil
 import com.gtnewhorizon.gtnhlib.util.data.ItemId
 import cpw.mods.fml.common.Loader
 import net.minecraft.init.Items
+import net.minecraft.item.Item
 import net.minecraft.item.ItemBlock
 import net.minecraft.item.ItemStack
 import ooen.concreteOreStacks
@@ -28,8 +29,17 @@ internal object MetalCatalog {
     private var allowedMetals: Set<String> = emptySet()
 
     fun configure(whitelist: Array<String>) {
-        allowedMetals = whitelist.mapTo(mutableSetOf()) { it.trim() }
+        val validName = Regex("[A-Za-z0-9_.-]+")
+        allowedMetals =
+            whitelist
+                .map(String::trim)
+                .filter(validName::matches)
+                .sorted()
+                .distinctBy(String::lowercase)
+                .toSet()
     }
+
+    fun configuredNames(): Set<String> = allowedMetals
 
     @JvmStatic
     fun names(): List<String> {
@@ -47,7 +57,7 @@ internal object MetalCatalog {
         }
         if (metal !in allowedMetals) return emptyList()
         val ingots = ingots(metal)
-        if (form == MetalForm.INGOT) return ingots.copies()
+        if (form == MetalForm.INGOT) return ingots.sortedWith(stackOrder).copies()
         return if (ingots.any()) stacks(sequenceOf(metal), form).copies() else emptyList()
     }
 
@@ -84,21 +94,35 @@ private object JaopcaMetals {
         name in allowedMetals && type.isIngot && stacks(MetalForm.INGOT).any()
 
     private fun IMaterial.stacks(form: MetalForm): Sequence<ItemStack> =
-        stacks(sequenceOf(name) + alternativeNames.asSequence(), form)
+        stacks(sequenceOf(name) + alternativeNames.asSequence().sorted(), form)
 }
+
+private val stackOrder =
+    compareBy<ItemStack>(
+        { if (it.item is OreFragment) 0 else 1 },
+        {
+            if (Item.itemRegistry.getNameForObject(it.item).orEmpty().startsWith("minecraft:")) 0
+            else 1
+        },
+        { Item.itemRegistry.getNameForObject(it.item) },
+        { it.itemDamage },
+        { it.tagCompound?.toString().orEmpty() },
+    )
 
 private fun stacks(metals: Sequence<String>, form: MetalForm): Sequence<ItemStack> =
     metals.flatMap { metal ->
-        concreteOreStacks(form.oreKey(metal)).filter {
-            when (form) {
-                // Forge registers both vanilla brick items under ingot keys.
-                MetalForm.INGOT -> it.item != Items.brick && it.item != Items.netherbrick
-                MetalForm.GRAVEL,
-                MetalForm.SAND,
-                MetalForm.POWDER -> it.item is MateriaOreBlockItem
-                else -> it.item !is ItemBlock
+        concreteOreStacks(form.oreKey(metal))
+            .filter {
+                when (form) {
+                    // Forge registers both vanilla brick items under ingot keys.
+                    MetalForm.INGOT -> it.item != Items.brick && it.item != Items.netherbrick
+                    MetalForm.GRAVEL,
+                    MetalForm.SAND,
+                    MetalForm.POWDER -> it.item is MateriaOreBlockItem
+                    else -> it.item !is ItemBlock
+                }
             }
-        }
+            .sortedWith(stackOrder)
     }
 
 private fun Sequence<ItemStack>.copies(): List<ItemStack> =
