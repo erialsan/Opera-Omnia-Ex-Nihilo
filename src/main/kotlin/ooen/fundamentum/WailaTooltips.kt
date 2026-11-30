@@ -139,7 +139,11 @@ internal object WailaTooltips : IWailaDataProvider {
                             tag.getInteger("OoenMaxEnergy"),
                         )
                     )
-                    tooltip.add(text("ooen.machine.progress", tag.getInteger("OoenProgress")))
+                    if (tag.getBoolean("OoenOutputBlocked")) {
+                        tooltip.add(text("ooen.machine.output_blocked"))
+                    } else {
+                        tooltip.add(text("ooen.machine.progress", tag.getInteger("OoenProgress")))
+                    }
                 }
             }
         }
@@ -198,6 +202,7 @@ internal object WailaTooltips : IWailaDataProvider {
                 tag.setInteger("OoenEnergy", machine.getEnergyStored(ForgeDirection.UNKNOWN))
                 tag.setInteger("OoenMaxEnergy", machine.getMaxEnergyStored(ForgeDirection.UNKNOWN))
                 tag.setInteger("OoenProgress", (machine.progress * 100).toInt())
+                tag.setBoolean("OoenOutputBlocked", machine.outputBlocked)
             }
         }
         return tag

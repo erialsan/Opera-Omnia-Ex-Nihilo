@@ -12,8 +12,6 @@ import com.cleanroommc.modularui.value.sync.PanelSyncManager
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import java.util.Random
-import net.minecraft.enchantment.Enchantment
-import net.minecraft.enchantment.EnchantmentHelper
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.inventory.ISidedInventory
 import net.minecraft.item.ItemStack
@@ -45,9 +43,9 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val id: String) :
 
     protected abstract fun findRecipe(input: ItemStack, tool: ItemStack): Recipe?
 
-    protected abstract fun roll(recipe: Recipe, random: Random, fortune: Int): List<ItemStack>
+    protected abstract fun roll(recipe: Recipe, random: Random, tool: ItemStack): List<ItemStack>
 
-    internal val slots: ItemStackHandler =
+    private val inventory =
         object : ItemStackHandler(OUTPUT_SLOTS.last + 1) {
             override fun getSlotLimit(slot: Int): Int = if (slot == TOOL_SLOT) 1 else 64
 
@@ -60,41 +58,61 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val id: String) :
                 }
             }
 
+            override fun insertItem(slot: Int, stack: ItemStack?, simulate: Boolean): ItemStack? =
+                if (isItemValid(slot, stack)) super.insertItem(slot, stack, simulate) else stack
+
+            fun insertOutput(stack: ItemStack): ItemStack? {
+                var remainder: ItemStack? = stack
+                // Fill existing stacks before opening a new slot.
+                for (empty in listOf(false, true)) {
+                    for (slot in OUTPUT_SLOTS) {
+                        if ((getStackInSlot(slot) == null) != empty) continue
+                        remainder = super.insertItem(slot, remainder ?: return null, false)
+                    }
+                }
+                return remainder
+            }
+
             override fun onContentsChanged(slot: Int) {
                 if (worldObj?.isRemote != true) markDirty()
             }
         }
 
+    internal val slots: ItemStackHandler
+        get() = inventory
+
     internal val progress: Double
         get() = work.toDouble() / WORK_PER_BATCH
 
+    internal val outputBlocked: Boolean
+        get() = pending.isNotEmpty()
+
     override fun updateEntity() {
         if (worldObj.isRemote) return
-        if (pending.isNotEmpty()) {
+        if (outputBlocked) {
             flushOutput()
-            if (pending.isNotEmpty()) return
+            if (outputBlocked) return
         }
         val input = slots.getStackInSlot(INPUT_SLOT)?.takeIf { it.stackSize > 0 }
         val tool = slots.getStackInSlot(TOOL_SLOT)?.takeIf { it.stackSize > 0 }
         if (work > 0 && (!matches(processingInput, input) || !matches(processingTool, tool))) {
-            work = 0
+            resetBatch()
             markDirty()
         }
         if (input == null || tool == null || energy.energyStored < ENERGY_PER_TICK) return
         val recipe = findRecipe(input, tool) ?: return
 
         if (work == 0) {
-            processingInput = input.copy()
-            processingTool = tool.copy()
+            processingInput = input.copy().apply { stackSize = 1 }
+            processingTool = tool.copy().apply { stackSize = 1 }
         }
         energy.extractEnergy(ENERGY_PER_TICK, false)
         work += processingWork(tool)
         if (work >= WORK_PER_BATCH) {
-            val fortune = EnchantmentHelper.getEnchantmentLevel(Enchantment.fortune.effectId, tool)
-            val drops = roll(recipe, worldObj.rand, fortune)
+            val drops = roll(recipe, worldObj.rand, tool)
             slots.extractItem(INPUT_SLOT, 1, false)
             pending.addAll(drops)
-            work = 0
+            resetBatch()
             flushOutput()
         }
         markDirty()
@@ -106,16 +124,16 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val id: String) :
             previous.isItemEqual(current) &&
             ItemStack.areItemStackTagsEqual(previous, current)
 
+    private fun resetBatch() {
+        work = 0
+        processingInput = null
+        processingTool = null
+    }
+
     private fun flushOutput() {
-        while (pending.isNotEmpty()) {
-            var remainder: ItemStack? = pending.removeFirst()
-            for (slot in OUTPUT_SLOTS) {
-                remainder = slots.insertItem(slot, remainder ?: break, false)
-            }
-            if (remainder != null) {
-                pending.addFirst(remainder)
-                return
-            }
+        // Try each reserved drop once so a blocked stack cannot hold up other outputs.
+        repeat(pending.size) {
+            inventory.insertOutput(pending.removeFirst())?.let(pending::addLast)
         }
     }
 
@@ -157,7 +175,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val id: String) :
     override fun getStackInSlot(slot: Int): ItemStack? = slots.getStackInSlot(slot)
 
     override fun decrStackSize(slot: Int, count: Int): ItemStack? =
-        slots.extractItem(slot, count, false)
+        if (count > 0) slots.extractItem(slot, count, false) else null
 
     override fun getStackInSlotOnClosing(slot: Int): ItemStack? =
         slots.getStackInSlot(slot)?.also { slots.setStackInSlot(slot, null) }
@@ -206,28 +224,41 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val id: String) :
         energy.writeToNBT(tag)
         tag.setTag("Inventory", slots.serializeNBT())
         tag.setInteger("Work", work)
-        if (work > 0) {
-            processingInput?.let { tag.setTag("ProcessingInput", it.writeToNBT(NBTTagCompound())) }
-            processingTool?.let { tag.setTag("ProcessingTool", it.writeToNBT(NBTTagCompound())) }
-        }
+        tag.removeTag("ProcessingInput")
+        tag.removeTag("ProcessingTool")
+        processingInput?.let { tag.setTag("ProcessingInput", it.writeToNBT(NBTTagCompound())) }
+        processingTool?.let { tag.setTag("ProcessingTool", it.writeToNBT(NBTTagCompound())) }
         val outputs = NBTTagList()
-        for (stack in pending) outputs.appendTag(stack.writeToNBT(NBTTagCompound()))
+        for (stack in pending) {
+            val output = stack.writeToNBT(NBTTagCompound())
+            output.setInteger("Count", stack.stackSize)
+            outputs.appendTag(output)
+        }
         tag.setTag("Pending", outputs)
     }
 
     override fun readFromNBT(tag: NBTTagCompound) {
         super.readFromNBT(tag)
         energy.readFromNBT(tag)
-        slots.deserializeNBT(tag.getCompoundTag("Inventory"))
+        val savedInventory = tag.getCompoundTag("Inventory").copy() as NBTTagCompound
+        savedInventory.setInteger("Size", OUTPUT_SLOTS.last + 1)
+        slots.deserializeNBT(savedInventory)
         work = tag.getInteger("Work").coerceIn(0, WORK_PER_BATCH - 1)
         processingInput = ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingInput"))
         processingTool =
             ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingTool"))
                 ?: ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingMesh"))
+        if (work == 0 || processingInput == null || processingTool == null) resetBatch()
         val outputs = tag.getTagList("Pending", NBT.TAG_COMPOUND)
         pending.clear()
         for (index in 0 until outputs.tagCount()) {
-            ItemStack.loadItemStackFromNBT(outputs.getCompoundTagAt(index))?.let(pending::add)
+            val output = outputs.getCompoundTagAt(index)
+            val count = output.getInteger("Count")
+            if (count <= 0) continue
+            ItemStack.loadItemStackFromNBT(output)?.let {
+                it.stackSize = count
+                pending.addLast(it)
+            }
         }
     }
 }
