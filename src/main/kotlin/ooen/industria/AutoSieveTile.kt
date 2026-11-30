@@ -12,7 +12,10 @@ internal class AutoSieveTile : AutoMachineTile<Pair<SieveRecipes.Input, MeshTier
 
     override fun acceptsTool(stack: ItemStack): Boolean = meshTier(stack) != null
 
-    override fun findRecipe(input: ItemStack, tool: ItemStack): Pair<SieveRecipes.Input, MeshTier>? {
+    override fun findRecipe(
+        input: ItemStack,
+        tool: ItemStack,
+    ): Pair<SieveRecipes.Input, MeshTier>? {
         val tier = meshTier(tool) ?: return null
         val recipeInput = SieveRecipes.inputFor(input, tier) ?: return null
         return recipeInput to tier

@@ -177,7 +177,8 @@ internal object SieveRecipes {
             repeat(count) {
                 val variant =
                     when (random.nextInt(7)) {
-                        3, 4 -> 1
+                        3,
+                        4 -> 1
                         5 -> 2
                         6 -> 3
                         else -> 0
