@@ -18,9 +18,9 @@
       {
         default = pkgs.mkShell buildShell;
         clientSmoke = pkgs.mkShell (buildShell // {
-          packages = buildShell.packages ++ (with pkgs; [ weston xwayland-run xwayland xauth ]);
+          packages = buildShell.packages ++ (with pkgs; [ weston xwayland-run ]);
           LD_LIBRARY_PATH = nixpkgs.lib.makeLibraryPath (with pkgs; [
-            libGL libx11 libxcursor libxext libxi libxrandr libxrender libxxf86vm mesa openal
+            libGL libxkbcommon mesa openal wayland
           ]);
           LIBGL_DRIVERS_PATH = "${pkgs.mesa}/lib/dri";
           LIBGL_ALWAYS_SOFTWARE = "1";

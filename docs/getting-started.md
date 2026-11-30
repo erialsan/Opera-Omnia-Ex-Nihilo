@@ -34,7 +34,7 @@ Kotlin 移行後の実測（2026-11-26）：`build` と `runClient25` が成功�
 nix develop .#clientSmoke --command scripts/check-client-startup.sh
 ```
 
-`wlheadless-run` が Weston を起動し、LWJGL 2 のクライアントはその上の Xwayland で動く。Forge がタイトル画面を描画した時点でテスト用 MOD がクライアントを終了する。ログは `build/client-smoke/startup.log` に残る。
+`wlheadless-run` が Weston を起動し、`runClient25` の lwjgl3ify クライアントは Wayland で動く。テスト用の起動では HotSwap を無効にする。Forge がタイトル画面を描画した時点でテスト用 MOD がクライアントを終了する。ログは `build/client-smoke/startup.log` に残る。
 
 Linux では `nix develop` で `flake.lock` に固定された JDK 8・17・21・25 を利用できる。配布 JAR の再現性を確認するには、対象の変更をコミットした上で次を実行する。
 

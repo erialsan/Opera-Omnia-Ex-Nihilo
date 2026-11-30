@@ -40,8 +40,10 @@ if (providers.gradleProperty("ooenClientSmoke").isPresent) {
     destinationDirectory.set(layout.buildDirectory.dir("client-smoke"))
     from(clientSmokeSources.output)
   }
-  tasks.named<JavaExec>("runClient25") {
+  tasks.named<com.gtnewhorizons.gtnhgradle.tasks.RunHotswappableMinecraftTask>("runClient25") {
     classpath(clientSmokeJar)
+    enableHotswap.set(false)
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(25)) })
   }
 }
 
