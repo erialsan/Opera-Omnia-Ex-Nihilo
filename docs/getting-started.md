@@ -61,4 +61,4 @@ EndlessIDs 1.7.1 と ChunkAPI 0.8.1 も開発環境の実行時だけに追加�
 
 JarJar の動作確認には、RetroFuturaBootstrap を使う `./gradlew runClient25` または `./gradlew runServer25` を使用する。
 
-ゲーム内の操作は [テストプレイ](playtest.md)、素材ライブラリの比較は [依存検証](dependency-tests.md) を参照。
+ゲーム内の操作は [テストプレイ](playtest.md)、金属の検出と設定は [Materia の金属カタログ](materia.md) を参照。

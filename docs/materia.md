@@ -15,7 +15,7 @@ Materia はホワイトリストにある各金属のブロックと小片の ID
 
 `MetalCatalog.candidates("Iron", MetalForm.GRAVEL)` のように素材名と形態を指定して候補を取得できる。鉱石ブロックの場合は Materia のブロックが返る。ブロックは `ooenOreGravel`、`ooenOreSand`、`ooenOrePowder`、小片は `ooenSmallOreGravel`、`ooenSmallOreSand`、`ooenSmallOrePowder` を接頭辞に使う。
 
-JAOPCA だけを追加して確認するには `./gradlew runClient25 -PooenProbe=jaopca-baseline` を使う。JAOPCA の JAR は [素材ライブラリの依存検証](dependency-tests.md) と同じ場所に置く。この構成から提供側を追加したときだけ、追加した金属がカタログに現れることを確認できる。
+JAOPCA 連携を開発クライアントで確認する場合は、対応する JAOPCA とその依存 MOD を実行環境の `mods/` に置いて起動する。配布元は [開発環境と起動](getting-started.md#必須依存) を参照。
 
 標準構成では鉄と金を扱える。銅などの追加金属は、導入 MOD が対応インゴットを登録した環境で利用できる。ネザライトは `ingotNetherite` と `NetheriteIngot` に対応する。既存のホワイトリストで使う場合は `Netherite` を追加する。
 
