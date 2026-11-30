@@ -26,6 +26,18 @@ Kotlin 移行後の実測（2026-11-26）：`build` と `runClient25` が成功�
 
 ## CI とリリース
 
+`./gradlew regressionTest` は画面やワールドを起動せず、Forge のクラスを使用してメッシュ番号、樽と粉砕の JSON レシピ、樽の NBT、RF 機械の進捗と搬出待ちを検証する。`check` と `build` からも実行される。
+
+Linux では `nix develop` で `flake.lock` に固定された JDK 8・17・21・25 を利用できる。配布 JAR の再現性を確認するには、対象の変更をコミットした上で次を実行する。
+
+```sh
+nix develop --command scripts/check-reproducible-build.sh
+```
+
+スクリプトは HEAD を別々の作業ディレクトリに取り出し、同じバージョン番号で2回ビルドして、配布 JAR の SHA-256 と全バイトを比較する。初回は Gradle と依存ライブラリの取得にネット接続を使い、2回目は共有キャッシュを使う。Nix は JDK と開発環境を固定し、Gradle Wrapper は配布 ZIP の SHA-256 を検証する。
+
+外部 GitHub Actions はコミット SHA に固定している。Dependabot が毎週 GitHub Actions の更新を確認し、更新 PR を作成する。
+
 `main`・`master` への push と両ブランチを対象にしたプルリクエストで、Kotlin ファイル（`.kt`・`.kts`）内の `!!` を検査してから JDK 25 で `./gradlew build` を実行する。検査ではコメントや文字列内の `!!` も検出する。
 
 GitHub の **Actions → Release → Run workflow** で対象ブランチを選び、`version` に `0.1.0` などを入力する。同じ形式のタグを push しても実行できる。CI の通過後、ワークフローを実行したコミットに対応するタグで、JAR 付きの GitHub Release を公開する。`0.1.0-rc.1` のように接尾辞が付く版はプレリリースになる。
