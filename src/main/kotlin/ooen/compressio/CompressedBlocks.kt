@@ -65,21 +65,23 @@ internal object CompressedBlocks {
         }
     }
 
-    fun registerMissing() {
+    fun register() {
         for (definition in definitions) {
-            if (definition.stacks().any()) continue
+            val externalVariantExists = definition.stacks().any()
             val block = CompressedBlock(definition.id, definition.baseBlock ?: Blocks.gravel)
             GameRegistry.registerBlock(block, definition.id)
             val compressed = ItemStack(block)
             OreDictionary.registerOre(definition.oreKeys.first(), compressed)
-            GameRegistry.addShapedRecipe(
-                compressed,
-                "XXX",
-                "XXX",
-                "XXX",
-                'X',
-                ItemStack(definition.base),
-            )
+            if (!externalVariantExists) {
+                GameRegistry.addShapedRecipe(
+                    compressed,
+                    "XXX",
+                    "XXX",
+                    "XXX",
+                    'X',
+                    ItemStack(definition.base),
+                )
+            }
             GameRegistry.addShapelessRecipe(
                 ItemStack(definition.base, COMPRESSION_AMOUNT),
                 compressed,
