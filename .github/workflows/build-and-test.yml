@@ -45,6 +45,7 @@ jobs:
           fi
 
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        if: inputs.release_version == ''
         with:
           distribution: zulu
           java-version: |
@@ -54,7 +55,14 @@ jobs:
             25
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
       - name: Build and test
+        if: inputs.release_version == ''
         run: ./gradlew --stacktrace build
+
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        if: inputs.release_version != ''
+      - name: Build and test the release with Nix
+        if: inputs.release_version != ''
+        run: nix develop --no-write-lock-file --command scripts/nix-gradle.sh --stacktrace build
 
       - name: Save release JARs
         if: inputs.release_version != ''

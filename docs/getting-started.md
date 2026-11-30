@@ -34,7 +34,7 @@ Linux では `nix develop` で `flake.lock` に固定された JDK 8・17・21�
 nix develop --command scripts/check-reproducible-build.sh
 ```
 
-スクリプトは HEAD を別々の作業ディレクトリに取り出し、同じバージョン番号で2回ビルドして、配布 JAR の SHA-256 と全バイトを比較する。初回は Gradle と依存ライブラリの取得にネット接続を使い、2回目は共有キャッシュを使う。Nix は JDK と開発環境を固定し、Gradle Wrapper は配布 ZIP の SHA-256 を検証する。
+スクリプトは HEAD を別々の作業ディレクトリに取り出し、同じバージョン番号で2回ビルドして、配布 JAR の SHA-256 と全バイトを比較する。初回は Gradle と依存ライブラリの取得にネット接続を使い、2回目は共有キャッシュを使う。Nix は JDK と開発環境を固定し、Gradle Wrapper は配布 ZIP の SHA-256 を検証する。リリース用 CI も同じ Nix シェルでビルドする。特定のリリースを再ビルドする場合はタグをチェックアウトし、`VERSION=<タグ> nix develop --command scripts/nix-gradle.sh build` を実行する。
 
 外部 GitHub Actions はコミット SHA に固定している。Dependabot が毎週 GitHub Actions の更新を確認し、更新 PR を作成する。
 

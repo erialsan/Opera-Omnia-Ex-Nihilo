@@ -89,6 +89,7 @@ out/
 
 # Scripts #
 !scripts/check-reproducible-build.sh
+!scripts/nix-gradle.sh
 ## Gradle ##
 !gradlew.bat
 !gradlew

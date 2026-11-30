@@ -21,15 +21,11 @@ for copy in first second; do
     git -C "$repo" worktree add --detach "$work/$copy" "$commit"
     (
         cd "$work/$copy"
-        options=(
-            --no-daemon --no-build-cache --no-configuration-cache
-            "-Porg.gradle.java.installations.paths=$OOEN_JDK_PATHS"
-            -Porg.gradle.java.installations.auto-detect=false
-            -Porg.gradle.java.installations.auto-download=false
-            -Pkotlin.compiler.execution.strategy=in-process
-        )
-        if [[ "$copy" == second ]]; then options+=(--offline); fi
-        ./gradlew "${options[@]}" assemble
+        if [[ $copy == second ]]; then
+            scripts/nix-gradle.sh --offline assemble
+        else
+            scripts/nix-gradle.sh assemble
+        fi
     )
 done
 
