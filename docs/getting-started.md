@@ -28,6 +28,14 @@ Kotlin 移行後の実測（2026-11-26）：`build` と `runClient25` が成功�
 
 `./gradlew regressionTest` は画面やワールドを起動せず、Forge のクラスを使用してメッシュ番号、樽と粉砕の JSON レシピ、樽の NBT、RF 機械の進捗と搬出待ちを検証する。`check` と `build` からも実行される。
 
+クライアントの起動確認は Linux で次を実行する。CI の `client-startup` ジョブも同じコマンドを使う。
+
+```sh
+nix develop .#clientSmoke --command scripts/check-client-startup.sh
+```
+
+`wlheadless-run` が Weston を起動し、`runClient25` の lwjgl3ify クライアントは Wayland で動く。テスト用の起動では HotSwap を無効にする。Forge がタイトル画面を描画した時点でテスト用 MOD がクライアントを終了する。ログは `build/client-smoke/startup.log` に残る。
+
 Linux では `nix develop` で `flake.lock` に固定された JDK 8・17・21・25 を利用できる。配布 JAR の再現性を確認するには、対象の変更をコミットした上で次を実行する。
 
 ```sh

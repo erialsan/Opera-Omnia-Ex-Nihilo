@@ -31,6 +31,36 @@ val regressionTest = tasks.register<JavaExec>("regressionTest") {
 
 tasks.check { dependsOn(regressionTest) }
 
+if (providers.gradleProperty("ooenClientSmoke").isPresent) {
+  val clientSmokeSources = sourceSets.create("clientSmoke") {
+    compileClasspath += sourceSets.main.get().compileClasspath
+  }
+  dependencies {
+    val smokeRuntime = clientSmokeSources.runtimeOnlyConfigurationName
+    // Resolve Forgelin and GTNHLib's runtime libraries through Gradle for CI.
+    for (module in listOf("stdlib", "stdlib-jdk7", "stdlib-jdk8", "reflect")) {
+      add(smokeRuntime, kotlin(module))
+    }
+    for (module in listOf("coroutines-core", "serialization-core")) {
+      add(smokeRuntime, "org.jetbrains.kotlinx:kotlinx-$module:1.11.0@jar")
+      add(smokeRuntime, "org.jetbrains.kotlinx:kotlinx-$module-jvm:1.11.0")
+    }
+    add(smokeRuntime, "org.jetbrains.kotlinx:kotlinx-coroutines-jdk8:1.11.0")
+    add(smokeRuntime, "org.jetbrains:annotations:26.1.0")
+    add(smokeRuntime, "com.github.GTNewHorizons:DataFixerUpper-J8:10.0.21-2:preshadow")
+  }
+  val clientSmokeJar = tasks.register<Jar>("clientSmokeJar") {
+    archiveFileName.set("ooen-client-smoke.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("client-smoke"))
+    from(clientSmokeSources.output)
+  }
+  tasks.named<com.gtnewhorizons.gtnhgradle.tasks.RunHotswappableMinecraftTask>("runClient25") {
+    classpath(clientSmokeJar, configurations.named(clientSmokeSources.runtimeClasspathConfigurationName))
+    enableHotswap.set(false)
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(25)) })
+  }
+}
+
 tasks.withType<AbstractArchiveTask>().configureEach {
   isPreserveFileTimestamps = false
   isReproducibleFileOrder = true
