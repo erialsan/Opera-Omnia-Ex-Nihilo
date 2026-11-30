@@ -7,16 +7,11 @@ import cpw.mods.fml.common.event.FMLPostInitializationEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.entity.EntityList
-import net.minecraft.init.Blocks
 import net.minecraft.init.Items
-import net.minecraft.item.ItemStack
 import net.minecraftforge.fluids.FluidRegistry
 import ooen.COMMON_DEPENDENCIES
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.TreeSeed
-import ooen.fundamentum.BARREL_WITCH_WATER
-import ooen.fundamentum.ExtraBarrelReaction
-import ooen.fundamentum.extraBarrelReactions
 import ooen.fundamentum.extraSummoningFluids
 import ooen.materia.Tags
 import ooen.vita.Dolls
@@ -40,9 +35,6 @@ object Nexus {
     fun preInit(event: FMLPreInitializationEvent) {
         val dirt = MagicalDirt()
         GameRegistry.registerBlock(dirt, MagicalDirtItem::class.java, "magical_dirt")
-        extraBarrelReactions.add(
-            ExtraBarrelReaction(BARREL_WITCH_WATER, ItemStack(Blocks.dirt), ItemStack(dirt))
-        )
         SieveRecipes.addRecipeResource("/ooen/nexus/mod_sieve_drops.json")
         if (Loader.isModLoaded(REDSTONE_ARSENAL)) FluxTools.register()
     }

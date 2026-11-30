@@ -1,32 +1,35 @@
 package ooen.industria
 
 import java.util.Random
-import net.minecraft.block.Block
 import net.minecraft.item.ItemStack
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.StringMesh
 
-internal class AutoSieveTile : AutoMachineTile<Pair<Block, MeshTier>>("auto_sieve") {
-    override fun acceptsInput(stack: ItemStack): Boolean =
-        MeshTier.entries.any { it.isAvailable() && SieveRecipes.inputFor(stack, it, false) != null }
+internal class AutoSieveTile : AutoMachineTile<Pair<SieveRecipes.Input, MeshTier>>("auto_sieve") {
+    override fun acceptsInput(stack: ItemStack): Boolean = SieveRecipes.acceptsInput(stack)
 
     override fun acceptsTool(stack: ItemStack): Boolean = meshTier(stack) != null
 
-    override fun findRecipe(input: ItemStack, tool: ItemStack): Pair<Block, MeshTier>? {
+    override fun findRecipe(
+        input: ItemStack,
+        tool: ItemStack,
+    ): Pair<SieveRecipes.Input, MeshTier>? {
         val tier = meshTier(tool) ?: return null
-        val block = SieveRecipes.inputFor(input, tier, false) ?: return null
-        return block to tier
+        val recipeInput = SieveRecipes.inputFor(input, tier) ?: return null
+        return recipeInput to tier
     }
 
     override fun roll(
-        recipe: Pair<Block, MeshTier>,
+        recipe: Pair<SieveRecipes.Input, MeshTier>,
         random: Random,
-        fortune: Int,
-    ): List<ItemStack> = SieveRecipes.roll(recipe.first, recipe.second, random, fortune)
+        tool: ItemStack,
+    ): List<ItemStack> = buildList {
+        SieveRecipes.roll(recipe.first, recipe.second, random, tool) { add(it) }
+    }
 
     private fun meshTier(stack: ItemStack): MeshTier? =
-        MeshTier.entries.getOrNull(stack.itemDamage)?.takeIf {
+        MeshTier.fromMetadata(stack.itemDamage)?.takeIf {
             stack.item is StringMesh && it.isAvailable()
         }
 }

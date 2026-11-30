@@ -23,19 +23,13 @@ import ooen.compressio.CompressedBlocks
 import ooen.cribrum.COMPRESSED_SIEVE_ROLLS
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveRecipes
-import ooen.fundamentum.BARREL_LAVA
-import ooen.fundamentum.BARREL_WITCH_WATER
 import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.COMPOST_CAPACITY
-import ooen.fundamentum.COMPOST_READY
 import ooen.fundamentum.COMPOST_TICKS
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
+import ooen.fundamentum.WITCH_WATER_NAME
 import ooen.fundamentum.WITCH_WATER_SECONDS
-import ooen.fundamentum.barrelBucket
-import ooen.fundamentum.barrelLiquid
-import ooen.fundamentum.barrelProduct
-import ooen.fundamentum.extraBarrelReactions
 import ooen.materia.Tags
 
 class NEIOoenConfig : IConfigureNEI {
@@ -241,7 +235,7 @@ private fun barrelRows(): List<Row> = buildList {
         add(
             Row(
                 listOf(compost),
-                requireNotNull(barrelProduct(COMPOST_READY)),
+                ItemStack(Blocks.dirt),
                 StatCollector.translateToLocalFormatted(
                     "ooen.nei.barrel.compost",
                     COMPOST_CAPACITY,
@@ -250,7 +244,7 @@ private fun barrelRows(): List<Row> = buildList {
             )
         )
     }
-    barrelBucket(BARREL_WITCH_WATER)?.let { bucket ->
+    GameRegistry.findItem("ooen_transmutatio", "witch_water_bucket")?.let { bucket ->
         add(
             Row(
                 listOf(listOf(ItemStack(Items.water_bucket)), listOf(ItemStack(Blocks.mycelium))),
@@ -263,7 +257,12 @@ private fun barrelRows(): List<Row> = buildList {
         )
     }
     fun bucket(fluid: Fluid): ItemStack? =
-        barrelBucket(barrelLiquid(fluid.name))?.let(::ItemStack)
+        when (fluid.name) {
+            "water" -> Items.water_bucket
+            "lava" -> Items.lava_bucket
+            WITCH_WATER_NAME -> GameRegistry.findItem("ooen_transmutatio", "witch_water_bucket")
+            else -> null
+        }?.let(::ItemStack)
             ?: FluidContainerRegistry.fillFluidContainer(
                 FluidStack(fluid, FluidContainerRegistry.BUCKET_VOLUME),
                 ItemStack(Items.bucket),
@@ -304,24 +303,11 @@ private fun barrelRows(): List<Row> = buildList {
             )
         }
     }
-    for (reaction in extraBarrelReactions) {
-        val stoneOnly = reaction.liquid == BARREL_LAVA
-        if (stoneOnly && stoneBarrel == null) continue
-        val bucket = barrelBucket(reaction.liquid) ?: continue
-        add(
-            Row(
-                listOf(listOf(ItemStack(bucket)), listOf(reaction.ingredient)),
-                reaction.output,
-                if (stoneOnly) StatCollector.translateToLocal("ooen.nei.barrel.stone") else "",
-                stoneOnly,
-            )
-        )
-    }
 }
 
 private fun sieveRows(compressed: Boolean): List<Row> = buildList {
     val mesh = requireNotNull(GameRegistry.findItem("ooen_cribrum", "string_mesh"))
-    val tiers = MeshTier.entries.filter(MeshTier::isAvailable)
+    val tiers = MeshTier.progression.filter(MeshTier::isAvailable)
     val percent = NumberFormat.getPercentInstance().apply { maximumFractionDigits = 2 }
     for ((input, drops) in SieveRecipes.entries()) {
         val inputs =
@@ -368,7 +354,7 @@ private fun sieveRows(compressed: Boolean): List<Row> = buildList {
                         COMPRESSED_SIEVE_ROLLS,
                     )
                 } else ""
-            add(Row(listOf(inputs, listOf(ItemStack(mesh, 1, tier.ordinal))), outputs, details))
+            add(Row(listOf(inputs, listOf(ItemStack(mesh, 1, tier.metadata))), outputs, details))
         }
     }
 }

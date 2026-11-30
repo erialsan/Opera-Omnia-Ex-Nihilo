@@ -30,7 +30,7 @@ internal class SieveMeshData : TileEntity() {
     }
 
     fun meshStack(item: Item): ItemStack =
-        ItemStack(item, 1, tier.ordinal).also {
+        ItemStack(item, 1, tier.metadata).also {
             it.tagCompound = meshTag?.copy() as? NBTTagCompound
         }
 
@@ -52,7 +52,7 @@ internal class SieveMeshData : TileEntity() {
 
     override fun writeToNBT(tag: NBTTagCompound) {
         super.writeToNBT(tag)
-        tag.setInteger("MeshTier", tier.ordinal)
+        tag.setInteger("MeshTier", tier.metadata)
         val storedMeshTag = meshTag
         if (storedMeshTag == null) tag.removeTag("MeshTag")
         else tag.setTag("MeshTag", storedMeshTag.copy())
@@ -64,7 +64,7 @@ internal class SieveMeshData : TileEntity() {
 
     override fun readFromNBT(tag: NBTTagCompound) {
         super.readFromNBT(tag)
-        tier = MeshTier.entries.getOrNull(tag.getInteger("MeshTier")) ?: MeshTier.STRING
+        tier = MeshTier.fromMetadata(tag.getInteger("MeshTier")) ?: MeshTier.STRING
         meshTag =
             if (tag.hasKey("MeshTag", 10)) tag.getCompoundTag("MeshTag").copy() as? NBTTagCompound
             else null

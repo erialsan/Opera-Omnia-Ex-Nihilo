@@ -16,6 +16,8 @@ import ooen.BundledJson
 import ooen.fundamentum.Fundamentum
 
 internal object MateriaOreItems {
+    private data class RegisteredForm(val small: MetalForm, val fragment: Item, val block: OreBlock)
+
     private val forms =
         listOf(
             MetalForm.SMALL_GRAVEL to MetalForm.GRAVEL,
@@ -23,51 +25,56 @@ internal object MateriaOreItems {
             MetalForm.SMALL_POWDER to MetalForm.POWDER,
         )
 
+    private val registered = mutableMapOf<String, List<RegisteredForm>>()
+
     fun register() {
         val colors =
             BundledJson.readArray("/ooen/materia/metal_colors.json").associate { entry ->
                 val row = entry.asJsonObject
                 row.get("metal").asString to row.get("rgb").asString.toInt(16)
             }
-        for (metal in MetalCatalog.names().distinctBy { it.lowercase() }) {
-            val ingot = MetalCatalog.candidates(metal, MetalForm.INGOT).firstOrNull() ?: continue
+        for (metal in MetalCatalog.configuredNames()) {
             val color = MetalCatalog.color(metal) ?: colors[metal] ?: 0xA8A5A0
             val name = metal.lowercase()
-            for ((small, full) in forms) {
+            registered[metal] = forms.map { (small, full) ->
                 val block = OreBlock(metal, full, color)
                 GameRegistry.registerBlock(
                     block,
                     MateriaOreBlockItem::class.java,
                     "${name}_${full.texture}",
                 )
-                val output = ItemStack(block)
-                OreDictionary.registerOre(full.oreKey(metal), output)
+                val fragment = OreFragment(metal, small, color)
+                val fragmentId = "small_${name}_${small.texture.removePrefix("small_")}"
+                GameRegistry.registerItem(fragment, fragmentId)
+                RegisteredForm(small, fragment, block)
+            }
+        }
+    }
 
-                val fragments = MetalCatalog.candidates(metal, small)
-                if (fragments.isEmpty()) {
-                    val item =
-                        OreFragment(metal, small, color).setCreativeTab(Fundamentum.creativeTab)
-                    val fragmentId = "small_${name}_${small.texture.removePrefix("small_")}"
-                    GameRegistry.registerItem(item, fragmentId)
-                    OreDictionary.registerOre(small.oreKey(metal), ItemStack(item))
-                } else if (OreDictionary.getOres(small.oreKey(metal), false).isEmpty()) {
-                    // A fragment found through a JAOPCA alias must also match the canonical recipe
-                    // key.
-                    for (fragment in fragments) OreDictionary.registerOre(
-                        small.oreKey(metal),
-                        fragment,
-                    )
+    fun registerRecipes() {
+        for (metal in MetalCatalog.names()) {
+            val ingot = MetalCatalog.candidates(metal, MetalForm.INGOT).firstOrNull() ?: continue
+            for ((small, fragment, block) in registered[metal].orEmpty()) {
+                fragment.setCreativeTab(Fundamentum.creativeTab)
+                block.setCreativeTab(Fundamentum.creativeTab)
+                val output = ItemStack(block)
+                val oreKey = small.oreKey(metal)
+                OreDictionary.registerOre(block.form.oreKey(metal), output)
+                OreDictionary.registerOre(oreKey, ItemStack(fragment))
+                val canonical = OreDictionary.getOres(oreKey, false)
+                for (candidate in MetalCatalog.candidates(metal, small)) {
+                    if (canonical.none { OreDictionary.itemMatches(it, candidate, false) }) {
+                        OreDictionary.registerOre(oreKey, candidate)
+                    }
                 }
-                GameRegistry.addRecipe(
-                    ShapedOreRecipe(output, "SS", "SS", 'S', small.oreKey(metal))
-                )
+                GameRegistry.addRecipe(ShapedOreRecipe(output, "SS", "SS", 'S', oreKey))
                 GameRegistry.addSmelting(output, ingot.copy(), 0f)
             }
         }
     }
 }
 
-private class OreFragment(
+internal class OreFragment(
     private val metal: String,
     form: MetalForm,
     private val color: Int,
@@ -99,7 +106,6 @@ internal class OreBlock(val metal: String, val form: MetalForm, private val colo
         setHardness(if (gravel) 0.6f else 0.5f)
         setStepSound(if (gravel) soundTypeGravel else soundTypeSand)
         setHarvestLevel("shovel", 0)
-        setCreativeTab(Fundamentum.creativeTab)
     }
 
     override fun getLocalizedName(): String = oreName(unlocalizedName, metal)

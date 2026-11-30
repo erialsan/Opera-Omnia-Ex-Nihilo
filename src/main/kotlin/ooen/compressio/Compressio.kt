@@ -50,6 +50,6 @@ object Compressio {
 
     @Mod.EventHandler
     fun onLoadComplete(event: FMLLoadCompleteEvent) {
-        CompressedBlocks.registerMissing()
+        CompressedBlocks.register()
     }
 }

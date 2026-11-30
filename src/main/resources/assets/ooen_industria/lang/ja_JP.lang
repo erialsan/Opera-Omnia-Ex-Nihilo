@@ -3,3 +3,4 @@ tile.ooen.auto_hammer.name=自動ハンマー
 ooen.industria.energy=%s / %s RF
 ooen.machine.energy=蓄電量：%s/%s RF
 ooen.machine.progress=進捗：%s%%
+ooen.machine.output_blocked=生成物の搬出待ち

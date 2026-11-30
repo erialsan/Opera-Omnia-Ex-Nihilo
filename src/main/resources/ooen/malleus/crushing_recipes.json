@@ -1,0 +1,8 @@
+[
+  { "input": "minecraft:cobblestone", "output": "minecraft:gravel", "compressed": true },
+  { "input": "minecraft:gravel", "output": "minecraft:sand", "compressed": true },
+  { "input": "minecraft:sand", "output": "ooen_malleus:dust", "compressed": true },
+  { "input": "minecraft:netherrack", "inputMetadata": 0, "output": "ooen_malleus:crushed_netherrack" },
+  { "input": "minecraft:end_stone", "inputMetadata": 0, "output": "ooen_malleus:crushed_end_stone" },
+  { "input": "appliedenergistics2:tile.BlockSkyStone", "inputMetadata": 0, "output": "ooen_nexus:crushed_sky_stone", "optional": true }
+]

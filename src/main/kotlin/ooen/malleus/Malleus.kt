@@ -29,7 +29,6 @@ import ooen.ToolTier
 import ooen.addStackCopies
 import ooen.applyBookEnchantments
 import ooen.compressio.COMPRESSION_AMOUNT
-import ooen.compressio.CompressedBlocks
 import ooen.fortuneMultiplier
 import ooen.fundamentum.Fundamentum
 import ooen.materia.MetalCatalog
@@ -68,19 +67,12 @@ object Malleus {
             .setBlockTextureName("ooen_malleus:dust")
             .setHardness(0.5f)
             .setStepSound(Block.soundTypeSand)
-    private val crushedBlocks =
-        mapOf(
-            Blocks.cobblestone to Blocks.gravel,
-            Blocks.gravel to Blocks.sand,
-            Blocks.sand to dust,
-        )
-    private val rawRockCrushes = mutableMapOf<Block, Block>()
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         GameRegistry.registerBlock(dust.setCreativeTab(Fundamentum.creativeTab), "dust")
-        registerCrushedRock(Blocks.netherrack, "crushed_netherrack", 0xB84E55)
-        registerCrushedRock(Blocks.end_stone, "crushed_end_stone", 0xFFF5B8)
+        registerCrushedRock("crushed_netherrack", 0xB84E55)
+        registerCrushedRock("crushed_end_stone", 0xFFF5B8)
         MinecraftForge.EVENT_BUS.register(this)
         for ((tier, variants) in hammers) registerHammers(variants, tier.material)
         registerHammers(hammerVariants("golden_hammer", 64), "ingotGold")
@@ -124,14 +116,14 @@ object Malleus {
         )
     }
 
-    internal fun registerCrushedRock(input: Block, id: String, color: Int) {
+    internal fun registerCrushedRock(id: String, color: Int) {
         val crushed = CrushedRock(id, color)
         GameRegistry.registerBlock(crushed, id)
-        rawRockCrushes[input] = crushed
     }
 
     @Mod.EventHandler
-    fun enableNetherite(event: FMLLoadCompleteEvent) {
+    fun loadRecipes(event: FMLLoadCompleteEvent) {
+        CrushingRecipes.load()
         if (netheriteIngots().isNotEmpty()) {
             for (hammer in hammers.getValue(ToolTier.NETHERITE)) {
                 hammer.setCreativeTab(Fundamentum.creativeTab)
@@ -184,7 +176,7 @@ object Malleus {
 
     internal fun crushingRecipe(block: Block, metadata: Int, compressed: Boolean): CrushingRecipe? {
         if (compressed) {
-            val output = compressedCrushResult(block, metadata)
+            val output = CrushingRecipes.compressedOutput(block, metadata)
             if (output != null) {
                 return CrushingRecipe(ItemStack(output), CrushingRecipe.Kind.COMPRESSED)
             }
@@ -195,25 +187,14 @@ object Malleus {
             val output = MetalCatalog.candidates(ore.metal, oreForm).firstOrNull()
             return output?.let { CrushingRecipe(it, CrushingRecipe.Kind.ORE) }
         }
-        val output = crushResult(block, metadata) ?: return null
+        val output = CrushingRecipes.output(block, metadata) ?: return null
         return CrushingRecipe(ItemStack(output), CrushingRecipe.Kind.NORMAL)
     }
 
     internal fun canCrush(block: Block, compressed: Boolean, metadata: Int? = null): Boolean =
         canCrushOre(block) ||
-            crushResult(block, metadata) != null ||
-            (compressed && compressedCrushResult(block, metadata) != null)
-
-    private fun crushResult(block: Block, metadata: Int?): Block? =
-        crushedBlocks[block]
-            ?: if (metadata == null || metadata == 0) rawRockCrushes[block] else null
-
-    private fun compressedCrushResult(block: Block, metadata: Int?): Block? =
-        crushedBlocks.entries
-            .firstOrNull { (base, _) ->
-                CompressedBlocks.hasVariant(base, block, metadata)
-            }
-            ?.value
+            CrushingRecipes.output(block, metadata) != null ||
+            (compressed && CrushingRecipes.compressedOutput(block, metadata) != null)
 
     internal fun canCrushOre(block: Block): Boolean =
         block is OreBlock && crushedOreForm(block.form) != null

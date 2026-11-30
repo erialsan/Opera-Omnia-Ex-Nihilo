@@ -4,6 +4,9 @@ import com.google.gson.JsonObject
 import com.gtnewhorizon.gtnhlib.util.ItemUtil
 import java.util.Random
 import net.minecraft.block.Block
+import net.minecraft.enchantment.Enchantment
+import net.minecraft.enchantment.EnchantmentHelper
+import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
@@ -109,7 +112,7 @@ internal object SieveRecipes {
             }
         return buildMap {
             var percent = 0.0
-            for (mesh in MeshTier.entries) {
+            for (mesh in MeshTier.progression) {
                 percent = overrides[mesh] ?: percent
                 if (percent > 0) put(mesh, percent)
             }
@@ -143,41 +146,70 @@ internal object SieveRecipes {
             }
         }
 
-    // Industria uses the same drop table for its existing metadata-zero inputs.
-    fun inputFor(stack: ItemStack, tier: MeshTier, compressed: Boolean): Block? =
-        manualInput(stack, tier, compressed)?.takeIf { it.metadata == 0 }?.block
+    fun acceptsInput(stack: ItemStack): Boolean {
+        val input = resolveInput(stack, compressed = false) ?: return false
+        return drops[input].orEmpty().any { drop -> drop.chances.keys.any(MeshTier::isAvailable) }
+    }
 
-    fun manualInput(stack: ItemStack, tier: MeshTier, compressed: Boolean): Input? {
-        if (stack.stackSize <= 0) return null
-        val input =
-            if (compressed) Input(CompressedBlocks.baseFor(stack) ?: return null)
-            else Input(Block.getBlockFromItem(stack.item), stack.itemDamage)
+    fun inputFor(stack: ItemStack, tier: MeshTier, compressed: Boolean = false): Input? {
+        val input = resolveInput(stack, compressed) ?: return null
         return input.takeIf { drops[it].orEmpty().any { drop -> tier in drop.chances } }
     }
 
-    fun roll(input: Block, tier: MeshTier, random: Random, fortune: Int = 0): List<ItemStack> =
-        roll(Input(input), tier, random, fortune, false)
+    private fun resolveInput(stack: ItemStack, compressed: Boolean): Input? {
+        if (stack.stackSize <= 0) return null
+        return if (compressed) Input(CompressedBlocks.baseFor(stack) ?: return null)
+        else Input(Block.getBlockFromItem(stack.item), stack.itemDamage)
+    }
 
-    fun rollManually(input: Input, tier: MeshTier, random: Random, fortune: Int): List<ItemStack> =
-        roll(input, tier, random, fortune, true)
-
-    private fun roll(
+    fun roll(
         input: Input,
         tier: MeshTier,
         random: Random,
+        mesh: ItemStack,
+        batches: Int = 1,
+        emit: (ItemStack) -> Unit,
+    ) {
+        val fortune = EnchantmentHelper.getEnchantmentLevel(Enchantment.fortune.effectId, mesh)
+        val inputDrops = drops[input].orEmpty()
+        repeat(batches) { rollBatch(inputDrops, tier, random, fortune).forEach(emit) }
+
+        val fishingLuck =
+            EnchantmentHelper.getEnchantmentLevel(LUCK_OF_THE_SEA.effectId, mesh)
+                .coerceIn(0, LUCK_OF_THE_SEA.maxLevel)
+        if (fishingLuck > 0) {
+            val count =
+                Math.round(random.nextGaussian() + fishingLuck / 2.0)
+                    .toInt()
+                    .coerceIn(0, fishingLuck)
+            repeat(count) {
+                val variant =
+                    when (random.nextInt(7)) {
+                        3,
+                        4 -> 1
+                        5 -> 2
+                        6 -> 3
+                        else -> 0
+                    }
+                emit(ItemStack(Items.fish, 1, variant))
+            }
+        }
+    }
+
+    private fun rollBatch(
+        drops: List<Drop>,
+        tier: MeshTier,
+        random: Random,
         fortune: Int,
-        repeatChance: Boolean,
     ): List<ItemStack> = buildList {
-        for (drop in drops[input].orEmpty()) {
+        for (drop in drops) {
             val chance = drop.chances[tier] ?: continue
-            val rolls = if (repeatChance) fortuneMultiplier(random, fortune) else 1
-            repeat(rolls) {
+            repeat(fortuneMultiplier(random, fortune)) {
                 if (chance == 100.0 || random.nextDouble() * 100 < chance) {
                     val output =
                         if (drop.outputs.size == 1) drop.outputs.first()
                         else drop.outputs[random.nextInt(drop.outputs.size)]
-                    val count = if (repeatChance) 1 else fortuneMultiplier(random, fortune)
-                    addStackCopies(output, output.stackSize * count)
+                    addStackCopies(output, output.stackSize)
                 }
             }
         }

@@ -1,6 +1,5 @@
 package ooen.fundamentum
 
-import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
@@ -9,8 +8,6 @@ import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
-import net.minecraft.item.Item
-import net.minecraft.item.ItemStack
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
 import net.minecraft.world.World
@@ -21,41 +18,6 @@ import ooen.exchangeBucket
 
 internal const val COMPOST_CAPACITY = 8
 internal const val COMPOST_TICKS = 200
-internal const val COMPOST_READY = COMPOST_CAPACITY + 1
-internal const val BARREL_WATER = 10
-internal const val BARREL_LAVA = 11
-private const val BARREL_CLAY = 12
-private const val BARREL_QUARTZ = 13
-private const val BARREL_END_STONE = 14
-private const val BARREL_SOUL_SAND = 15
-// Render states beyond the legacy metadata range.
-internal const val BARREL_WITCH_WATER = 16
-internal const val BARREL_EXTRA_FLUID = 17
-internal const val BARREL_EXTRA_PRODUCT = 18
-
-internal class ExtraBarrelReaction(
-    val liquid: Int,
-    val ingredient: ItemStack,
-    val output: ItemStack,
-)
-
-internal val extraBarrelReactions = mutableListOf<ExtraBarrelReaction>()
-
-internal fun barrelBucket(liquid: Int): Item? =
-    when (liquid) {
-        BARREL_WATER -> Items.water_bucket
-        BARREL_LAVA -> Items.lava_bucket
-        BARREL_WITCH_WATER -> GameRegistry.findItem("ooen_transmutatio", "witch_water_bucket")
-        else -> null
-    }
-
-internal fun barrelLiquid(name: String): Int =
-    when (name) {
-        "water" -> BARREL_WATER
-        "lava" -> BARREL_LAVA
-        WITCH_WATER_NAME -> BARREL_WITCH_WATER
-        else -> BARREL_EXTRA_FLUID
-    }
 
 internal class CompostBarrel(private val wood: VanillaWood?) :
     Block(if (wood == null) Material.rock else Material.wood) {
@@ -145,10 +107,7 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
     override fun breakBlock(world: World, x: Int, y: Int, z: Int, block: Block, metadata: Int) {
         if (!world.isRemote) {
             val contents = world.getTileEntity(x, y, z) as? BarrelContents
-            if (contents == null) {
-                barrelProduct(metadata)?.let { dropBlockAsItem(world, x, y, z, it) }
-            } else {
-                contents.initialize(metadata)
+            if (contents != null) {
                 for (slot in 0 until contents.sizeInventory) {
                     contents.getStackInSlot(slot)?.let { dropBlockAsItem(world, x, y, z, it) }
                 }
@@ -157,25 +116,3 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
         super.breakBlock(world, x, y, z, block, metadata)
     }
 }
-
-internal fun barrelProduct(fill: Int): ItemStack? =
-    when (fill) {
-        COMPOST_READY -> ItemStack(Blocks.dirt)
-        BARREL_CLAY -> ItemStack(Blocks.clay)
-        BARREL_QUARTZ -> ItemStack(Items.quartz)
-        BARREL_END_STONE -> ItemStack(Blocks.end_stone)
-        BARREL_SOUL_SAND -> ItemStack(Blocks.soul_sand)
-        else -> null
-    }
-
-internal fun barrelSurfaceBlock(fill: Int): Block? =
-    when (fill) {
-        COMPOST_READY -> Blocks.dirt
-        BARREL_WATER -> Blocks.water
-        BARREL_LAVA -> Blocks.lava
-        BARREL_CLAY -> Blocks.clay
-        BARREL_QUARTZ -> Blocks.quartz_block
-        BARREL_END_STONE -> Blocks.end_stone
-        BARREL_SOUL_SAND -> Blocks.soul_sand
-        else -> null
-    }

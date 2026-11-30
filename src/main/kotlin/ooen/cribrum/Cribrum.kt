@@ -148,11 +148,12 @@ object Cribrum {
     }
 
     private fun registerUpgrade(tier: MeshTier, material: ItemStack) {
+        val previous = requireNotNull(tier.previous())
         GameRegistry.addRecipe(
             MeshUpgradeRecipe(
-                ItemStack(mesh, 1, tier.ordinal),
+                ItemStack(mesh, 1, tier.metadata),
                 material,
-                ItemStack(mesh, 1, tier.ordinal - 1),
+                ItemStack(mesh, 1, previous.metadata),
             )
         )
     }

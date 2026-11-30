@@ -5,6 +5,7 @@ import com.cleanroommc.modularui.drawable.GuiTextures
 import com.cleanroommc.modularui.drawable.UITexture
 import com.cleanroommc.modularui.screen.ModularPanel
 import com.cleanroommc.modularui.value.DoubleValue
+import com.cleanroommc.modularui.value.sync.BooleanSyncValue
 import com.cleanroommc.modularui.value.sync.DoubleSyncValue
 import com.cleanroommc.modularui.value.sync.IntSyncValue
 import com.cleanroommc.modularui.value.sync.PanelSyncManager
@@ -17,8 +18,10 @@ import net.minecraftforge.common.util.ForgeDirection
 internal fun autoMachinePanel(tile: AutoMachineTile<*>, sync: PanelSyncManager): ModularPanel {
     val energy = IntSyncValue { tile.getEnergyStored(ForgeDirection.UNKNOWN) }
     val progress = DoubleSyncValue { tile.progress }
+    val outputBlocked = BooleanSyncValue { tile.outputBlocked }
     sync.syncValue("energy", energy)
     sync.syncValue("progress", progress)
+    sync.syncValue("output_blocked", outputBlocked)
     sync.registerSlotGroup("inputs", 2)
 
     val slotBackground =
@@ -70,6 +73,11 @@ internal fun autoMachinePanel(tile: AutoMachineTile<*>, sync: PanelSyncManager):
                     .syncHandler("progress")
                     .size(24, 16)
                     .pos(72, 43)
+                    .tooltipDynamic { tooltip ->
+                        if (outputBlocked.boolValue) {
+                            tooltip.addLine(IKey.lang("ooen.machine.output_blocked"))
+                        }
+                    }
             )
             .child(
                 SlotGroupWidget.playerInventory(7, true) { _, slot ->

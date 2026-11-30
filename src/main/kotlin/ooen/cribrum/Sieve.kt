@@ -5,11 +5,8 @@ import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.client.renderer.texture.IIconRegister
-import net.minecraft.enchantment.Enchantment
-import net.minecraft.enchantment.EnchantmentHelper
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
-import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.potion.Potion
@@ -106,7 +103,7 @@ internal class Sieve(
         when (stage) {
             FRAME -> {
                 if (held == null || held.item != mesh) return false
-                val tier = MeshTier.entries.getOrNull(held.itemDamage) ?: return false
+                val tier = MeshTier.fromMetadata(held.itemDamage) ?: return false
                 if (!tier.isAvailable()) return false
                 val data = meshData(world, x, y, z) ?: return false
                 if (changeStage(MESH)) {
@@ -117,7 +114,7 @@ internal class Sieve(
             MESH -> {
                 if (held == null) return false
                 val data = meshData(world, x, y, z) ?: return false
-                if (SieveRecipes.manualInput(held, data.tier, compressed) == null) return false
+                if (SieveRecipes.inputFor(held, data.tier, compressed) == null) return false
                 if (!world.isRemote) loadArea(world, x, y, z, data, held, player)
             }
             else -> {
@@ -165,7 +162,7 @@ internal class Sieve(
         player: EntityPlayer,
     ) {
         val input = loadedInput(center) ?: return
-        val recipe = SieveRecipes.manualInput(input, center.tier, compressed) ?: return
+        val recipe = SieveRecipes.inputFor(input, center.tier, compressed) ?: return
         val progress = center.progress
         sift(world, x, y, z, center, recipe, player)
         forEachNeighbor(world, x, y, z) { sieveX, sieveZ, data ->
@@ -194,33 +191,10 @@ internal class Sieve(
         if (!data.advance(processingWork(installedMesh) * (1 + haste))) return
         val progress = data.progress
         if (progress == 100 && world.setBlockMetadataWithNotify(x, y, z, MESH, 3)) {
-            val fortune =
-                EnchantmentHelper.getEnchantmentLevel(Enchantment.fortune.effectId, installedMesh)
             data.updateInput(null)
-            repeat(if (compressed) COMPRESSED_SIEVE_ROLLS else 1) {
-                for (stack in SieveRecipes.rollManually(input, data.tier, world.rand, fortune)) {
-                    dropBlockAsItem(world, x, y, z, stack)
-                }
-            }
-            val fishingLuck =
-                EnchantmentHelper.getEnchantmentLevel(LUCK_OF_THE_SEA.effectId, installedMesh)
-                    .coerceIn(0, LUCK_OF_THE_SEA.maxLevel)
-            if (fishingLuck > 0) {
-                val count =
-                    Math.round(world.rand.nextGaussian() + fishingLuck / 2.0)
-                        .toInt()
-                        .coerceIn(0, fishingLuck)
-                repeat(count) {
-                    val variant =
-                        when (world.rand.nextInt(7)) {
-                            3,
-                            4 -> 1
-                            5 -> 2
-                            6 -> 3
-                            else -> 0
-                        }
-                    dropBlockAsItem(world, x, y, z, ItemStack(Items.fish, 1, variant))
-                }
+            val batches = if (compressed) COMPRESSED_SIEVE_ROLLS else 1
+            SieveRecipes.roll(input, data.tier, world.rand, installedMesh, batches) { stack ->
+                dropBlockAsItem(world, x, y, z, stack)
             }
         }
     }
