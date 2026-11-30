@@ -24,4 +24,4 @@ Install CoFH Core to use the automatic sieve and hammer. Fill both outside craft
 
 Put the material in the upper-left slot and the mesh or hammer below it. A standard batch takes 40 ticks and 800 RF. The installed tool contributes its Fortune and Efficiency. Hoppers can feed material in from above or the sides and collect products from below.
 
-Use a side to insert or extract one mesh or hammer at a time. Waila shows energy and processing progress.
+The automatic sieve accepts the same materials as the regular sieve and can produce fish with Luck of the Sea. Use a side to insert or extract one mesh or hammer at a time. If the output slots run out of room, the machine saves the remaining products and pauses until space opens up. Hover over the progress arrow or check Waila to see whether the machine is waiting for output space.
