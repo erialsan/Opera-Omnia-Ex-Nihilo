@@ -18,7 +18,7 @@
 ## エージェントの一時スクリプト
 
 - 単発のテキスト置換や行抽出には Perl の `-pe` や `-ne` を第一候補にする。同じ処理を複数ファイルに行う場合は、対象を1回の起動にまとめる。
-- JSON などの構造化データを繰り返し解析する場合は Python を優先する。起動時間と実ファイルでの比較は [Perl・Python の計測結果](docs/perl-python-benchmark.md) を参照。
+- JSON などの構造化データを繰り返し解析する場合は jq や Python を優先する。起動時間と実ファイルでの比較は [Perl・Python の計測結果](docs/perl-python-benchmark.md) を参照。
 
 ## Git
 
