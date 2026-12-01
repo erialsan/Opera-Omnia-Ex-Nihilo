@@ -18,6 +18,8 @@ description: Minecraft 1.7.10 向け SkyBlock MOD の導入、遊び方、モジ
 
 **任意の連携**として、CoFH Core を入れると RF 機械、Waila で照準先の状態表示、NEI でレシピ、GuideNH で日英のゲーム内ガイドが使えます。JAOPCA は金属の判定と別名の照合に使えます。 [連携と使い方](docs/playtest.md)
 
+OOEN **0.1.4 以降**では FalsePatternLib は任意です。併用する MOD が要求する場合に追加してください。
+
 **0.1.1 以前からの更新**では、旧ブロックメタデータや旧 NBT だけに保存された樽の内容・進捗は引き継がれません。更新前に該当する樽の中身を回収してください。 [0.1.2 リリースノート](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.2)
 
 ## OOEN の長所

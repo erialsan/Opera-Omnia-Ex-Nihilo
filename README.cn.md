@@ -18,6 +18,8 @@ description: Minecraft 1.7.10 空岛模组的安装、玩法和模块介绍。
 
 可选联动包括 CoFH Core 的 RF 机器、Waila 的方块状态、NEI 的配方查询、GuideNH 的日英双语游戏内手册，以及 JAOPCA 的金属识别和别名匹配。
 
+从 OOEN **0.1.4** 起，FalsePatternLib 为可选依赖。其他模组需要时再安装。
+
 从 **0.1.1 或更早版本**更新前，请取出仅以旧版方块元数据或旧版 NBT 保存的木桶内容。这些旧格式中的内容和进度无法恢复。 [0.1.2 发布说明（日语）](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.2)
 
 ## OOEN 的特点

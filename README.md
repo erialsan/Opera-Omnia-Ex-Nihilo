@@ -18,6 +18,8 @@ description: Installation, gameplay, and modules for a Minecraft 1.7.10 SkyBlock
 
 Optional integrations include CoFH Core for RF machines, Waila for tooltips, NEI for recipes, GuideNH for the English and Japanese in-game guide, and JAOPCA for metal classification and aliases.
 
+FalsePatternLib is optional in OOEN **0.1.4 or later**. Add it if another installed mod requires it.
+
 When updating from **0.1.1 or earlier**, empty barrels whose contents or progress were saved only in legacy block metadata or legacy NBT. Those values will be lost on upgrade. [0.1.2 release notes (Japanese)](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.2)
 
 ## What OOEN offers
