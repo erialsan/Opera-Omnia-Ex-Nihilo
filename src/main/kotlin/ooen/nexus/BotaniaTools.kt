@@ -35,9 +35,8 @@ internal fun registerBotaniaTools() {
         GameRegistry.registerItem(hammer, hammer.registryId)
         GameRegistry.registerItem(compressed, compressed.registryId)
         GameRegistry.addRecipe(
-            ShapedOreRecipe(ItemStack(hammer), " M ", " RM", "R  ", 'M', head, 'R', rod).setMirrored(
-                false
-            )
+            ShapedOreRecipe(ItemStack(hammer), " M ", " RM", "R  ", 'M', head, 'R', rod)
+                .setMirrored(false)
         )
         GameRegistry.addShapedRecipe(ItemStack(compressed), "HHH", "HHH", "HHH", 'H', hammer)
     }
