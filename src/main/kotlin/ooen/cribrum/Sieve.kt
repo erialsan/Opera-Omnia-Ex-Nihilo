@@ -189,7 +189,18 @@ internal class Sieve(
         val input = loadedInput(center) ?: return
         val recipe = SieveRecipes.inputFor(input, center.tier, compressed) ?: return
         val progress = center.progress
-        sift(center, recipe, player)
+        if (sift(center, recipe, player)) {
+            val world = center.getWorldObj()
+            val sound = recipe.block.stepSound
+            world.playSoundEffect(
+                center.xCoord + 0.5,
+                center.yCoord + 0.5,
+                center.zCoord + 0.5,
+                sound.stepResourcePath,
+                (sound.volume + 1.0f) / 8.0f,
+                sound.pitch * 0.5f,
+            )
+        }
         forEachNeighbor(center) { data ->
             if (data.stage() < LOADED || data.tier != center.tier) return@forEachNeighbor
             if (
@@ -206,14 +217,14 @@ internal class Sieve(
         data: SieveMeshData,
         input: SieveRecipes.Input,
         player: EntityPlayer,
-    ) {
+    ): Boolean {
         val world = data.getWorldObj()
         val x = data.xCoord
         val y = data.yCoord
         val z = data.zCoord
         val installedMesh = data.meshStack(mesh)
         val haste = player.getActivePotionEffect(Potion.digSpeed)?.let { it.amplifier + 1 } ?: 0
-        if (!data.advance(processingWork(installedMesh) * (1 + haste))) return
+        if (!data.advance(processingWork(installedMesh) * (1 + haste))) return false
         val progress = data.progress
         if (progress == 100 && world.setBlockMetadataWithNotify(x, y, z, MESH, 3)) {
             data.updateInput(null)
@@ -222,6 +233,7 @@ internal class Sieve(
                 player.collectBlockOutput(world, x, y, z, stack)
             }
         }
+        return true
     }
 
     private inline fun forEachNeighbor(
