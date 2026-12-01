@@ -8,6 +8,7 @@ import codechicken.nei.recipe.TemplateRecipeHandler
 import com.gtnewhorizon.gtnhlib.util.data.ItemId
 import cpw.mods.fml.common.registry.GameRegistry
 import java.text.NumberFormat
+import net.minecraft.block.Block
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Gui
 import net.minecraft.init.Blocks
@@ -26,6 +27,7 @@ import ooen.cribrum.SieveRecipes
 import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.COMPOST_CAPACITY
 import ooen.fundamentum.COMPOST_TICKS
+import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
 import ooen.fundamentum.WITCH_WATER_NAME
@@ -59,17 +61,22 @@ private enum class Category(
     COMPRESSED_SIEVE("compressed_sieve", "ooen_compressio");
 
     val machines: List<Item> by lazy {
-        val wooden = VanillaWood.entries.mapNotNull { GameRegistry.findItem(modId, id + it.suffix) }
-        when (this) {
-            BARREL -> wooden + listOfNotNull(stoneBarrel)
-            SIEVE -> wooden + listOfNotNull(GameRegistry.findItem("ooen_industria", "auto_sieve"))
-            COMPRESSED_SIEVE -> wooden
+        if (this == BARREL) {
+            Block.blockRegistry.filterIsInstance<CompostBarrel>().mapNotNull(Item::getItemFromBlock)
+        } else {
+            val wooden = VanillaWood.entries.mapNotNull { GameRegistry.findItem(modId, id + it.suffix) }
+            if (this == SIEVE) {
+                wooden + listOfNotNull(GameRegistry.findItem("ooen_industria", "auto_sieve"))
+            } else {
+                wooden
+            }
         }
     }
 }
 
-private val stoneBarrel: Item?
-    get() = GameRegistry.findItem("ooen_transmutatio", "stone_barrel")
+private fun isStoneBarrel(item: Item): Boolean = (Block.getBlockFromItem(item) as? CompostBarrel)?.isStone == true
+
+private val hasStoneBarrel: Boolean by lazy { Category.BARREL.machines.any(::isStoneBarrel) }
 
 private class Row(
     val inputs: List<List<ItemStack>>,
@@ -123,7 +130,7 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
     override fun loadUsageRecipes(ingredient: ItemStack) {
         val machine = ingredient.item in category.machines
         for (row in rows()) {
-            if (machine && (!row.stoneOnly || ingredient.item == stoneBarrel)) {
+            if (machine && (!row.stoneOnly || isStoneBarrel(ingredient.item))) {
                 addPages(row)
             } else if (
                 row.inputs.any { slot ->
@@ -282,38 +289,8 @@ private fun barrelRows(): List<Row> = buildList {
         )
     }
 
-    fun bucket(fluid: Fluid): ItemStack? =
-        when (fluid.name) {
-            "water" -> Items.water_bucket
-            "lava" -> Items.lava_bucket
-            WITCH_WATER_NAME -> GameRegistry.findItem("ooen_transmutatio", "witch_water_bucket")
-            else -> null
-        }?.let(::ItemStack)
-            ?: FluidContainerRegistry.fillFluidContainer(
-                FluidStack(fluid, FluidContainerRegistry.BUCKET_VOLUME),
-                ItemStack(Items.bucket),
-            )
-
-    for (reaction in BarrelReactions.entries) {
-        val inputBucket = bucket(reaction.fluid) ?: continue
-        val stoneOnly = reaction.fluid.temperature >= 301
-        if (stoneOnly && stoneBarrel == null) continue
-        val variants = if (reaction.copyMetadata) 0..15 else 0..0
-        for (meta in variants) {
-            val ingredient = reaction.ingredient.copy()
-            if (reaction.copyMetadata) ingredient.itemDamage = meta
-            val output = reaction.output(meta) ?: reaction.liquid?.let(::bucket) ?: continue
-            add(
-                Row(
-                    listOf(listOf(inputBucket), listOf(ingredient)),
-                    output,
-                    if (stoneOnly) StatCollector.translateToLocal("ooen.nei.barrel.stone") else "",
-                    stoneOnly,
-                )
-            )
-        }
-    }
-    if (stoneBarrel != null) {
+    addAll(BarrelReactions.entries.flatMap(::barrelReactionRows))
+    if (hasStoneBarrel) {
         for ((first, above, output) in
             listOf(
                 Triple(Items.water_bucket, Items.lava_bucket, Blocks.cobblestone),
@@ -330,6 +307,30 @@ private fun barrelRows(): List<Row> = buildList {
         }
     }
 }
+
+private fun barrelReactionRows(reaction: BarrelReactions.Reaction): List<Row> {
+    val inputBucket = bucket(reaction.fluid) ?: return emptyList()
+    val stoneOnly = reaction.fluid.temperature >= 301
+    if (stoneOnly && !hasStoneBarrel) return emptyList()
+    val details = if (stoneOnly) StatCollector.translateToLocal("ooen.nei.barrel.stone") else ""
+    val variants = if (reaction.copyMetadata) 0..15 else 0..0
+    return variants.mapNotNull { meta ->
+        val output = reaction.output(meta) ?: reaction.liquid?.let(::bucket) ?: return@mapNotNull null
+        Row(listOf(listOf(inputBucket), reaction.ingredientOptions(meta)), output, details, stoneOnly)
+    }
+}
+
+private fun bucket(fluid: Fluid): ItemStack? =
+    when (fluid.name) {
+        "water" -> Items.water_bucket
+        "lava" -> Items.lava_bucket
+        WITCH_WATER_NAME -> GameRegistry.findItem("ooen_transmutatio", "witch_water_bucket")
+        else -> null
+    }?.let(::ItemStack)
+        ?: FluidContainerRegistry.fillFluidContainer(
+            FluidStack(fluid, FluidContainerRegistry.BUCKET_VOLUME),
+            ItemStack(Items.bucket),
+        )
 
 private fun sieveRows(compressed: Boolean): List<Row> = buildList {
     val mesh = requireNotNull(GameRegistry.findItem("ooen_cribrum", "string_mesh"))

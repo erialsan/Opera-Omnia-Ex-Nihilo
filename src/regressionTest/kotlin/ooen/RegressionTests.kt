@@ -135,6 +135,7 @@ internal object RegressionTests {
         check(reaction.fluid == FluidRegistry.LAVA)
         check(reaction.matches(ItemStack(materials, 1, 45)))
         check(!reaction.matches(ItemStack(materials, 1, 44)))
+        check(reaction.ingredientOptions(0).single().itemDamage == 45)
         check(reaction.output(45)?.item == Item.getItemFromBlock(skyStone))
         check(CrushingRecipes.output(skyStone, 0)?.item == Item.getItemFromBlock(crushedSkyStone))
         check(CrushingRecipes.output(Blocks.nether_brick, 0) == null)
@@ -155,6 +156,13 @@ internal object RegressionTests {
         check(GameRegistry.findBlock("ooen_nexus", "magical_dirt") != null)
 
         setActiveMod(controller, "ooen_regression_fixture")
+        val anotherDust = Item()
+        GameRegistry.registerItem(anotherDust, "dust")
+        OreDictionary.registerOre("dust", ItemStack(anotherDust, 1, 2))
+        val clayReaction =
+            BarrelReactions.entries.single { it.product?.item == Item.getItemFromBlock(Blocks.clay) }
+        val alternative = clayReaction.ingredientOptions(0).single { it.item == anotherDust }
+        check(alternative.itemDamage == 2 && clayReaction.matches(alternative))
         val shard = Item()
         GameRegistry.registerItem(shard, "water_shard")
         OreDictionary.registerOre("shardWater", ItemStack(shard, 1, 2))

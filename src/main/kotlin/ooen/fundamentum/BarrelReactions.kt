@@ -1,5 +1,6 @@
 package ooen.fundamentum
 
+import com.gtnewhorizon.gtnhlib.util.data.ItemId
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.fluids.Fluid
@@ -27,6 +28,22 @@ internal object BarrelReactions {
 
         fun output(metadata: Int): ItemStack? =
             product?.copy()?.apply { if (copyMetadata) itemDamage = metadata }
+
+        fun ingredientOptions(metadata: Int): List<ItemStack> {
+            val primary = ingredient.copy().apply { if (copyMetadata) itemDamage = metadata }
+            val alternatives = ore?.let { OreDictionary.getOres(it, false) }.orEmpty()
+            return (listOf(primary) + alternatives)
+                .mapNotNull { stack ->
+                    val damage = stack.itemDamage
+                    if (copyMetadata && damage != metadata && damage != OreDictionary.WILDCARD_VALUE) {
+                        return@mapNotNull null
+                    }
+                    stack.copy().apply {
+                        stackSize = 1
+                        if (copyMetadata) itemDamage = metadata
+                    }
+                }.distinctBy { ItemId.createNoCopy(it.item, it.itemDamage, it.tagCompound) }
+        }
     }
 
     var entries: List<Reaction> = emptyList()
