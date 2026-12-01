@@ -2,6 +2,7 @@ package ooen.cribrum
 
 import com.gtnewhorizon.gtnhlib.blockstate.core.BlockPropertyTrait
 import com.gtnewhorizon.gtnhlib.blockstate.core.MetaBlockProperty
+import cpw.mods.fml.common.eventhandler.Event.Result
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
@@ -15,6 +16,8 @@ import net.minecraft.potion.Potion
 import net.minecraft.util.IIcon
 import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
+import net.minecraftforge.event.ForgeEventFactory
+import net.minecraftforge.event.entity.player.PlayerInteractEvent.Action
 import ooen.client.OpenBlockRenderer.Surface
 import ooen.collectBlockOutput
 import ooen.fundamentum.VanillaWood
@@ -113,8 +116,7 @@ internal class Sieve(
         val stage = world.getBlockMetadata(x, y, z)
         val held = player.currentEquippedItem
 
-        fun changeStage(next: Int): Boolean =
-            !world.isRemote && world.setBlockMetadataWithNotify(x, y, z, next, 3)
+        fun changeStage(next: Int): Boolean = !world.isRemote && world.setBlockMetadataWithNotify(x, y, z, next, 3)
 
         if (stage >= MESH && player.isSneaking && held == null) {
             val contents = contents(stage, meshData(world, x, y, z))
@@ -140,82 +142,70 @@ internal class Sieve(
                 if (held == null) return false
                 val data = meshData(world, x, y, z) ?: return false
                 if (SieveRecipes.inputFor(held, data.tier, compressed) == null) return false
-                if (!world.isRemote) loadArea(world, x, y, z, data, held, player)
+                if (!world.isRemote) loadArea(data, held, player, side)
             }
 
             else -> {
                 val data = meshData(world, x, y, z) ?: return false
-                if (!world.isRemote) siftArea(world, x, y, z, data, player)
+                if (!world.isRemote) siftArea(data, player, side)
             }
         }
         return true
     }
 
     private fun loadArea(
-        world: World,
-        x: Int,
-        y: Int,
-        z: Int,
         center: SieveMeshData,
         held: ItemStack,
         player: EntityPlayer,
+        side: Int,
     ) {
-        fun load(
-            sieveX: Int,
-            sieveZ: Int,
-            data: SieveMeshData,
-        ): Boolean {
-            if (!world.setBlockMetadataWithNotify(sieveX, y, sieveZ, LOADED, 3)) return false
+        val world = center.getWorldObj()
+
+        fun load(data: SieveMeshData): Boolean {
+            if (!world.setBlockMetadataWithNotify(data.xCoord, data.yCoord, data.zCoord, LOADED, 3)) {
+                return false
+            }
             data.updateInput(held)
             if (!player.capabilities.isCreativeMode) held.stackSize--
             return true
         }
 
-        if (!load(x, z, center)) return
-        forEachNeighbor(world, x, y, z) { sieveX, sieveZ, data ->
-            if (
-                held.stackSize > 0 &&
-                    data.tier == center.tier &&
-                    world.getBlockMetadata(sieveX, y, sieveZ) == MESH
-            ) {
-                load(sieveX, sieveZ, data)
-            }
+        if (!load(center)) return
+        forEachNeighbor(center) { data ->
+            if (held.stackSize <= 0 || data.tier != center.tier) return@forEachNeighbor
+            if (data.stage() != MESH || !canUseNeighbor(data, player, side)) return@forEachNeighbor
+            if (data.stage() == MESH) load(data)
         }
     }
 
     private fun siftArea(
-        world: World,
-        x: Int,
-        y: Int,
-        z: Int,
         center: SieveMeshData,
         player: EntityPlayer,
+        side: Int,
     ) {
         val input = loadedInput(center) ?: return
         val recipe = SieveRecipes.inputFor(input, center.tier, compressed) ?: return
         val progress = center.progress
-        sift(world, x, y, z, center, recipe, player)
-        forEachNeighbor(world, x, y, z) { sieveX, sieveZ, data ->
-            if (
-                world.getBlockMetadata(sieveX, y, sieveZ) >= LOADED &&
-                    data.tier == center.tier &&
-                    data.progress == progress &&
-                    ItemStack.areItemStacksEqual(loadedInput(data), input)
-            ) {
-                sift(world, sieveX, y, sieveZ, data, recipe, player)
+        sift(center, recipe, player)
+        forEachNeighbor(center) { data ->
+            if (data.stage() < LOADED || data.tier != center.tier) return@forEachNeighbor
+            if (data.progress != progress || !ItemStack.areItemStacksEqual(loadedInput(data), input)) {
+                return@forEachNeighbor
             }
+            if (!canUseNeighbor(data, player, side)) return@forEachNeighbor
+            if (data.stage() >= LOADED) sift(data, recipe, player)
         }
     }
 
     private fun sift(
-        world: World,
-        x: Int,
-        y: Int,
-        z: Int,
         data: SieveMeshData,
         input: SieveRecipes.Input,
         player: EntityPlayer,
     ) {
+        val world = data.getWorldObj()
+        val x = data.xCoord
+        val y = data.yCoord
+        val z = data.zCoord
         val installedMesh = data.meshStack(mesh)
         val haste = player.getActivePotionEffect(Potion.digSpeed)?.let { it.amplifier + 1 } ?: 0
         if (!data.advance(processingWork(installedMesh) * (1 + haste))) return
@@ -230,25 +220,41 @@ internal class Sieve(
     }
 
     private inline fun forEachNeighbor(
-        world: World,
-        x: Int,
-        y: Int,
-        z: Int,
-        visit: (Int, Int, SieveMeshData) -> Unit,
+        center: SieveMeshData,
+        visit: (SieveMeshData) -> Unit,
     ) {
         if (compressed) return
+        val world = center.getWorldObj()
+        val y = center.yCoord
         for (offsetX in -SIEVE_RADIUS..SIEVE_RADIUS) {
             for (offsetZ in -SIEVE_RADIUS..SIEVE_RADIUS) {
                 if (offsetX == 0 && offsetZ == 0) continue
-                val sieveX = x + offsetX
-                val sieveZ = z + offsetZ
+                val sieveX = center.xCoord + offsetX
+                val sieveZ = center.zCoord + offsetZ
                 if (!world.blockExists(sieveX, y, sieveZ)) continue
                 val neighbor = world.getBlock(sieveX, y, sieveZ) as? Sieve ?: continue
-                if (neighbor.compressed != compressed) continue
+                if (neighbor.compressed) continue
                 val data = meshData(world, sieveX, y, sieveZ) ?: continue
-                visit(sieveX, sieveZ, data)
+                visit(data)
             }
         }
+    }
+
+    private fun SieveMeshData.stage(): Int = getWorldObj().getBlockMetadata(xCoord, yCoord, zCoord)
+
+    private fun canUseNeighbor(
+        data: SieveMeshData,
+        player: EntityPlayer,
+        side: Int,
+    ): Boolean {
+        val world = data.getWorldObj()
+        val x = data.xCoord
+        val y = data.yCoord
+        val z = data.zCoord
+        if (!world.canMineBlock(player, x, y, z)) return false
+        val event = ForgeEventFactory.onPlayerInteract(player, Action.RIGHT_CLICK_BLOCK, x, y, z, side, world)
+        if (event.isCanceled || event.useBlock == Result.DENY) return false
+        return world.getTileEntity(x, y, z) === data
     }
 
     override fun getDrops(
