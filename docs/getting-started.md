@@ -34,7 +34,7 @@ Kotlin 移行後の実測（2026-11-26）：`build` と `runClient25` が成功�
 nix develop .#clientSmoke --command scripts/check-client-startup.sh
 ```
 
-`wlheadless-run` が Weston を起動し、`runClient25` の lwjgl3ify クライアントは Wayland で動く。テスト用の起動では HotSwap を無効にする。テスト用 MOD は単体の FalsePatternLib がロードされていないことを検証し、タイトル画面を描画した時点でクライアントを終了する。ログは `build/client-smoke/startup.log` に残る。
+`wlheadless-run` が Weston を起動し、`runClient25` の lwjgl3ify クライアントは Wayland で動く。このテストでは HotSwap を無効にし、EndlessIDs と単体の FalsePatternLib を除いた構成で起動する。テスト用 MOD は単体の FalsePatternLib がロードされていないことを検証し、タイトル画面を描画した時点でクライアントを終了する。ログは `build/client-smoke/startup.log` に残る。
 
 Linux では `nix develop` で `flake.lock` に固定された JDK 8・17・21・25 を利用できる。配布 JAR の再現性を確認するには、対象の変更をコミットした上で次を実行する。
 
@@ -76,9 +76,11 @@ Materia のホワイトリストの初期値は [同梱 JSON](../src/main/resour
 
 開発環境では GTNH Maven の Waila 1.20.3 を使う。配布環境では任意で導入でき、虫食い、樽とるつぼ、篩、動物のエサ、RF 機械の状態を照準先の表示で確認できる。[Waila の配布元](https://github.com/GTNewHorizons/waila)
 
+開発実行では、インベントリ整理に [Inventory Bogo Sorter 1.4.0-GTNH](https://github.com/GTNewHorizons/InventoryBogoSorter/releases/tag/1.4.0-GTNH) を使う。
+
 `dependencies.gradle` で **BugTorch 1.3.1** と **ArchaicFix 0.8.0** を Modrinth Maven から、**JarJar 0.4.2-beta** を GTNH Maven から取得する。いずれも `runtimeOnlyNonPublishable` で開発環境の実行時に使う。
 
-開発環境では [ArchaicFix 0.8.0 のコンパイル時依存](https://github.com/embeddedt/ArchaicFix/blob/0.8.0/dependencies.gradle) に合わせて ChunkAPI 0.8.1 を追加する。ChunkAPI 0.5.1 には ArchaicFix の照明処理が呼び出す `registerDataManager(DataManager, int)` がなく、起動時に `NoSuchMethodError` になる。EndlessIDs との併用を試す場合は、`./gradlew runClient25 -PooenEndlessIDs` で EndlessIDs 1.7.1 と、その依存先の FalsePatternLib 1.12.2 を追加できる。
+通常の開発実行では、テスト用 MOD 間の ID 競合を防ぐため EndlessIDs 1.7.1 と、その依存先の FalsePatternLib 1.12.2 を追加する。ChunkAPI 0.8.1 は [ArchaicFix 0.8.0 のコンパイル時依存](https://github.com/embeddedt/ArchaicFix/blob/0.8.0/dependencies.gradle) に合わせている。ChunkAPI 0.5.1 には ArchaicFix の照明処理が呼び出す `registerDataManager(DataManager, int)` がなく、起動時に `NoSuchMethodError` になる。
 
 JarJar の動作確認には、RetroFuturaBootstrap を使う `./gradlew runClient25` または `./gradlew runServer25` を使用する。
 

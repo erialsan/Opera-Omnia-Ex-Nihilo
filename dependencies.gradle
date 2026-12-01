@@ -39,8 +39,9 @@ dependencies {
     runtimeOnlyNonPublishable("com.falsepattern:forgelin-mc1.7.10:2.4.3-2.4.10:dev") { transitive = false }
     implementation("com.github.GTNewHorizons:GTNHLib:0.12.12:dev")
     implementation("com.github.GTNewHorizons:ModularUI2:2.4.4-1.7.10:dev") { transitive = false }
-    // ModularUI 2 extends these interfaces for optional ModularUI 1 interoperability.
-    compileOnly("com.github.GTNewHorizons:ModularUI:1.4.0:dev") { transitive = false }
+    // ModularUI 2 exposes these interfaces, and Bogo Sorter uses them at runtime.
+    devOnlyNonPublishable("com.github.GTNewHorizons:ModularUI:1.4.0:dev") { transitive = false }
+    runtimeOnlyNonPublishable("com.github.GTNewHorizons:InventoryBogoSorter:1.4.0-GTNH:dev")
     // ModularUI 2 enables its Baubles-backed test GUIs in deobfuscated development runs.
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:Baubles-Expanded:2.3.2-GTNH:dev") { transitive = false }
     def cofhCore = "curse.maven:cofh-core-69162:2388751" // CoFH Core 3.1.4 dev
@@ -56,10 +57,10 @@ dependencies {
     runtimeOnlyNonPublishable("com.mitchej123:JarJar:0.4.2-beta:dev")
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:CraftTweaker:3.5.0:dev") {transitive = false}
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:Hodgepodge:2.8.15:dev") {transitive = false}
-    // Match the ChunkAPI version ArchaicFix 0.8.0 was compiled against.
+    // Match the ChunkAPI and EndlessIDs versions ArchaicFix 0.8.0 was compiled against.
     runtimeOnlyNonPublishable("com.falsepattern:chunkapi-mc1.7.10:0.8.1:dev") { transitive = false }
-    if (providers.gradleProperty("ooenEndlessIDs").isPresent()) {
-        // EndlessIDs uses the standalone FalsePatternLib mod at runtime.
+    // Keep ID conflict protection in development. The startup test verifies OOEN without FalsePatternLib.
+    if (!providers.gradleProperty("ooenClientSmoke").isPresent()) {
         runtimeOnlyNonPublishable("com.falsepattern:endlessids-mc1.7.10:1.7.1:dev") { transitive = false }
         runtimeOnlyNonPublishable("com.falsepattern:falsepatternlib-mc1.7.10:1.12.2:dev")
     }

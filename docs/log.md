@@ -2,7 +2,7 @@
 
 ## 0.1.4
 
-- 配布版の FalsePatternLib を任意化。開発環境では EndlessIDs と FalsePatternLib を `-PooenEndlessIDs` で追加できる。 [0.1.4 リリースノート](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.4)
+- 配布版の FalsePatternLib を任意化し、開発環境に Inventory Bogo Sorter の GTNH 版を追加。 [0.1.4 リリースノート](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.4)
 
 ## 0.1.3（2026-11-30）
 
