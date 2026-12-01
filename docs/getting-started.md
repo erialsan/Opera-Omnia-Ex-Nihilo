@@ -34,7 +34,7 @@ Kotlin 移行後の実測（2026-11-26）：`build` と `runClient25` が成功�
 nix develop .#clientSmoke --command scripts/check-client-startup.sh
 ```
 
-`wlheadless-run` が Weston を起動し、`runClient25` の lwjgl3ify クライアントは Wayland で動く。テスト用の起動では HotSwap を無効にする。Forge がタイトル画面を描画した時点でテスト用 MOD がクライアントを終了する。ログは `build/client-smoke/startup.log` に残る。
+`wlheadless-run` が Weston を起動し、`runClient25` の lwjgl3ify クライアントは Wayland で動く。このテストでは HotSwap を無効にし、EndlessIDs と単体の FalsePatternLib を除いた構成で起動する。テスト用 MOD は単体の FalsePatternLib がロードされていないことを検証し、タイトル画面を描画した時点でクライアントを終了する。ログは `build/client-smoke/startup.log` に残る。
 
 Linux では `nix develop` で `flake.lock` に固定された JDK 8・17・21・25 を利用できる。配布 JAR の再現性を確認するには、対象の変更をコミットした上で次を実行する。
 
@@ -56,12 +56,13 @@ GitHub の **Actions → Release → Run workflow** で対象ブランチを選�
 
 ## 必須依存
 
-配布版を使う場合は、Minecraft 1.7.10 向けの以下の MOD をクライアント・専用サーバーの両方に入れる（記載は最低バージョン）。開発時は Gradle が dev JAR を取得する。
+OOEN 0.1.4 以降の配布版を使う場合は、Minecraft 1.7.10 向けの以下の MOD をクライアント・専用サーバーの両方に入れる（記載は最低バージョン）。開発時は Gradle が dev JAR を取得する。
 
 - [Forgelin 2.4.3-2.4.10](https://github.com/LegacyModdingMC/Forgelin/releases/tag/2.4.3-2.4.10)：Kotlin コンパイラは提供されるランタイムと同じ 2.4.10 を使う。通常版は初回起動時に Kotlin ランタイムを取得する。
-- [FalsePatternLib 1.12.2](https://github.com/FalsePattern/FalsePatternLib/releases/tag/1.12.2)
 - [GTNHLib 0.12.11](https://www.curseforge.com/minecraft/mc-mods/gtnhlib/files/9830849)：Fundamentum、Cribrum、Materia の必須依存。手動導入時は GTNHLib が指定する GTNHExtLib と UniMixins も入れる。
 - [ModularUI2 2.4.4-1.7.10](https://github.com/GTNewHorizons/ModularUI2/releases/tag/2.4.4-1.7.10) は Industria の画面に使う必須依存。
+
+単体の [FalsePatternLib](https://github.com/FalsePattern/FalsePatternLib) は、EndlessIDs など同時に使う MOD が要求する場合に追加する。
 
 Forgelin が未導入か必要な版より古い場合、クライアントは Forge の必須 MOD 不足画面に `forgelin` を表示する。専用サーバーでは Forge のログに不足した依存関係が出て、起動を中断する。
 
@@ -75,9 +76,11 @@ Materia のホワイトリストの初期値は [同梱 JSON](../src/main/resour
 
 開発環境では GTNH Maven の Waila 1.20.3 を使う。配布環境では任意で導入でき、虫食い、樽とるつぼ、篩、動物のエサ、RF 機械の状態を照準先の表示で確認できる。[Waila の配布元](https://github.com/GTNewHorizons/waila)
 
+開発実行では、インベントリ整理に [Inventory Bogo Sorter 1.4.0-GTNH](https://github.com/GTNewHorizons/InventoryBogoSorter/releases/tag/1.4.0-GTNH) を使う。
+
 `dependencies.gradle` で **BugTorch 1.3.1** と **ArchaicFix 0.8.0** を Modrinth Maven から、**JarJar 0.4.2-beta** を GTNH Maven から取得する。いずれも `runtimeOnlyNonPublishable` で開発環境の実行時に使う。
 
-EndlessIDs 1.7.1 と ChunkAPI 0.8.1 も開発環境の実行時だけに追加する。この組み合わせは [ArchaicFix 0.8.0 のコンパイル時依存](https://github.com/embeddedt/ArchaicFix/blob/0.8.0/dependencies.gradle) に合わせている。ChunkAPI 0.5.1 には ArchaicFix の照明処理が呼び出す `registerDataManager(DataManager, int)` がなく、起動時に `NoSuchMethodError` になる。EndlessIDs 1.5-beta0003 は ChunkAPI 0.6.0 未満を要求するため、ChunkAPI だけは更新できない。配布版 Materia の必須依存ではない。
+通常の開発実行では、テスト用 MOD 間の ID 競合を防ぐため EndlessIDs 1.7.1 と、その依存先の FalsePatternLib 1.12.2 を追加する。ChunkAPI 0.8.1 は [ArchaicFix 0.8.0 のコンパイル時依存](https://github.com/embeddedt/ArchaicFix/blob/0.8.0/dependencies.gradle) に合わせている。ChunkAPI 0.5.1 には ArchaicFix の照明処理が呼び出す `registerDataManager(DataManager, int)` がなく、起動時に `NoSuchMethodError` になる。
 
 JarJar の動作確認には、RetroFuturaBootstrap を使う `./gradlew runClient25` または `./gradlew runServer25` を使用する。
 

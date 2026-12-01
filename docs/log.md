@@ -1,5 +1,9 @@
 # OOEN 更新履歴
 
+## 0.1.4
+
+- 配布版の FalsePatternLib を任意化し、開発環境に Inventory Bogo Sorter の GTNH 版を追加。 [0.1.4 リリースノート](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.4)
+
 ## 0.1.3（2026-11-30）
 
 - 通常・圧縮篩の枠が隣の枠に接するようにし、木製・焼成るつぼも Creatio の寸法に調整。CI に回帰テスト、JAR の再現性チェック、Wayland の起動確認を追加。 [0.1.3 リリースノート](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.3)

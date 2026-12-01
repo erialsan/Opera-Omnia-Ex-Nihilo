@@ -1,6 +1,6 @@
 # OOEN ドキュメント
 
-[導入と全10モジュールの概要](../README.ja.md) · [0.1.3 リリースノート](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.3)
+[導入と全10モジュールの概要](../README.ja.md) · [最新のリリースノート](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/latest)
 
 ## 遊び方と開発
 

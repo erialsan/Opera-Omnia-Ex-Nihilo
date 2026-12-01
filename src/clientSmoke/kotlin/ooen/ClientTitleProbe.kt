@@ -1,5 +1,6 @@
 package ooen
 
+import cpw.mods.fml.common.Loader
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLInitializationEvent
 import cpw.mods.fml.common.eventhandler.SubscribeEvent
@@ -18,6 +19,9 @@ import org.apache.logging.log4j.LogManager
 class ClientTitleProbe {
     @Mod.EventHandler
     fun init(event: FMLInitializationEvent) {
+        check(!Loader.isModLoaded("falsepatternlib")) {
+            "The client startup test must run without the standalone FalsePatternLib mod."
+        }
         MinecraftForge.EVENT_BUS.register(this)
     }
 
