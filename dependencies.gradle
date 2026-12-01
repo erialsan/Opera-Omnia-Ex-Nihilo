@@ -37,6 +37,8 @@ dependencies {
     compileOnly("curse.maven:jaopca-266936:8859967") { transitive = false } // JAOPCA 1.7.10-W.0.8.32
     devOnlyNonPublishable("com.github.GTNewHorizons:waila:1.20.3:dev") { transitive = false }
     runtimeOnlyNonPublishable("com.falsepattern:forgelin-mc1.7.10:2.4.3-2.4.10:dev") { transitive = false }
+    // Resolve Forgelin's annotations version alongside the other development mods.
+    runtimeOnlyNonPublishable("org.jetbrains:annotations:26.1.0")
     implementation("com.github.GTNewHorizons:GTNHLib:0.12.12:dev")
     implementation("com.github.GTNewHorizons:ModularUI2:2.4.4-1.7.10:dev") { transitive = false }
     // ModularUI 2 exposes these interfaces, and Bogo Sorter uses them at runtime.

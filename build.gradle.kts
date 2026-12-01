@@ -55,7 +55,6 @@ if (providers.gradleProperty("ooenClientSmoke").isPresent) {
       add(smokeRuntime, "org.jetbrains.kotlinx:kotlinx-$module-jvm:1.11.0")
     }
     add(smokeRuntime, "org.jetbrains.kotlinx:kotlinx-coroutines-jdk8:1.11.0")
-    add(smokeRuntime, "org.jetbrains:annotations:26.1.0")
     add(smokeRuntime, "com.github.GTNewHorizons:DataFixerUpper-J8:10.0.21-2:preshadow")
   }
   val clientSmokeJar =
