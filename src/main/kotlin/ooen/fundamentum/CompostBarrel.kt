@@ -14,6 +14,7 @@ import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
+import ooen.collectBlockOutput
 import ooen.exchangeBucket
 
 internal const val COMPOST_CAPACITY = 8
@@ -63,7 +64,7 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
             if (contents.getStackInSlot(slot) == null) return false
             if (!world.isRemote) {
                 contents.decrStackSize(slot, contents.inventoryStackLimit)?.let {
-                    dropBlockAsItem(world, x, y, z, it)
+                    player.collectBlockOutput(world, x, y, z, it)
                 }
             }
             return true

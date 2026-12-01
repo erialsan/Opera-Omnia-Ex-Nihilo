@@ -16,6 +16,7 @@ import net.minecraft.util.IIcon
 import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
 import ooen.client.OpenBlockRenderer.Surface
+import ooen.collectBlockOutput
 import ooen.fundamentum.VanillaWood
 import ooen.processingWork
 
@@ -112,11 +113,7 @@ internal class Sieve(
             val contents = contents(stage, meshData(world, x, y, z))
             if (changeStage(FRAME)) {
                 meshData(world, x, y, z)?.setMesh(MeshTier.STRING)
-                for (stack in contents) {
-                    if (!player.inventory.addItemStackToInventory(stack)) {
-                        dropBlockAsItem(world, x, y, z, stack)
-                    }
-                }
+                for (stack in contents) player.collectBlockOutput(world, x, y, z, stack)
             }
             return true
         }
@@ -214,7 +211,7 @@ internal class Sieve(
             data.updateInput(null)
             val batches = if (compressed) COMPRESSED_SIEVE_ROLLS else 1
             SieveRecipes.roll(input, data.tier, world.rand, installedMesh, batches) { stack ->
-                dropBlockAsItem(world, x, y, z, stack)
+                player.collectBlockOutput(world, x, y, z, stack)
             }
         }
     }
