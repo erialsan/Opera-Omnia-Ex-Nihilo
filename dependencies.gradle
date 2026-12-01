@@ -38,6 +38,8 @@ dependencies {
     compileOnly("com.github.GTNewHorizons:Botania:1.13.25-GTNH:api") { transitive = false }
     compileOnly("com.github.GTNewHorizons:BloodMagic:1.10.1:dev") { transitive = false }
     compileOnly("com.github.GTNewHorizons:TinkersConstruct:1.15.2-GTNH:dev") { transitive = false }
+    compileOnly("curse.maven:thaumcraft-223628:2227552") { transitive = false } // Thaumcraft 4.2.3.5 API
+    compileOnly("curse.maven:tinkers-steelworks-fork-233076:2283310") { transitive = false }
     devOnlyNonPublishable("com.github.GTNewHorizons:waila:1.20.3:dev") { transitive = false }
     runtimeOnlyNonPublishable("com.falsepattern:forgelin-mc1.7.10:2.4.3-2.4.10:dev") { transitive = false }
     // Resolve Forgelin's annotations version alongside the other development mods.

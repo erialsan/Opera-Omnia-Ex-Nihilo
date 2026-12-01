@@ -139,7 +139,7 @@ object Fundamentum {
         val tool = player.currentEquippedItem ?: return false
         val powered = tool.item as? PoweredCrook
         if (powered != null) return powered.consumeHarvestEnergy(tool)
-        if (tool.item != crook) return false
+        if (tool.item !is Crook) return false
         tool.damageItem(1, player)
         if (tool.stackSize <= 0) player.destroyCurrentEquippedItem()
         return true
@@ -177,10 +177,10 @@ private class CookedSilkworm : ItemFood(2, 0.6f, false) {
         arrayOf(Fundamentum.creativeTab, CreativeTabs.tabFood)
 }
 
-private class Crook : Item() {
+internal open class Crook(durability: Int = 64) : Item() {
     init {
         maxStackSize = 1
-        setMaxDamage(64)
+        setMaxDamage(durability)
     }
 
     override fun getDigSpeed(stack: ItemStack, block: Block, meta: Int): Float =

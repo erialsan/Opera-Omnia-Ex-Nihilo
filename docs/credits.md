@@ -42,6 +42,10 @@ Nexus の AE2 連携は、NovaMachina Mods の **Ex Nihilo: Sequentia - AE Addon
 
 Tinkers’ Construct の精錬炉で鉱石の各段階を溶かせる挙動は **Ex Fusile** も参照した。OOEN の鉱石ブロックは 144 mB、小片は 36 mB を生成する。 [Ex Fusile の溶解レシピ登録](https://github.com/WanionCane/ExFusile/blob/master/src/main/java/wanion/exfusile/ExFusile.java)
 
+Botania の素材で作るハンマーとクローク、マナでの耐久回復は **Ex Naturae** を参考にした。 [Ex Naturae の道具](https://github.com/ChaoticTrials/ExNaturae/blob/1.19.x/src/main/java/de/melanx/exnaturae/item/ModItems.java)
+
+Thaumcraft の苗木は、浸魔祭壇を組み立てる前でも入手できるよう、ウィッチウォーターでジャングルの苗木をグレートウッドに変え、グレートウッドからシルバーウッドを浸魔する。
+
 ## ワールド生成
 
 Genesis の Void World は、Ex Deorum の初期スポーン時の植樹と、LexManos の YUNoMakeGoodMap の空のワールドタイプを参考に、Forge 1.7.10 向けに実装した。 [Ex Deorum のスポーン処理](https://github.com/thedarkcolour/ExDeorum/blob/1.21.1/src/main/java/thedarkcolour/exdeorum/event/EventHandler.java) · [YUNoMakeGoodMap のワールドタイプ](https://github.com/LexManos/YUNoMakeGoodMap/blob/master/src/main/java/net/minecraftforge/lex/yunomakegoodmap/VoidWorldType.java)

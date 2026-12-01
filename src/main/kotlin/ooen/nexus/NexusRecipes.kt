@@ -57,6 +57,7 @@ internal fun registerFoodPlusSeeds() {
 
 internal fun registerThaumcraftFeatures() {
     val resources = GameRegistry.findItem("Thaumcraft", "ItemResource") ?: return
+    registerThaumcraftTreeRecipes(resources)
     val stoneBarrel = GameRegistry.findBlock("ooen_transmutatio", "stone_barrel") ?: return
     val barrel =
         CompostBarrel(null, "barrel_thaumium", Blocks.iron_block to 0)
@@ -97,6 +98,7 @@ internal fun registerThaumcraftFeatures() {
         ItemStack(resources, 1, 14),
     )
     val eldritch = GameRegistry.findItem("Thaumcraft", "ItemEldritchObject") ?: return
+    registerEldritchAltar(resources)
     registerMagicalDoll(
         "crimson_doll",
         "thaumcraft.common.entities.monster.EntityCultistCleric",

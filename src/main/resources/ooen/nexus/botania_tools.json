@@ -1,0 +1,9 @@
+[
+  { "id": "livingwood_hammer", "head": "livingwood", "rod": "livingwoodTwig", "durability": 128, "mana": 40 },
+  { "id": "livingrock_hammer", "head": "livingrock", "rod": "livingwoodTwig", "durability": 192, "mana": 50 },
+  { "id": "mana_hammer", "head": "ingotManasteel", "rod": "livingwoodTwig", "durability": 300, "mana": 120 },
+  { "id": "elementium_hammer", "head": "ingotElvenElementium", "rod": "dreamwoodTwig", "durability": 512, "mana": 80 },
+  { "id": "terrasteel_hammer", "head": "ingotTerrasteel", "rod": "livingwoodTwig", "durability": 1024, "mana": 100 },
+  { "id": "livingwood_crook", "rod": "livingwoodTwig", "durability": 128, "mana": 40 },
+  { "id": "dreamwood_crook", "rod": "dreamwoodTwig", "durability": 256, "mana": 40 }
+]

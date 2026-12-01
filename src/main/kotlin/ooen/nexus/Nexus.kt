@@ -35,7 +35,8 @@ private const val PYROTHEUM = "pyrotheum"
             "after:RedstoneArsenal;after:academy-craft;after:aura;after:arsmagica2;" +
             "after:Thaumcraft;after:witchery;after:BiomesOPlenty;" +
             "after:FoodPlus;after:Botania;after:AWWayofTime;after:TConstruct;after:MagicBees;" +
-            "after:etfuturum;after:chisel;after:BigReactors;" +
+            "after:etfuturum;after:chisel;after:BigReactors;after:TSteelworks;" +
+            "after:integrateddynamics;" +
             COMMON_DEPENDENCIES,
 )
 object Nexus {
@@ -43,8 +44,6 @@ object Nexus {
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
-        val dirt = MagicalDirt()
-        GameRegistry.registerBlock(dirt, MagicalDirtItem::class.java, "magical_dirt")
         registerRecipeResources()
         if (Loader.isModLoaded(REDSTONE_ARSENAL)) FluxTools.register()
     }
@@ -53,13 +52,14 @@ object Nexus {
     fun init(event: FMLInitializationEvent) {
         registerMaterialOres()
         if (Loader.isModLoaded(REDSTONE_ARSENAL)) FluxTools.registerRecipes()
-        if (Loader.isModLoaded("Botania")) registerManaHammer()
         if (Loader.isModLoaded("AWWayofTime")) registerBloodMagicFeatures()
     }
 
     @Mod.EventHandler
     fun postInit(event: FMLPostInitializationEvent) {
         if (Loader.isModLoaded(AE2_MOD_ID)) registerAe2Recipes()
+        if (Loader.isModLoaded("Botania")) registerBotaniaTools()
+        registerMagicalDirt()
         registerRubberSeeds()
         registerFoodPlusSeeds()
         registerOtherWoodBarrels()
@@ -79,6 +79,7 @@ object Nexus {
     @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
         if (Loader.isModLoaded("TConstruct")) registerSmelteryRecipes()
+        if (Loader.isModLoaded("TSteelworks")) registerHighOvenRecipes()
     }
 
     internal fun registerRecipeResources() {

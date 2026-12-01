@@ -35,6 +35,7 @@ import ooen.malleus.CrushingRecipes
 import ooen.materia.MateriaOreItems
 import ooen.materia.MetalCatalog
 import ooen.nexus.Nexus
+import ooen.nexus.registerMagicalDirt
 import ooen.transmutatio.CrucibleContents
 import ooen.transmutatio.CrucibleHeat
 import ooen.transmutatio.CrucibleInputs
@@ -126,6 +127,8 @@ internal object RegressionTests {
         check(BarrelReactions.entries.none { it.ingredient.item == materials })
 
         Nexus.registerRecipeResources()
+        registerMagicalDirt()
+        check(GameRegistry.findBlock("ooen_nexus", "magical_dirt") == null)
         BarrelReactions.load()
         CrushingRecipes.load()
         val reaction = BarrelReactions.entries.single { it.ingredient.item == materials }
@@ -135,6 +138,22 @@ internal object RegressionTests {
         check(reaction.output(45)?.item == Item.getItemFromBlock(skyStone))
         check(CrushingRecipes.output(skyStone, 0)?.item == Item.getItemFromBlock(crushedSkyStone))
         check(CrushingRecipes.output(Blocks.nether_brick, 0) == null)
+        setActiveMod(controller, "Thaumcraft")
+        val plants = registerBlock("blockCustomPlant")
+        setActiveMod(controller, "ooen_nexus")
+        registerMagicalDirt()
+        check(GameRegistry.findBlock("ooen_nexus", "magical_dirt") == null)
+        BarrelReactions.load()
+        val greatwood =
+            BarrelReactions.entries.single { it.product?.item == Item.getItemFromBlock(plants) }
+        check(greatwood.matches(ItemStack(Blocks.sapling, 1, 3)))
+        check(!greatwood.matches(ItemStack(Blocks.sapling, 1, 0)))
+        setActiveMod(controller, "arsmagica2")
+        registerBlock("saplingWitchwood")
+        setActiveMod(controller, "ooen_nexus")
+        registerMagicalDirt()
+        check(GameRegistry.findBlock("ooen_nexus", "magical_dirt") != null)
+
         setActiveMod(controller, "ooen_regression_fixture")
         val shard = Item()
         GameRegistry.registerItem(shard, "water_shard")

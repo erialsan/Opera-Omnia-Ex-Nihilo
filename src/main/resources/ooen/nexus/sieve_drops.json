@@ -1,8 +1,4 @@
 [
-  { "input": "ooen_nexus:magical_dirt", "output": "Thaumcraft:blockCustomPlant", "metadata": 0, "minimumTier": 0, "percent": 5, "optional": true },
-  { "input": "ooen_nexus:magical_dirt", "output": "Thaumcraft:blockCustomPlant", "metadata": 1, "minimumTier": 0, "percent": 5, "optional": true },
-  { "input": "ooen_nexus:magical_dirt", "output": "arsmagica2:saplingWitchwood", "minimumTier": 0, "percent": 5, "optional": true },
-  { "input": "ooen_nexus:magical_dirt", "output": "integrateddynamics:menril_sapling", "minimumTier": 0, "percent": 5, "optional": true },
   { "input": "minecraft:sand", "output": "Thaumcraft:ItemShard", "metadata": 6, "minimumTier": 3, "percent": 5, "optional": true },
   { "input": "minecraft:stone", "output": "TConstruct:ore.berries.one", "metadata": 8, "minimumTier": 1, "percent": 1.05, "optional": true },
   { "input": "minecraft:stone", "output": "TConstruct:ore.berries.one", "metadata": 9, "minimumTier": 1, "percent": 1.05, "optional": true },

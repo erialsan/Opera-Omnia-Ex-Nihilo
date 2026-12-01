@@ -1,0 +1,4 @@
+[
+  { "input": "ooen_nexus:magical_dirt", "output": "arsmagica2:saplingWitchwood", "minimumTier": 0, "percent": 5, "optional": true },
+  { "input": "ooen_nexus:magical_dirt", "output": "integrateddynamics:menril_sapling", "minimumTier": 0, "percent": 5, "optional": true }
+]
