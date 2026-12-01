@@ -42,7 +42,10 @@ internal object SieveStage : MetaBlockProperty<String> {
         }
 
     // The mesh and input are managed by the sieve's tile entity.
-    override fun getMeta(value: String, meta: Int): Int = meta
+    override fun getMeta(
+        value: String,
+        meta: Int,
+    ): Int = meta
 }
 
 internal class Sieve(
@@ -69,7 +72,10 @@ internal class Sieve(
 
     override fun hasTileEntity(metadata: Int): Boolean = true
 
-    override fun createTileEntity(world: World, metadata: Int): SieveMeshData = SieveMeshData()
+    override fun createTileEntity(
+        world: World,
+        metadata: Int,
+    ): SieveMeshData = SieveMeshData()
 
     override fun removedByPlayer(
         world: World,
@@ -106,6 +112,7 @@ internal class Sieve(
     ): Boolean {
         val stage = world.getBlockMetadata(x, y, z)
         val held = player.currentEquippedItem
+
         fun changeStage(next: Int): Boolean =
             !world.isRemote && world.setBlockMetadataWithNotify(x, y, z, next, 3)
 
@@ -128,12 +135,14 @@ internal class Sieve(
                     if (!player.capabilities.isCreativeMode) held.stackSize--
                 }
             }
+
             MESH -> {
                 if (held == null) return false
                 val data = meshData(world, x, y, z) ?: return false
                 if (SieveRecipes.inputFor(held, data.tier, compressed) == null) return false
                 if (!world.isRemote) loadArea(world, x, y, z, data, held, player)
             }
+
             else -> {
                 val data = meshData(world, x, y, z) ?: return false
                 if (!world.isRemote) siftArea(world, x, y, z, data, player)
@@ -151,7 +160,11 @@ internal class Sieve(
         held: ItemStack,
         player: EntityPlayer,
     ) {
-        fun load(sieveX: Int, sieveZ: Int, data: SieveMeshData): Boolean {
+        fun load(
+            sieveX: Int,
+            sieveZ: Int,
+            data: SieveMeshData,
+        ): Boolean {
             if (!world.setBlockMetadataWithNotify(sieveX, y, sieveZ, LOADED, 3)) return false
             data.updateInput(held)
             if (!player.capabilities.isCreativeMode) held.stackSize--
@@ -250,7 +263,10 @@ internal class Sieve(
             if (metadata >= MESH) addAll(contents(metadata, meshData(world, x, y, z)))
         }
 
-    private fun contents(stage: Int, data: SieveMeshData?): List<ItemStack> = buildList {
+    private fun contents(
+        stage: Int,
+        data: SieveMeshData?,
+    ): List<ItemStack> = buildList {
         add(installedMesh(data))
         if (stage >= LOADED) loadedInput(data)?.copy()?.let(::add)
     }
@@ -262,16 +278,32 @@ internal class Sieve(
     }
 
     @SideOnly(Side.CLIENT)
-    override fun getIcon(side: Int, metadata: Int): IIcon =
-        if (compressed) wood.log.getIcon(side, wood.logMetadata)
-        else Blocks.planks.getIcon(side, wood.metadata)
+    override fun getIcon(
+        side: Int,
+        metadata: Int,
+    ): IIcon =
+        if (compressed) {
+            wood.log.getIcon(side, wood.logMetadata)
+        } else {
+            Blocks.planks.getIcon(side, wood.metadata)
+        }
 
     @SideOnly(Side.CLIENT)
-    fun installedMeshIcon(world: IBlockAccess, x: Int, y: Int, z: Int): IIcon =
-        meshIcons[(meshData(world, x, y, z)?.tier ?: MeshTier.STRING).ordinal]
+    fun installedMeshIcon(
+        world: IBlockAccess,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): IIcon = meshIcons[(meshData(world, x, y, z)?.tier ?: MeshTier.STRING).ordinal]
 
     @SideOnly(Side.CLIENT)
-    fun loadedInputSurface(world: IBlockAccess, x: Int, y: Int, z: Int, height: Double): Surface {
+    fun loadedInputSurface(
+        world: IBlockAccess,
+        x: Int,
+        y: Int,
+        z: Int,
+        height: Double,
+    ): Surface {
         val stack = loadedInput(meshData(world, x, y, z))
         if (stack != null) {
             val block = Block.getBlockFromItem(stack.item)
@@ -294,6 +326,10 @@ internal class Sieve(
     fun loadedInput(data: SieveMeshData?): ItemStack? =
         data?.input ?: if (compressed) null else ItemStack(Blocks.dirt)
 
-    private fun meshData(world: IBlockAccess, x: Int, y: Int, z: Int): SieveMeshData? =
-        world.getTileEntity(x, y, z) as? SieveMeshData
+    private fun meshData(
+        world: IBlockAccess,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): SieveMeshData? = world.getTileEntity(x, y, z) as? SieveMeshData
 }

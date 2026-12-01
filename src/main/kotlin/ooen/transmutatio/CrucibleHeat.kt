@@ -38,14 +38,18 @@ internal object CrucibleHeat {
             }
             if (row.has("block")) {
                 val id = row.get("block").asString
-                if (!Block.blockRegistry.containsKey(id) && row.get("optional")?.asBoolean == true)
+                if (
+                    !Block.blockRegistry.containsKey(id) && row.get("optional")?.asBoolean == true
+                ) {
                     continue
+                }
                 require(Block.blockRegistry.containsKey(id)) { "$path: unknown block $id" }
                 val block = Block.blockRegistry.getObject(id) as Block
                 val metadata = row.get("metadata")?.asBigDecimal?.intValueExact()
                 val previous =
-                    if (metadata == null) blocks.put(block, rate)
-                    else {
+                    if (metadata == null) {
+                        blocks.put(block, rate)
+                    } else {
                         require(metadata in 0..15) { "$path: invalid block metadata $metadata" }
                         blockVariants.put(block to metadata, rate)
                     }
@@ -60,7 +64,10 @@ internal object CrucibleHeat {
         }
     }
 
-    fun rate(block: Block, metadata: Int): Int {
+    fun rate(
+        block: Block,
+        metadata: Int,
+    ): Int {
         blockVariants[block to metadata]?.let {
             return it
         }

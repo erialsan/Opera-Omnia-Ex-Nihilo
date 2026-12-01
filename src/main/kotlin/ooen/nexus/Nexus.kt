@@ -106,7 +106,11 @@ object Nexus {
         SieveRecipes.addRecipeResource("/ooen/nexus/rubber_seeds.json")
     }
 
-    private fun registerThermalDoll(id: String, mob: String, corner: Any) {
+    private fun registerThermalDoll(
+        id: String,
+        mob: String,
+        corner: Any,
+    ) {
         // Thermal Foundation can register its mobs with global or mod-scoped entity names.
         val className = "cofh.thermalfoundation.entity.monster.Entity$mob"
         val entity =

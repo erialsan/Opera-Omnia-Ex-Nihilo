@@ -25,7 +25,6 @@ internal class WateringCan(tier: ToolTier) :
         0,
         if (tier == ToolTier.NETHERITE) 64 * BUCKET_VOLUME else BUCKET_VOLUME shl tier.ordinal,
     ) {
-
     private val radius = tier.ordinal
 
     init {
@@ -35,12 +34,22 @@ internal class WateringCan(tier: ToolTier) :
         setMaxStackSize(1)
     }
 
-    override fun fill(container: ItemStack, resource: FluidStack?, doFill: Boolean): Int =
+    override fun fill(
+        container: ItemStack,
+        resource: FluidStack?,
+        doFill: Boolean,
+    ): Int =
         if (resource != null && resource.getFluid() == FluidRegistry.WATER && resource.amount > 0) {
             super.fill(container, resource, doFill)
-        } else 0
+        } else {
+            0
+        }
 
-    override fun onItemRightClick(stack: ItemStack, world: World, player: EntityPlayer): ItemStack {
+    override fun onItemRightClick(
+        stack: ItemStack,
+        world: World,
+        player: EntityPlayer,
+    ): ItemStack {
         if (world !is WorldServer) return stack
         val hit = getMovingObjectPositionFromPlayer(world, player, true) ?: return stack
         if (hit.typeOfHit != BLOCK) return stack
@@ -151,7 +160,11 @@ internal class WateringCan(tier: ToolTier) :
     }
 
     @SideOnly(Side.CLIENT)
-    override fun getSubItems(item: Item, tab: CreativeTabs?, items: MutableList<ItemStack>) {
+    override fun getSubItems(
+        item: Item,
+        tab: CreativeTabs?,
+        items: MutableList<ItemStack>,
+    ) {
         if (creativeTab != null) super.getSubItems(item, tab, items)
     }
 

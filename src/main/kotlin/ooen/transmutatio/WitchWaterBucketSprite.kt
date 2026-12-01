@@ -16,7 +16,10 @@ import net.minecraft.util.ResourceLocation
 private const val EMPTY_BUCKET_ICON = "minecraft:bucket_empty"
 
 @SideOnly(Side.CLIENT)
-internal fun registerWitchWaterBucketIcon(register: IIconRegister, name: String): IIcon {
+internal fun registerWitchWaterBucketIcon(
+    register: IIconRegister,
+    name: String,
+): IIcon {
     if (register !is TextureMap) return register.registerIcon(EMPTY_BUCKET_ICON)
     return register.getTextureExtry(name)
         ?: WitchWaterBucketSprite(name).also { register.setTextureEntry(name, it) }
@@ -24,10 +27,15 @@ internal fun registerWitchWaterBucketIcon(register: IIconRegister, name: String)
 
 @SideOnly(Side.CLIENT)
 private class WitchWaterBucketSprite(name: String) : TextureAtlasSprite(name) {
-    override fun hasCustomLoader(manager: IResourceManager, location: ResourceLocation): Boolean =
-        true
+    override fun hasCustomLoader(
+        manager: IResourceManager,
+        location: ResourceLocation,
+    ): Boolean = true
 
-    override fun load(manager: IResourceManager, location: ResourceLocation): Boolean {
+    override fun load(
+        manager: IResourceManager,
+        location: ResourceLocation,
+    ): Boolean {
         try {
             val bucket =
                 manager

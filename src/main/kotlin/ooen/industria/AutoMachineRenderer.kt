@@ -16,7 +16,10 @@ import org.lwjgl.opengl.GL11
 
 @SideOnly(Side.CLIENT)
 internal abstract class AutoMachineRenderer : TileEntitySpecialRenderer(), IItemRenderer {
-    fun register(block: Block, tile: Class<out TileEntity>) {
+    fun register(
+        block: Block,
+        tile: Class<out TileEntity>,
+    ) {
         ClientRegistry.bindTileEntitySpecialRenderer(tile, this)
         MinecraftForgeClient.registerItemRenderer(Item.getItemFromBlock(block), this)
     }
@@ -29,8 +32,10 @@ internal abstract class AutoMachineRenderer : TileEntitySpecialRenderer(), IItem
         ticks: Float,
     ) = render(x + 0.5, y, z + 0.5)
 
-    override fun handleRenderType(item: ItemStack, type: ItemRenderType): Boolean =
-        type != ItemRenderType.FIRST_PERSON_MAP
+    override fun handleRenderType(
+        item: ItemStack,
+        type: ItemRenderType,
+    ): Boolean = type != ItemRenderType.FIRST_PERSON_MAP
 
     override fun shouldUseRenderHelper(
         type: ItemRenderType,
@@ -38,7 +43,11 @@ internal abstract class AutoMachineRenderer : TileEntitySpecialRenderer(), IItem
         helper: ItemRendererHelper,
     ): Boolean = true
 
-    override fun renderItem(type: ItemRenderType, item: ItemStack, vararg data: Any) {
+    override fun renderItem(
+        type: ItemRenderType,
+        item: ItemStack,
+        vararg data: Any,
+    ) {
         when (type) {
             ItemRenderType.EQUIPPED -> render(0.5, 0.0, 0.5)
             ItemRenderType.EQUIPPED_FIRST_PERSON -> render(0.0, 0.1, 0.6)
@@ -48,7 +57,11 @@ internal abstract class AutoMachineRenderer : TileEntitySpecialRenderer(), IItem
 
     protected abstract fun renderModel()
 
-    private fun render(x: Double, y: Double, z: Double) {
+    private fun render(
+        x: Double,
+        y: Double,
+        z: Double,
+    ) {
         GL11.glPushMatrix()
         try {
             GL11.glTranslated(x, y, z)

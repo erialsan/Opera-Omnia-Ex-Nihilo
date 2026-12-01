@@ -51,23 +51,37 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
     val summonSeconds: Int?
         get() = remainingSeconds.takeIf { doll != null }
 
-    override fun setInventorySlotContents(slot: Int, stack: ItemStack?) {
+    override fun setInventorySlotContents(
+        slot: Int,
+        stack: ItemStack?,
+    ) {
         super.setInventorySlotContents(slot, stack)
         if (slot == BARREL_OUTPUT) sync()
     }
 
     override fun getAccessibleSlotsFromSide(side: Int): IntArray =
-        if (side == ForgeDirection.DOWN.ordinal) intArrayOf(BARREL_OUTPUT)
-        else intArrayOf(BARREL_INPUT)
+        if (side == ForgeDirection.DOWN.ordinal) {
+            intArrayOf(BARREL_OUTPUT)
+        } else {
+            intArrayOf(BARREL_INPUT)
+        }
 
-    override fun isItemValidForSlot(slot: Int, stack: ItemStack): Boolean =
-        slot == BARREL_INPUT && accepts(stack)
+    override fun isItemValidForSlot(
+        slot: Int,
+        stack: ItemStack,
+    ): Boolean = slot == BARREL_INPUT && accepts(stack)
 
-    override fun canInsertItem(slot: Int, stack: ItemStack, side: Int): Boolean =
-        side != ForgeDirection.DOWN.ordinal && isItemValidForSlot(slot, stack)
+    override fun canInsertItem(
+        slot: Int,
+        stack: ItemStack,
+        side: Int,
+    ): Boolean = side != ForgeDirection.DOWN.ordinal && isItemValidForSlot(slot, stack)
 
-    override fun canExtractItem(slot: Int, stack: ItemStack, side: Int): Boolean =
-        slot == BARREL_OUTPUT && side == ForgeDirection.DOWN.ordinal
+    override fun canExtractItem(
+        slot: Int,
+        stack: ItemStack,
+        side: Int,
+    ): Boolean = slot == BARREL_OUTPUT && side == ForgeDirection.DOWN.ordinal
 
     fun accepts(stack: ItemStack): Boolean {
         if (stack.stackSize <= 0 || product != null || doll != null || brewTicks > 0) return false
@@ -76,8 +90,11 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
             return compostFill < COMPOST_CAPACITY && PlantInputs.accepts(stack)
         }
         val summoningDoll = stack.item as? SummoningDoll
-        return if (summoningDoll != null) summoningDoll.fluidName == fluid.getFluid().name
-        else reaction(fluid, stack) != null
+        return if (summoningDoll != null) {
+            summoningDoll.fluidName == fluid.getFluid().name
+        } else {
+            reaction(fluid, stack) != null
+        }
     }
 
     fun process(stack: ItemStack): Boolean {
@@ -110,7 +127,10 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         return true
     }
 
-    private fun reaction(fluid: FluidStack, stack: ItemStack): BarrelReactions.Reaction? =
+    private fun reaction(
+        fluid: FluidStack,
+        stack: ItemStack,
+    ): BarrelReactions.Reaction? =
         BarrelReactions.entries.firstOrNull { it.fluid == fluid.getFluid() && it.matches(stack) }
 
     private fun finishReaction(output: ItemStack) {
@@ -130,7 +150,11 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
                 mob.readEntityFromNBT(tag)
                 mob.health = mob.maxHealth
             }
-            fun offset(base: Int, center: Double): Int =
+
+            fun offset(
+                base: Int,
+                center: Double,
+            ): Int =
                 MathHelper.floor_double(
                     base + (world.rand.nextDouble() - world.rand.nextDouble()) * 4 + center
                 )
@@ -170,10 +194,17 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
             val above = fluidAt(worldObj.getBlock(xCoord, yCoord + 1, zCoord))
             val output =
                 when {
-                    fluid == FluidRegistry.WATER && above == FluidRegistry.LAVA ->
+                    fluid == FluidRegistry.WATER && above == FluidRegistry.LAVA -> {
                         Blocks.cobblestone
-                    fluid == FluidRegistry.LAVA && above == FluidRegistry.WATER -> Blocks.obsidian
-                    else -> null
+                    }
+
+                    fluid == FluidRegistry.LAVA && above == FluidRegistry.WATER -> {
+                        Blocks.obsidian
+                    }
+
+                    else -> {
+                        null
+                    }
                 }
             if (output != null) {
                 finishReaction(ItemStack(output))
@@ -229,8 +260,10 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         when (block) {
             Blocks.water,
             Blocks.flowing_water -> FluidRegistry.WATER
+
             Blocks.lava,
             Blocks.flowing_lava -> FluidRegistry.LAVA
+
             else -> (block as? IFluidBlock)?.fluid
         }
 
@@ -242,7 +275,10 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
     private fun acceptsFluid(fluid: Fluid): Boolean =
         (getBlockType() as? CompostBarrel)?.isStone == true || fluid.temperature < 301
 
-    override fun canFill(from: ForgeDirection?, fluid: Fluid?): Boolean {
+    override fun canFill(
+        from: ForgeDirection?,
+        fluid: Fluid?,
+    ): Boolean {
         if (
             fluid == null ||
                 !acceptsFluid(fluid) ||
@@ -253,13 +289,21 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
             return false
         }
         val current = liquid
-        return if (current == null) compostFill == 0
-        else current.getFluid() == fluid && current.amount < BUCKET_VOLUME
+        return if (current == null) {
+            compostFill == 0
+        } else {
+            current.getFluid() == fluid && current.amount < BUCKET_VOLUME
+        }
     }
 
-    override fun fill(from: ForgeDirection?, resource: FluidStack?, doFill: Boolean): Int {
-        if (resource == null || resource.amount <= 0 || !canFill(from, resource.getFluid()))
+    override fun fill(
+        from: ForgeDirection?,
+        resource: FluidStack?,
+        doFill: Boolean,
+    ): Int {
+        if (resource == null || resource.amount <= 0 || !canFill(from, resource.getFluid())) {
             return 0
+        }
         val current = liquid
         if (current != null && !current.isFluidEqual(resource)) return 0
         val present = current?.amount ?: 0
@@ -270,7 +314,10 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         return accepted
     }
 
-    override fun canDrain(from: ForgeDirection?, fluid: Fluid?): Boolean =
+    override fun canDrain(
+        from: ForgeDirection?,
+        fluid: Fluid?,
+    ): Boolean =
         doll == null &&
             brewTicks == 0 &&
             liquid?.let { fluid == null || it.getFluid() == fluid } == true
@@ -284,7 +331,11 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         return drain(from, resource.amount, doDrain)
     }
 
-    override fun drain(from: ForgeDirection?, maxDrain: Int, doDrain: Boolean): FluidStack? {
+    override fun drain(
+        from: ForgeDirection?,
+        maxDrain: Int,
+        doDrain: Boolean,
+    ): FluidStack? {
         val current = liquid ?: return null
         if (maxDrain <= 0 || doll != null || brewTicks > 0) return null
         val amount = minOf(current.amount, maxDrain)
@@ -359,9 +410,11 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
             }
         remainingSeconds = tag.getInteger("SummonSeconds").coerceIn(0, SUMMON_SECONDS)
         compostTicks =
-            if (tag.hasKey("CompostTicks"))
+            if (tag.hasKey("CompostTicks")) {
                 tag.getInteger("CompostTicks").coerceIn(1, COMPOST_TICKS)
-            else COMPOST_TICKS
+            } else {
+                COMPOST_TICKS
+            }
     }
 
     override fun getDescriptionPacket(): S35PacketUpdateTileEntity {
@@ -370,7 +423,10 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         return S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, tag)
     }
 
-    override fun onDataPacket(net: NetworkManager, packet: S35PacketUpdateTileEntity) {
+    override fun onDataPacket(
+        net: NetworkManager,
+        packet: S35PacketUpdateTileEntity,
+    ) {
         readFromNBT(packet.func_148857_g())
         worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord)
     }

@@ -63,6 +63,7 @@ internal object WailaTooltips : IWailaDataProvider {
                     )
                 )
             }
+
             is CompostBarrel -> {
                 val contents = accessor.tileEntity as? BarrelContents ?: return tooltip
                 val liquid = contents.liquid
@@ -71,15 +72,26 @@ internal object WailaTooltips : IWailaDataProvider {
                 val brewing = contents.witchWaterProgress
                 when {
                     seconds != null &&
-                        accessor.world.difficultySetting != EnumDifficulty.PEACEFUL ->
+                        accessor.world.difficultySetting != EnumDifficulty.PEACEFUL -> {
                         tooltip.add(text("ooen.barrel.summoning", seconds))
-                    brewing != null -> tooltip.add(text("ooen.barrel.brewing", brewing))
-                    product != null -> tooltip.add(text("ooen.tooltip.output", product.displayName))
+                    }
+
+                    brewing != null -> {
+                        tooltip.add(text("ooen.barrel.brewing", brewing))
+                    }
+
+                    product != null -> {
+                        tooltip.add(text("ooen.tooltip.output", product.displayName))
+                    }
+
                     liquid != null -> {
                         val fluidName = liquid.getFluid().name
                         val name =
-                            if (fluidName == WITCH_WATER_NAME) text("ooen.witch_water")
-                            else liquid.localizedName
+                            if (fluidName == WITCH_WATER_NAME) {
+                                text("ooen.witch_water")
+                            } else {
+                                liquid.localizedName
+                            }
                         tooltip.add(text("ooen.barrel.liquid", name, liquid.amount))
                         if (
                             liquid.amount == BUCKET_VOLUME &&
@@ -87,18 +99,24 @@ internal object WailaTooltips : IWailaDataProvider {
                                 (fluidName in extraSummoningFluids ||
                                     fluidName == WITCH_WATER_NAME ||
                                     fluidName == "lava")
-                        )
+                        ) {
                             tooltip.add(text("ooen.barrel.peaceful"))
+                        }
                     }
-                    contents.compostFill == COMPOST_CAPACITY ->
+
+                    contents.compostFill == COMPOST_CAPACITY -> {
                         tooltip.add(text("ooen.barrel.working"))
-                    else ->
+                    }
+
+                    else -> {
                         tooltip.add(
                             text("ooen.barrel.fill", contents.compostFill, COMPOST_CAPACITY)
                         )
+                    }
                 }
                 bufferedInput(accessor, tooltip)
             }
+
             is Crucible -> {
                 val contents = accessor.tileEntity as? CrucibleContents ?: return tooltip
                 contents.fluid?.let {
@@ -114,10 +132,14 @@ internal object WailaTooltips : IWailaDataProvider {
                 }
                 bufferedInput(accessor, tooltip)
             }
+
             is Sieve -> {
                 val data = accessor.tileEntity as? SieveMeshData
-                if (metadata < MESH) tooltip.add(text("ooen.sieve.no_mesh"))
-                else tooltip.add(text("ooen.sieve.mesh", block.installedMesh(data).displayName))
+                if (metadata < MESH) {
+                    tooltip.add(text("ooen.sieve.no_mesh"))
+                } else {
+                    tooltip.add(text("ooen.sieve.mesh", block.installedMesh(data).displayName))
+                }
                 if (metadata >= LOADED) {
                     block.loadedInput(data)?.let {
                         tooltip.add(text("ooen.tooltip.input", it.displayName))
@@ -127,10 +149,12 @@ internal object WailaTooltips : IWailaDataProvider {
                     tooltip.add(text("ooen.sieve.progress", progress))
                 }
             }
+
             is AnimalBait -> {
                 val status = accessor.nbtData?.getString("OoenHabitat").orEmpty()
                 if (status.isNotEmpty()) tooltip.add(text("ooen.bait.$status"))
             }
+
             is AutoMachineBlock -> {
                 val tag = accessor.nbtData ?: return tooltip
                 if (tag.hasKey("OoenEnergy")) {
@@ -152,14 +176,19 @@ internal object WailaTooltips : IWailaDataProvider {
         return tooltip
     }
 
-    private fun bufferedInput(accessor: IWailaDataAccessor, tooltip: MutableList<String>) {
+    private fun bufferedInput(
+        accessor: IWailaDataAccessor,
+        tooltip: MutableList<String>,
+    ) {
         val tag = accessor.nbtData ?: return
         val stack = ItemStack.loadItemStackFromNBT(tag.getCompoundTag("OoenInput")) ?: return
         tooltip.add(text("ooen.tooltip.buffer", stack.displayName, stack.stackSize))
     }
 
-    private fun text(key: String, vararg values: Any): String =
-        StatCollector.translateToLocalFormatted(key, *values)
+    private fun text(
+        key: String,
+        vararg values: Any,
+    ): String = StatCollector.translateToLocalFormatted(key, *values)
 
     override fun getWailaStack(
         accessor: IWailaDataAccessor,
@@ -197,8 +226,14 @@ internal object WailaTooltips : IWailaDataProvider {
             }
         input?.let { tag.setTag("OoenInput", it.writeToNBT(NBTTagCompound())) }
         when (val block = world.getBlock(x, y, z)) {
-            is Sieve -> tag.setInteger("OoenProgress", (tile as? SieveMeshData)?.progress ?: 0)
-            is AnimalBait -> tag.setString("OoenHabitat", block.habitatStatus(world, x, y, z))
+            is Sieve -> {
+                tag.setInteger("OoenProgress", (tile as? SieveMeshData)?.progress ?: 0)
+            }
+
+            is AnimalBait -> {
+                tag.setString("OoenHabitat", block.habitatStatus(world, x, y, z))
+            }
+
             is AutoMachineBlock -> {
                 val machine = tile as? AutoMachineTile<*> ?: return tag
                 tag.setInteger("OoenEnergy", machine.getEnergyStored(ForgeDirection.UNKNOWN))

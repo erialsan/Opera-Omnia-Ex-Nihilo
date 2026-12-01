@@ -15,8 +15,9 @@ internal object CrucibleRenderer {
     fun register(): Int =
         OpenBlockRenderer.register(parts, INNER_MIN, INNER_MAX) { block, world, x, y, z, _ ->
             val contents = world.getTileEntity(x, y, z) as? CrucibleContents
-            if (block !is Crucible || contents == null || contents.total == 0) null
-            else {
+            if (block !is Crucible || contents == null || contents.total == 0) {
+                null
+            } else {
                 val height = BASE + (FULL_HEIGHT - BASE) * contents.total / CRUCIBLE_CAPACITY
                 val fluid = contents.fluid
                 if (fluid == null || contents.fluidAmount == 0) {

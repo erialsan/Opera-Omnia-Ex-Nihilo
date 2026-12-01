@@ -45,12 +45,24 @@ internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
 
     override fun hasTileEntity(metadata: Int): Boolean = true
 
-    override fun createTileEntity(world: World, metadata: Int): TileEntity = BaitSpawner()
+    override fun createTileEntity(
+        world: World,
+        metadata: Int,
+    ): TileEntity = BaitSpawner()
 
-    fun habitatStatus(world: World, x: Int, y: Int, z: Int): String =
-        habitatProblem(world, x, y, z) ?: "ready"
+    fun habitatStatus(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): String = habitatProblem(world, x, y, z) ?: "ready"
 
-    private fun habitatProblem(world: World, x: Int, y: Int, z: Int): String? {
+    private fun habitatProblem(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): String? {
         var nearbyBaits = 0
         var habitatBlocks = 0
         var hasWater = false
@@ -64,12 +76,19 @@ internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
                     if (isWater) hasWater = true
                     val matchesHabitat =
                         when (type.habitat) {
-                            Habitat.GRASS -> block == Blocks.grass
-                            Habitat.JUNGLE ->
+                            Habitat.GRASS -> {
+                                block == Blocks.grass
+                            }
+
+                            Habitat.JUNGLE -> {
                                 block == Blocks.log &&
                                     world.getBlockMetadata(scanX, scanY, scanZ) ==
                                         VanillaWood.JUNGLE.metadata
-                            Habitat.WATER -> isWater
+                            }
+
+                            Habitat.WATER -> {
+                                isWater
+                            }
                         }
                     if (matchesHabitat) habitatBlocks++
                 }
@@ -108,7 +127,12 @@ internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
         return null
     }
 
-    fun trySpawn(world: WorldServer, x: Int, y: Int, z: Int) {
+    fun trySpawn(
+        world: WorldServer,
+        x: Int,
+        y: Int,
+        z: Int,
+    ) {
         if (world.getClosestPlayer(x + 0.5, y + 0.5, z + 0.5, PLAYER_DISTANCE) != null) return
         if (habitatProblem(world, x, y, z) != null) return
 

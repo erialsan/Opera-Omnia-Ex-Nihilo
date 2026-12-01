@@ -23,6 +23,7 @@ internal object AutoSieveRenderer : AutoMachineRenderer() {
                 textureHeight = 128
             }
         }
+
     // The UV coordinates correspond to the panels and legs in Ex Astris's texture sheet.
     private val frame = buildList {
         for (x in listOf(-7f, 6f)) {

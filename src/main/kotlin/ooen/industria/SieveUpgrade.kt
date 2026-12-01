@@ -8,7 +8,11 @@ import ooen.fundamentum.Fundamentum
 
 internal const val MAX_SIEVE_UPGRADES = 3
 
-internal enum class SieveUpgrade(val id: String, private val ingredient: Item, texture: String) {
+internal enum class SieveUpgrade(
+    val id: String,
+    private val ingredient: Item,
+    texture: String,
+) {
     SPEED("sieve_speed_upgrade", Items.gold_ingot, "clock"),
     FORTUNE("sieve_fortune_upgrade", Items.diamond, "emerald");
 

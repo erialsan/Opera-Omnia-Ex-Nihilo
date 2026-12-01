@@ -53,8 +53,11 @@ object Malleus {
             val durability =
                 when (tier) {
                     ToolTier.WOOD -> 64
+
                     ToolTier.STONE -> 128
+
                     ToolTier.IRON -> 512
+
                     ToolTier.DIAMOND,
                     ToolTier.EMERALD,
                     ToolTier.NETHERITE -> 4096
@@ -85,10 +88,15 @@ object Malleus {
         )
     }
 
-    private fun hammerVariants(id: String, durability: Int) =
-        listOf(Hammer(id, durability), Hammer(id, durability, compressed = true))
+    private fun hammerVariants(
+        id: String,
+        durability: Int,
+    ) = listOf(Hammer(id, durability), Hammer(id, durability, compressed = true))
 
-    private fun registerHammers(variants: List<Hammer>, material: String?) {
+    private fun registerHammers(
+        variants: List<Hammer>,
+        material: String?,
+    ) {
         val (hammer, compressed) = variants
         for (variant in variants) GameRegistry.registerItem(variant, variant.registryId)
         GameRegistry.addShapedRecipe(
@@ -116,7 +124,10 @@ object Malleus {
         )
     }
 
-    internal fun registerCrushedRock(id: String, color: Int) {
+    internal fun registerCrushedRock(
+        id: String,
+        color: Int,
+    ) {
         val crushed = CrushedRock(id, color)
         GameRegistry.registerBlock(crushed, id)
     }
@@ -174,7 +185,11 @@ object Malleus {
         event.drops.addAll(recipe.roll(event.world.rand, event.fortuneLevel))
     }
 
-    internal fun crushingRecipe(block: Block, metadata: Int, compressed: Boolean): CrushingRecipe? {
+    internal fun crushingRecipe(
+        block: Block,
+        metadata: Int,
+        compressed: Boolean,
+    ): CrushingRecipe? {
         if (compressed) {
             val output = CrushingRecipes.compressedOutput(block, metadata)
             if (output != null) {
@@ -191,7 +206,11 @@ object Malleus {
         return CrushingRecipe(output, CrushingRecipe.Kind.NORMAL)
     }
 
-    internal fun canCrush(block: Block, compressed: Boolean, metadata: Int? = null): Boolean =
+    internal fun canCrush(
+        block: Block,
+        compressed: Boolean,
+        metadata: Int? = null,
+    ): Boolean =
         canCrushOre(block) ||
             CrushingRecipes.output(block, metadata) != null ||
             (compressed && CrushingRecipes.compressedOutput(block, metadata) != null)
@@ -212,14 +231,20 @@ internal interface PoweredHammer : PoweredHarvestTool {
         get() = true
 }
 
-internal class CrushingRecipe(private val output: ItemStack, val kind: Kind) {
+internal class CrushingRecipe(
+    private val output: ItemStack,
+    val kind: Kind,
+) {
     enum class Kind {
         NORMAL,
         COMPRESSED,
         ORE,
     }
 
-    fun roll(random: Random, fortune: Int): List<ItemStack> {
+    fun roll(
+        random: Random,
+        fortune: Int,
+    ): List<ItemStack> {
         val quantity =
             when (kind) {
                 Kind.NORMAL -> 1
@@ -230,7 +255,11 @@ internal class CrushingRecipe(private val output: ItemStack, val kind: Kind) {
     }
 }
 
-internal open class Hammer(id: String, durability: Int, val compressed: Boolean = false) : Item() {
+internal open class Hammer(
+    id: String,
+    durability: Int,
+    val compressed: Boolean = false,
+) : Item() {
     val registryId = if (compressed) "compressed_$id" else id
 
     init {
@@ -241,12 +270,21 @@ internal open class Hammer(id: String, durability: Int, val compressed: Boolean 
         setFull3D()
     }
 
-    override fun canHarvestBlock(block: Block, stack: ItemStack): Boolean =
-        Malleus.canCrush(block, compressed)
+    override fun canHarvestBlock(
+        block: Block,
+        stack: ItemStack,
+    ): Boolean = Malleus.canCrush(block, compressed)
 
-    override fun getDigSpeed(stack: ItemStack, block: Block, metadata: Int): Float =
-        if (Malleus.canCrush(block, compressed, metadata)) 4f
-        else super.getDigSpeed(stack, block, metadata)
+    override fun getDigSpeed(
+        stack: ItemStack,
+        block: Block,
+        metadata: Int,
+    ): Float =
+        if (Malleus.canCrush(block, compressed, metadata)) {
+            4f
+        } else {
+            super.getDigSpeed(stack, block, metadata)
+        }
 
     override fun hitEntity(
         stack: ItemStack,
@@ -279,11 +317,17 @@ internal open class Hammer(id: String, durability: Int, val compressed: Boolean 
     }
 
     @SideOnly(Side.CLIENT)
-    override fun getColorFromItemStack(stack: ItemStack, pass: Int): Int =
-        if (compressed) 0xB0B0B0 else super.getColorFromItemStack(stack, pass)
+    override fun getColorFromItemStack(
+        stack: ItemStack,
+        pass: Int,
+    ): Int = if (compressed) 0xB0B0B0 else super.getColorFromItemStack(stack, pass)
 
     @SideOnly(Side.CLIENT)
-    override fun getSubItems(item: Item, tab: CreativeTabs?, items: MutableList<ItemStack>) {
+    override fun getSubItems(
+        item: Item,
+        tab: CreativeTabs?,
+        items: MutableList<ItemStack>,
+    ) {
         if (creativeTab != null) super.getSubItems(item, tab, items)
     }
 }

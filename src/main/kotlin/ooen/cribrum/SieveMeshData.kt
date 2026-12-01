@@ -24,7 +24,10 @@ internal class SieveMeshData : TileEntity() {
 
     private var nextSiftTick = 0L
 
-    fun setMesh(tier: MeshTier, stack: ItemStack? = null) {
+    fun setMesh(
+        tier: MeshTier,
+        stack: ItemStack? = null,
+    ) {
         this.tier = tier
         meshTag = stack?.tagCompound?.copy() as? NBTTagCompound
         updateInput(null)
@@ -55,11 +58,17 @@ internal class SieveMeshData : TileEntity() {
         super.writeToNBT(tag)
         tag.setInteger("MeshTier", tier.metadata)
         val storedMeshTag = meshTag
-        if (storedMeshTag == null) tag.removeTag("MeshTag")
-        else tag.setTag("MeshTag", storedMeshTag.copy())
+        if (storedMeshTag == null) {
+            tag.removeTag("MeshTag")
+        } else {
+            tag.setTag("MeshTag", storedMeshTag.copy())
+        }
         val storedInput = input
-        if (storedInput == null) tag.removeTag("SieveInput")
-        else tag.setTag("SieveInput", storedInput.writeToNBT(NBTTagCompound()))
+        if (storedInput == null) {
+            tag.removeTag("SieveInput")
+        } else {
+            tag.setTag("SieveInput", storedInput.writeToNBT(NBTTagCompound()))
+        }
         tag.setInteger("SieveProgress", progress)
     }
 
@@ -67,8 +76,11 @@ internal class SieveMeshData : TileEntity() {
         super.readFromNBT(tag)
         tier = MeshTier.fromMetadata(tag.getInteger("MeshTier")) ?: MeshTier.STRING
         meshTag =
-            if (tag.hasKey("MeshTag", 10)) tag.getCompoundTag("MeshTag").copy() as? NBTTagCompound
-            else null
+            if (tag.hasKey("MeshTag", 10)) {
+                tag.getCompoundTag("MeshTag").copy() as? NBTTagCompound
+            } else {
+                null
+            }
         input =
             if (tag.hasKey("SieveInput", 10)) {
                 ItemStack.loadItemStackFromNBT(tag.getCompoundTag("SieveInput"))?.apply {
@@ -88,7 +100,10 @@ internal class SieveMeshData : TileEntity() {
         return S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, tag)
     }
 
-    override fun onDataPacket(net: NetworkManager, packet: S35PacketUpdateTileEntity) {
+    override fun onDataPacket(
+        net: NetworkManager,
+        packet: S35PacketUpdateTileEntity,
+    ) {
         readFromNBT(packet.func_148857_g())
         worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord)
     }

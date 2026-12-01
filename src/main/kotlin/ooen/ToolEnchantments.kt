@@ -7,7 +7,10 @@ import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import net.minecraftforge.event.AnvilUpdateEvent
 
-internal fun fortuneMultiplier(random: Random, fortune: Int): Int {
+internal fun fortuneMultiplier(
+    random: Random,
+    fortune: Int,
+): Int {
     val level = fortune.coerceIn(0, Enchantment.fortune.maxLevel)
     return if (level == 0) 1 else random.nextInt(level + 2).coerceAtLeast(1)
 }
@@ -49,7 +52,9 @@ internal fun AnvilUpdateEvent.applyBookEnchantments(vararg supported: Enchantmen
         } else if (requestedName != stack.displayName) {
             result.setStackDisplayName(requestedName)
             true
-        } else false
+        } else {
+            false
+        }
     result.repairCost = maxOf(stack.repairCost, book.repairCost) + 2
 
     output = result

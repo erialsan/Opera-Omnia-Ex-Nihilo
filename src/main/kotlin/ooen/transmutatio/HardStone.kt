@@ -50,11 +50,17 @@ internal class HardStone : Block(Material.rock) {
 
     override fun hasTileEntity(metadata: Int): Boolean = metadata == FINAL_TIER
 
-    override fun createTileEntity(world: World, metadata: Int): TileEntity? =
-        if (hasTileEntity(metadata)) HardStoneCuring() else null
+    override fun createTileEntity(
+        world: World,
+        metadata: Int,
+    ): TileEntity? = if (hasTileEntity(metadata)) HardStoneCuring() else null
 
     @SideOnly(Side.CLIENT)
-    override fun getSubBlocks(item: Item, tab: CreativeTabs, stacks: MutableList<ItemStack>) {
+    override fun getSubBlocks(
+        item: Item,
+        tab: CreativeTabs,
+        stacks: MutableList<ItemStack>,
+    ) {
         for (tier in 0..FINAL_TIER) stacks.add(ItemStack(item, 1, tier))
     }
 }

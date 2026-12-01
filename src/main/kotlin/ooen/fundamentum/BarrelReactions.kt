@@ -74,8 +74,11 @@ internal object BarrelReactions {
                 "$path: invalid or conflicting inputMetadata for $inputId"
             }
             val metadata =
-                if (copyMetadata || anyMetadata) OreDictionary.WILDCARD_VALUE
-                else inputMetadata ?: 0
+                if (copyMetadata || anyMetadata) {
+                    OreDictionary.WILDCARD_VALUE
+                } else {
+                    inputMetadata ?: 0
+                }
             Reaction(
                 fluid,
                 ItemStack(input, 1, metadata),

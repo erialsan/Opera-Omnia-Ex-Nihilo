@@ -24,8 +24,11 @@ internal fun registerOtherWoodBarrels() {
         val plank = row.get("planks").asInt
         val slabId = row.get("slab").asString
         val slab =
-            if (slabId == "minecraft:wooden_slab") Blocks.wooden_slab
-            else GameRegistry.findBlock("BiomesOPlenty", slabId) ?: continue
+            if (slabId == "minecraft:wooden_slab") {
+                Blocks.wooden_slab
+            } else {
+                GameRegistry.findBlock("BiomesOPlenty", slabId) ?: continue
+            }
         val barrel =
             CompostBarrel(null, id, planks to plank, isStone = false)
                 .setCreativeTab(Fundamentum.creativeTab)
@@ -163,7 +166,11 @@ internal fun registerMagicBeeRecipes() {
     }
 }
 
-private fun registerMagicalDoll(id: String, entityClass: String, corner: Any) {
+private fun registerMagicalDoll(
+    id: String,
+    entityClass: String,
+    corner: Any,
+) {
     val entity =
         EntityList.classToStringMapping.entries.firstOrNull { it.key.name == entityClass }?.value
             ?: return

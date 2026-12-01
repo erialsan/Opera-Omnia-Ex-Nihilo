@@ -302,7 +302,10 @@ internal object RegressionTests {
         check(NBTTagCompound().also(curing::writeToNBT).getInteger("CuringTicks") == 1400)
     }
 
-    private fun setActiveMod(controller: LoadController, id: String) {
+    private fun setActiveMod(
+        controller: LoadController,
+        id: String,
+    ) {
         val metadata = ModMetadata().apply { modId = id }
         LoadController::class
             .java

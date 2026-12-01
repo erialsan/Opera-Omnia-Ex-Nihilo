@@ -48,7 +48,10 @@ object Industria {
         registerRecipe(hammer, Blocks.piston)
     }
 
-    private fun registerRecipe(machine: Block, center: Block) {
+    private fun registerRecipe(
+        machine: Block,
+        center: Block,
+    ) {
         GameRegistry.addShapedRecipe(
             ItemStack(machine),
             "IRI",

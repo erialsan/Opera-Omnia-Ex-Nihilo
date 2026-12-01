@@ -17,10 +17,21 @@ internal class EndCake : BlockCake() {
     }
 
     @SideOnly(Side.CLIENT)
-    override fun getItem(world: World, x: Int, y: Int, z: Int): Item = Item.getItemFromBlock(this)
+    override fun getItem(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): Item = Item.getItemFromBlock(this)
 
     // Only right-clicking the cake can eat it or activate the portal.
-    override fun onBlockClicked(world: World, x: Int, y: Int, z: Int, player: EntityPlayer) {}
+    override fun onBlockClicked(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        player: EntityPlayer,
+    ) {}
 
     override fun onBlockActivated(
         world: World,
@@ -51,8 +62,11 @@ internal class EndCake : BlockCake() {
         if (player.dimension == 1 || !player.canEat(false)) return false
         if (!world.isRemote) {
             val eaten =
-                if (bites < 6) world.setBlockMetadataWithNotify(x, y, z, bites + 1, 3)
-                else world.setBlockToAir(x, y, z)
+                if (bites < 6) {
+                    world.setBlockMetadataWithNotify(x, y, z, bites + 1, 3)
+                } else {
+                    world.setBlockToAir(x, y, z)
+                }
             if (eaten) {
                 player.foodStats.addStats(2, 0.1f)
                 if (canTravel) player.travelToDimension(1)

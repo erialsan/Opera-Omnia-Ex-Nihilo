@@ -15,7 +15,10 @@ import com.cleanroommc.modularui.widgets.slot.ItemSlot
 import com.cleanroommc.modularui.widgets.slot.ModularSlot
 import net.minecraftforge.common.util.ForgeDirection
 
-internal fun autoMachinePanel(tile: AutoMachineTile<*>, sync: PanelSyncManager): ModularPanel {
+internal fun autoMachinePanel(
+    tile: AutoMachineTile<*>,
+    sync: PanelSyncManager,
+): ModularPanel {
     val energy = IntSyncValue { tile.getEnergyStored(ForgeDirection.UNKNOWN) }
     val progress = DoubleSyncValue { tile.progress }
     val outputBlocked = BooleanSyncValue { tile.outputBlocked }

@@ -13,7 +13,11 @@ import net.minecraftforge.common.util.ForgeDirection
 import ooen.fundamentum.Fundamentum
 
 internal class CropSeed(private val crop: Crop) : Item(), IPlantable {
-    enum class Crop(val id: String, val plant: Block, val soilType: EnumPlantType) {
+    enum class Crop(
+        val id: String,
+        val plant: Block,
+        val soilType: EnumPlantType,
+    ) {
         CACTUS("cactus_seeds", Blocks.cactus, EnumPlantType.Desert),
         SUGARCANE("sugarcane_seeds", Blocks.reeds, EnumPlantType.Beach),
         CARROT("carrot_seeds", Blocks.carrots, EnumPlantType.Crop),
@@ -26,11 +30,26 @@ internal class CropSeed(private val crop: Crop) : Item(), IPlantable {
         setCreativeTab(Fundamentum.creativeTab)
     }
 
-    override fun getPlantType(world: IBlockAccess, x: Int, y: Int, z: Int) = crop.soilType
+    override fun getPlantType(
+        world: IBlockAccess,
+        x: Int,
+        y: Int,
+        z: Int,
+    ) = crop.soilType
 
-    override fun getPlant(world: IBlockAccess, x: Int, y: Int, z: Int) = crop.plant
+    override fun getPlant(
+        world: IBlockAccess,
+        x: Int,
+        y: Int,
+        z: Int,
+    ) = crop.plant
 
-    override fun getPlantMetadata(world: IBlockAccess, x: Int, y: Int, z: Int) = 0
+    override fun getPlantMetadata(
+        world: IBlockAccess,
+        x: Int,
+        y: Int,
+        z: Int,
+    ) = 0
 
     override fun onItemUse(
         stack: ItemStack,
@@ -56,8 +75,9 @@ internal class CropSeed(private val crop: Crop) : Item(), IPlantable {
                 !player.canPlayerEdit(x, y, z, side, stack) ||
                 !player.canPlayerEdit(x, plantY, z, side, stack) ||
                 !world.getBlock(x, y, z).canSustainPlant(world, x, y, z, up, this)
-        )
+        ) {
             return false
+        }
 
         if (world.isRemote) return true
         if (!world.setBlock(x, plantY, z, crop.plant, 0, 3)) return false

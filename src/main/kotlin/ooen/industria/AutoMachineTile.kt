@@ -49,9 +49,16 @@ internal abstract class AutoMachineTile<Recipe : Any>(
 
     protected abstract fun acceptsTool(stack: ItemStack): Boolean
 
-    protected abstract fun findRecipe(input: ItemStack, tool: ItemStack): Recipe?
+    protected abstract fun findRecipe(
+        input: ItemStack,
+        tool: ItemStack,
+    ): Recipe?
 
-    protected abstract fun roll(recipe: Recipe, random: Random, tool: ItemStack): List<ItemStack>
+    protected abstract fun roll(
+        recipe: Recipe,
+        random: Random,
+        tool: ItemStack,
+    ): List<ItemStack>
 
     internal fun upgradeSlot(index: Int): Int = OUTPUT_SLOTS.last + 1 + index
 
@@ -59,8 +66,11 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         val index = upgrades.indexOf(upgrade)
         if (index < 0) return 0
         val stack = slots.getStackInSlot(upgradeSlot(index)) ?: return 0
-        return if (stack.item == upgrade.item) stack.stackSize.coerceIn(0, MAX_SIEVE_UPGRADES)
-        else 0
+        return if (stack.item == upgrade.item) {
+            stack.stackSize.coerceIn(0, MAX_SIEVE_UPGRADES)
+        } else {
+            0
+        }
     }
 
     private val inventory =
@@ -72,7 +82,10 @@ internal abstract class AutoMachineTile<Recipe : Any>(
                     else -> 64
                 }
 
-            override fun isItemValid(slot: Int, stack: ItemStack?): Boolean {
+            override fun isItemValid(
+                slot: Int,
+                stack: ItemStack?,
+            ): Boolean {
                 if (stack == null || stack.stackSize <= 0) return false
                 return when (slot) {
                     INPUT_SLOT -> acceptsInput(stack)
@@ -81,7 +94,11 @@ internal abstract class AutoMachineTile<Recipe : Any>(
                 }
             }
 
-            override fun insertItem(slot: Int, stack: ItemStack?, simulate: Boolean): ItemStack? =
+            override fun insertItem(
+                slot: Int,
+                stack: ItemStack?,
+                simulate: Boolean,
+            ): ItemStack? =
                 if (isItemValid(slot, stack)) super.insertItem(slot, stack, simulate) else stack
 
             fun insertOutput(stack: ItemStack): ItemStack? {
@@ -156,7 +173,10 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         markDirty()
     }
 
-    private fun matches(previous: ItemStack, current: ItemStack?): Boolean =
+    private fun matches(
+        previous: ItemStack,
+        current: ItemStack?,
+    ): Boolean =
         current != null &&
             previous.isItemEqual(current) &&
             ItemStack.areItemStackTagsEqual(previous, current)
@@ -184,13 +204,19 @@ internal abstract class AutoMachineTile<Recipe : Any>(
     }
 
     @SideOnly(Side.CLIENT)
-    override fun createScreen(data: PosGuiData, mainPanel: ModularPanel): ModularScreen =
-        ModularScreen("ooen_industria", mainPanel)
+    override fun createScreen(
+        data: PosGuiData,
+        mainPanel: ModularPanel,
+    ): ModularScreen = ModularScreen("ooen_industria", mainPanel)
 
     override fun canConnectEnergy(from: ForgeDirection?): Boolean =
         from != null && from != ForgeDirection.UNKNOWN
 
-    override fun receiveEnergy(from: ForgeDirection?, amount: Int, simulate: Boolean): Int {
+    override fun receiveEnergy(
+        from: ForgeDirection?,
+        amount: Int,
+        simulate: Boolean,
+    ): Int {
         if (!canConnectEnergy(from) || amount <= 0 || worldObj?.isRemote == true) return 0
         val received = energy.receiveEnergy(amount, simulate)
         if (received > 0 && !simulate) markDirty()
@@ -205,13 +231,18 @@ internal abstract class AutoMachineTile<Recipe : Any>(
 
     override fun getStackInSlot(slot: Int): ItemStack? = slots.getStackInSlot(slot)
 
-    override fun decrStackSize(slot: Int, count: Int): ItemStack? =
-        if (count > 0) slots.extractItem(slot, count, false) else null
+    override fun decrStackSize(
+        slot: Int,
+        count: Int,
+    ): ItemStack? = if (count > 0) slots.extractItem(slot, count, false) else null
 
     override fun getStackInSlotOnClosing(slot: Int): ItemStack? =
         slots.getStackInSlot(slot)?.also { slots.setStackInSlot(slot, null) }
 
-    override fun setInventorySlotContents(slot: Int, stack: ItemStack?) {
+    override fun setInventorySlotContents(
+        slot: Int,
+        stack: ItemStack?,
+    ) {
         slots.setStackInSlot(slot, stack)
     }
 
@@ -231,8 +262,10 @@ internal abstract class AutoMachineTile<Recipe : Any>(
 
     override fun closeInventory() {}
 
-    override fun isItemValidForSlot(slot: Int, stack: ItemStack): Boolean =
-        slots.isItemValid(slot, stack)
+    override fun isItemValidForSlot(
+        slot: Int,
+        stack: ItemStack,
+    ): Boolean = slots.isItemValid(slot, stack)
 
     override fun getAccessibleSlotsFromSide(side: Int): IntArray =
         when (ForgeDirection.getOrientation(side)) {
@@ -242,12 +275,20 @@ internal abstract class AutoMachineTile<Recipe : Any>(
             else -> intArrayOf(INPUT_SLOT, TOOL_SLOT)
         }
 
-    override fun canInsertItem(slot: Int, stack: ItemStack, side: Int): Boolean =
+    override fun canInsertItem(
+        slot: Int,
+        stack: ItemStack,
+        side: Int,
+    ): Boolean =
         slot in getAccessibleSlotsFromSide(side) &&
             isItemValidForSlot(slot, stack) &&
             (slot != TOOL_SLOT || (stack.stackSize == 1 && getStackInSlot(slot) == null))
 
-    override fun canExtractItem(slot: Int, stack: ItemStack, side: Int): Boolean =
+    override fun canExtractItem(
+        slot: Int,
+        stack: ItemStack,
+        side: Int,
+    ): Boolean =
         slot in getAccessibleSlotsFromSide(side) && (slot in OUTPUT_SLOTS || slot == TOOL_SLOT)
 
     override fun writeToNBT(tag: NBTTagCompound) {
@@ -287,7 +328,9 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         batch =
             if (work > 0 && input != null && tool != null) {
                 Batch(input, tool, tag.getInteger("Speed"), tag.getInteger("Fortune"), work)
-            } else null
+            } else {
+                null
+            }
         val outputs = tag.getTagList("Pending", NBT.TAG_COMPOUND)
         pending.clear()
         for (index in 0 until outputs.tagCount()) {

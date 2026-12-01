@@ -94,7 +94,11 @@ internal object CompressedBlocks {
             .firstOrNull { definition -> definition.stacks().any { it.isItemEqual(stack) } }
             ?.baseBlock
 
-    fun hasVariant(base: Block, block: Block, metadata: Int?): Boolean =
+    fun hasVariant(
+        base: Block,
+        block: Block,
+        metadata: Int?,
+    ): Boolean =
         variantStacks(base).any { stack ->
             Block.getBlockFromItem(stack.item) == block &&
                 (metadata == null || stack.item.getMetadata(stack.itemDamage) == metadata)
@@ -107,7 +111,10 @@ internal object CompressedBlocks {
         definitions.firstOrNull { it.baseBlock == base }?.stacks().orEmpty()
 }
 
-private class CompressedBlock(id: String, private val base: Block) : Block(base.material) {
+private class CompressedBlock(
+    id: String,
+    private val base: Block,
+) : Block(base.material) {
     init {
         setBlockName("ooen.$id")
         setHardness(2f)
@@ -117,11 +124,18 @@ private class CompressedBlock(id: String, private val base: Block) : Block(base.
     }
 
     @SideOnly(Side.CLIENT)
-    override fun getIcon(side: Int, metadata: Int): IIcon = base.getIcon(side, 0)
+    override fun getIcon(
+        side: Int,
+        metadata: Int,
+    ): IIcon = base.getIcon(side, 0)
 
     @SideOnly(Side.CLIENT) override fun getRenderColor(metadata: Int): Int = 0xB0B0B0
 
     @SideOnly(Side.CLIENT)
-    override fun colorMultiplier(world: IBlockAccess, x: Int, y: Int, z: Int): Int =
-        getRenderColor(0)
+    override fun colorMultiplier(
+        world: IBlockAccess,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): Int = getRenderColor(0)
 }

@@ -87,11 +87,19 @@ private class SkyblockWorldType : WorldType("ooen_void") {
     override fun getChunkManager(world: World): WorldChunkManager =
         if (world.provider.dimensionId == 0) {
             WorldChunkManagerHell(BiomeGenBase.plains, BiomeGenBase.plains.floatRainfall)
-        } else super.getChunkManager(world)
+        } else {
+            super.getChunkManager(world)
+        }
 
-    override fun getChunkGenerator(world: World, generatorOptions: String): IChunkProvider =
-        if (world.provider.dimensionId == 0) VoidChunkProvider(world)
-        else super.getChunkGenerator(world, generatorOptions)
+    override fun getChunkGenerator(
+        world: World,
+        generatorOptions: String,
+    ): IChunkProvider =
+        if (world.provider.dimensionId == 0) {
+            VoidChunkProvider(world)
+        } else {
+            super.getChunkGenerator(world, generatorOptions)
+        }
 
     // Forge 1.7.10 calls Random.nextInt(fuzz), so 1 is the zero-offset setting.
     override fun getSpawnFuzz(): Int = 1
@@ -102,7 +110,10 @@ private class SkyblockWorldType : WorldType("ooen_void") {
 
 private class VoidChunkProvider(world: World) :
     ChunkProviderFlat(world, world.seed, false, "2;0x0;${BiomeGenBase.plains.biomeID};") {
-    override fun provideChunk(x: Int, z: Int): Chunk =
+    override fun provideChunk(
+        x: Int,
+        z: Int,
+    ): Chunk =
         super.provideChunk(x, z).also { chunk ->
             // Bypass Forge's population pass, including registered world generators.
             chunk.isTerrainPopulated = true

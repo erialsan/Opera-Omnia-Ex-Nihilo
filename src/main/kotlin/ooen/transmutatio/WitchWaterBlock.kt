@@ -35,19 +35,38 @@ internal class WitchWaterBlock(private val liquid: Fluid) :
     }
 
     @SideOnly(Side.CLIENT)
-    override fun getIcon(side: Int, metadata: Int): IIcon = if (side < 2) blockIcon else flowingIcon
+    override fun getIcon(
+        side: Int,
+        metadata: Int,
+    ): IIcon = if (side < 2) blockIcon else flowingIcon
 
-    override fun onBlockAdded(world: World, x: Int, y: Int, z: Int) {
+    override fun onBlockAdded(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ) {
         super.onBlockAdded(world, x, y, z)
         mixWithAdjacentFluid(world, x, y, z)
     }
 
-    override fun onNeighborBlockChange(world: World, x: Int, y: Int, z: Int, neighbor: Block) {
+    override fun onNeighborBlockChange(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        neighbor: Block,
+    ) {
         super.onNeighborBlockChange(world, x, y, z, neighbor)
         mixWithAdjacentFluid(world, x, y, z)
     }
 
-    private fun mixWithAdjacentFluid(world: World, x: Int, y: Int, z: Int) {
+    private fun mixWithAdjacentFluid(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ) {
         if (world.isRemote || world.getBlock(x, y, z) !== this) return
         for (side in ForgeDirection.VALID_DIRECTIONS) {
             if (side == ForgeDirection.DOWN) continue
@@ -60,8 +79,10 @@ internal class WitchWaterBlock(private val liquid: Fluid) :
                 when (neighbor) {
                     Blocks.water,
                     Blocks.flowing_water -> Blocks.dirt to world.rand.nextInt(3)
+
                     Blocks.lava,
                     Blocks.flowing_lava -> lavaMixResult(world)
+
                     else -> continue
                 }
             if (world.setBlock(x, y, z, result.first, result.second, 3)) {
@@ -98,7 +119,13 @@ internal class WitchWaterBlock(private val liquid: Fluid) :
         }
     }
 
-    override fun onEntityCollidedWithBlock(world: World, x: Int, y: Int, z: Int, entity: Entity) {
+    override fun onEntityCollidedWithBlock(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        entity: Entity,
+    ) {
         if (world.isRemote || entity !is EntityLivingBase || !entity.isEntityAlive) return
         if (
             entity.boundingBox.minY >= y + getFilledPercentage(world, x, y, z) &&
@@ -116,7 +143,12 @@ internal class WitchWaterBucket(private val liquid: WitchWaterBlock) : ItemBucke
         itemIcon = registerWitchWaterBucketIcon(register, iconString)
     }
 
-    override fun tryPlaceContainedLiquid(world: World, x: Int, y: Int, z: Int): Boolean {
+    override fun tryPlaceContainedLiquid(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): Boolean {
         if (y !in 0 until world.height || !world.blockExists(x, y, z)) return false
         val target = world.getBlock(x, y, z)
         if (target === liquid && world.getBlockMetadata(x, y, z) == 0) return false

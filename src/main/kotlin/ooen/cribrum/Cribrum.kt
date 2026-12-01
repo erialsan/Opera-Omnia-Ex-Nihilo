@@ -149,7 +149,10 @@ object Cribrum {
         for (ingot in ingots) registerUpgrade(MeshTier.NETHERITE, ingot)
     }
 
-    private fun registerUpgrade(tier: MeshTier, material: ItemStack) {
+    private fun registerUpgrade(
+        tier: MeshTier,
+        material: ItemStack,
+    ) {
         val previous = requireNotNull(tier.previous())
         GameRegistry.addRecipe(
             MeshUpgradeRecipe(

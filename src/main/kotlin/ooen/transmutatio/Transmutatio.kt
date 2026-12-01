@@ -89,8 +89,11 @@ object Transmutatio {
         val oakCrucible = Crucible(VanillaWood.OAK).setCreativeTab(Fundamentum.creativeTab)
         for (wood in VanillaWood.entries) {
             val crucible =
-                if (wood == VanillaWood.OAK) oakCrucible
-                else Crucible(wood).setCreativeTab(Fundamentum.creativeTab)
+                if (wood == VanillaWood.OAK) {
+                    oakCrucible
+                } else {
+                    Crucible(wood).setCreativeTab(Fundamentum.creativeTab)
+                }
             GameRegistry.registerBlock(crucible, "wooden_crucible${wood.suffix}")
             GameRegistry.addRecipe(
                 ShapedOreRecipe(
@@ -170,8 +173,9 @@ object Transmutatio {
         if (
             !world.canMineBlock(player, x, y, z) ||
                 !player.canPlayerEdit(x, y, z, hit.sideHit, event.current)
-        )
+        ) {
             return
+        }
         if (
             !world.isRemote && !player.capabilities.isCreativeMode && !world.setBlockToAir(x, y, z)
         ) {

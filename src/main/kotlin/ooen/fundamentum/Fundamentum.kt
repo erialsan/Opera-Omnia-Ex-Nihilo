@@ -105,8 +105,9 @@ object Fundamentum {
     @SubscribeEvent
     fun harvestLeaves(event: HarvestDropsEvent) {
         val player = event.harvester ?: return
-        if (event.world.isRemote || player.capabilities.isCreativeMode || event.isSilkTouching)
+        if (event.world.isRemote || player.capabilities.isCreativeMode || event.isSilkTouching) {
             return
+        }
         if (event.block == infestedLeaves) return
 
         val item = Item.getItemFromBlock(event.block) ?: return
@@ -183,9 +184,15 @@ internal open class Crook(durability: Int = 64) : Item() {
         setMaxDamage(durability)
     }
 
-    override fun getDigSpeed(stack: ItemStack, block: Block, meta: Int): Float =
-        if (block.material == Material.leaves) 4.0f else 1.0f
+    override fun getDigSpeed(
+        stack: ItemStack,
+        block: Block,
+        meta: Int,
+    ): Float = if (block.material == Material.leaves) 4.0f else 1.0f
 }
 
-private fun matchesOre(stack: ItemStack, oreName: String): Boolean =
+private fun matchesOre(
+    stack: ItemStack,
+    oreName: String,
+): Boolean =
     OreDictionary.getOres(oreName, false).any { OreDictionary.itemMatches(it, stack, false) }

@@ -21,14 +21,22 @@ internal class OreSmasher : Item() {
         setFull3D()
     }
 
-    override fun canHarvestBlock(block: Block, stack: ItemStack): Boolean =
-        Malleus.canCrushOre(block)
+    override fun canHarvestBlock(
+        block: Block,
+        stack: ItemStack,
+    ): Boolean = Malleus.canCrushOre(block)
 
-    override fun getDigSpeed(stack: ItemStack, block: Block, metadata: Int): Float =
-        if (canHarvestBlock(block, stack)) 4f else super.getDigSpeed(stack, block, metadata)
+    override fun getDigSpeed(
+        stack: ItemStack,
+        block: Block,
+        metadata: Int,
+    ): Float = if (canHarvestBlock(block, stack)) 4f else super.getDigSpeed(stack, block, metadata)
 
     @SideOnly(Side.CLIENT)
-    override fun getColorFromItemStack(stack: ItemStack, pass: Int): Int = 0xFFBF58
+    override fun getColorFromItemStack(
+        stack: ItemStack,
+        pass: Int,
+    ): Int = 0xFFBF58
 
     override fun onItemUseFirst(
         stack: ItemStack,
@@ -50,7 +58,10 @@ internal class OreSmasher : Item() {
             }
 
         // Run normal ItemBlock placement before spending materials so Forge can cancel safely.
-        fun place(output: ItemStack, ingredients: Map<Int, Int>): Boolean {
+        fun place(
+            output: ItemStack,
+            ingredients: Map<Int, Int>,
+        ): Boolean {
             val block = output.copy().apply { stackSize = 1 }
             if (
                 !block.tryPlaceItemIntoWorld(player, world, x, y, z, side, hitX, hitY, hitZ) ||

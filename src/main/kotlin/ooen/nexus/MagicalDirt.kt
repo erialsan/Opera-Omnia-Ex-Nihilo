@@ -39,10 +39,18 @@ internal class MagicalDirt : Block(Material.ground) {
     @SideOnly(Side.CLIENT) override fun getRenderColor(metadata: Int): Int = DIRT_COLOR
 
     @SideOnly(Side.CLIENT)
-    override fun colorMultiplier(world: IBlockAccess, x: Int, y: Int, z: Int): Int = DIRT_COLOR
+    override fun colorMultiplier(
+        world: IBlockAccess,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): Int = DIRT_COLOR
 }
 
 internal class MagicalDirtItem(block: Block) : ItemBlock(block) {
     @SideOnly(Side.CLIENT)
-    override fun getColorFromItemStack(stack: ItemStack, pass: Int): Int = DIRT_COLOR
+    override fun getColorFromItemStack(
+        stack: ItemStack,
+        pass: Int,
+    ): Int = DIRT_COLOR
 }

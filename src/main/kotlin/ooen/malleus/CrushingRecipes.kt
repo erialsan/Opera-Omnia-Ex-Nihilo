@@ -64,9 +64,9 @@ internal object CrushingRecipes {
                 "$path, entry ${index + 1}: invalid outputMetadata for $outputId"
             }
             val output =
-                if (ore != null)
+                if (ore != null) {
                     concreteOreStacks(ore).firstOrNull()?.copy()?.apply { stackSize = 1 }
-                else {
+                } else {
                     val item = Item.itemRegistry.getObject(outputId) as? Item
                     require(item != null || row.get("optional")?.asBoolean == true) {
                         "$path, entry ${index + 1}: unknown output item $outputId"
@@ -76,19 +76,28 @@ internal object CrushingRecipes {
             output?.let { Recipe(input, metadata, it, compressed) }
         }
 
-    fun output(input: Block, metadata: Int?): ItemStack? =
+    fun output(
+        input: Block,
+        metadata: Int?,
+    ): ItemStack? =
         byInput[input]
             ?.firstOrNull { metadata == null || it.metadata == null || it.metadata == metadata }
             ?.output
             ?.copy()
 
-    fun compressedOutput(input: Block, metadata: Int?): ItemStack? =
+    fun compressedOutput(
+        input: Block,
+        metadata: Int?,
+    ): ItemStack? =
         compressible
             .firstOrNull { CompressedBlocks.hasVariant(it.input, input, metadata) }
             ?.output
             ?.copy()
 
     private fun findBlock(id: String): Block? =
-        if (Block.blockRegistry.containsKey(id)) Block.blockRegistry.getObject(id) as? Block
-        else null
+        if (Block.blockRegistry.containsKey(id)) {
+            Block.blockRegistry.getObject(id) as? Block
+        } else {
+            null
+        }
 }

@@ -34,7 +34,11 @@ internal class StringMesh : Item() {
     }
 
     @SideOnly(Side.CLIENT)
-    override fun getSubItems(item: Item, tab: CreativeTabs?, items: MutableList<ItemStack>) {
+    override fun getSubItems(
+        item: Item,
+        tab: CreativeTabs?,
+        items: MutableList<ItemStack>,
+    ) {
         for (tier in MeshTier.progression) {
             if (tier.isAvailable()) items.add(ItemStack(item, 1, tier.metadata))
         }
@@ -52,7 +56,11 @@ internal class StringMesh : Item() {
 }
 
 @SideOnly(Side.CLIENT)
-internal fun registerMeshIcon(register: IIconRegister, fallback: String, tier: MeshTier): IIcon {
+internal fun registerMeshIcon(
+    register: IIconRegister,
+    fallback: String,
+    tier: MeshTier,
+): IIcon {
     if (register !is TextureMap) return register.registerIcon(fallback)
     val name = "ooen_cribrum:${tier.key}"
     return register.getTextureExtry(name)
@@ -60,11 +68,19 @@ internal fun registerMeshIcon(register: IIconRegister, fallback: String, tier: M
 }
 
 @SideOnly(Side.CLIENT)
-private class MeshSprite(name: String, private val tint: Int) : TextureAtlasSprite(name) {
-    override fun hasCustomLoader(manager: IResourceManager, location: ResourceLocation): Boolean =
-        true
+private class MeshSprite(
+    name: String,
+    private val tint: Int,
+) : TextureAtlasSprite(name) {
+    override fun hasCustomLoader(
+        manager: IResourceManager,
+        location: ResourceLocation,
+    ): Boolean = true
 
-    override fun load(manager: IResourceManager, location: ResourceLocation): Boolean {
+    override fun load(
+        manager: IResourceManager,
+        location: ResourceLocation,
+    ): Boolean {
         val wool =
             try {
                 manager

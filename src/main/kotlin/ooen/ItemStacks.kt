@@ -6,7 +6,10 @@ import net.minecraft.item.ItemStack
 import net.minecraft.world.World
 import net.minecraftforge.common.util.FakePlayer
 
-internal fun MutableList<ItemStack>.addStackCopies(stack: ItemStack, quantity: Int) {
+internal fun MutableList<ItemStack>.addStackCopies(
+    stack: ItemStack,
+    quantity: Int,
+) {
     val limit = stack.maxStackSize.coerceAtLeast(1)
     var remaining = quantity
     while (remaining > 0) {

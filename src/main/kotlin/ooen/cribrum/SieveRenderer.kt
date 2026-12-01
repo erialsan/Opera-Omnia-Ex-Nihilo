@@ -11,14 +11,21 @@ internal object SieveRenderer {
     fun register(): Int =
         OpenBlockRenderer.register(frame, INNER_MIN, INNER_MAX) { block, world, x, y, z, metadata ->
             when (metadata) {
-                FRAME -> null
-                MESH ->
+                FRAME -> {
+                    null
+                }
+
+                MESH -> {
                     Surface(
                         (block as Sieve).installedMeshIcon(world, x, y, z),
                         MESH_HEIGHT,
                         doubleSided = true,
                     )
-                else -> (block as Sieve).loadedInputSurface(world, x, y, z, INPUT_HEIGHT)
+                }
+
+                else -> {
+                    (block as Sieve).loadedInputSurface(world, x, y, z, INPUT_HEIGHT)
+                }
             }
         }
 

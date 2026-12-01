@@ -75,11 +75,17 @@ internal class OreFragment(
     override fun getItemStackDisplayName(stack: ItemStack): String = oreName(unlocalizedName, metal)
 
     @SideOnly(Side.CLIENT)
-    override fun getColorFromItemStack(stack: ItemStack, pass: Int): Int = color
+    override fun getColorFromItemStack(
+        stack: ItemStack,
+        pass: Int,
+    ): Int = color
 }
 
-internal class OreBlock(val metal: String, val form: MetalForm, private val color: Int) :
-    Block(Material.sand) {
+internal class OreBlock(
+    val metal: String,
+    val form: MetalForm,
+    private val color: Int,
+) : Block(Material.sand) {
     init {
         setBlockName("ooen.${form.texture}")
         setBlockTextureName(
@@ -101,17 +107,28 @@ internal class OreBlock(val metal: String, val form: MetalForm, private val colo
     @SideOnly(Side.CLIENT) override fun getRenderColor(metadata: Int): Int = color
 
     @SideOnly(Side.CLIENT)
-    override fun colorMultiplier(world: IBlockAccess, x: Int, y: Int, z: Int): Int = color
+    override fun colorMultiplier(
+        world: IBlockAccess,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): Int = color
 }
 
 internal class MateriaOreBlockItem(private val block: Block) : ItemBlock(block) {
     override fun getItemStackDisplayName(stack: ItemStack): String = block.localizedName
 }
 
-private fun oreName(unlocalizedName: String, metal: String): String {
+private fun oreName(
+    unlocalizedName: String,
+    metal: String,
+): String {
     val metalKey = "metal.ooen.${metal.lowercase()}"
     val metalName =
-        if (StatCollector.canTranslate(metalKey)) StatCollector.translateToLocal(metalKey)
-        else metal
+        if (StatCollector.canTranslate(metalKey)) {
+            StatCollector.translateToLocal(metalKey)
+        } else {
+            metal
+        }
     return StatCollector.translateToLocalFormatted("$unlocalizedName.name", metalName)
 }

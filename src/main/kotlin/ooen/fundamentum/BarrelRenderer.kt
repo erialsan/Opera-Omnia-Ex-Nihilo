@@ -39,30 +39,51 @@ internal object BarrelRenderer {
             when {
                 product != null -> {
                     val block =
-                        if (product.item == Items.quartz) Blocks.quartz_block
-                        else Block.getBlockFromItem(product.item)
+                        if (product.item == Items.quartz) {
+                            Blocks.quartz_block
+                        } else {
+                            Block.getBlockFromItem(product.item)
+                        }
                     Surface(
                         block.getIcon(1, product.itemDamage) ?: Blocks.stone.getIcon(1, 0),
                         height,
                         block.getRenderColor(product.itemDamage),
                     )
                 }
+
                 brewing != null && fluid?.name == "water" -> {
                     val icon = if (brewing < 50) Blocks.water.getIcon(1, 0) else witchWater
                     val shade = 255 * kotlin.math.abs(50 - brewing) / 50
                     Surface(icon, height, (shade shl 16) or (shade shl 8) or shade)
                 }
-                fluid?.name == WITCH_WATER_NAME -> Surface(witchWater, height)
-                fluid?.name == "water" -> Surface(Blocks.water.getIcon(1, 0), height)
-                fluid?.name == "lava" -> Surface(Blocks.lava.getIcon(1, 0), height)
-                fluid != null -> fluid.stillIcon?.let { Surface(it, height, fluid.color) }
-                barrel.compostFill > 0 ->
+
+                fluid?.name == WITCH_WATER_NAME -> {
+                    Surface(witchWater, height)
+                }
+
+                fluid?.name == "water" -> {
+                    Surface(Blocks.water.getIcon(1, 0), height)
+                }
+
+                fluid?.name == "lava" -> {
+                    Surface(Blocks.lava.getIcon(1, 0), height)
+                }
+
+                fluid != null -> {
+                    fluid.stillIcon?.let { Surface(it, height, fluid.color) }
+                }
+
+                barrel.compostFill > 0 -> {
                     Surface(
                         Blocks.leaves.getIcon(1, 0),
                         height,
                         ColorizerFoliage.getFoliageColorBasic(),
                     )
-                else -> null
+                }
+
+                else -> {
+                    null
+                }
             }
         }
 

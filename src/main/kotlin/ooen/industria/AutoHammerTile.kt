@@ -16,16 +16,26 @@ internal class AutoHammerTile : AutoMachineTile<CrushingRecipe>("auto_hammer") {
     override fun acceptsTool(stack: ItemStack): Boolean =
         stack.item is Hammer || (stack.item as? PoweredHammer)?.usableInMachines == true
 
-    override fun findRecipe(input: ItemStack, tool: ItemStack): CrushingRecipe? {
+    override fun findRecipe(
+        input: ItemStack,
+        tool: ItemStack,
+    ): CrushingRecipe? {
         if (!acceptsTool(tool)) return null
         return crushingRecipe(input, (tool.item as? Hammer)?.compressed == true)
     }
 
-    override fun roll(recipe: CrushingRecipe, random: Random, tool: ItemStack): List<ItemStack> {
+    override fun roll(
+        recipe: CrushingRecipe,
+        random: Random,
+        tool: ItemStack,
+    ): List<ItemStack> {
         val fortune = EnchantmentHelper.getEnchantmentLevel(Enchantment.fortune.effectId, tool)
         return recipe.roll(random, fortune)
     }
 
-    private fun crushingRecipe(stack: ItemStack, compressed: Boolean): CrushingRecipe? =
+    private fun crushingRecipe(
+        stack: ItemStack,
+        compressed: Boolean,
+    ): CrushingRecipe? =
         Malleus.crushingRecipe(Block.getBlockFromItem(stack.item), stack.itemDamage, compressed)
 }

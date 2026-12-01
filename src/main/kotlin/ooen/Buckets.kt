@@ -4,10 +4,15 @@ import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 
-internal fun EntityPlayer.exchangeBucket(held: ItemStack, result: Item) =
-    exchangeBucket(held, ItemStack(result))
+internal fun EntityPlayer.exchangeBucket(
+    held: ItemStack,
+    result: Item,
+) = exchangeBucket(held, ItemStack(result))
 
-internal fun EntityPlayer.exchangeBucket(held: ItemStack, output: ItemStack) {
+internal fun EntityPlayer.exchangeBucket(
+    held: ItemStack,
+    output: ItemStack,
+) {
     if (capabilities.isCreativeMode) {
         if (inventory.mainInventory.any { it != null && it.isItemEqual(output) }) return
     } else {

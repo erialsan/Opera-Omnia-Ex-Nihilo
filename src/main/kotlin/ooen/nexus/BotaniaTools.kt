@@ -64,8 +64,11 @@ private class BotaniaHammer(
     ) = repairWithMana(stack, world, entity, mana)
 }
 
-private class BotaniaCrook(id: String, durability: Int, private val mana: Int) :
-    Crook(durability), IManaUsingItem {
+private class BotaniaCrook(
+    id: String,
+    durability: Int,
+    private val mana: Int,
+) : Crook(durability), IManaUsingItem {
     init {
         setUnlocalizedName("ooen.$id")
         setTextureName("ooen_fundamentum:crook_wood")
@@ -83,7 +86,12 @@ private class BotaniaCrook(id: String, durability: Int, private val mana: Int) :
     ) = repairWithMana(stack, world, entity, mana)
 }
 
-private fun repairWithMana(stack: ItemStack, world: World, entity: Entity, mana: Int) {
+private fun repairWithMana(
+    stack: ItemStack,
+    world: World,
+    entity: Entity,
+    mana: Int,
+) {
     if (world.isRemote || entity !is EntityPlayer || stack.itemDamage == 0) return
     if (ManaItemHandler.requestManaExactForTool(stack, entity, mana, true)) {
         stack.itemDamage--

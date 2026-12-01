@@ -6,7 +6,10 @@ import net.minecraft.block.BlockFalling
 import net.minecraft.world.IBlockAccess
 import ooen.fundamentum.Fundamentum
 
-internal class CrushedRock(id: String, private val color: Int) : BlockFalling() {
+internal class CrushedRock(
+    id: String,
+    private val color: Int,
+) : BlockFalling() {
     init {
         setBlockName("ooen.$id")
         setBlockTextureName("minecraft:gravel")
@@ -19,5 +22,10 @@ internal class CrushedRock(id: String, private val color: Int) : BlockFalling() 
     @SideOnly(Side.CLIENT) override fun getRenderColor(metadata: Int): Int = color
 
     @SideOnly(Side.CLIENT)
-    override fun colorMultiplier(world: IBlockAccess, x: Int, y: Int, z: Int): Int = color
+    override fun colorMultiplier(
+        world: IBlockAccess,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): Int = color
 }

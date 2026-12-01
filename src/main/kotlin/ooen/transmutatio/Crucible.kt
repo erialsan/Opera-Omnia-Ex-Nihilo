@@ -47,7 +47,10 @@ internal class Crucible(private val wood: VanillaWood?) :
 
     override fun hasTileEntity(metadata: Int): Boolean = true
 
-    override fun createTileEntity(world: World, metadata: Int): TileEntity = CrucibleContents()
+    override fun createTileEntity(
+        world: World,
+        metadata: Int,
+    ): TileEntity = CrucibleContents()
 
     override fun onBlockActivated(
         world: World,
@@ -85,20 +88,33 @@ internal class Crucible(private val wood: VanillaWood?) :
             return true
         }
         if (!accepts(held)) return false
-        if (!world.isRemote && contents.addInput(held) && !player.capabilities.isCreativeMode)
+        if (!world.isRemote && contents.addInput(held) && !player.capabilities.isCreativeMode) {
             held.stackSize--
+        }
         return true
     }
 
     fun inputOutput(stack: ItemStack): FluidStack? =
         if (isWooden) {
-            if (PlantInputs.accepts(stack)) FluidStack(FluidRegistry.WATER, BUCKET_VOLUME / 4)
-            else null
-        } else CrucibleInputs.output(stack)
+            if (PlantInputs.accepts(stack)) {
+                FluidStack(FluidRegistry.WATER, BUCKET_VOLUME / 4)
+            } else {
+                null
+            }
+        } else {
+            CrucibleInputs.output(stack)
+        }
 
     fun accepts(stack: ItemStack): Boolean = inputOutput(stack) != null
 
-    override fun breakBlock(world: World, x: Int, y: Int, z: Int, block: Block, metadata: Int) {
+    override fun breakBlock(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        block: Block,
+        metadata: Int,
+    ) {
         if (!world.isRemote) {
             val contents = world.getTileEntity(x, y, z) as? CrucibleContents
             contents?.getStackInSlot(CRUCIBLE_INPUT)?.let { dropBlockAsItem(world, x, y, z, it) }
@@ -106,16 +122,30 @@ internal class Crucible(private val wood: VanillaWood?) :
         super.breakBlock(world, x, y, z, block, metadata)
     }
 
-    fun rate(world: World, x: Int, y: Int, z: Int): Int =
-        if (isWooden) 5
-        else CrucibleHeat.rate(world.getBlock(x, y - 1, z), world.getBlockMetadata(x, y - 1, z))
+    fun rate(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): Int =
+        if (isWooden) {
+            5
+        } else {
+            CrucibleHeat.rate(world.getBlock(x, y - 1, z), world.getBlockMetadata(x, y - 1, z))
+        }
 
     @SideOnly(Side.CLIENT) override fun registerBlockIcons(register: IIconRegister) {}
 
     @SideOnly(Side.CLIENT)
-    override fun getIcon(side: Int, metadata: Int): IIcon {
+    override fun getIcon(
+        side: Int,
+        metadata: Int,
+    ): IIcon {
         val woodMeta = wood?.metadata ?: return Blocks.hardened_clay.getIcon(side, 0)
-        return if (woodMeta < 4) Blocks.log.getIcon(2, woodMeta)
-        else Blocks.log2.getIcon(2, woodMeta - 4)
+        return if (woodMeta < 4) {
+            Blocks.log.getIcon(2, woodMeta)
+        } else {
+            Blocks.log2.getIcon(2, woodMeta - 4)
+        }
     }
 }

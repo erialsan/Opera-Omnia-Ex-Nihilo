@@ -50,7 +50,10 @@ class NEIOoenConfig : IConfigureNEI {
 private const val OUTPUT_COLUMNS = 7
 private const val OUTPUTS_PER_PAGE = OUTPUT_COLUMNS * 4
 
-private enum class Category(val id: String, val modId: String) {
+private enum class Category(
+    val id: String,
+    val modId: String,
+) {
     BARREL("barrel", "ooen_fundamentum"),
     SIEVE("sieve", "ooen_cribrum"),
     COMPRESSED_SIEVE("compressed_sieve", "ooen_compressio");
@@ -82,7 +85,10 @@ private class Row(
     ) : this(inputs, listOf(Output(output)), details, stoneOnly)
 }
 
-private class Output(val stack: ItemStack, val chance: String? = null) {
+private class Output(
+    val stack: ItemStack,
+    val chance: String? = null,
+) {
     fun matches(other: ItemStack): Boolean = OreDictionary.itemMatches(stack, other, false)
 }
 
@@ -97,7 +103,10 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
 
     override fun newInstance(): TemplateRecipeHandler = ProcessHandler(category)
 
-    override fun loadCraftingRecipes(outputId: String, vararg results: Any) {
+    override fun loadCraftingRecipes(
+        outputId: String,
+        vararg results: Any,
+    ) {
         if (outputId == overlayIdentifier || outputId == "all") {
             for (row in rows()) addPages(row)
         } else {
@@ -175,11 +184,18 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
             Category.COMPRESSED_SIEVE -> sieveRows(compressed = true)
         }
 
-    private fun addPages(row: Row, ingredient: ItemStack? = null, result: ItemStack? = null) {
+    private fun addPages(
+        row: Row,
+        ingredient: ItemStack? = null,
+        result: ItemStack? = null,
+    ) {
         val pages = row.outputs.chunked(OUTPUTS_PER_PAGE).withIndex().toList()
         val ordered =
-            if (result == null) pages
-            else pages.sortedByDescending { page -> page.value.any { it.matches(result) } }
+            if (result == null) {
+                pages
+            } else {
+                pages.sortedByDescending { page -> page.value.any { it.matches(result) } }
+            }
         for ((index, outputs) in ordered) {
             val pageLabel = if (pages.size > 1) "${index + 1}/${pages.size}" else null
             arecipes.add(Display(row, outputs, ingredient, result, pageLabel))
@@ -202,22 +218,31 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
                         ?.let { stack.copy().apply { stackSize = it.stackSize } }
                 }
                 val (x, y) =
-                    if (category == Category.BARREL) (30 + index * 29) to 12
-                    else 6 to (6 + index * 24)
+                    if (category == Category.BARREL) {
+                        (30 + index * 29) to 12
+                    } else {
+                        6 to (6 + index * 24)
+                    }
                 PositionedStack(matching ?: stacks.map(ItemStack::copy), x, y)
             }
 
         val outputSlots = outputs.mapIndexed { index, output ->
             val (x, y) =
-                if (category == Category.BARREL) 117 to 12
-                else (36 + (index % OUTPUT_COLUMNS) * 18) to (6 + (index / OUTPUT_COLUMNS) * 18)
+                if (category == Category.BARREL) {
+                    117 to 12
+                } else {
+                    (36 + (index % OUTPUT_COLUMNS) * 18) to (6 + (index / OUTPUT_COLUMNS) * 18)
+                }
             PositionedStack(output.stack.copy(), x, y).apply {
                 output.chance?.let { setTooltip(listOf(it)) }
             }
         }
         val highlighted =
-            if (category == Category.BARREL || result == null) emptySet()
-            else outputSlots.filterIndexed { index, _ -> outputs[index].matches(result) }.toSet()
+            if (category == Category.BARREL || result == null) {
+                emptySet()
+            } else {
+                outputSlots.filterIndexed { index, _ -> outputs[index].matches(result) }.toSet()
+            }
 
         override fun getIngredients(): List<PositionedStack> = inputSlots
 
@@ -256,6 +281,7 @@ private fun barrelRows(): List<Row> = buildList {
             )
         )
     }
+
     fun bucket(fluid: Fluid): ItemStack? =
         when (fluid.name) {
             "water" -> Items.water_bucket
@@ -314,7 +340,9 @@ private fun sieveRows(compressed: Boolean): List<Row> = buildList {
             if (compressed) {
                 if (input.metadata != 0) continue
                 CompressedBlocks.variants(input.block)
-            } else listOf(ItemStack(input.block, 1, input.metadata))
+            } else {
+                listOf(ItemStack(input.block, 1, input.metadata))
+            }
         if (inputs.isEmpty()) continue
         for (tier in tiers) {
             val rolls = drops.flatMap { drop ->
@@ -339,8 +367,11 @@ private fun sieveRows(compressed: Boolean): List<Row> = buildList {
                                     if (count == 1) formatted else "$formatted × $count"
                                 }
                         val key =
-                            if (compressed) "ooen.nei.compressed_sieve.chance"
-                            else "ooen.nei.sieve.chance"
+                            if (compressed) {
+                                "ooen.nei.compressed_sieve.chance"
+                            } else {
+                                "ooen.nei.sieve.chance"
+                            }
                         Output(
                             itemRolls.first().first,
                             StatCollector.translateToLocalFormatted(key, chances),
@@ -353,7 +384,9 @@ private fun sieveRows(compressed: Boolean): List<Row> = buildList {
                         "ooen.nei.compressed_sieve.rolls",
                         COMPRESSED_SIEVE_ROLLS,
                     )
-                } else ""
+                } else {
+                    ""
+                }
             add(Row(listOf(inputs, listOf(ItemStack(mesh, 1, tier.metadata))), outputs, details))
         }
     }

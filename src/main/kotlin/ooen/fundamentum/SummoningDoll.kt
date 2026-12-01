@@ -9,7 +9,10 @@ import net.minecraft.util.StatCollector
 
 internal const val WITCH_WATER_NAME = "witch_water"
 
-internal class SummoningDoll(val fluidName: String, val entityName: String) : Item() {
+internal class SummoningDoll(
+    val fluidName: String,
+    val entityName: String,
+) : Item() {
     @SideOnly(Side.CLIENT)
     override fun addInformation(
         stack: ItemStack,

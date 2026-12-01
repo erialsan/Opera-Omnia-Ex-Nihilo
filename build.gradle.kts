@@ -31,7 +31,7 @@ val regressionTest =
               regressionTestSources.compileClasspath
       mainClass.set("ooen.RegressionTestLauncher")
       javaLauncher.set(
-          javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(25)) }
+          javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(25)) },
       )
       workingDir = layout.buildDirectory.dir("regression-test").get().asFile
       doFirst { workingDir.mkdirs() }
@@ -95,11 +95,22 @@ providers.gradleProperty("ooenProbe").orNull?.let { profile ->
   val probes =
       when (profile) {
         "materialslib",
-        "jaopca" -> listOf(profile)
-        "jaopca-baseline" -> listOf("jaopca")
-        "both" -> listOf("materialslib", "jaopca")
-        else ->
-            error("Unknown ooenProbe '$profile': use materialslib, jaopca, jaopca-baseline or both")
+        "jaopca",
+        -> {
+          listOf(profile)
+        }
+
+        "jaopca-baseline" -> {
+          listOf("jaopca")
+        }
+
+        "both" -> {
+          listOf("materialslib", "jaopca")
+        }
+
+        else -> {
+          error("Unknown ooenProbe '$profile': use materialslib, jaopca, jaopca-baseline or both")
+        }
       }
   probes.forEach { apply(from = "probes/$it/probe.gradle") }
   val metal = providers.gradleProperty("ooenProbeMetal").getOrElse("iron")

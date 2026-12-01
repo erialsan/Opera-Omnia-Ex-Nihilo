@@ -26,7 +26,6 @@ internal class CompostBarrel(
     private val surface: Pair<Block, Int>? = null,
     val isStone: Boolean = wood == null,
 ) : Block(if (isStone) Material.rock else Material.wood) {
-
     init {
         setBlockName("ooen.$id")
         if (isStone) {
@@ -47,7 +46,10 @@ internal class CompostBarrel(
 
     override fun hasTileEntity(metadata: Int): Boolean = true
 
-    override fun createTileEntity(world: World, metadata: Int): TileEntity = BarrelContents()
+    override fun createTileEntity(
+        world: World,
+        metadata: Int,
+    ): TileEntity = BarrelContents()
 
     override fun onBlockActivated(
         world: World,
@@ -105,12 +107,22 @@ internal class CompostBarrel(
         BarrelRenderer.registerIcons(register)
 
     @SideOnly(Side.CLIENT)
-    override fun getIcon(side: Int, metadata: Int): IIcon =
+    override fun getIcon(
+        side: Int,
+        metadata: Int,
+    ): IIcon =
         surface?.let { (block, variant) -> block.getIcon(side, variant) }
             ?: wood?.let { Blocks.planks.getIcon(side, it.metadata) }
             ?: Blocks.stone.getIcon(side, 0)
 
-    override fun breakBlock(world: World, x: Int, y: Int, z: Int, block: Block, metadata: Int) {
+    override fun breakBlock(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        block: Block,
+        metadata: Int,
+    ) {
         if (!world.isRemote) {
             val contents = world.getTileEntity(x, y, z) as? BarrelContents
             if (contents != null) {

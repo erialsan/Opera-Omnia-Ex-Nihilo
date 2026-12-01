@@ -23,7 +23,10 @@ internal object WitchWaterContact {
     private const val REFRESH_INTERVAL = 20
     private lateinit var rules: List<Rule>
 
-    private class Rule(row: JsonObject, potions: Map<String, Potion>) {
+    private class Rule(
+        row: JsonObject,
+        potions: Map<String, Potion>,
+    ) {
         val entity = row.get("entity")?.asString
         val group =
             when (val group = row.get("group")?.asString) {
@@ -71,7 +74,7 @@ internal object WitchWaterContact {
             ) {
                 "$RESOURCE: specify one transformation, damage, or potion effect list"
             }
-            require(damage == null || damage.isFinite() && damage > 0) {
+            require(damage == null || (damage.isFinite() && damage > 0)) {
                 "$RESOURCE: invalid damage"
             }
             for ((key, value) in match + tags) {
@@ -89,7 +92,10 @@ internal object WitchWaterContact {
         rules = BundledJson.readArray(RESOURCE).map { Rule(it.asJsonObject, potions) }
     }
 
-    fun apply(world: World, entity: EntityLivingBase) {
+    fun apply(
+        world: World,
+        entity: EntityLivingBase,
+    ) {
         val name = EntityList.getEntityString(entity)
         val sourceTag by lazy { NBTTagCompound().also(entity::writeEntityToNBT) }
         for (rule in rules) {
@@ -97,12 +103,15 @@ internal object WitchWaterContact {
             if (rule.group?.isInstance(entity) == false) continue
             if (
                 rule.match.any { (key, value) ->
-                    if (value.asJsonPrimitive.isBoolean)
+                    if (value.asJsonPrimitive.isBoolean) {
                         sourceTag.getBoolean(key) != value.asBoolean
-                    else sourceTag.getInteger(key) != value.asInt
+                    } else {
+                        sourceTag.getInteger(key) != value.asInt
+                    }
                 }
-            )
+            ) {
                 continue
+            }
 
             val damage = rule.damage
             if (damage != null) {
@@ -115,8 +124,9 @@ internal object WitchWaterContact {
             }
 
             val result =
-                if (rule.targets.isEmpty()) entity
-                else {
+                if (rule.targets.isEmpty()) {
+                    entity
+                } else {
                     val target =
                         rule.targets.firstOrNull(EntityList.stringToClassMapping::containsKey)
                             ?: continue
@@ -124,12 +134,18 @@ internal object WitchWaterContact {
                 }
             if (rule.tags.isNotEmpty() || rule.copy.isNotEmpty()) {
                 val tag =
-                    if (result === entity) sourceTag
-                    else NBTTagCompound().also(result::writeEntityToNBT)
+                    if (result === entity) {
+                        sourceTag
+                    } else {
+                        NBTTagCompound().also(result::writeEntityToNBT)
+                    }
                 for (key in rule.copy) sourceTag.getTag(key)?.copy()?.let { tag.setTag(key, it) }
                 for ((key, value) in rule.tags) {
-                    if (value.asJsonPrimitive.isBoolean) tag.setBoolean(key, value.asBoolean)
-                    else tag.setInteger(key, value.asInt)
+                    if (value.asJsonPrimitive.isBoolean) {
+                        tag.setBoolean(key, value.asBoolean)
+                    } else {
+                        tag.setInteger(key, value.asInt)
+                    }
                 }
                 result.readEntityFromNBT(tag)
             }
@@ -142,20 +158,27 @@ internal object WitchWaterContact {
         }
     }
 
-    private fun refreshEffect(entity: EntityLivingBase, effect: PotionEffect) {
+    private fun refreshEffect(
+        entity: EntityLivingBase,
+        effect: PotionEffect,
+    ) {
         val potion = Potion.potionTypes[effect.potionID]
         val active = entity.getActivePotionEffect(potion)
         if (
             active == null ||
                 active.amplifier < effect.amplifier ||
-                active.amplifier == effect.amplifier &&
-                    active.duration <= effect.duration - REFRESH_INTERVAL
+                (active.amplifier == effect.amplifier &&
+                    active.duration <= effect.duration - REFRESH_INTERVAL)
         ) {
             entity.addPotionEffect(PotionEffect(effect))
         }
     }
 
-    private fun replace(world: World, source: EntityLivingBase, result: EntityLivingBase) {
+    private fun replace(
+        world: World,
+        source: EntityLivingBase,
+        result: EntityLivingBase,
+    ) {
         result.setLocationAndAngles(
             source.posX,
             source.boundingBox.minY,
@@ -171,8 +194,9 @@ internal object WitchWaterContact {
             if (source.hasCustomNameTag()) result.customNameTag = source.customNameTag
             if (source.isNoDespawnRequired) result.func_110163_bv()
         }
-        if (source is EntityAgeable && result is EntityAgeable)
+        if (source is EntityAgeable && result is EntityAgeable) {
             result.growingAge = source.growingAge
+        }
         if (result is EntityZombie) result.setChild(source.isChild)
         if (world.spawnEntityInWorld(result)) source.setDead()
     }

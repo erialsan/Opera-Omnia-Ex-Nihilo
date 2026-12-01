@@ -23,9 +23,15 @@ internal object SieveRecipes {
     private const val METAL_TIERS = "/ooen/cribrum/metal_tiers.json"
     private const val DEFAULT_METAL_TIER = 2
 
-    data class Input(val block: Block, val metadata: Int = 0)
+    data class Input(
+        val block: Block,
+        val metadata: Int = 0,
+    )
 
-    class Drop(val outputs: List<ItemStack>, val chances: Map<MeshTier, Double>)
+    class Drop(
+        val outputs: List<ItemStack>,
+        val chances: Map<MeshTier, Double>,
+    )
 
     private val recipeResources = mutableListOf(RESOURCE)
     private lateinit var drops: Map<Input, List<Drop>>
@@ -56,7 +62,10 @@ internal object SieveRecipes {
                 .groupBy({ it.first }, { it.second })
     }
 
-    private fun readDrops(path: String, metalsByTier: Map<Int, List<String>>) =
+    private fun readDrops(
+        path: String,
+        metalsByTier: Map<Int, List<String>>,
+    ) =
         BundledJson.readArray(path).mapIndexedNotNull { index, element ->
             try {
                 val row = element.asJsonObject
@@ -90,7 +99,10 @@ internal object SieveRecipes {
             }
         }
 
-    private fun readChances(row: JsonObject, minimumTier: Int?): Map<MeshTier, Double> {
+    private fun readChances(
+        row: JsonObject,
+        minimumTier: Int?,
+    ): Map<MeshTier, Double> {
         val byMesh = row.getAsJsonObject("meshChances")
         if (byMesh == null) {
             val tier = requireNotNull(minimumTier) { "Missing minimumTier" }
@@ -125,17 +137,22 @@ internal object SieveRecipes {
         }
     }
 
-    private fun resolveOutputs(row: JsonObject, metals: List<String>): List<ItemStack> =
+    private fun resolveOutputs(
+        row: JsonObject,
+        metals: List<String>,
+    ): List<ItemStack> =
         when {
             row.has("form") -> {
                 val form = MetalForm.valueOf(row.get("form").asString)
                 val outputMetals = row.get("metal")?.asString?.let(::listOf) ?: metals
                 outputMetals.mapNotNull { MetalCatalog.candidates(it, form).firstOrNull() }
             }
+
             row.has("ore") -> {
                 val stack = concreteOreStacks(row.get("ore").asString).firstOrNull()
                 listOfNotNull(ItemUtil.copyAmount(1, stack))
             }
+
             else -> {
                 val outputId = row.get("output").asString
                 val metadata = row.get("metadata")?.asBigDecimal?.intValueExact() ?: 0
@@ -155,15 +172,25 @@ internal object SieveRecipes {
         return drops[input].orEmpty().any { drop -> drop.chances.keys.any(MeshTier::isAvailable) }
     }
 
-    fun inputFor(stack: ItemStack, tier: MeshTier, compressed: Boolean = false): Input? {
+    fun inputFor(
+        stack: ItemStack,
+        tier: MeshTier,
+        compressed: Boolean = false,
+    ): Input? {
         val input = resolveInput(stack, compressed) ?: return null
         return input.takeIf { drops[it].orEmpty().any { drop -> tier in drop.chances } }
     }
 
-    private fun resolveInput(stack: ItemStack, compressed: Boolean): Input? {
+    private fun resolveInput(
+        stack: ItemStack,
+        compressed: Boolean,
+    ): Input? {
         if (stack.stackSize <= 0) return null
-        return if (compressed) Input(CompressedBlocks.baseFor(stack) ?: return null)
-        else Input(Block.getBlockFromItem(stack.item), stack.itemDamage)
+        return if (compressed) {
+            Input(CompressedBlocks.baseFor(stack) ?: return null)
+        } else {
+            Input(Block.getBlockFromItem(stack.item), stack.itemDamage)
+        }
     }
 
     fun roll(
@@ -191,8 +218,11 @@ internal object SieveRecipes {
                     when (random.nextInt(7)) {
                         3,
                         4 -> 1
+
                         5 -> 2
+
                         6 -> 3
+
                         else -> 0
                     }
                 emit(ItemStack(Items.fish, 1, variant))
@@ -211,8 +241,11 @@ internal object SieveRecipes {
             repeat(fortuneMultiplier(random, fortune)) {
                 if (chance == 100.0 || random.nextDouble() * 100 < chance) {
                     val output =
-                        if (drop.outputs.size == 1) drop.outputs.first()
-                        else drop.outputs[random.nextInt(drop.outputs.size)]
+                        if (drop.outputs.size == 1) {
+                            drop.outputs.first()
+                        } else {
+                            drop.outputs[random.nextInt(drop.outputs.size)]
+                        }
                     addStackCopies(output, output.stackSize)
                 }
             }

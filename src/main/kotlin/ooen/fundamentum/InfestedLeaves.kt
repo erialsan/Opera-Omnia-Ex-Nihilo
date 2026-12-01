@@ -36,17 +36,36 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable {
 
     override fun hasTileEntity(metadata: Int): Boolean = true
 
-    override fun createTileEntity(world: World, metadata: Int): TileEntity = InfestedLeafData()
+    override fun createTileEntity(
+        world: World,
+        metadata: Int,
+    ): TileEntity = InfestedLeafData()
 
-    override fun isLeaves(world: IBlockAccess, x: Int, y: Int, z: Int): Boolean = true
+    override fun isLeaves(
+        world: IBlockAccess,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): Boolean = true
 
     override fun isOpaqueCube(): Boolean = false
 
-    override fun updateTick(world: World, x: Int, y: Int, z: Int, random: Random) {
+    override fun updateTick(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        random: Random,
+    ) {
         if (progressPercent(world, x, y, z) > 15) spread(world, x, y, z)
     }
 
-    fun spread(world: World, x: Int, y: Int, z: Int) {
+    fun spread(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ) {
         for (nz in z - 1..z + 1) {
             for (ny in y - 1..y + 1) {
                 for (nx in x - 1..x + 1) {
@@ -54,14 +73,20 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable {
                         canInfest(world, nx, ny, nz) &&
                             world.rand.nextFloat() <= 0.5f &&
                             infest(world, nx, ny, nz)
-                    )
+                    ) {
                         return
+                    }
                 }
             }
         }
     }
 
-    fun canInfest(world: World, x: Int, y: Int, z: Int): Boolean {
+    fun canInfest(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): Boolean {
         if (y !in 0 until world.height || !world.blockExists(x, y, z)) return false
         val block = world.getBlock(x, y, z)
         if (block === this || block === Blocks.air) return false
@@ -73,7 +98,12 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable {
         }
     }
 
-    fun infest(world: World, x: Int, y: Int, z: Int): Boolean {
+    fun infest(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): Boolean {
         if (!canInfest(world, x, y, z)) return false
         val source = world.getBlock(x, y, z)
         val metadata = world.getBlockMetadata(x, y, z)
@@ -82,7 +112,12 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable {
         return true
     }
 
-    fun progressPercent(world: IBlockAccess, x: Int, y: Int, z: Int): Int =
+    fun progressPercent(
+        world: IBlockAccess,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): Int =
         data(world, x, y, z)?.progress
             ?: elapsedFor(world.getBlockMetadata(x, y, z)) / TICKS_PER_PERCENT
 
@@ -134,16 +169,28 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable {
     ): ArrayList<ItemStack> = arrayListOf(ItemStack(this))
 
     @SideOnly(Side.CLIENT)
-    override fun getIcon(world: IBlockAccess, x: Int, y: Int, z: Int, side: Int): IIcon {
+    override fun getIcon(
+        world: IBlockAccess,
+        x: Int,
+        y: Int,
+        z: Int,
+        side: Int,
+    ): IIcon {
         val leaf = data(world, x, y, z) ?: return super.getIcon(world, x, y, z, side)
         return leaf.source.getIcon(side, leaf.sourceMetadata) ?: super.getIcon(world, x, y, z, side)
     }
 
     @SideOnly(Side.CLIENT)
-    override fun colorMultiplier(world: IBlockAccess, x: Int, y: Int, z: Int): Int {
+    override fun colorMultiplier(
+        world: IBlockAccess,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): Int {
         val foliage = world.getBiomeGenForCoords(x, z).getBiomeFoliageColor(x, y, z)
         val progress = progressPercent(world, x, y, z) / 100.0
         val whitening = progress * progress
+
         fun tint(shift: Int): Int {
             val channel = foliage shr shift and 255
             return (channel + (255 - channel) * whitening).toInt()
@@ -151,8 +198,12 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable {
         return (tint(16) shl 16) or (tint(8) shl 8) or tint(0)
     }
 
-    private fun data(world: IBlockAccess, x: Int, y: Int, z: Int): InfestedLeafData? =
-        world.getTileEntity(x, y, z) as? InfestedLeafData
+    private fun data(
+        world: IBlockAccess,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): InfestedLeafData? = world.getTileEntity(x, y, z) as? InfestedLeafData
 }
 
 internal class InfestedLeafData : TileEntity() {
@@ -167,7 +218,10 @@ internal class InfestedLeafData : TileEntity() {
     val progress: Int
         get() = (elapsed ?: elapsedFor(getBlockMetadata())) / TICKS_PER_PERCENT
 
-    fun setSource(block: Block, metadata: Int) {
+    fun setSource(
+        block: Block,
+        metadata: Int,
+    ) {
         source = block
         sourceMetadata = metadata
         elapsed = 0
@@ -206,7 +260,9 @@ internal class InfestedLeafData : TileEntity() {
         elapsed =
             if (tag.hasKey("InfestationTicks")) {
                 tag.getInteger("InfestationTicks").coerceIn(0, MATURE_TICKS)
-            } else null
+            } else {
+                null
+            }
     }
 
     override fun shouldRefresh(
@@ -223,7 +279,10 @@ internal class InfestedLeafData : TileEntity() {
     override fun getDescriptionPacket(): S35PacketUpdateTileEntity =
         S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, NBTTagCompound().also(::writeToNBT))
 
-    override fun onDataPacket(net: NetworkManager, packet: S35PacketUpdateTileEntity) {
+    override fun onDataPacket(
+        net: NetworkManager,
+        packet: S35PacketUpdateTileEntity,
+    ) {
         readFromNBT(packet.func_148857_g())
         worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord)
     }

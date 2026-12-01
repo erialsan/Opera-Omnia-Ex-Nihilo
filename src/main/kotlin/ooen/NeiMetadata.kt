@@ -5,7 +5,11 @@ import net.minecraft.nbt.NBTTagCompound
 
 internal const val SIEVE_NEI_HEIGHT = 94
 
-internal fun registerNeiMetadata(modId: String, machine: String, height: Int = 54) {
+internal fun registerNeiMetadata(
+    modId: String,
+    machine: String,
+    height: Int = 54,
+) {
     FMLInterModComms.sendMessage(
         "NotEnoughItems",
         "registerHandlerInfo",

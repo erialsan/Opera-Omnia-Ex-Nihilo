@@ -41,8 +41,11 @@ internal class CrucibleContents :
 
     fun addInput(stack: ItemStack): Boolean {
         val output = crucible?.inputOutput(stack) ?: return false
-        if (total + output.amount > CRUCIBLE_CAPACITY || (total > 0 && fluid != output.getFluid()))
+        if (
+            total + output.amount > CRUCIBLE_CAPACITY || (total > 0 && fluid != output.getFluid())
+        ) {
             return false
+        }
         moltenFluid = output.getFluid()
         pending += output.amount
         changes(sync = true)
@@ -52,20 +55,38 @@ internal class CrucibleContents :
     override fun getAccessibleSlotsFromSide(side: Int): IntArray =
         if (side == ForgeDirection.DOWN.ordinal) intArrayOf() else intArrayOf(CRUCIBLE_INPUT)
 
-    override fun isItemValidForSlot(slot: Int, stack: ItemStack): Boolean =
-        slot == CRUCIBLE_INPUT && stack.stackSize > 0 && crucible?.accepts(stack) == true
+    override fun isItemValidForSlot(
+        slot: Int,
+        stack: ItemStack,
+    ): Boolean = slot == CRUCIBLE_INPUT && stack.stackSize > 0 && crucible?.accepts(stack) == true
 
-    override fun canInsertItem(slot: Int, stack: ItemStack, side: Int): Boolean =
-        side != ForgeDirection.DOWN.ordinal && isItemValidForSlot(slot, stack)
+    override fun canInsertItem(
+        slot: Int,
+        stack: ItemStack,
+        side: Int,
+    ): Boolean = side != ForgeDirection.DOWN.ordinal && isItemValidForSlot(slot, stack)
 
-    override fun canExtractItem(slot: Int, stack: ItemStack, side: Int): Boolean = false
+    override fun canExtractItem(
+        slot: Int,
+        stack: ItemStack,
+        side: Int,
+    ): Boolean = false
 
-    override fun canFill(from: ForgeDirection?, fluid: Fluid?): Boolean = false
+    override fun canFill(
+        from: ForgeDirection?,
+        fluid: Fluid?,
+    ): Boolean = false
 
-    override fun fill(from: ForgeDirection?, resource: FluidStack?, doFill: Boolean): Int = 0
+    override fun fill(
+        from: ForgeDirection?,
+        resource: FluidStack?,
+        doFill: Boolean,
+    ): Int = 0
 
-    override fun canDrain(from: ForgeDirection?, fluid: Fluid?): Boolean =
-        fluidAmount > 0 && (fluid == null || fluid == this.fluid)
+    override fun canDrain(
+        from: ForgeDirection?,
+        fluid: Fluid?,
+    ): Boolean = fluidAmount > 0 && (fluid == null || fluid == this.fluid)
 
     override fun drain(
         from: ForgeDirection?,
@@ -76,7 +97,11 @@ internal class CrucibleContents :
         return drain(from, resource.amount, doDrain)
     }
 
-    override fun drain(from: ForgeDirection?, maxDrain: Int, doDrain: Boolean): FluidStack? {
+    override fun drain(
+        from: ForgeDirection?,
+        maxDrain: Int,
+        doDrain: Boolean,
+    ): FluidStack? {
         val liquid = fluid ?: return null
         if (maxDrain <= 0 || fluidAmount == 0) return null
         val amount = minOf(maxDrain, fluidAmount)
@@ -135,7 +160,10 @@ internal class CrucibleContents :
         return S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, tag)
     }
 
-    override fun onDataPacket(net: NetworkManager, packet: S35PacketUpdateTileEntity) {
+    override fun onDataPacket(
+        net: NetworkManager,
+        packet: S35PacketUpdateTileEntity,
+    ) {
         readFromNBT(packet.func_148857_g())
         worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord)
     }

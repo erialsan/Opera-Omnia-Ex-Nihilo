@@ -50,7 +50,10 @@ object Vita {
             BlockDispenser.dispenseBehaviorRegistry.putObject(
                 Item.getItemFromBlock(bait),
                 object : BehaviorDefaultDispenseItem() {
-                    override fun dispenseStack(source: IBlockSource, stack: ItemStack): ItemStack {
+                    override fun dispenseStack(
+                        source: IBlockSource,
+                        stack: ItemStack,
+                    ): ItemStack {
                         val facing = ForgeDirection.getOrientation(source.blockMetadata and 7)
                         val x = source.xInt + facing.offsetX
                         val y = source.yInt + facing.offsetY

@@ -69,7 +69,11 @@ private class BoundHammer : Item(), IBindable, PoweredHammer {
     private fun isActivated(stack: ItemStack): Boolean =
         stack.tagCompound?.getBoolean("isActive") == true
 
-    override fun onItemRightClick(stack: ItemStack, world: World, player: EntityPlayer): ItemStack {
+    override fun onItemRightClick(
+        stack: ItemStack,
+        world: World,
+        player: EntityPlayer,
+    ): ItemStack {
         if (world.isRemote) return stack
         SoulNetworkHandler.checkAndSetItemOwner(stack, player)
         val tag = stack.tagCompound ?: return stack
@@ -79,11 +83,16 @@ private class BoundHammer : Item(), IBindable, PoweredHammer {
         return stack
     }
 
-    override fun canHarvestBlock(block: Block, stack: ItemStack): Boolean =
-        isActivated(stack) && Malleus.canCrush(block, compressed = false)
+    override fun canHarvestBlock(
+        block: Block,
+        stack: ItemStack,
+    ): Boolean = isActivated(stack) && Malleus.canCrush(block, compressed = false)
 
-    override fun getDigSpeed(stack: ItemStack, block: Block, metadata: Int): Float =
-        if (isActivated(stack) && Malleus.canCrush(block, false, metadata)) 12f else 1f
+    override fun getDigSpeed(
+        stack: ItemStack,
+        block: Block,
+        metadata: Int,
+    ): Float = if (isActivated(stack) && Malleus.canCrush(block, false, metadata)) 12f else 1f
 
     override fun consumeHarvestEnergy(stack: ItemStack): Boolean =
         isActivated(stack) && SoulNetworkHandler.syphonFromNetwork(stack, 5) == 5

@@ -37,7 +37,10 @@ internal fun registerEldritchAltar(resources: Item) {
     )
 }
 
-private class EldritchAltarKit(private val altar: Block, private val airy: Block) : Item() {
+private class EldritchAltarKit(
+    private val altar: Block,
+    private val airy: Block,
+) : Item() {
     init {
         setUnlocalizedName("ooen.eldritch_altar_kit")
         setTextureName("ender_eye")
@@ -61,16 +64,18 @@ private class EldritchAltarKit(private val altar: Block, private val airy: Block
             stack.stackSize <= 0 ||
                 side != ForgeDirection.UP.ordinal ||
                 y !in 0 until world.height - 2
-        )
+        ) {
             return false
+        }
         if (
             (y + 1..y + 2).any {
                 world.getBlock(x, it, z) != Blocks.air ||
                     !world.canMineBlock(player, x, it, z) ||
                     !player.canPlayerEdit(x, it, z, side, stack)
             }
-        )
+        ) {
             return false
+        }
         if (world.isRemote) return true
 
         val altarY = y + 1

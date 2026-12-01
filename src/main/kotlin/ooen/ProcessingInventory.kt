@@ -6,8 +6,10 @@ import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.tileentity.TileEntity
 
-internal abstract class ProcessingInventory(private val inventoryName: String, size: Int) :
-    TileEntity(), ISidedInventory {
+internal abstract class ProcessingInventory(
+    private val inventoryName: String,
+    size: Int,
+) : TileEntity(), ISidedInventory {
     private val stacks = arrayOfNulls<ItemStack>(size)
 
     override fun getSizeInventory(): Int = stacks.size
@@ -29,7 +31,10 @@ internal abstract class ProcessingInventory(private val inventoryName: String, s
 
     override fun getStackInSlot(slot: Int): ItemStack? = stacks.getOrNull(slot)
 
-    override fun setInventorySlotContents(slot: Int, stack: ItemStack?) {
+    override fun setInventorySlotContents(
+        slot: Int,
+        stack: ItemStack?,
+    ) {
         stacks[slot] =
             stack
                 ?.takeIf { it.stackSize > 0 }
@@ -39,7 +44,10 @@ internal abstract class ProcessingInventory(private val inventoryName: String, s
         markDirty()
     }
 
-    override fun decrStackSize(slot: Int, count: Int): ItemStack? {
+    override fun decrStackSize(
+        slot: Int,
+        count: Int,
+    ): ItemStack? {
         val stack = getStackInSlot(slot) ?: return null
         if (count <= 0) return null
         if (count >= stack.stackSize) {

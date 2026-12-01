@@ -1,7 +1,12 @@
 package ooen.cribrum
 
 // Metadata is shared by mesh items and saved sieves.
-internal enum class MeshTier(val metadata: Int, val key: String, val color: Int, val oreTier: Int) {
+internal enum class MeshTier(
+    val metadata: Int,
+    val key: String,
+    val color: Int,
+    val oreTier: Int,
+) {
     STRING(0, "string_mesh", 0xFFFFFF, 0),
     FLINT(1, "flint_mesh", 0x777C84, 1),
     IRON(2, "iron_mesh", 0xCDD3DA, 2),

@@ -89,14 +89,20 @@ private abstract class FluxTool(
     override fun isEmpowered(stack: ItemStack): Boolean =
         stack.tagCompound?.getBoolean("Empowered") == true
 
-    override fun setEmpoweredState(stack: ItemStack, state: Boolean): Boolean {
+    override fun setEmpoweredState(
+        stack: ItemStack,
+        state: Boolean,
+    ): Boolean {
         if (state && getEnergyStored(stack) < boostedCost) return false
         val tag = stack.tagCompound ?: NBTTagCompound().also { stack.tagCompound = it }
         tag.setBoolean("Empowered", state)
         return true
     }
 
-    override fun onStateChange(player: EntityPlayer, stack: ItemStack) {
+    override fun onStateChange(
+        player: EntityPlayer,
+        stack: ItemStack,
+    ) {
         val pitch = if (isEmpowered(stack)) 1.4f else 0.7f
         player.worldObj.playSoundAtEntity(player, "random.orb", 0.3f, pitch)
     }
@@ -108,7 +114,11 @@ private abstract class FluxTool(
         return true
     }
 
-    override fun extractEnergy(stack: ItemStack, amount: Int, simulate: Boolean): Int {
+    override fun extractEnergy(
+        stack: ItemStack,
+        amount: Int,
+        simulate: Boolean,
+    ): Int {
         val extracted = super.extractEnergy(stack, amount, simulate)
         if (!simulate && isEmpowered(stack) && getEnergyStored(stack) < boostedCost) {
             setEmpoweredState(stack, false)
@@ -146,7 +156,10 @@ private abstract class FluxTool(
         }
 
     @SideOnly(Side.CLIENT)
-    override fun getIcon(stack: ItemStack, pass: Int): IIcon = getIconIndex(stack)
+    override fun getIcon(
+        stack: ItemStack,
+        pass: Int,
+    ): IIcon = getIconIndex(stack)
 
     @SideOnly(Side.CLIENT)
     override fun addInformation(
@@ -156,20 +169,30 @@ private abstract class FluxTool(
         advanced: Boolean,
     ) {
         tooltip.add("${getEnergyStored(stack)} / ${getMaxEnergyStored(stack)} RF")
-        if (isEmpowered(stack))
+        if (isEmpowered(stack)) {
             tooltip.add(StatCollector.translateToLocal("ooen.flux_tool.empowered"))
+        }
     }
 }
 
 private class FluxCrook : FluxTool("flux_crook", 400, 1_200, 4f), PoweredCrook {
-    override fun getDigSpeed(stack: ItemStack, block: Block, metadata: Int): Float =
-        if (block.material == Material.leaves) poweredSpeed(stack) else 1f
+    override fun getDigSpeed(
+        stack: ItemStack,
+        block: Block,
+        metadata: Int,
+    ): Float = if (block.material == Material.leaves) poweredSpeed(stack) else 1f
 }
 
 private class FluxHammer : FluxTool("flux_hammer", 200, 1_600, 8f), PoweredHammer {
-    override fun canHarvestBlock(block: Block, stack: ItemStack): Boolean =
-        Malleus.canCrush(block, compressed = false)
+    override fun canHarvestBlock(
+        block: Block,
+        stack: ItemStack,
+    ): Boolean = Malleus.canCrush(block, compressed = false)
 
-    override fun getDigSpeed(stack: ItemStack, block: Block, metadata: Int): Float =
+    override fun getDigSpeed(
+        stack: ItemStack,
+        block: Block,
+        metadata: Int,
+    ): Float =
         if (Malleus.canCrush(block, compressed = false, metadata)) poweredSpeed(stack) else 1f
 }
