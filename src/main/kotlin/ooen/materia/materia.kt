@@ -16,8 +16,7 @@ private const val MOD_ID = "ooen_materia"
     name = "Opera Omnia Ex Nihilo: Materia",
     version = Tags.VERSION,
     acceptedMinecraftVersions = "[1.7.10]",
-    dependencies =
-        "required-after:falsepatternlib@[1.12.2,);required-after:ooen_fundamentum;$COMMON_DEPENDENCIES",
+    dependencies = "required-after:ooen_fundamentum;$COMMON_DEPENDENCIES",
 )
 object Materia {
     @JvmStatic @Mod.InstanceFactory private fun modInstance(): Materia = this

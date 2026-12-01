@@ -12,8 +12,8 @@ description: Installation, gameplay, and modules for a Minecraft 1.7.10 SkyBlock
 
 ## Install and play
 
-1. Set up Minecraft **1.7.10** with Forge **10.13.4.1614**. Download the JAR from [GitHub Releases](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/latest). The latest stable version is **0.1.3**.
-2. Place OOEN, Forgelin, FalsePatternLib, GTNHLib, ModularUI2, and their required dependencies in `mods/`. For multiplayer, install them on both the client and server. [Required versions and downloads](docs/getting-started.md#必須依存)
+1. Set up Minecraft **1.7.10** with Forge **10.13.4.1614**. Download the JAR from [GitHub Releases](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/latest).
+2. For OOEN **0.1.4 or later**, place OOEN, Forgelin, GTNHLib, ModularUI2, and their required dependencies in `mods/`. For multiplayer, install them on both the client and server. [Required versions and downloads](docs/getting-started.md#必須依存)
 3. Choose **Void World** to start from a single tree, or play in a regular world. Use a crook on leaves to find silkworms, make a string mesh, compost dirt, and run it through your first sieve. [Play guide (Japanese)](docs/playtest.md)
 
 Optional integrations include CoFH Core for RF machines, Waila for tooltips, NEI for recipes, GuideNH for the English and Japanese in-game guide, and JAOPCA for metal classification and aliases.
@@ -23,7 +23,7 @@ When updating from **0.1.1 or earlier**, empty barrels whose contents or progres
 ## What OOEN offers
 
 - **Pure Kotlin without `!!`.** The entire mod is written in Kotlin. CI forbids non-null assertions, and the code explicitly handles missing values at integration points.
-- **100% modern Minecraft 1.7.10 libraries for required dependencies.** OOEN uses Forgelin, FalsePatternLib, GTNHLib, and ModularUI2. [Dependencies](docs/getting-started.md#必須依存)
+- **100% modern Minecraft 1.7.10 libraries for required dependencies.** OOEN uses Forgelin, GTNHLib, and ModularUI2. [Dependencies](docs/getting-started.md#必須依存)
 - **Broad mod compatibility and backports from later Ex Nihilo forks.** OOEN supports OreDictionary and optional JAOPCA and integrates with mods such as AE2 and the Thermal series. Features include Creatio sieving and conversions, Ex Compressum-style compression and animal bait, and watering inspired by Ex Deorum. [Credits and sources](docs/credits.md)
 
 ## Modules
