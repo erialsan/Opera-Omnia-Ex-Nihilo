@@ -36,7 +36,7 @@ internal class WateringCan(tier: ToolTier) :
     }
 
     override fun fill(container: ItemStack, resource: FluidStack?, doFill: Boolean): Int =
-        if (resource != null && resource.fluid == FluidRegistry.WATER && resource.amount > 0) {
+        if (resource != null && resource.getFluid() == FluidRegistry.WATER && resource.amount > 0) {
             super.fill(container, resource, doFill)
         } else 0
 
