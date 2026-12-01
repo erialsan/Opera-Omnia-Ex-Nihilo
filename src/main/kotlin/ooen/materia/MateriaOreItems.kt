@@ -16,8 +16,6 @@ import ooen.BundledJson
 import ooen.fundamentum.Fundamentum
 
 internal object MateriaOreItems {
-    private data class RegisteredForm(val small: MetalForm, val fragment: Item, val block: OreBlock)
-
     private val forms =
         listOf(
             MetalForm.SMALL_GRAVEL to MetalForm.GRAVEL,
@@ -25,18 +23,17 @@ internal object MateriaOreItems {
             MetalForm.SMALL_POWDER to MetalForm.POWDER,
         )
 
-    private val registered = mutableMapOf<String, List<RegisteredForm>>()
-
     fun register() {
         val colors =
             BundledJson.readArray("/ooen/materia/metal_colors.json").associate { entry ->
                 val row = entry.asJsonObject
                 row.get("metal").asString to row.get("rgb").asString.toInt(16)
             }
-        for (metal in MetalCatalog.configuredNames()) {
+        for (metal in MetalCatalog.names()) {
+            val ingot = MetalCatalog.candidates(metal, MetalForm.INGOT).firstOrNull() ?: continue
             val color = MetalCatalog.color(metal) ?: colors[metal] ?: 0xA8A5A0
             val name = metal.lowercase()
-            registered[metal] = forms.map { (small, full) ->
+            for ((small, full) in forms) {
                 val block = OreBlock(metal, full, color)
                 GameRegistry.registerBlock(
                     block,
@@ -46,20 +43,11 @@ internal object MateriaOreItems {
                 val fragment = OreFragment(metal, small, color)
                 val fragmentId = "small_${name}_${small.texture.removePrefix("small_")}"
                 GameRegistry.registerItem(fragment, fragmentId)
-                RegisteredForm(small, fragment, block)
-            }
-        }
-    }
-
-    fun registerRecipes() {
-        for (metal in MetalCatalog.names()) {
-            val ingot = MetalCatalog.candidates(metal, MetalForm.INGOT).firstOrNull() ?: continue
-            for ((small, fragment, block) in registered[metal].orEmpty()) {
                 fragment.setCreativeTab(Fundamentum.creativeTab)
                 block.setCreativeTab(Fundamentum.creativeTab)
                 val output = ItemStack(block)
                 val oreKey = small.oreKey(metal)
-                OreDictionary.registerOre(block.form.oreKey(metal), output)
+                OreDictionary.registerOre(full.oreKey(metal), output)
                 OreDictionary.registerOre(oreKey, ItemStack(fragment))
                 val canonical = OreDictionary.getOres(oreKey, false)
                 for (candidate in MetalCatalog.candidates(metal, small)) {

@@ -39,8 +39,6 @@ internal object MetalCatalog {
                 .toSet()
     }
 
-    fun configuredNames(): Set<String> = allowedMetals
-
     @JvmStatic
     fun names(): List<String> {
         if (!Loader.isModLoaded("jaopca")) return allowedMetals.filter { ingots(it).any() }.sorted()

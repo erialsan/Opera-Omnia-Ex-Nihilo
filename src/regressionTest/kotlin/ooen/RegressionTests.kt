@@ -20,6 +20,7 @@ import net.minecraft.nbt.NBTTagList
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import net.minecraftforge.oredict.OreDictionary
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveMeshData
 import ooen.fundamentum.BarrelContents
@@ -27,6 +28,8 @@ import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.WITCH_WATER_NAME
 import ooen.industria.AutoSieveTile
 import ooen.malleus.CrushingRecipes
+import ooen.materia.MateriaOreItems
+import ooen.materia.MetalCatalog
 
 internal object RegressionTests {
     @JvmStatic
@@ -47,12 +50,18 @@ internal object RegressionTests {
             .getDeclaredField("modController")
             .apply { isAccessible = true }
             .set(loader, controller)
+        Loader::class
+            .java
+            .getDeclaredField("namedMods")
+            .apply { isAccessible = true }
+            .set(loader, emptyMap<String, DummyModContainer>())
 
         checkMeshMetadata()
         checkBundledRecipes(controller)
+        checkMateriaRegistration(controller)
         checkBarrelSave()
         checkMachineSave()
-        println("Passed four Forge regression checks.")
+        println("Passed five Forge regression checks.")
     }
 
     private fun checkMeshMetadata() {
@@ -120,6 +129,28 @@ internal object RegressionTests {
         val saved = NBTTagCompound().also(barrel::writeToNBT)
         val reloaded = BarrelContents().apply { readFromNBT(saved) }
         check(reloaded.liquid?.amount == 275) { "Barrel liquid was lost on reload" }
+    }
+
+    private fun checkMateriaRegistration(controller: LoadController) {
+        setActiveMod(controller, "ooen_regression_fixture")
+        val copper = Item()
+        GameRegistry.registerItem(copper, "copper_ingot")
+        OreDictionary.registerOre("ingotCopper", copper)
+
+        setActiveMod(controller, "ooen_materia")
+        MetalCatalog.configure(arrayOf("Copper", "Draconium"))
+        MateriaOreItems.register()
+
+        for (form in listOf("ore_gravel", "ore_sand", "ore_dust")) {
+            check(GameRegistry.findBlock("ooen_materia", "copper_$form") != null)
+            check(GameRegistry.findItem("ooen_materia", "small_copper_$form") != null)
+            check(GameRegistry.findBlock("ooen_materia", "draconium_$form") == null) {
+                "Draconium block registered without a corresponding ingot: $form"
+            }
+            check(GameRegistry.findItem("ooen_materia", "small_draconium_$form") == null) {
+                "Draconium fragment registered without a corresponding ingot: $form"
+            }
+        }
     }
 
     private fun checkMachineSave() {

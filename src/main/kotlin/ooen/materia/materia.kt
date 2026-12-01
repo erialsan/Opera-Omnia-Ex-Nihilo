@@ -2,7 +2,6 @@ package ooen.materia
 
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
-import cpw.mods.fml.common.event.FMLPostInitializationEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import net.minecraftforge.common.config.Configuration
 import ooen.BundledJson
@@ -40,14 +39,9 @@ object Materia {
     }
 
     @Mod.EventHandler
-    fun postInit(event: FMLPostInitializationEvent) {
-        MateriaOreItems.register()
-    }
-
-    @Mod.EventHandler
     fun onLoadComplete(event: FMLLoadCompleteEvent) {
         // JAOPCA sorts after all mods and discovers its materials before load completion.
-        MateriaOreItems.registerRecipes()
+        MateriaOreItems.register()
         val metals = MetalCatalog.names()
         LogManager.getLogger(MOD_ID).info("Materia metals: count={} names={}", metals.size, metals)
     }
