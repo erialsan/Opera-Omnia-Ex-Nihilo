@@ -35,14 +35,17 @@ internal object BarrelReactions {
             return (listOf(primary) + alternatives)
                 .mapNotNull { stack ->
                     val damage = stack.itemDamage
-                    if (copyMetadata && damage != metadata && damage != OreDictionary.WILDCARD_VALUE) {
+                    if (
+                        copyMetadata && damage != metadata && damage != OreDictionary.WILDCARD_VALUE
+                    ) {
                         return@mapNotNull null
                     }
                     stack.copy().apply {
                         stackSize = 1
                         if (copyMetadata) itemDamage = metadata
                     }
-                }.distinctBy { ItemId.createNoCopy(it.item, it.itemDamage, it.tagCompound) }
+                }
+                .distinctBy { ItemId.createNoCopy(it.item, it.itemDamage, it.tagCompound) }
         }
     }
 

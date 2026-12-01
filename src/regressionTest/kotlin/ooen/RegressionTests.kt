@@ -160,7 +160,9 @@ internal object RegressionTests {
         GameRegistry.registerItem(anotherDust, "dust")
         OreDictionary.registerOre("dust", ItemStack(anotherDust, 1, 2))
         val clayReaction =
-            BarrelReactions.entries.single { it.product?.item == Item.getItemFromBlock(Blocks.clay) }
+            BarrelReactions.entries.single {
+                it.product?.item == Item.getItemFromBlock(Blocks.clay)
+            }
         val alternative = clayReaction.ingredientOptions(0).single { it.item == anotherDust }
         check(alternative.itemDamage == 2 && clayReaction.matches(alternative))
         val shard = Item()

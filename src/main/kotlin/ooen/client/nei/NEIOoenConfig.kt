@@ -64,7 +64,8 @@ private enum class Category(
         if (this == BARREL) {
             Block.blockRegistry.filterIsInstance<CompostBarrel>().mapNotNull(Item::getItemFromBlock)
         } else {
-            val wooden = VanillaWood.entries.mapNotNull { GameRegistry.findItem(modId, id + it.suffix) }
+            val wooden =
+                VanillaWood.entries.mapNotNull { GameRegistry.findItem(modId, id + it.suffix) }
             if (this == SIEVE) {
                 wooden + listOfNotNull(GameRegistry.findItem("ooen_industria", "auto_sieve"))
             } else {
@@ -74,7 +75,8 @@ private enum class Category(
     }
 }
 
-private fun isStoneBarrel(item: Item): Boolean = (Block.getBlockFromItem(item) as? CompostBarrel)?.isStone == true
+private fun isStoneBarrel(item: Item): Boolean =
+    (Block.getBlockFromItem(item) as? CompostBarrel)?.isStone == true
 
 private val hasStoneBarrel: Boolean by lazy { Category.BARREL.machines.any(::isStoneBarrel) }
 
@@ -315,8 +317,14 @@ private fun barrelReactionRows(reaction: BarrelReactions.Reaction): List<Row> {
     val details = if (stoneOnly) StatCollector.translateToLocal("ooen.nei.barrel.stone") else ""
     val variants = if (reaction.copyMetadata) 0..15 else 0..0
     return variants.mapNotNull { meta ->
-        val output = reaction.output(meta) ?: reaction.liquid?.let(::bucket) ?: return@mapNotNull null
-        Row(listOf(listOf(inputBucket), reaction.ingredientOptions(meta)), output, details, stoneOnly)
+        val output =
+            reaction.output(meta) ?: reaction.liquid?.let(::bucket) ?: return@mapNotNull null
+        Row(
+            listOf(listOf(inputBucket), reaction.ingredientOptions(meta)),
+            output,
+            details,
+            stoneOnly,
+        )
     }
 }
 

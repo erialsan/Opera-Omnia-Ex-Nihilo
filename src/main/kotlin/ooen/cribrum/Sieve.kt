@@ -116,7 +116,8 @@ internal class Sieve(
         val stage = world.getBlockMetadata(x, y, z)
         val held = player.currentEquippedItem
 
-        fun changeStage(next: Int): Boolean = !world.isRemote && world.setBlockMetadataWithNotify(x, y, z, next, 3)
+        fun changeStage(next: Int): Boolean =
+            !world.isRemote && world.setBlockMetadataWithNotify(x, y, z, next, 3)
 
         if (stage >= MESH && player.isSneaking && held == null) {
             val contents = contents(stage, meshData(world, x, y, z))
@@ -162,7 +163,9 @@ internal class Sieve(
         val world = center.getWorldObj()
 
         fun load(data: SieveMeshData): Boolean {
-            if (!world.setBlockMetadataWithNotify(data.xCoord, data.yCoord, data.zCoord, LOADED, 3)) {
+            if (
+                !world.setBlockMetadataWithNotify(data.xCoord, data.yCoord, data.zCoord, LOADED, 3)
+            ) {
                 return false
             }
             data.updateInput(held)
@@ -189,7 +192,9 @@ internal class Sieve(
         sift(center, recipe, player)
         forEachNeighbor(center) { data ->
             if (data.stage() < LOADED || data.tier != center.tier) return@forEachNeighbor
-            if (data.progress != progress || !ItemStack.areItemStacksEqual(loadedInput(data), input)) {
+            if (
+                data.progress != progress || !ItemStack.areItemStacksEqual(loadedInput(data), input)
+            ) {
                 return@forEachNeighbor
             }
             if (!canUseNeighbor(data, player, side)) return@forEachNeighbor
@@ -252,7 +257,16 @@ internal class Sieve(
         val y = data.yCoord
         val z = data.zCoord
         if (!world.canMineBlock(player, x, y, z)) return false
-        val event = ForgeEventFactory.onPlayerInteract(player, Action.RIGHT_CLICK_BLOCK, x, y, z, side, world)
+        val event =
+            ForgeEventFactory.onPlayerInteract(
+                player,
+                Action.RIGHT_CLICK_BLOCK,
+                x,
+                y,
+                z,
+                side,
+                world,
+            )
         if (event.isCanceled || event.useBlock == Result.DENY) return false
         return world.getTileEntity(x, y, z) === data
     }
