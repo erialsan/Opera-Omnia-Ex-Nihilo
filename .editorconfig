@@ -20,3 +20,7 @@ indent_size = 2
 
 [*.{lang,md}]
 trim_trailing_whitespace = false
+
+# Gradle writes generated source and Spotless copies here.
+[build/**]
+ktlint_standard = disabled
