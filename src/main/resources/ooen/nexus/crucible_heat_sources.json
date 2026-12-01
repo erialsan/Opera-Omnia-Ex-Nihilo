@@ -1,0 +1,7 @@
+[
+  { "fluid": "pyrotheum", "mbPerTick": 20 },
+  { "block": "TConstruct:decoration.stonetorch", "mbPerTick": 1, "optional": true },
+  { "block": "arsmagica2:VinteumTorch", "mbPerTick": 1, "optional": true },
+  { "block": "Thaumcraft:blockCandle", "mbPerTick": 1, "optional": true },
+  { "block": "Thaumcraft:blockAiry", "metadata": 1, "mbPerTick": 4, "optional": true }
+]

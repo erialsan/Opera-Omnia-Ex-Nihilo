@@ -4,5 +4,10 @@
   { "input": "minecraft:sand", "output": "ooen_malleus:dust", "compressed": true },
   { "input": "minecraft:netherrack", "inputMetadata": 0, "output": "ooen_malleus:crushed_netherrack" },
   { "input": "minecraft:end_stone", "inputMetadata": 0, "output": "ooen_malleus:crushed_end_stone" },
-  { "input": "appliedenergistics2:tile.BlockSkyStone", "inputMetadata": 0, "output": "ooen_nexus:crushed_sky_stone", "optional": true }
+  { "input": "minecraft:double_stone_slab", "inputMetadata": 1, "ore": "shardAir" },
+  { "input": "minecraft:nether_brick", "inputMetadata": 0, "ore": "shardFire" },
+  { "input": "minecraft:ice", "inputMetadata": 0, "ore": "shardWater" },
+  { "input": "minecraft:grass", "inputMetadata": 0, "ore": "shardEarth" },
+  { "input": "minecraft:double_stone_slab", "inputMetadata": 0, "ore": "shardOrder" },
+  { "input": "minecraft:tnt", "inputMetadata": 0, "ore": "shardEntropy" }
 ]

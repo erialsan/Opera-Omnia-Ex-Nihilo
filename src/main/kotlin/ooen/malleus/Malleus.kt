@@ -178,7 +178,7 @@ object Malleus {
         if (compressed) {
             val output = CrushingRecipes.compressedOutput(block, metadata)
             if (output != null) {
-                return CrushingRecipe(ItemStack(output), CrushingRecipe.Kind.COMPRESSED)
+                return CrushingRecipe(output, CrushingRecipe.Kind.COMPRESSED)
             }
         }
         val ore = block as? OreBlock
@@ -188,7 +188,7 @@ object Malleus {
             return output?.let { CrushingRecipe(it, CrushingRecipe.Kind.ORE) }
         }
         val output = CrushingRecipes.output(block, metadata) ?: return null
-        return CrushingRecipe(ItemStack(output), CrushingRecipe.Kind.NORMAL)
+        return CrushingRecipe(output, CrushingRecipe.Kind.NORMAL)
     }
 
     internal fun canCrush(block: Block, compressed: Boolean, metadata: Int? = null): Boolean =
@@ -207,7 +207,10 @@ object Malleus {
         }
 }
 
-internal interface PoweredHammer : PoweredHarvestTool
+internal interface PoweredHammer : PoweredHarvestTool {
+    val usableInMachines: Boolean
+        get() = true
+}
 
 internal class CrushingRecipe(private val output: ItemStack, val kind: Kind) {
     enum class Kind {
@@ -227,7 +230,7 @@ internal class CrushingRecipe(private val output: ItemStack, val kind: Kind) {
     }
 }
 
-internal class Hammer(id: String, durability: Int, val compressed: Boolean = false) : Item() {
+internal open class Hammer(id: String, durability: Int, val compressed: Boolean = false) : Item() {
     val registryId = if (compressed) "compressed_$id" else id
 
     init {

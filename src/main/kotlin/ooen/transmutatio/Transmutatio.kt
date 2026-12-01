@@ -50,6 +50,7 @@ object Transmutatio {
     fun preInit(event: FMLPreInitializationEvent) {
         if (event.side.isClient) crucibleRenderType = CrucibleRenderer.register()
         GameRegistry.registerTileEntity(CrucibleContents::class.java, "ooen_transmutatio:crucible")
+        registerHardStone()
 
         val fluid = Fluid(WITCH_WATER_NAME).setUnlocalizedName("ooen.witch_water")
         FluidRegistry.registerFluid(fluid)
@@ -140,9 +141,7 @@ object Transmutatio {
         CrucibleInputs.load()
         CrucibleHeat.load()
         WitchWaterContact.load()
-        val crystal =
-            concreteOreStacks("endCrystal").firstOrNull()
-                ?: GameRegistry.findItem("etfuturum", "end_crystal")?.let(::ItemStack)
+        val crystal = concreteOreStacks("endCrystal").firstOrNull()
         GameRegistry.addShapedRecipe(
             ItemStack(endCake),
             "ECE",

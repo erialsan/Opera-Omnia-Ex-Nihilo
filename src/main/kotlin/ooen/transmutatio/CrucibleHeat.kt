@@ -10,39 +10,52 @@ import ooen.BundledJson
 
 internal object CrucibleHeat {
     private const val RESOURCE = "/ooen/transmutatio/crucible_heat_sources.json"
+    private val recipeResources = mutableListOf(RESOURCE)
     private val blocks = mutableMapOf<Block, Int>()
     private val blockVariants = mutableMapOf<Pair<Block, Int>, Int>()
     private val fluids = mutableMapOf<String, Int>()
     private val ores = mutableMapOf<String, Int>()
 
+    fun addRecipeResource(path: String) {
+        recipeResources.add(path)
+    }
+
     fun load() {
-        for (element in BundledJson.readArray(RESOURCE)) {
+        blocks.clear()
+        blockVariants.clear()
+        fluids.clear()
+        ores.clear()
+        recipeResources.forEach(::readSources)
+    }
+
+    private fun readSources(path: String) {
+        for (element in BundledJson.readArray(path)) {
             val row = element.asJsonObject
             val rate = row.get("mbPerTick").asBigDecimal.intValueExact()
-            require(rate > 0) { "$RESOURCE: mbPerTick must be positive" }
+            require(rate > 0) { "$path: mbPerTick must be positive" }
             require(listOf("block", "fluid", "ore").count(row::has) == 1) {
-                "$RESOURCE: specify one block, fluid, or ore"
+                "$path: specify one block, fluid, or ore"
             }
             if (row.has("block")) {
                 val id = row.get("block").asString
                 if (!Block.blockRegistry.containsKey(id) && row.get("optional")?.asBoolean == true)
                     continue
-                require(Block.blockRegistry.containsKey(id)) { "$RESOURCE: unknown block $id" }
+                require(Block.blockRegistry.containsKey(id)) { "$path: unknown block $id" }
                 val block = Block.blockRegistry.getObject(id) as Block
                 val metadata = row.get("metadata")?.asBigDecimal?.intValueExact()
                 val previous =
                     if (metadata == null) blocks.put(block, rate)
                     else {
-                        require(metadata in 0..15) { "$RESOURCE: invalid block metadata $metadata" }
+                        require(metadata in 0..15) { "$path: invalid block metadata $metadata" }
                         blockVariants.put(block to metadata, rate)
                     }
-                require(previous == null) { "$RESOURCE: duplicate block $id metadata $metadata" }
+                require(previous == null) { "$path: duplicate block $id metadata $metadata" }
             } else if (row.has("fluid")) {
                 val fluid = row.get("fluid").asString
-                require(fluids.put(fluid, rate) == null) { "$RESOURCE: duplicate fluid $fluid" }
+                require(fluids.put(fluid, rate) == null) { "$path: duplicate fluid $fluid" }
             } else {
                 val ore = row.get("ore").asString
-                require(ores.put(ore, rate) == null) { "$RESOURCE: duplicate ore $ore" }
+                require(ores.put(ore, rate) == null) { "$path: duplicate ore $ore" }
             }
         }
     }

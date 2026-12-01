@@ -1,0 +1,9 @@
+[
+  { "metal": "Aluminum", "fluids": ["aluminium.molten", "molten.aluminium"] },
+  { "metal": "Aluminium", "fluids": ["aluminum.molten", "molten.aluminum"] },
+  { "metal": "Platinum", "fluids": ["shiny.molten", "molten.shiny"] },
+  { "metal": "Yellorium", "fluids": ["aobdyellorium"] },
+  { "metal": "DeepIron", "fluids": ["deep.iron.molten"] },
+  { "metal": "AstralSilver", "fluids": ["astral.silver.molten"] },
+  { "metal": "ShadowIron", "fluids": ["shadow.iron.molten"] }
+]

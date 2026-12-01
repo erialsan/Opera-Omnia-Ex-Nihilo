@@ -37,11 +37,18 @@ internal object Dolls {
         registerSummoning("ooen_vita", "creeping_doll", WITCH_WATER_NAME, "Enderman", "dyeBlack")
     }
 
-    fun registerSummoning(modId: String, id: String, fluid: String, entity: String, corner: Any) {
+    fun registerSummoning(
+        modId: String,
+        id: String,
+        fluid: String,
+        entity: String,
+        corner: Any,
+        texture: String = "$modId:$id",
+    ) {
         val doll =
             SummoningDoll(fluid, entity)
                 .setUnlocalizedName("ooen.$id")
-                .setTextureName("$modId:$id")
+                .setTextureName(texture)
                 .setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerItem(doll, id)
         GameRegistry.addRecipe(

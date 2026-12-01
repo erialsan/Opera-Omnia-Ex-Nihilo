@@ -1,0 +1,10 @@
+[
+  { "item": "Natura:BerryBush", "metadata": 12, "optional": true },
+  { "item": "Natura:NetherBerryBush", "metadata": 12, "optional": true },
+  { "item": "Natura:BerryBush", "metadata": 13, "optional": true },
+  { "item": "Natura:NetherBerryBush", "metadata": 13, "optional": true },
+  { "item": "Natura:BerryBush", "metadata": 14, "optional": true },
+  { "item": "Natura:NetherBerryBush", "metadata": 14, "optional": true },
+  { "item": "Natura:BerryBush", "metadata": 15, "optional": true },
+  { "item": "Natura:NetherBerryBush", "metadata": 15, "optional": true }
+]

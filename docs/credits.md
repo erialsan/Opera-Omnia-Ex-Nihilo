@@ -36,9 +36,11 @@ Vita と Nexus のドールは **Ex Nihilo** の召喚方法と **Ex Nihilo: Cre
 
 Nexus の AE2 連携は、NovaMachina Mods の **Ex Nihilo: Sequentia - AE Addon** の粉砕・篩・溶岩バレルのレシピを参考に、Minecraft 1.7.10 の AE2 と OOEN のメッシュ構成に合わせて実装した。 [ExNihiloAE のレシピ](https://github.com/NovaMachina-Mods/ExNihiloAE/tree/e1fd3601645a66ac493eaba2c995ec80a274e799/src/generated/resources/data/exnihiloae/recipes)
 
-## ワールド生成
+## Nexus の連携
 
-自動篩のアップグレード、砕いた素材の篩レシピ、るつぼの MOD 連携、硬化石は **Ex Astris Rebirth** のレシピと挙動を参考に、OOEN のメッシュ、素材辞書、機械 GUI に合わせて Kotlin で実装した。 [Ex Astris Rebirth のソース](https://github.com/Ex-Astris-Rebirth/Ex-Astris-Rebirth/tree/e3db7b9f957fe71855d51c8b255c73f7447c9f87)
+自動篩のアップグレード、篩やるつぼのレシピ、硬化石などは **Ex Astris Rebirth** のレシピと挙動を参考に、OOEN のメッシュ、鉱石辞書、機械 GUI に合わせて Kotlin で実装した。鉱石辞書で表せるレシピは本体に置き、特定 MOD の登録 ID や API を使う連携は Nexus に置く。 [Ex Astris Rebirth のソース](https://github.com/Ex-Astris-Rebirth/Ex-Astris-Rebirth/tree/e3db7b9f957fe71855d51c8b255c73f7447c9f87)
+
+Tinkers’ Construct の精錬炉で鉱石の各段階を溶かせる挙動は **Ex Fusile** も参照した。OOEN の鉱石ブロックは 144 mB、小片は 36 mB を生成する。 [Ex Fusile の溶解レシピ登録](https://github.com/WanionCane/ExFusile/blob/master/src/main/java/wanion/exfusile/ExFusile.java)
 
 ## ワールド生成
 

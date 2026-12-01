@@ -16,7 +16,7 @@ import ooen.BundledJson
 import ooen.fundamentum.Fundamentum
 
 internal object MateriaOreItems {
-    private val forms =
+    val forms =
         listOf(
             MetalForm.SMALL_GRAVEL to MetalForm.GRAVEL,
             MetalForm.SMALL_SAND to MetalForm.SAND,

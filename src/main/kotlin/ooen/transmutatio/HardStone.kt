@@ -1,4 +1,4 @@
-package ooen.nexus
+package ooen.transmutatio
 
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
@@ -13,6 +13,8 @@ import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.world.World
+import net.minecraftforge.oredict.OreDictionary
+import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.fundamentum.Fundamentum
 
 private const val FINAL_TIER = 3
@@ -21,10 +23,16 @@ private const val CURING_TICKS = 2100
 internal fun registerHardStone() {
     val stone = HardStone().setCreativeTab(Fundamentum.creativeTab)
     GameRegistry.registerBlock(stone, HardStoneItem::class.java, "hard_stone")
-    GameRegistry.registerTileEntity(HardStoneCuring::class.java, "ooen_nexus:hard_stone")
+    GameRegistry.registerTileEntity(HardStoneCuring::class.java, "ooen_transmutatio:hard_stone")
+    val obsidian = Item.getItemFromBlock(Blocks.obsidian)
+    if (OreDictionary.getOres("obsidian", false).none { it.item == obsidian }) {
+        OreDictionary.registerOre("obsidian", Blocks.obsidian)
+    }
     for (tier in 0..FINAL_TIER) {
-        val input = if (tier == 0) ItemStack(Blocks.obsidian) else ItemStack(stone, 1, tier - 1)
-        GameRegistry.addShapedRecipe(ItemStack(stone, 1, tier), "SSS", "SSS", "SSS", 'S', input)
+        val input = if (tier == 0) "obsidian" else ItemStack(stone, 1, tier - 1)
+        GameRegistry.addRecipe(
+            ShapedOreRecipe(ItemStack(stone, 1, tier), "SSS", "SSS", "SSS", 'S', input)
+        )
     }
 }
 

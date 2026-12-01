@@ -1,7 +1,9 @@
 [
-  { "input": "ooen_malleus:crushed_netherrack", "form": "SMALL_GRAVEL", "metal": "Cobalt", "minimumTier": 3, "percent": 2 },
-  { "input": "ooen_malleus:crushed_netherrack", "form": "SMALL_GRAVEL", "metal": "Ardite", "minimumTier": 3, "percent": 2 },
-  { "input": "ooen_malleus:crushed_netherrack", "output": "arsmagica2:itemOre", "metadata": 6, "minimumTier": 3, "percent": 5, "optional": true },
+  { "input": "ooen_nexus:magical_dirt", "output": "Thaumcraft:blockCustomPlant", "metadata": 0, "minimumTier": 0, "percent": 5, "optional": true },
+  { "input": "ooen_nexus:magical_dirt", "output": "Thaumcraft:blockCustomPlant", "metadata": 1, "minimumTier": 0, "percent": 5, "optional": true },
+  { "input": "ooen_nexus:magical_dirt", "output": "arsmagica2:saplingWitchwood", "minimumTier": 0, "percent": 5, "optional": true },
+  { "input": "ooen_nexus:magical_dirt", "output": "integrateddynamics:menril_sapling", "minimumTier": 0, "percent": 5, "optional": true },
+  { "input": "minecraft:sand", "output": "Thaumcraft:ItemShard", "metadata": 6, "minimumTier": 3, "percent": 5, "optional": true },
   { "input": "minecraft:stone", "output": "TConstruct:ore.berries.one", "metadata": 8, "minimumTier": 1, "percent": 1.05, "optional": true },
   { "input": "minecraft:stone", "output": "TConstruct:ore.berries.one", "metadata": 9, "minimumTier": 1, "percent": 1.05, "optional": true },
   { "input": "minecraft:stone", "output": "TConstruct:ore.berries.one", "metadata": 10, "minimumTier": 1, "percent": 1.05, "optional": true },
@@ -9,7 +11,6 @@
   { "input": "minecraft:stone", "output": "TConstruct:ore.berries.two", "metadata": 8, "minimumTier": 1, "percent": 1.05, "optional": true },
   { "input": "minecraft:stone", "output": "TConstruct:ore.berries.two", "metadata": 9, "minimumTier": 1, "percent": 0.8, "optional": true },
   { "input": "TConstruct:slime.gel", "output": "TConstruct:slime.sapling", "inputMetadata": 1, "minimumTier": 0, "percent": 4.2, "optional": true },
-  { "input": "minecraft:sand", "output": "BigReactors:BRIngot", "metadata": 4, "minimumTier": 2, "percent": 0.8, "optional": true },
   { "input": "minecraft:grass", "output": "witchery:seedsartichoke", "minimumTier": 0, "percent": 1.6, "optional": true },
   { "input": "minecraft:grass", "output": "witchery:seedswolfsbane", "minimumTier": 0, "percent": 1.6, "optional": true },
   { "input": "minecraft:grass", "output": "witchery:seedsmandrake", "minimumTier": 0, "percent": 1.6, "optional": true },
@@ -38,9 +39,5 @@
   { "input": "Natura:soil.tainted", "output": "Natura:NetherBerryBush", "metadata": 13, "minimumTier": 0, "percent": 1.6, "optional": true },
   { "input": "Natura:soil.tainted", "output": "Natura:NetherBerryBush", "metadata": 14, "minimumTier": 0, "percent": 1.6, "optional": true },
   { "input": "Natura:soil.tainted", "output": "Natura:NetherBerryBush", "metadata": 15, "minimumTier": 0, "percent": 1.6, "optional": true },
-  { "input": "minecraft:sand", "output": "Thaumcraft:ItemNugget", "metadata": 5, "minimumTier": 3, "percent": 3, "optional": true },
-  { "input": "minecraft:sand", "output": "Thaumcraft:ItemResource", "metadata": 6, "minimumTier": 3, "percent": 3, "optional": true },
-  { "input": "Thaumcraft:blockCosmeticSolid", "output": "Thaumcraft:ItemEldritchObject", "metadata": 3, "inputMetadata": 11, "minimumTier": 4, "percent": 0.2, "optional": true },
-  { "input": "minecraft:stone", "output": "chisel:marble", "minimumTier": 1, "percent": 20, "optional": true },
-  { "input": "minecraft:stone", "output": "chisel:limestone", "minimumTier": 1, "percent": 20, "optional": true }
+  { "input": "Thaumcraft:blockCosmeticSolid", "output": "Thaumcraft:ItemEldritchObject", "metadata": 3, "inputMetadata": 11, "minimumTier": 4, "percent": 0.2, "optional": true }
 ]

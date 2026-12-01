@@ -7,11 +7,13 @@ import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
 import ooen.BundledJson
+import ooen.materia.MetalCatalog
 import ooen.materia.MetalForm
 
 internal object CrucibleInputs {
     private const val LAVA = "/ooen/transmutatio/crucible_lava_inputs.json"
-    private const val METALS = "/ooen/transmutatio/crucible_metal_inputs.json"
+    private const val MILLIBUCKETS_PER_INGOT = 144
+    private val metalAliasResources = mutableListOf<String>()
 
     private data class Input(
         val item: Item?,
@@ -22,6 +24,11 @@ internal object CrucibleInputs {
     )
 
     private lateinit var inputs: List<Input>
+    private var metalFluids = emptyMap<String, Fluid>()
+
+    fun addMetalFluidAliases(path: String) {
+        metalAliasResources.add(path)
+    }
 
     fun load() {
         val lava =
@@ -42,20 +49,29 @@ internal object CrucibleInputs {
                 }
                 Input(item, metadata, ore, FluidRegistry.LAVA, amount)
             }
-        val metals =
-            BundledJson.readArray(METALS).mapNotNull { element ->
+        val aliases =
+            metalAliasResources.flatMap(BundledJson::readArray).associate { element ->
                 val row = element.asJsonObject
-                val metal = row.get("metal").asString
-                val amount = row.get("millibuckets").asBigDecimal.intValueExact()
-                require(amount in 1..CRUCIBLE_CAPACITY) { "$METALS: invalid millibuckets $amount" }
-                val fluid =
-                    row.getAsJsonArray("fluids").firstNotNullOfOrNull {
-                        FluidRegistry.getFluid(it.asString)
-                    } ?: return@mapNotNull null
-                Input(null, 0, MetalForm.POWDER.oreKey(metal), fluid, amount)
+                row.get("metal").asString to row.getAsJsonArray("fluids").map { it.asString }
             }
+        metalFluids =
+            MetalCatalog.names()
+                .mapNotNull { metal ->
+                    val name = metal.lowercase()
+                    val fluid =
+                        (listOf("$name.molten", "molten.$name") + aliases[metal].orEmpty())
+                            .firstNotNullOfOrNull(FluidRegistry::getFluid) ?: return@mapNotNull null
+                    metal to fluid
+                }
+                .toMap()
+        val metals = metalFluids.map { (metal, fluid) ->
+            Input(null, 0, MetalForm.POWDER.oreKey(metal), fluid, MILLIBUCKETS_PER_INGOT)
+        }
         inputs = lava + metals
     }
+
+    fun metalOutput(metal: String): FluidStack? =
+        metalFluids[metal]?.let { FluidStack(it, MILLIBUCKETS_PER_INGOT) }
 
     fun output(stack: ItemStack): FluidStack? {
         inputs

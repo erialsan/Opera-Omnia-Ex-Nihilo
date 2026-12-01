@@ -1,0 +1,16 @@
+[
+  { "wood": "cherry", "planks": 1, "slab": "woodenSingleSlab1", "slabMetadata": 1 },
+  { "wood": "dark", "planks": 2, "slab": "woodenSingleSlab1", "slabMetadata": 2 },
+  { "wood": "ethereal", "planks": 4, "slab": "woodenSingleSlab1", "slabMetadata": 4 },
+  { "wood": "fir", "planks": 3, "slab": "woodenSingleSlab1", "slabMetadata": 3 },
+  { "wood": "hellbark", "planks": 12, "slab": "woodenSingleSlab2", "slabMetadata": 3 },
+  { "wood": "jacaranda", "planks": 13, "slab": "woodenSingleSlab2", "slabMetadata": 4 },
+  { "wood": "magic", "planks": 5, "slab": "woodenSingleSlab1", "slabMetadata": 5 },
+  { "wood": "mahogany", "planks": 14, "slab": "minecraft:wooden_slab", "slabMetadata": 0 },
+  { "wood": "mangrove", "planks": 6, "slab": "woodenSingleSlab1", "slabMetadata": 6 },
+  { "wood": "palm", "planks": 7, "slab": "woodenSingleSlab1", "slabMetadata": 7 },
+  { "wood": "pine", "planks": 11, "slab": "woodenSingleSlab2", "slabMetadata": 2 },
+  { "wood": "redwood", "planks": 8, "slab": "woodenSingleSlab2", "slabMetadata": 0 },
+  { "wood": "sacred_oak", "planks": 0, "slab": "woodenSingleSlab1", "slabMetadata": 0 },
+  { "wood": "willow", "planks": 9, "slab": "woodenSingleSlab2", "slabMetadata": 1 }
+]

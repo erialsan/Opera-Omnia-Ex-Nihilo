@@ -19,7 +19,6 @@
   { "item": "academy-craft:ac_Item_infoComp", "ore": "componentInfo" },
   { "item": "academy-craft:ac_Item_resoComp", "ore": "componentResonance" },
   { "item": "academy-craft:ac_Item_convComp", "ore": "componentEnergyConvert" },
-
   { "item": "aura:prismWhite", "ore": "prismArcane" },
   { "item": "aura:ingotAngelSteel", "ore": "ingotAngelSteel" },
   { "item": "aura:ingotWhite", "ore": "ingotArcaneWhite" },
@@ -57,7 +56,6 @@
   { "item": "aura:ingotAngelSteel", "ore": "ingotAngelSteel9", "metadata": 8 },
   { "item": "aura:ingotAngelSteel", "ore": "ingotAngelSteel10", "metadata": 9 },
   { "item": "aura:ingotAngelSteel", "ore": "ingotAngelSteel11", "metadata": 10 },
-
   { "item": "arsmagica2:itemOre", "ore": "dustVinteum", "metadata": 0 },
   { "item": "arsmagica2:itemOre", "ore": "dustVinteumPurified", "metadata": 3 },
   { "item": "arsmagica2:itemOre", "ore": "gemChimerite", "metadata": 4 },
@@ -73,5 +71,23 @@
   { "item": "arsmagica2:vinteumOre", "ore": "blockVinteum", "metadata": 6 },
   { "item": "arsmagica2:vinteumOre", "ore": "blockBlueTopaz", "metadata": 7 },
   { "item": "arsmagica2:vinteumOre", "ore": "blockSunstone", "metadata": 8 },
-  { "item": "arsmagica2:vinteumOre", "ore": "blockChimerite", "metadata": 9 }
+  { "item": "arsmagica2:vinteumOre", "ore": "blockChimerite", "metadata": 9 },
+  { "item": "etfuturum:beetroot", "ore": "cropBeetroot" },
+  { "item": "etfuturum:beetroot_seeds", "ore": "seedBeetroot" },
+  { "item": "etfuturum:prismarine_shard", "ore": "gemPrismarine" },
+  { "item": "etfuturum:end_crystal", "ore": "endCrystal" },
+  { "item": "BigReactors:BRIngot", "ore": "dustYellorium", "metadata": 4 },
+  { "item": "chisel:marble", "ore": "stoneMarble", "metadata": 0 },
+  { "item": "chisel:limestone", "ore": "stoneLimestone", "metadata": 0 },
+  { "item": "MineFactoryReloaded:rubberwood.sapling", "ore": "treeSapling", "metadata": 0 },
+  { "item": "MineFactoryReloaded:rubberwood.sapling", "ore": "treeSapling", "metadata": 1 },
+  { "item": "MineFactoryReloaded:rubberwood.leaves", "ore": "treeLeaves", "metadata": 0 },
+  { "item": "MineFactoryReloaded:rubberwood.leaves", "ore": "treeLeaves", "metadata": 1 },
+  { "item": "FoodPlus:cherry_sapling", "ore": "treeSapling" },
+  { "item": "FoodPlus:banana_sapling", "ore": "treeSapling" },
+  { "item": "FoodPlus:orange_sapling", "ore": "treeSapling" },
+  { "item": "FoodPlus:kiwi_sapling", "ore": "treeSapling" },
+  { "item": "FoodPlus:walnut_sapling", "ore": "treeSapling" },
+  { "item": "FoodPlus:coconut_sapling", "ore": "treeSapling" },
+  { "item": "FoodPlus:pear_sapling", "ore": "treeSapling" }
 ]

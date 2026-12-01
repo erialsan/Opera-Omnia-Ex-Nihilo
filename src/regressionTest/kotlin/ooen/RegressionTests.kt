@@ -17,8 +17,8 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.nbt.NBTTagList
-import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.BlockFluidClassic
+import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
@@ -26,6 +26,7 @@ import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveMeshData
 import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.BarrelReactions
+import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.WITCH_WATER_NAME
 import ooen.industria.AutoHammerTile
 import ooen.industria.AutoSieveTile
@@ -33,11 +34,12 @@ import ooen.industria.SieveUpgrade
 import ooen.malleus.CrushingRecipes
 import ooen.materia.MateriaOreItems
 import ooen.materia.MetalCatalog
-import ooen.nexus.HardStoneCuring
-import ooen.nexus.registerHardStone
+import ooen.nexus.Nexus
 import ooen.transmutatio.CrucibleContents
 import ooen.transmutatio.CrucibleHeat
 import ooen.transmutatio.CrucibleInputs
+import ooen.transmutatio.HardStoneCuring
+import ooen.transmutatio.registerHardStone
 
 internal object RegressionTests {
     @JvmStatic
@@ -108,7 +110,10 @@ internal object RegressionTests {
         check(BarrelReactions.entries.none { it.ingredient.itemDamage == 45 }) {
             "An AE2 barrel reaction loaded without its ingredients"
         }
-        check(CrushingRecipes.output(Blocks.netherrack, 0) == crushedNetherrack)
+        check(
+            CrushingRecipes.output(Blocks.netherrack, 0)?.item ==
+                Item.getItemFromBlock(crushedNetherrack)
+        )
         check(CrushingRecipes.output(Blocks.netherrack, 1) == null)
 
         setActiveMod(controller, "appliedenergistics2")
@@ -117,7 +122,10 @@ internal object RegressionTests {
         val skyStone = registerBlock("tile.BlockSkyStone")
         setActiveMod(controller, "ooen_nexus")
         val crushedSkyStone = registerBlock("crushed_sky_stone")
+        check(CrushingRecipes.output(skyStone, 0) == null)
+        check(BarrelReactions.entries.none { it.ingredient.item == materials })
 
+        Nexus.registerRecipeResources()
         BarrelReactions.load()
         CrushingRecipes.load()
         val reaction = BarrelReactions.entries.single { it.ingredient.item == materials }
@@ -125,7 +133,20 @@ internal object RegressionTests {
         check(reaction.matches(ItemStack(materials, 1, 45)))
         check(!reaction.matches(ItemStack(materials, 1, 44)))
         check(reaction.output(45)?.item == Item.getItemFromBlock(skyStone))
-        check(CrushingRecipes.output(skyStone, 0) == crushedSkyStone)
+        check(CrushingRecipes.output(skyStone, 0)?.item == Item.getItemFromBlock(crushedSkyStone))
+        check(CrushingRecipes.output(Blocks.nether_brick, 0) == null)
+        setActiveMod(controller, "ooen_regression_fixture")
+        val shard = Item()
+        GameRegistry.registerItem(shard, "water_shard")
+        OreDictionary.registerOre("shardWater", ItemStack(shard, 1, 2))
+        CrushingRecipes.load()
+        val crushed = CrushingRecipes.output(Blocks.ice, 0)
+        check(crushed?.item == shard && crushed.itemDamage == 2)
+        val flower = Item()
+        GameRegistry.registerItem(flower, "mystical_flower")
+        OreDictionary.registerOre("mysticFlowerWhite", ItemStack(flower))
+        PlantInputs.load()
+        check(PlantInputs.accepts(ItemStack(flower)))
     }
 
     private fun checkBarrelSave() {
@@ -251,9 +272,9 @@ internal object RegressionTests {
     }
 
     private fun checkHardStone(controller: LoadController) {
-        setActiveMod(controller, "ooen_nexus")
+        setActiveMod(controller, "ooen_transmutatio")
         registerHardStone()
-        val stone = requireNotNull(GameRegistry.findBlock("ooen_nexus", "hard_stone"))
+        val stone = requireNotNull(GameRegistry.findBlock("ooen_transmutatio", "hard_stone"))
         check((0..2).none(stone::hasTileEntity) && stone.hasTileEntity(3))
         val curing =
             HardStoneCuring().apply {

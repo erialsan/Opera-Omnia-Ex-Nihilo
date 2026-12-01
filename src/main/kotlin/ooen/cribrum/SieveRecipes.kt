@@ -134,9 +134,7 @@ internal object SieveRecipes {
             }
             row.has("ore") -> {
                 val stack = concreteOreStacks(row.get("ore").asString).firstOrNull()
-                val fallback = row.get("fallbackItem")?.asString
-                val item = fallback?.let { Item.itemRegistry.getObject(it) as? Item }
-                listOfNotNull(ItemUtil.copyAmount(1, stack) ?: item?.let(::ItemStack))
+                listOfNotNull(ItemUtil.copyAmount(1, stack))
             }
             else -> {
                 val outputId = row.get("output").asString

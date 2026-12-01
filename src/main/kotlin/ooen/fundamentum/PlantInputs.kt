@@ -9,27 +9,38 @@ import ooen.BundledJson
 
 internal object PlantInputs {
     private const val RESOURCE = "/ooen/fundamentum/plant_inputs.json"
+    private val recipeResources = mutableListOf(RESOURCE)
     private val items = mutableMapOf<Item, MutableSet<Int>>()
     private val ores = mutableSetOf<String>()
 
+    fun addRecipeResource(path: String) {
+        recipeResources.add(path)
+    }
+
     fun load() {
-        for (element in BundledJson.readArray(RESOURCE)) {
+        items.clear()
+        ores.clear()
+        recipeResources.forEach(::readInputs)
+    }
+
+    private fun readInputs(path: String) {
+        for (element in BundledJson.readArray(path)) {
             val row = element.asJsonObject
-            require(row.has("item") != row.has("ore")) { "$RESOURCE: specify one item or ore" }
+            require(row.has("item") != row.has("ore")) { "$path: specify one item or ore" }
             if (row.has("item")) {
                 val id = row.get("item").asString
                 val item = Item.itemRegistry.getObject(id) as? Item
                 if (item == null && row.get("optional")?.asBoolean == true) continue
-                requireNotNull(item) { "$RESOURCE: unknown item $id" }
+                requireNotNull(item) { "$path: unknown item $id" }
                 val metadata = row.get("metadata")?.asBigDecimal?.intValueExact()
                 require(metadata == null || metadata in 0..<OreDictionary.WILDCARD_VALUE) {
-                    "$RESOURCE: invalid metadata $metadata for $id"
+                    "$path: invalid metadata $metadata for $id"
                 }
                 items
                     .getOrPut(item) { mutableSetOf() }
                     .add(metadata ?: OreDictionary.WILDCARD_VALUE)
             } else {
-                require(!row.has("metadata")) { "$RESOURCE: metadata is only valid with item" }
+                require(!row.has("metadata")) { "$path: metadata is only valid with item" }
                 ores.add(row.get("ore").asString)
             }
         }

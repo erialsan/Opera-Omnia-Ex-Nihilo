@@ -14,7 +14,7 @@ internal class AutoHammerTile : AutoMachineTile<CrushingRecipe>("auto_hammer") {
     override fun acceptsInput(stack: ItemStack): Boolean = crushingRecipe(stack, true) != null
 
     override fun acceptsTool(stack: ItemStack): Boolean =
-        stack.item is Hammer || stack.item is PoweredHammer
+        stack.item is Hammer || (stack.item as? PoweredHammer)?.usableInMachines == true
 
     override fun findRecipe(input: ItemStack, tool: ItemStack): CrushingRecipe? {
         if (!acceptsTool(tool)) return null

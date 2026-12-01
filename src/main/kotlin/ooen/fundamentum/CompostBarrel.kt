@@ -20,13 +20,16 @@ import ooen.exchangeBucket
 internal const val COMPOST_CAPACITY = 8
 internal const val COMPOST_TICKS = 200
 
-internal class CompostBarrel(private val wood: VanillaWood?) :
-    Block(if (wood == null) Material.rock else Material.wood) {
-    val isStone = wood == null
+internal class CompostBarrel(
+    private val wood: VanillaWood?,
+    id: String = "barrel${wood?.suffix ?: "_stone"}",
+    private val surface: Pair<Block, Int>? = null,
+    val isStone: Boolean = wood == null,
+) : Block(if (isStone) Material.rock else Material.wood) {
 
     init {
-        setBlockName("ooen.barrel${wood?.suffix ?: "_stone"}")
-        if (wood == null) {
+        setBlockName("ooen.$id")
+        if (isStone) {
             setHardness(2f)
             setStepSound(soundTypeStone)
             setHarvestLevel("pickaxe", 0)
@@ -103,7 +106,9 @@ internal class CompostBarrel(private val wood: VanillaWood?) :
 
     @SideOnly(Side.CLIENT)
     override fun getIcon(side: Int, metadata: Int): IIcon =
-        wood?.let { Blocks.planks.getIcon(side, it.metadata) } ?: Blocks.stone.getIcon(side, 0)
+        surface?.let { (block, variant) -> block.getIcon(side, variant) }
+            ?: wood?.let { Blocks.planks.getIcon(side, it.metadata) }
+            ?: Blocks.stone.getIcon(side, 0)
 
     override fun breakBlock(world: World, x: Int, y: Int, z: Int, block: Block, metadata: Int) {
         if (!world.isRemote) {

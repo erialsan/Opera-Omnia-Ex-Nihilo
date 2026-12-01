@@ -16,3 +16,7 @@ ooen.nei.barrel.witch_water=周囲に菌糸ブロック1個の場合は%s秒
 ooen.crucible.liquid=%s：%s/%s mB
 ooen.crucible.pending=変換中：残り%s mB（%s mB/t）
 tile.ooen.end_cake.name=エンドケーキ
+tile.ooen.hard_stone.0.name=硬化石
+tile.ooen.hard_stone.1.name=二重圧縮硬化石
+tile.ooen.hard_stone.2.name=三重圧縮硬化石
+tile.ooen.hard_stone.3.name=岩盤化する硬化石

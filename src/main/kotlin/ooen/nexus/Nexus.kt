@@ -3,6 +3,7 @@ package ooen.nexus
 import cpw.mods.fml.common.Loader
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLInitializationEvent
+import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPostInitializationEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.registry.GameRegistry
@@ -12,8 +13,13 @@ import net.minecraftforge.fluids.FluidRegistry
 import ooen.COMMON_DEPENDENCIES
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.TreeSeed
+import ooen.fundamentum.BarrelReactions
+import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.extraSummoningFluids
+import ooen.malleus.CrushingRecipes
 import ooen.materia.Tags
+import ooen.transmutatio.CrucibleHeat
+import ooen.transmutatio.CrucibleInputs
 import ooen.vita.Dolls
 
 private const val PYROTHEUM = "pyrotheum"
@@ -27,7 +33,10 @@ private const val PYROTHEUM = "pyrotheum"
         "required-after:ooen_vita;required-after:ooen_cribrum;after:ThermalFoundation;" +
             "after:appliedenergistics2;after:IC2;after:MineFactoryReloaded;" +
             "after:RedstoneArsenal;after:academy-craft;after:aura;after:arsmagica2;" +
-            "after:RotaryCraft;$COMMON_DEPENDENCIES",
+            "after:Thaumcraft;after:witchery;after:BiomesOPlenty;" +
+            "after:FoodPlus;after:Botania;after:AWWayofTime;after:TConstruct;after:MagicBees;" +
+            "after:etfuturum;after:chisel;after:BigReactors;" +
+            COMMON_DEPENDENCIES,
 )
 object Nexus {
     @JvmStatic @Mod.InstanceFactory private fun modInstance(): Nexus = this
@@ -36,9 +45,7 @@ object Nexus {
     fun preInit(event: FMLPreInitializationEvent) {
         val dirt = MagicalDirt()
         GameRegistry.registerBlock(dirt, MagicalDirtItem::class.java, "magical_dirt")
-        SieveRecipes.addRecipeResource("/ooen/nexus/mod_sieve_drops.json")
-        SieveRecipes.addRecipeResource("/ooen/nexus/rebirth_sieve_drops.json")
-        if (Loader.isModLoaded("RotaryCraft")) registerHardStone()
+        registerRecipeResources()
         if (Loader.isModLoaded(REDSTONE_ARSENAL)) FluxTools.register()
     }
 
@@ -46,12 +53,19 @@ object Nexus {
     fun init(event: FMLInitializationEvent) {
         registerMaterialOres()
         if (Loader.isModLoaded(REDSTONE_ARSENAL)) FluxTools.registerRecipes()
+        if (Loader.isModLoaded("Botania")) registerManaHammer()
+        if (Loader.isModLoaded("AWWayofTime")) registerBloodMagicFeatures()
     }
 
     @Mod.EventHandler
     fun postInit(event: FMLPostInitializationEvent) {
         if (Loader.isModLoaded(AE2_MOD_ID)) registerAe2Recipes()
         registerRubberSeeds()
+        registerFoodPlusSeeds()
+        registerOtherWoodBarrels()
+        registerThaumcraftFeatures()
+        registerMagicBeeRecipes()
+        registerWitcherySummoning()
         if (
             !Loader.isModLoaded("ThermalFoundation") || !FluidRegistry.isFluidRegistered(PYROTHEUM)
         ) {
@@ -60,6 +74,20 @@ object Nexus {
         registerThermalDoll("freezing_doll", "Blizz", Items.snowball)
         registerThermalDoll("breezing_doll", "Blitz", "dustSaltpeter")
         registerThermalDoll("crushing_doll", "Basalz", "dustObsidian")
+    }
+
+    @Mod.EventHandler
+    fun loadRecipes(event: FMLLoadCompleteEvent) {
+        if (Loader.isModLoaded("TConstruct")) registerSmelteryRecipes()
+    }
+
+    internal fun registerRecipeResources() {
+        SieveRecipes.addRecipeResource("/ooen/nexus/sieve_drops.json")
+        CrushingRecipes.addRecipeResource("/ooen/nexus/crushing_recipes.json")
+        BarrelReactions.addRecipeResource("/ooen/nexus/barrel_reactions.json")
+        PlantInputs.addRecipeResource("/ooen/nexus/plant_inputs.json")
+        CrucibleHeat.addRecipeResource("/ooen/nexus/crucible_heat_sources.json")
+        CrucibleInputs.addMetalFluidAliases("/ooen/nexus/molten_fluid_aliases.json")
     }
 
     private fun registerRubberSeeds() {

@@ -9,6 +9,7 @@ import ooen.BundledJson
 
 internal object BarrelReactions {
     private const val RESOURCE = "/ooen/transmutatio/barrel_reactions.json"
+    private val recipeResources = mutableListOf(RESOURCE)
 
     class Reaction(
         val fluid: Fluid,
@@ -31,52 +32,58 @@ internal object BarrelReactions {
     var entries: List<Reaction> = emptyList()
         private set
 
-    fun load() {
-        entries =
-            BundledJson.readArray(RESOURCE).mapNotNull { element ->
-                val row = element.asJsonObject
-                val fluidName = row.get("fluid").asString
-                val fluid =
-                    FluidRegistry.getFluid(fluidName)
-                        ?: row.get("fallbackFluid")?.asString?.let(FluidRegistry::getFluid)
-                val inputId = row.get("ingredient").asString
-                val input = Item.itemRegistry.getObject(inputId) as? Item
-                val outputId = row.get("output")?.asString
-                val outputFluidName = row.get("outputFluid")?.asString
-                require((outputId == null) != (outputFluidName == null)) {
-                    "$RESOURCE: specify one item or fluid output for $inputId"
-                }
-                val output = outputId?.let { Item.itemRegistry.getObject(it) as? Item }
-                val liquid = outputFluidName?.let(FluidRegistry::getFluid)
-                if (fluid == null || input == null || (output == null && liquid == null)) {
-                    require(row.get("optional")?.asBoolean == true) {
-                        "$RESOURCE: unavailable ingredient or result for $fluidName + $inputId"
-                    }
-                    return@mapNotNull null
-                }
-                val copyMetadata = row.get("copyMetadata")?.asBoolean == true
-                val anyMetadata = row.get("anyMetadata")?.asBoolean == true
-                val inputMetadata = row.get("inputMetadata")?.asBigDecimal?.intValueExact()
-                require(
-                    inputMetadata == null ||
-                        (inputMetadata in 0..<OreDictionary.WILDCARD_VALUE &&
-                            !copyMetadata &&
-                            !anyMetadata)
-                ) {
-                    "$RESOURCE: invalid or conflicting inputMetadata for $inputId"
-                }
-                val metadata =
-                    if (copyMetadata || anyMetadata) OreDictionary.WILDCARD_VALUE
-                    else inputMetadata ?: 0
-                Reaction(
-                    fluid,
-                    ItemStack(input, 1, metadata),
-                    row.get("ore")?.asString,
-                    output?.let(::ItemStack),
-                    liquid,
-                    row.get("spawn")?.asString,
-                    copyMetadata,
-                )
-            }
+    fun addRecipeResource(path: String) {
+        recipeResources.add(path)
     }
+
+    fun load() {
+        entries = recipeResources.flatMap(::readRecipes)
+    }
+
+    private fun readRecipes(path: String) =
+        BundledJson.readArray(path).mapNotNull { element ->
+            val row = element.asJsonObject
+            val fluidName = row.get("fluid").asString
+            val fluid =
+                FluidRegistry.getFluid(fluidName)
+                    ?: row.get("fallbackFluid")?.asString?.let(FluidRegistry::getFluid)
+            val inputId = row.get("ingredient").asString
+            val input = Item.itemRegistry.getObject(inputId) as? Item
+            val outputId = row.get("output")?.asString
+            val outputFluidName = row.get("outputFluid")?.asString
+            require((outputId == null) != (outputFluidName == null)) {
+                "$path: specify one item or fluid output for $inputId"
+            }
+            val output = outputId?.let { Item.itemRegistry.getObject(it) as? Item }
+            val liquid = outputFluidName?.let(FluidRegistry::getFluid)
+            if (fluid == null || input == null || (output == null && liquid == null)) {
+                require(row.get("optional")?.asBoolean == true) {
+                    "$path: unavailable ingredient or result for $fluidName + $inputId"
+                }
+                return@mapNotNull null
+            }
+            val copyMetadata = row.get("copyMetadata")?.asBoolean == true
+            val anyMetadata = row.get("anyMetadata")?.asBoolean == true
+            val inputMetadata = row.get("inputMetadata")?.asBigDecimal?.intValueExact()
+            require(
+                inputMetadata == null ||
+                    (inputMetadata in 0..<OreDictionary.WILDCARD_VALUE &&
+                        !copyMetadata &&
+                        !anyMetadata)
+            ) {
+                "$path: invalid or conflicting inputMetadata for $inputId"
+            }
+            val metadata =
+                if (copyMetadata || anyMetadata) OreDictionary.WILDCARD_VALUE
+                else inputMetadata ?: 0
+            Reaction(
+                fluid,
+                ItemStack(input, 1, metadata),
+                row.get("ore")?.asString,
+                output?.let(::ItemStack),
+                liquid,
+                row.get("spawn")?.asString,
+                copyMetadata,
+            )
+        }
 }
