@@ -10,3 +10,7 @@ tile.ooen.magical_dirt.name=魔法の土
 item.ooen.flux_crook.name=電動クローク
 item.ooen.flux_hammer.name=電動ハンマー
 ooen.flux_tool.empowered=強化モード
+tile.ooen.hard_stone.0.name=硬化石
+tile.ooen.hard_stone.1.name=二重圧縮硬化石
+tile.ooen.hard_stone.2.name=三重圧縮硬化石
+tile.ooen.hard_stone.3.name=岩盤化する硬化石

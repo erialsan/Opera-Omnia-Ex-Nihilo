@@ -18,6 +18,7 @@ import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.nbt.NBTTagList
 import net.minecraftforge.fluids.Fluid
+import net.minecraftforge.fluids.BlockFluidClassic
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
@@ -26,10 +27,17 @@ import ooen.cribrum.SieveMeshData
 import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.WITCH_WATER_NAME
+import ooen.industria.AutoHammerTile
 import ooen.industria.AutoSieveTile
+import ooen.industria.SieveUpgrade
 import ooen.malleus.CrushingRecipes
 import ooen.materia.MateriaOreItems
 import ooen.materia.MetalCatalog
+import ooen.nexus.HardStoneCuring
+import ooen.nexus.registerHardStone
+import ooen.transmutatio.CrucibleContents
+import ooen.transmutatio.CrucibleHeat
+import ooen.transmutatio.CrucibleInputs
 
 internal object RegressionTests {
     @JvmStatic
@@ -60,8 +68,10 @@ internal object RegressionTests {
         checkBundledRecipes(controller)
         checkMateriaRegistration(controller)
         checkBarrelSave()
-        checkMachineSave()
-        println("Passed five Forge regression checks.")
+        checkMachineSave(controller)
+        checkCrucibleCompatibility(controller)
+        checkHardStone(controller)
+        println("Passed seven Forge regression checks.")
     }
 
     private fun checkMeshMetadata() {
@@ -153,7 +163,9 @@ internal object RegressionTests {
         }
     }
 
-    private fun checkMachineSave() {
+    private fun checkMachineSave(controller: LoadController) {
+        setActiveMod(controller, "ooen_industria")
+        SieveUpgrade.entries.forEach(SieveUpgrade::register)
         GameRegistry.registerTileEntity(AutoSieveTile::class.java, "ooen_industria:auto_sieve")
         val machine = AutoSieveTile()
         machine.readFromNBT(
@@ -182,10 +194,73 @@ internal object RegressionTests {
         val restored = AutoSieveTile().apply { readFromNBT(saved) }
         check(restored.outputBlocked)
         check(restored.removeContents().single().stackSize == 3) { "Pending output was lost" }
+        check(AutoHammerTile().sizeInventory == 11)
+        val speed = machine.upgradeSlot(0)
+        val fortune = machine.upgradeSlot(1)
+        check(machine.slots.isItemValid(speed, ItemStack(SieveUpgrade.SPEED.item)))
+        check(!machine.slots.isItemValid(fortune, ItemStack(SieveUpgrade.SPEED.item)))
+        val extra = machine.slots.insertItem(speed, ItemStack(SieveUpgrade.SPEED.item, 4), false)
+        check(extra?.stackSize == 1)
+        val upgraded =
+            AutoSieveTile().apply {
+                readFromNBT(NBTTagCompound().also(machine::writeToNBT))
+            }
+        check(upgraded.getStackInSlot(speed)?.stackSize == 3)
     }
 
     private fun registerBlock(name: String): Block =
         GameRegistry.registerBlock(object : Block(Material.rock) {}, name)
+
+    private fun checkCrucibleCompatibility(controller: LoadController) {
+        val copper = Fluid("copper.molten")
+        check(FluidRegistry.registerFluid(copper))
+        val powder = requireNotNull(GameRegistry.findBlock("ooen_materia", "copper_ore_dust"))
+        CrucibleInputs.load()
+        val melted = CrucibleInputs.output(ItemStack(powder))
+        check(melted?.getFluid() == copper && melted.amount == 144)
+        check(
+            CrucibleInputs.output(ItemStack(Blocks.cobblestone))?.getFluid() == FluidRegistry.LAVA
+        )
+
+        setActiveMod(controller, "Thaumcraft")
+        val airy = registerBlock("blockAiry")
+        CrucibleHeat.load()
+        check(CrucibleHeat.rate(airy, 0) == 0)
+        check(CrucibleHeat.rate(airy, 1) == 4)
+        val cryotheum = Fluid("cryotheum")
+        check(FluidRegistry.registerFluid(cryotheum))
+        check(CrucibleHeat.rate(BlockFluidClassic(cryotheum, Material.water), 0) == 0)
+
+        GameRegistry.registerTileEntity(CrucibleContents::class.java, "ooen_transmutatio:crucible")
+        val contents =
+            CrucibleContents().apply {
+                readFromNBT(
+                    NBTTagCompound().apply {
+                        setString("FluidName", copper.name)
+                        setInteger("FluidAmount", 72)
+                        setInteger("Pending", 72)
+                    }
+                )
+            }
+        val restored =
+            CrucibleContents().apply {
+                readFromNBT(NBTTagCompound().also(contents::writeToNBT))
+            }
+        check(restored.drain(null, 144, false)?.getFluid() == copper)
+        check(restored.fluidAmount == 72 && restored.pending == 72)
+    }
+
+    private fun checkHardStone(controller: LoadController) {
+        setActiveMod(controller, "ooen_nexus")
+        registerHardStone()
+        val stone = requireNotNull(GameRegistry.findBlock("ooen_nexus", "hard_stone"))
+        check((0..2).none(stone::hasTileEntity) && stone.hasTileEntity(3))
+        val curing =
+            HardStoneCuring().apply {
+                readFromNBT(NBTTagCompound().apply { setInteger("CuringTicks", 1400) })
+            }
+        check(NBTTagCompound().also(curing::writeToNBT).getInteger("CuringTicks") == 1400)
+    }
 
     private fun setActiveMod(controller: LoadController, id: String) {
         val metadata = ModMetadata().apply { modId = id }

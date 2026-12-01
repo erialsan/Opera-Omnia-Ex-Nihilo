@@ -1,5 +1,7 @@
 tile.ooen.auto_sieve.name=自動篩
 tile.ooen.auto_hammer.name=自動ハンマー
+item.ooen.sieve_speed_upgrade.name=自動篩の速度アップグレード
+item.ooen.sieve_fortune_upgrade.name=自動篩の幸運アップグレード
 ooen.industria.energy=%s / %s RF
 ooen.machine.energy=蓄電量：%s/%s RF
 ooen.machine.progress=進捗：%s%%

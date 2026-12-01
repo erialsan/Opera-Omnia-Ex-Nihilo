@@ -38,6 +38,10 @@ Nexus の AE2 連携は、NovaMachina Mods の **Ex Nihilo: Sequentia - AE Addon
 
 ## ワールド生成
 
+自動篩のアップグレード、砕いた素材の篩レシピ、るつぼの MOD 連携、硬化石は **Ex Astris Rebirth** のレシピと挙動を参考に、OOEN のメッシュ、素材辞書、機械 GUI に合わせて Kotlin で実装した。 [Ex Astris Rebirth のソース](https://github.com/Ex-Astris-Rebirth/Ex-Astris-Rebirth/tree/e3db7b9f957fe71855d51c8b255c73f7447c9f87)
+
+## ワールド生成
+
 Genesis の Void World は、Ex Deorum の初期スポーン時の植樹と、LexManos の YUNoMakeGoodMap の空のワールドタイプを参考に、Forge 1.7.10 向けに実装した。 [Ex Deorum のスポーン処理](https://github.com/thedarkcolour/ExDeorum/blob/1.21.1/src/main/java/thedarkcolour/exdeorum/event/EventHandler.java) · [YUNoMakeGoodMap のワールドタイプ](https://github.com/LexManos/YUNoMakeGoodMap/blob/master/src/main/java/net/minecraftforge/lex/yunomakegoodmap/VoidWorldType.java)
 
 ## テクスチャ

@@ -20,10 +20,15 @@ internal const val CRUCIBLE_INPUT = 0
 internal class CrucibleContents :
     ProcessingInventory("tile.ooen.fired_crucible.name", 1), IFluidHandler {
     private val crucible: Crucible?
-        get() = getBlockType() as? Crucible
+        get() = if (worldObj == null) null else getBlockType() as? Crucible
 
+    private var moltenFluid: Fluid? = null
     val fluid: Fluid?
-        get() = crucible?.let { if (it.isWooden) FluidRegistry.WATER else FluidRegistry.LAVA }
+        get() =
+            moltenFluid
+                ?: crucible?.let {
+                    if (it.isWooden) FluidRegistry.WATER else FluidRegistry.LAVA
+                }
 
     var pending = 0
         private set
@@ -35,9 +40,11 @@ internal class CrucibleContents :
         get() = pending + fluidAmount
 
     fun addInput(stack: ItemStack): Boolean {
-        val amount = crucible?.inputVolume(stack) ?: return false
-        if (amount <= 0 || total + amount > CRUCIBLE_CAPACITY) return false
-        pending += amount
+        val output = crucible?.inputOutput(stack) ?: return false
+        if (total + output.amount > CRUCIBLE_CAPACITY || (total > 0 && fluid != output.getFluid()))
+            return false
+        moltenFluid = output.getFluid()
+        pending += output.amount
         changes(sync = true)
         return true
     }
@@ -75,6 +82,7 @@ internal class CrucibleContents :
         val amount = minOf(maxDrain, fluidAmount)
         if (doDrain && !worldObj.isRemote) {
             fluidAmount -= amount
+            if (total == 0) moltenFluid = null
             changes(sync = true)
         }
         return FluidStack(liquid, amount)
@@ -106,12 +114,19 @@ internal class CrucibleContents :
         super.writeToNBT(tag)
         tag.setInteger("Pending", pending)
         tag.setInteger("FluidAmount", fluidAmount)
+        val liquid = moltenFluid
+        if (liquid != null) tag.setString("FluidName", liquid.name) else tag.removeTag("FluidName")
     }
 
     override fun readFromNBT(tag: NBTTagCompound) {
         super.readFromNBT(tag)
         fluidAmount = tag.getInteger("FluidAmount").coerceIn(0, CRUCIBLE_CAPACITY)
         pending = tag.getInteger("Pending").coerceIn(0, CRUCIBLE_CAPACITY - fluidAmount)
+        moltenFluid = FluidRegistry.getFluid(tag.getString("FluidName"))
+        if (tag.hasKey("FluidName") && moltenFluid == null) {
+            fluidAmount = 0
+            pending = 0
+        }
     }
 
     override fun getDescriptionPacket(): S35PacketUpdateTileEntity {

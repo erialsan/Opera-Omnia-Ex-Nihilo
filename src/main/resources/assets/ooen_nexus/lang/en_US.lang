@@ -10,3 +10,7 @@ tile.ooen.magical_dirt.name=Magical Dirt
 item.ooen.flux_crook.name=Flux-Infused Crook
 item.ooen.flux_hammer.name=Flux-Infused Hammer
 ooen.flux_tool.empowered=Empowered
+tile.ooen.hard_stone.0.name=Hard Stone
+tile.ooen.hard_stone.1.name=Double-Compressed Hard Stone
+tile.ooen.hard_stone.2.name=Triple-Compressed Hard Stone
+tile.ooen.hard_stone.3.name=Curing Hard Stone

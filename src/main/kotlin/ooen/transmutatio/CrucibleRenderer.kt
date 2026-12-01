@@ -4,6 +4,8 @@ import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.init.Blocks
 import net.minecraft.world.ColorizerFoliage
+import net.minecraftforge.fluids.FluidRegistry
+import net.minecraftforge.fluids.FluidStack
 import ooen.client.OpenBlockRenderer
 import ooen.client.OpenBlockRenderer.Part
 import ooen.client.OpenBlockRenderer.Surface
@@ -16,14 +18,21 @@ internal object CrucibleRenderer {
             if (block !is Crucible || contents == null || contents.total == 0) null
             else {
                 val height = BASE + (FULL_HEIGHT - BASE) * contents.total / CRUCIBLE_CAPACITY
-                val surface =
-                    if (contents.fluidAmount > 0) {
-                        if (block.isWooden) Blocks.water else Blocks.lava
-                    } else if (block.isWooden) Blocks.leaves else Blocks.cobblestone
-                val color =
-                    if (surface == Blocks.leaves) ColorizerFoliage.getFoliageColorBasic()
-                    else 0xFFFFFF
-                Surface(surface.getIcon(1, 0), height, color)
+                val fluid = contents.fluid
+                if (fluid == null || contents.fluidAmount == 0) {
+                    val surface = if (block.isWooden) Blocks.leaves else Blocks.cobblestone
+                    val color =
+                        if (block.isWooden) ColorizerFoliage.getFoliageColorBasic() else 0xFFFFFF
+                    Surface(surface.getIcon(1, 0), height, color)
+                } else {
+                    val liquid = FluidStack(fluid, contents.fluidAmount)
+                    val fallback = if (fluid == FluidRegistry.WATER) Blocks.water else Blocks.lava
+                    val icon =
+                        fluid.getIcon(liquid)
+                            ?: fluid.block?.getIcon(1, 0)
+                            ?: fallback.getIcon(1, 0)
+                    Surface(icon, height, fluid.getColor(liquid))
+                }
             }
         }
 

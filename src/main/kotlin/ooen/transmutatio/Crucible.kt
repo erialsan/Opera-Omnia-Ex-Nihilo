@@ -13,7 +13,10 @@ import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
 import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
+import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
+import net.minecraftforge.fluids.FluidRegistry
+import net.minecraftforge.fluids.FluidStack
 import ooen.collectBlockOutput
 import ooen.exchangeBucket
 import ooen.fundamentum.PlantInputs
@@ -70,12 +73,14 @@ internal class Crucible(private val wood: VanillaWood?) :
         }
         if (held.stackSize <= 0) return false
         if (held.item == Items.bucket) {
-            if (
-                !world.isRemote &&
-                    contents.fluidAmount >= BUCKET_VOLUME &&
-                    contents.drain(ForgeDirection.getOrientation(side), BUCKET_VOLUME, true) != null
-            ) {
-                player.exchangeBucket(held, if (isWooden) Items.water_bucket else Items.lava_bucket)
+            if (!world.isRemote && contents.fluidAmount >= BUCKET_VOLUME) {
+                val direction = ForgeDirection.getOrientation(side)
+                val liquid = contents.drain(direction, BUCKET_VOLUME, false) ?: return true
+                val filled = FluidContainerRegistry.fillFluidContainer(liquid, held) ?: return true
+                val amount =
+                    FluidContainerRegistry.getFluidForFilledItem(filled)?.amount ?: return true
+                contents.drain(direction, amount, true)
+                player.exchangeBucket(held, filled)
             }
             return true
         }
@@ -85,12 +90,13 @@ internal class Crucible(private val wood: VanillaWood?) :
         return true
     }
 
-    fun inputVolume(stack: ItemStack): Int =
+    fun inputOutput(stack: ItemStack): FluidStack? =
         if (isWooden) {
-            if (PlantInputs.accepts(stack)) BUCKET_VOLUME / 4 else 0
-        } else CrucibleLavaInputs.volume(stack)
+            if (PlantInputs.accepts(stack)) FluidStack(FluidRegistry.WATER, BUCKET_VOLUME / 4)
+            else null
+        } else CrucibleInputs.output(stack)
 
-    fun accepts(stack: ItemStack): Boolean = inputVolume(stack) > 0
+    fun accepts(stack: ItemStack): Boolean = inputOutput(stack) != null
 
     override fun breakBlock(world: World, x: Int, y: Int, z: Int, block: Block, metadata: Int) {
         if (!world.isRemote) {

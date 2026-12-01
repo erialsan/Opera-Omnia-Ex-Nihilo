@@ -137,7 +137,7 @@ object Transmutatio {
     @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
         BarrelReactions.load()
-        CrucibleLavaInputs.load()
+        CrucibleInputs.load()
         CrucibleHeat.load()
         WitchWaterContact.load()
         val crystal =

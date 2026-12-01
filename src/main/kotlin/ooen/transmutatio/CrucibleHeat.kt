@@ -11,6 +11,7 @@ import ooen.BundledJson
 internal object CrucibleHeat {
     private const val RESOURCE = "/ooen/transmutatio/crucible_heat_sources.json"
     private val blocks = mutableMapOf<Block, Int>()
+    private val blockVariants = mutableMapOf<Pair<Block, Int>, Int>()
     private val fluids = mutableMapOf<String, Int>()
     private val ores = mutableMapOf<String, Int>()
 
@@ -24,9 +25,18 @@ internal object CrucibleHeat {
             }
             if (row.has("block")) {
                 val id = row.get("block").asString
+                if (!Block.blockRegistry.containsKey(id) && row.get("optional")?.asBoolean == true)
+                    continue
                 require(Block.blockRegistry.containsKey(id)) { "$RESOURCE: unknown block $id" }
                 val block = Block.blockRegistry.getObject(id) as Block
-                require(blocks.put(block, rate) == null) { "$RESOURCE: duplicate block $id" }
+                val metadata = row.get("metadata")?.asBigDecimal?.intValueExact()
+                val previous =
+                    if (metadata == null) blocks.put(block, rate)
+                    else {
+                        require(metadata in 0..15) { "$RESOURCE: invalid block metadata $metadata" }
+                        blockVariants.put(block to metadata, rate)
+                    }
+                require(previous == null) { "$RESOURCE: duplicate block $id metadata $metadata" }
             } else if (row.has("fluid")) {
                 val fluid = row.get("fluid").asString
                 require(fluids.put(fluid, rate) == null) { "$RESOURCE: duplicate fluid $fluid" }
@@ -38,6 +48,9 @@ internal object CrucibleHeat {
     }
 
     fun rate(block: Block, metadata: Int): Int {
+        blockVariants[block to metadata]?.let {
+            return it
+        }
         blocks[block]?.let {
             return it
         }

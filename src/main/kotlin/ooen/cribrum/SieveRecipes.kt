@@ -61,6 +61,12 @@ internal object SieveRecipes {
             try {
                 val row = element.asJsonObject
                 val inputId = row.get("input").asString
+                if (
+                    !Block.blockRegistry.containsKey(inputId) &&
+                        row.get("optional")?.asBoolean == true
+                ) {
+                    return@mapIndexedNotNull null
+                }
                 require(Block.blockRegistry.containsKey(inputId)) {
                     "Unknown input block: $inputId"
                 }

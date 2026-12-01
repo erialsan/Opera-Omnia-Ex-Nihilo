@@ -29,11 +29,19 @@ internal const val ENERGY_CAPACITY = 10_000
 internal const val ENERGY_PER_TICK = 20
 private const val WORK_PER_BATCH = 400
 
-internal abstract class AutoMachineTile<Recipe : Any>(internal val id: String) :
-    TileEntity(), IEnergyReceiver, ISidedInventory, IGuiHolder<PosGuiData> {
-    private class Batch(val input: ItemStack, val tool: ItemStack, var work: Int = 0)
+internal abstract class AutoMachineTile<Recipe : Any>(
+    internal val id: String,
+    internal val upgrades: List<SieveUpgrade> = emptyList(),
+) : TileEntity(), IEnergyReceiver, ISidedInventory, IGuiHolder<PosGuiData> {
+    private class Batch(
+        val input: ItemStack,
+        val tool: ItemStack,
+        val speed: Int,
+        val fortune: Int,
+        var work: Int = 0,
+    )
 
-    private val energy = EnergyStorage(ENERGY_CAPACITY, 200, ENERGY_PER_TICK)
+    private val energy = EnergyStorage(ENERGY_CAPACITY, 200, 200)
     private val pending = ArrayDeque<ItemStack>()
     private var batch: Batch? = null
 
@@ -45,16 +53,31 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val id: String) :
 
     protected abstract fun roll(recipe: Recipe, random: Random, tool: ItemStack): List<ItemStack>
 
+    internal fun upgradeSlot(index: Int): Int = OUTPUT_SLOTS.last + 1 + index
+
+    protected fun upgradeLevel(upgrade: SieveUpgrade): Int {
+        val index = upgrades.indexOf(upgrade)
+        if (index < 0) return 0
+        val stack = slots.getStackInSlot(upgradeSlot(index)) ?: return 0
+        return if (stack.item == upgrade.item) stack.stackSize.coerceIn(0, MAX_SIEVE_UPGRADES)
+        else 0
+    }
+
     private val inventory =
-        object : ItemStackHandler(OUTPUT_SLOTS.last + 1) {
-            override fun getSlotLimit(slot: Int): Int = if (slot == TOOL_SLOT) 1 else 64
+        object : ItemStackHandler(upgradeSlot(upgrades.size)) {
+            override fun getSlotLimit(slot: Int): Int =
+                when {
+                    slot == TOOL_SLOT -> 1
+                    slot >= upgradeSlot(0) -> MAX_SIEVE_UPGRADES
+                    else -> 64
+                }
 
             override fun isItemValid(slot: Int, stack: ItemStack?): Boolean {
                 if (stack == null || stack.stackSize <= 0) return false
                 return when (slot) {
                     INPUT_SLOT -> acceptsInput(stack)
                     TOOL_SLOT -> acceptsTool(stack)
-                    else -> false
+                    else -> upgrades.getOrNull(slot - upgradeSlot(0))?.item == stack.item
                 }
             }
 
@@ -95,14 +118,21 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val id: String) :
         }
         val input = slots.getStackInSlot(INPUT_SLOT)?.takeIf { it.stackSize > 0 }
         val tool = slots.getStackInSlot(TOOL_SLOT)?.takeIf { it.stackSize > 0 }
+        val speed = upgradeLevel(SieveUpgrade.SPEED)
+        val fortune = upgradeLevel(SieveUpgrade.FORTUNE)
+        val energyCost = ENERGY_PER_TICK + 10 * speed + 20 * fortune
         val previous = batch
         if (
-            previous != null && (!matches(previous.input, input) || !matches(previous.tool, tool))
+            previous != null &&
+                (!matches(previous.input, input) ||
+                    !matches(previous.tool, tool) ||
+                    previous.speed != speed ||
+                    previous.fortune != fortune)
         ) {
             batch = null
             markDirty()
         }
-        if (input == null || tool == null || energy.energyStored < ENERGY_PER_TICK) return
+        if (input == null || tool == null || energy.energyStored < energyCost) return
         val recipe = findRecipe(input, tool) ?: return
 
         val active =
@@ -110,10 +140,12 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val id: String) :
                 ?: Batch(
                         input.copy().apply { stackSize = 1 },
                         tool.copy().apply { stackSize = 1 },
+                        speed,
+                        fortune,
                     )
                     .also { batch = it }
-        energy.extractEnergy(ENERGY_PER_TICK, false)
-        active.work += processingWork(tool)
+        energy.extractEnergy(energyCost, false)
+        active.work += processingWork(tool) * (1 + speed)
         if (active.work >= WORK_PER_BATCH) {
             val drops = roll(recipe, worldObj.rand, tool)
             slots.extractItem(INPUT_SLOT, 1, false)
@@ -224,6 +256,8 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val id: String) :
         tag.setTag("Inventory", slots.serializeNBT())
         val active = batch
         tag.setInteger("Work", active?.work ?: 0)
+        tag.setInteger("Speed", active?.speed ?: 0)
+        tag.setInteger("Fortune", active?.fortune ?: 0)
         tag.removeTag("ProcessingInput")
         tag.removeTag("ProcessingTool")
         if (active != null) {
@@ -243,14 +277,17 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val id: String) :
         super.readFromNBT(tag)
         energy.readFromNBT(tag)
         val savedInventory = tag.getCompoundTag("Inventory").copy() as NBTTagCompound
-        savedInventory.setInteger("Size", OUTPUT_SLOTS.last + 1)
+        savedInventory.setInteger("Size", inventory.slots)
         slots.deserializeNBT(savedInventory)
         val work = tag.getInteger("Work").coerceIn(0, WORK_PER_BATCH - 1)
         val input = ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingInput"))
         val tool =
             ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingTool"))
                 ?: ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingMesh"))
-        batch = if (work > 0 && input != null && tool != null) Batch(input, tool, work) else null
+        batch =
+            if (work > 0 && input != null && tool != null) {
+                Batch(input, tool, tag.getInteger("Speed"), tag.getInteger("Fortune"), work)
+            } else null
         val outputs = tag.getTagList("Pending", NBT.TAG_COMPOUND)
         pending.clear()
         for (index in 0 until outputs.tagCount()) {

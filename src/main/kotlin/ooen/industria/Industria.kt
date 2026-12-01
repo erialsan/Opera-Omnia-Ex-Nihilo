@@ -27,6 +27,7 @@ object Industria {
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         if (!Loader.isModLoaded("CoFHCore")) return
+        SieveUpgrade.entries.forEach(SieveUpgrade::register)
         val sieve =
             AutoMachineBlock("auto_sieve", ::AutoSieveTile).setCreativeTab(Fundamentum.creativeTab)
         val hammer =

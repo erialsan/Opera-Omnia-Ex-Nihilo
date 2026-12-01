@@ -26,7 +26,8 @@ private const val PYROTHEUM = "pyrotheum"
     dependencies =
         "required-after:ooen_vita;required-after:ooen_cribrum;after:ThermalFoundation;" +
             "after:appliedenergistics2;after:IC2;after:MineFactoryReloaded;" +
-            "after:RedstoneArsenal;after:academy-craft;after:aura;after:arsmagica2;$COMMON_DEPENDENCIES",
+            "after:RedstoneArsenal;after:academy-craft;after:aura;after:arsmagica2;" +
+            "after:RotaryCraft;$COMMON_DEPENDENCIES",
 )
 object Nexus {
     @JvmStatic @Mod.InstanceFactory private fun modInstance(): Nexus = this
@@ -36,6 +37,8 @@ object Nexus {
         val dirt = MagicalDirt()
         GameRegistry.registerBlock(dirt, MagicalDirtItem::class.java, "magical_dirt")
         SieveRecipes.addRecipeResource("/ooen/nexus/mod_sieve_drops.json")
+        SieveRecipes.addRecipeResource("/ooen/nexus/rebirth_sieve_drops.json")
+        if (Loader.isModLoaded("RotaryCraft")) registerHardStone()
         if (Loader.isModLoaded(REDSTONE_ARSENAL)) FluxTools.register()
     }
 

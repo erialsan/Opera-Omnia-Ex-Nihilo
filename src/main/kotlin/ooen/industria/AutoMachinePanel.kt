@@ -92,5 +92,14 @@ internal fun autoMachinePanel(tile: AutoMachineTile<*>, sync: PanelSyncManager):
                 .pos(108 + index % 3 * 18, 24 + index / 3 * 18)
         )
     }
+    for ((index, upgrade) in tile.upgrades.withIndex()) {
+        panel.child(
+            ItemSlot()
+                .slot(ModularSlot(tile.slots, tile.upgradeSlot(index)))
+                .background(slotBackground)
+                .pos(63 + index * 18, 60)
+                .tooltipDynamic { it.addLine(IKey.lang("item.ooen.${upgrade.id}.name")) }
+        )
+    }
     return panel
 }
