@@ -1,5 +1,7 @@
 package ooen.cribrum
 
+import com.gtnewhorizon.gtnhlib.blockstate.core.BlockPropertyTrait
+import com.gtnewhorizon.gtnhlib.blockstate.core.MetaBlockProperty
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
@@ -22,6 +24,25 @@ internal const val MESH = 1
 internal const val COMPRESSED_SIEVE_ROLLS = 7
 internal const val LOADED = 2
 private const val SIEVE_RADIUS = 2
+
+internal object SieveStage : MetaBlockProperty<String> {
+    override fun getName(): String = "stage"
+
+    override fun getType(): Class<String> = String::class.java
+
+    override fun hasTrait(trait: BlockPropertyTrait): Boolean =
+        trait == BlockPropertyTrait.SupportsWorld || trait == BlockPropertyTrait.OnlyNeedsMeta
+
+    override fun getValue(meta: Int): String =
+        when (meta) {
+            FRAME -> "frame"
+            MESH -> "mesh"
+            else -> "loaded"
+        }
+
+    // The mesh and input are managed by the sieve's tile entity.
+    override fun getMeta(value: String, meta: Int): Int = meta
+}
 
 internal class Sieve(
     private val mesh: Item,

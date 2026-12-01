@@ -1,5 +1,6 @@
 package ooen.cribrum
 
+import com.gtnewhorizon.gtnhlib.util.ItemUtil
 import net.minecraft.block.Block
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
@@ -35,7 +36,7 @@ internal class SieveMeshData : TileEntity() {
         }
 
     fun updateInput(input: ItemStack?) {
-        this.input = input?.copy()?.apply { stackSize = 1 }
+        this.input = ItemUtil.copyAmount(1, input)
         progress = 0
         markDirty()
         worldObj.markBlockForUpdate(xCoord, yCoord, zCoord)

@@ -1,5 +1,6 @@
 package ooen.cribrum
 
+import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
@@ -48,6 +49,7 @@ object Cribrum {
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
+        BlockPropertyRegistry.registerProperty(Sieve::class.java, SieveStage)
         if (event.side.isClient) {
             sieveRenderType = SieveRenderer.register()
             registerNeiMetadata("ooen_cribrum", "sieve", SIEVE_NEI_HEIGHT)

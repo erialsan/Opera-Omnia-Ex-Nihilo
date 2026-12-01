@@ -1,5 +1,6 @@
 package ooen.fundamentum
 
+import com.gtnewhorizon.gtnhlib.util.ItemUtil
 import com.gtnewhorizon.gtnhlib.util.data.ItemId
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
@@ -45,8 +46,8 @@ internal object PlantInputs {
         (items.asSequence().flatMap { (item, metadata) ->
                 metadata.map { ItemStack(item, 1, it) }
             } + ores.asSequence().flatMap { OreDictionary.getOres(it, false) })
-            .filter { it.item != null && it.stackSize > 0 }
+            .filterNot(ItemUtil::isStackEmpty)
             .distinctBy { ItemId.createNoCopy(it.item, it.itemDamage, it.tagCompound) }
-            .map { it.copy().apply { stackSize = 1 } }
+            .mapNotNull { ItemUtil.copyAmount(1, it) }
             .toList()
 }
