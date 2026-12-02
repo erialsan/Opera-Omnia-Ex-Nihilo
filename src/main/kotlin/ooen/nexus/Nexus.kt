@@ -40,14 +40,20 @@ private const val PYROTHEUM = "pyrotheum"
             COMMON_DEPENDENCIES,
 )
 object Nexus {
-    @JvmStatic @Mod.InstanceFactory private fun modInstance(): Nexus = this
+    @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
+    @JvmStatic
+    @Mod.InstanceFactory
+    private fun modInstance(): Nexus = this
 
+    // Forge selects each lifecycle handler by its event parameter type.
+    @Suppress("UnusedParameter")
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         registerRecipeResources()
         if (Loader.isModLoaded(REDSTONE_ARSENAL)) FluxTools.register()
     }
 
+    @Suppress("UnusedParameter")
     @Mod.EventHandler
     fun init(event: FMLInitializationEvent) {
         registerMaterialOres()
@@ -55,6 +61,7 @@ object Nexus {
         if (Loader.isModLoaded("AWWayofTime")) registerBloodMagicFeatures()
     }
 
+    @Suppress("UnusedParameter")
     @Mod.EventHandler
     fun postInit(event: FMLPostInitializationEvent) {
         if (Loader.isModLoaded(AE2_MOD_ID)) registerAe2Recipes()
@@ -77,6 +84,7 @@ object Nexus {
         registerThermalDoll("crushing_doll", "Basalz", "dustObsidian")
     }
 
+    @Suppress("UnusedParameter")
     @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
         if (Loader.isModLoaded("TConstruct")) registerSmelteryRecipes()
