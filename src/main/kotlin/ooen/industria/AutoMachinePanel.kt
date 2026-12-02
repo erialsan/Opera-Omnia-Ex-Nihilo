@@ -15,6 +15,7 @@ import com.cleanroommc.modularui.widgets.slot.ItemSlot
 import com.cleanroommc.modularui.widgets.slot.ModularSlot
 import net.minecraftforge.common.util.ForgeDirection
 
+@Suppress("MagicNumber") // Widget positions and sprite regions are fixed pixel coordinates.
 internal fun autoMachinePanel(
     tile: AutoMachineTile<*>,
     sync: PanelSyncManager,
@@ -36,16 +37,18 @@ internal fun autoMachinePanel(
 
     // CoFHCore's 32×64 RF sprite contains the empty and full 16×42 bars side by side.
     val rf = UITexture.fullImage("cofh", "textures/gui/elements/Energy.png")
+    val energyBarHeight = 42
+    val energyBarTextureHeight = energyBarHeight / 64f
     val energyBar =
         ProgressWidget()
             .texture(
-                rf.getSubArea(0f, 0f, 0.5f, 42f / 64),
-                rf.getSubArea(0.5f, 0f, 1f, 42f / 64),
-                42,
+                rf.getSubArea(0f, 0f, 0.5f, energyBarTextureHeight),
+                rf.getSubArea(0.5f, 0f, 1f, energyBarTextureHeight),
+                energyBarHeight,
             )
             .direction(ProgressWidget.Direction.UP)
             .value(DoubleValue.Dynamic({ energy.intValue.toDouble() / ENERGY_CAPACITY }, null))
-            .size(16, 42)
+            .size(16, energyBarHeight)
             .pos(8, 28)
             .tooltipDynamic { tooltip ->
                 tooltip.addLine(

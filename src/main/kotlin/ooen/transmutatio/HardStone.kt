@@ -19,6 +19,8 @@ import ooen.fundamentum.Fundamentum
 
 private const val FINAL_TIER = 3
 private const val CURING_TICKS = 2100
+private const val HARD_STONE_HARDNESS = 50f
+private const val HARD_STONE_RESISTANCE = 6000f
 
 internal fun registerHardStone() {
     val stone = HardStone().setCreativeTab(Fundamentum.creativeTab)
@@ -40,8 +42,8 @@ internal class HardStone : Block(Material.rock) {
     init {
         setBlockName("ooen.hard_stone")
         setBlockTextureName("obsidian")
-        setHardness(50f)
-        setResistance(6000f)
+        setHardness(HARD_STONE_HARDNESS)
+        setResistance(HARD_STONE_RESISTANCE)
         setStepSound(soundTypeStone)
         setHarvestLevel("pickaxe", 3)
     }

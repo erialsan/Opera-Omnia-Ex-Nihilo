@@ -9,6 +9,10 @@ import net.minecraft.network.NetworkManager
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.world.World
+import net.minecraftforge.common.util.Constants.NBT
+
+private const val SIFT_INTERVAL_TICKS = 4
+internal const val SIFT_COMPLETE_PROGRESS = 100
 
 internal class SieveMeshData : TileEntity() {
     var tier: MeshTier = MeshTier.STRING
@@ -48,8 +52,8 @@ internal class SieveMeshData : TileEntity() {
     fun advance(amount: Int): Boolean {
         val tick = worldObj.totalWorldTime
         if (tick < nextSiftTick) return false
-        nextSiftTick = tick + 4
-        progress = (progress + amount).coerceAtMost(100)
+        nextSiftTick = tick + SIFT_INTERVAL_TICKS
+        progress = (progress + amount).coerceAtMost(SIFT_COMPLETE_PROGRESS)
         markDirty()
         return true
     }
@@ -76,13 +80,13 @@ internal class SieveMeshData : TileEntity() {
         super.readFromNBT(tag)
         tier = MeshTier.fromMetadata(tag.getInteger("MeshTier")) ?: MeshTier.STRING
         meshTag =
-            if (tag.hasKey("MeshTag", 10)) {
+            if (tag.hasKey("MeshTag", NBT.TAG_COMPOUND)) {
                 tag.getCompoundTag("MeshTag").copy() as? NBTTagCompound
             } else {
                 null
             }
         input =
-            if (tag.hasKey("SieveInput", 10)) {
+            if (tag.hasKey("SieveInput", NBT.TAG_COMPOUND)) {
                 ItemStack.loadItemStackFromNBT(tag.getCompoundTag("SieveInput"))?.apply {
                     stackSize = 1
                 }
@@ -91,7 +95,7 @@ internal class SieveMeshData : TileEntity() {
                 val block = Block.blockRegistry.getObject(tag.getString("SieveInput")) as? Block
                 block?.let(Item::getItemFromBlock)?.let(::ItemStack)
             }
-        progress = tag.getInteger("SieveProgress").coerceIn(0, 99)
+        progress = tag.getInteger("SieveProgress").coerceIn(0, SIFT_COMPLETE_PROGRESS - 1)
     }
 
     override fun getDescriptionPacket(): S35PacketUpdateTileEntity {

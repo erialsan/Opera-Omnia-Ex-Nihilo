@@ -69,7 +69,7 @@ object Fundamentum {
                 .setTextureName("ooen_fundamentum:cooked_silkworm")
                 .setCreativeTab(creativeTab)
         GameRegistry.registerItem(cookedSilkworm, "cooked_silkworm")
-        GameRegistry.addSmelting(larva, ItemStack(cookedSilkworm), 0.7f)
+        GameRegistry.addSmelting(larva, ItemStack(cookedSilkworm), SILKWORM_SMELTING_XP)
         GameRegistry.registerTileEntity(BarrelContents::class.java, "ooen_fundamentum:barrel")
         GameRegistry.registerBlock(infestedLeaves.setCreativeTab(creativeTab), "infested_leaves")
         GameRegistry.registerTileEntity(
@@ -133,7 +133,9 @@ object Fundamentum {
                     it.item == Items.apple || matchesOre(it, "treeSapling")
                 }
         }
-        if (event.world.rand.nextInt(10) == 0) event.drops.add(ItemStack(larva))
+        if (event.world.rand.nextInt(CROOK_SILKWORM_DROP_ODDS) == 0) {
+            event.drops.add(ItemStack(larva))
+        }
     }
 
     internal fun useCrook(player: EntityPlayer): Boolean {
@@ -172,7 +174,12 @@ private class Silkworm(private val leaves: InfestedLeaves) : Item() {
     }
 }
 
-private class CookedSilkworm : ItemFood(2, 0.6f, false) {
+private const val SILKWORM_SMELTING_XP = 0.7f
+private const val CROOK_SILKWORM_DROP_ODDS = 10
+private const val COOKED_SILKWORM_SATURATION = 0.6f
+private const val CROOK_LEAF_DIG_SPEED = 4f
+
+private class CookedSilkworm : ItemFood(2, COOKED_SILKWORM_SATURATION, false) {
     @SideOnly(Side.CLIENT)
     override fun getCreativeTabs(): Array<CreativeTabs> =
         arrayOf(Fundamentum.creativeTab, CreativeTabs.tabFood)
@@ -188,7 +195,7 @@ internal open class Crook(durability: Int = 64) : Item() {
         stack: ItemStack,
         block: Block,
         meta: Int,
-    ): Float = if (block.material == Material.leaves) 4.0f else 1.0f
+    ): Float = if (block.material == Material.leaves) CROOK_LEAF_DIG_SPEED else 1.0f
 }
 
 private fun matchesOre(

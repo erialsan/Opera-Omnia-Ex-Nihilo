@@ -87,7 +87,17 @@ internal class WateringCan(tier: ToolTier) :
         if (watered) {
             lastWateringTick[player] = tick
             if (!player.capabilities.isCreativeMode) drain(stack, WATER_PER_USE, true)
-            world.func_147487_a("splash", x + 0.5, y + 1.0, z + 0.5, 5, 0.3, 0.2, 0.3, 0.0)
+            world.func_147487_a(
+                "splash",
+                x + 0.5,
+                y + 1.0,
+                z + 0.5,
+                SPLASH_COUNT,
+                SPLASH_HORIZONTAL_SPREAD,
+                SPLASH_VERTICAL_SPREAD,
+                SPLASH_HORIZONTAL_SPREAD,
+                0.0,
+            )
         }
         return stack
     }
@@ -106,8 +116,8 @@ internal class WateringCan(tier: ToolTier) :
         val farmland =
             world.getBlock(x, soilY, z) == Blocks.farmland &&
                 canWater(world, player, stack, x, soilY, z)
-        if (farmland && world.getBlockMetadata(x, soilY, z) < 7) {
-            world.setBlockMetadataWithNotify(x, soilY, z, 7, 2)
+        if (farmland && world.getBlockMetadata(x, soilY, z) < MAX_FARMLAND_MOISTURE) {
+            world.setBlockMetadataWithNotify(x, soilY, z, MAX_FARMLAND_MOISTURE, 2)
         }
 
         val plant = world.getBlock(x, y, z)
@@ -171,6 +181,10 @@ internal class WateringCan(tier: ToolTier) :
     private companion object {
         const val WATERING_INTERVAL = 4
         const val WATER_PER_USE = 1
+        const val MAX_FARMLAND_MOISTURE = 7
+        const val SPLASH_COUNT = 5
+        const val SPLASH_HORIZONTAL_SPREAD = 0.3
+        const val SPLASH_VERTICAL_SPREAD = 0.2
         val lastWateringTick = WeakHashMap<EntityPlayer, Int>()
     }
 }

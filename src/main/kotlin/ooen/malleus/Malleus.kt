@@ -37,6 +37,15 @@ import ooen.materia.OreBlock
 import ooen.materia.Tags
 import ooen.netheriteIngots
 
+private const val STONE_HAMMER_DURABILITY = 128
+private const val IRON_HAMMER_DURABILITY = 512
+private const val HIGH_TIER_HAMMER_DURABILITY = 4096
+private const val CRUSHING_DIG_SPEED = 4f
+private const val BASE_ORE_FRAGMENTS = 4
+private const val NETHERRACK_TINT = 0xB84E55
+private const val END_STONE_TINT = 0xFFF5B8
+private const val COMPRESSED_HAMMER_TINT = 0xB0B0B0
+
 @Mod(
     modid = "ooen_malleus",
     name = "Opera Omnia Ex Nihilo: Malleus",
@@ -54,13 +63,13 @@ object Malleus {
                 when (tier) {
                     ToolTier.WOOD -> 64
 
-                    ToolTier.STONE -> 128
+                    ToolTier.STONE -> STONE_HAMMER_DURABILITY
 
-                    ToolTier.IRON -> 512
+                    ToolTier.IRON -> IRON_HAMMER_DURABILITY
 
                     ToolTier.DIAMOND,
                     ToolTier.EMERALD,
-                    ToolTier.NETHERITE -> 4096
+                    ToolTier.NETHERITE -> HIGH_TIER_HAMMER_DURABILITY
                 }
             hammerVariants("${tier.idPrefix}_hammer", durability)
         }
@@ -74,8 +83,8 @@ object Malleus {
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         GameRegistry.registerBlock(dust.setCreativeTab(Fundamentum.creativeTab), "dust")
-        registerCrushedRock("crushed_netherrack", 0xB84E55)
-        registerCrushedRock("crushed_end_stone", 0xFFF5B8)
+        registerCrushedRock("crushed_netherrack", NETHERRACK_TINT)
+        registerCrushedRock("crushed_end_stone", END_STONE_TINT)
         MinecraftForge.EVENT_BUS.register(this)
         for ((tier, variants) in hammers) registerHammers(variants, tier.material)
         registerHammers(hammerVariants("golden_hammer", 64), "ingotGold")
@@ -249,7 +258,8 @@ internal class CrushingRecipe(
             when (kind) {
                 Kind.NORMAL -> 1
                 Kind.COMPRESSED -> COMPRESSION_AMOUNT
-                Kind.ORE -> (4 + random.nextInt(2)) * fortuneMultiplier(random, fortune)
+                Kind.ORE ->
+                    (BASE_ORE_FRAGMENTS + random.nextInt(2)) * fortuneMultiplier(random, fortune)
             }
         return buildList { addStackCopies(output, quantity) }
     }
@@ -281,7 +291,7 @@ internal open class Hammer(
         metadata: Int,
     ): Float =
         if (Malleus.canCrush(block, compressed, metadata)) {
-            4f
+            CRUSHING_DIG_SPEED
         } else {
             super.getDigSpeed(stack, block, metadata)
         }
@@ -320,7 +330,7 @@ internal open class Hammer(
     override fun getColorFromItemStack(
         stack: ItemStack,
         pass: Int,
-    ): Int = if (compressed) 0xB0B0B0 else super.getColorFromItemStack(stack, pass)
+    ): Int = if (compressed) COMPRESSED_HAMMER_TINT else super.getColorFromItemStack(stack, pass)
 
     @SideOnly(Side.CLIENT)
     override fun getSubItems(

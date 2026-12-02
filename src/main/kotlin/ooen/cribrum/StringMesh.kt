@@ -18,6 +18,8 @@ import net.minecraft.util.IIcon
 import net.minecraft.util.ResourceLocation
 
 private const val SIZE = 16
+private const val MESH_BORDER_START = 2
+private const val MESH_BORDER_END = SIZE - MESH_BORDER_START - 1
 
 internal class StringMesh : Item() {
     private lateinit var icons: List<IIcon>
@@ -98,9 +100,10 @@ private class MeshSprite(
         val tintRed = ColorARGB.unpackRed(tint)
         val tintGreen = ColorARGB.unpackGreen(tint)
         val tintBlue = ColorARGB.unpackBlue(tint)
-        for (y in 2..13) {
-            for (x in 2..13) {
-                if (x != 13 && y != 13 && (x - 2) % 3 != 0 && (y - 2) % 3 != 0) continue
+        for (y in MESH_BORDER_START..MESH_BORDER_END) {
+            for (x in MESH_BORDER_START..MESH_BORDER_END) {
+                val onThread = (x - MESH_BORDER_START) % 3 == 0 || (y - MESH_BORDER_START) % 3 == 0
+                if (x != MESH_BORDER_END && y != MESH_BORDER_END && !onThread) continue
                 val color =
                     wool?.getRGB(x * wool.width / SIZE, y * wool.height / SIZE)
                         ?: 0xFFE5E0D5.toInt()

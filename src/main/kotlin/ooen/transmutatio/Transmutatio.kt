@@ -135,7 +135,7 @@ object Transmutatio {
             ItemStack(Items.dye, 1, 15),
         )
         GameRegistry.addShapedRecipe(ItemStack(unfired), "P P", "P P", "PPP", 'P', porcelain)
-        GameRegistry.addSmelting(unfired, ItemStack(fired), 0.1f)
+        GameRegistry.addSmelting(unfired, ItemStack(fired), PORCELAIN_SMELTING_XP)
         registerPorcelainBuckets(porcelain, fluid)
     }
 

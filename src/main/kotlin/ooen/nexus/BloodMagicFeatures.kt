@@ -16,6 +16,13 @@ import ooen.fundamentum.Fundamentum
 import ooen.malleus.Malleus
 import ooen.malleus.PoweredHammer
 
+private const val NETHER_STAR_ALTAR_TIER = 4
+private const val NETHER_STAR_LP_COST = 20_000
+private const val NETHER_STAR_LP_CONSUMPTION_RATE = 20
+private const val NETHER_STAR_LP_DRAIN_RATE = 20
+private const val BOUND_HAMMER_DIG_SPEED = 12f
+private const val BOUND_HAMMER_LP_PER_HARVEST = 5
+
 internal fun registerBloodMagicFeatures() {
     val diamondHammer = requireNotNull(GameRegistry.findItem("ooen_malleus", "diamond_hammer"))
     val hammer = BoundHammer()
@@ -47,10 +54,10 @@ internal fun registerBloodMagicFeatures() {
     AltarRecipeRegistry.registerAltarRecipe(
         ItemStack(Items.nether_star),
         ItemStack(star),
-        4,
-        20_000,
-        20,
-        20,
+        NETHER_STAR_ALTAR_TIER,
+        NETHER_STAR_LP_COST,
+        NETHER_STAR_LP_CONSUMPTION_RATE,
+        NETHER_STAR_LP_DRAIN_RATE,
         false,
     )
 }
@@ -92,8 +99,12 @@ private class BoundHammer : Item(), IBindable, PoweredHammer {
         stack: ItemStack,
         block: Block,
         metadata: Int,
-    ): Float = if (isActivated(stack) && Malleus.canCrush(block, false, metadata)) 12f else 1f
+    ): Float =
+        if (isActivated(stack) && Malleus.canCrush(block, false, metadata)) BOUND_HAMMER_DIG_SPEED
+        else 1f
 
     override fun consumeHarvestEnergy(stack: ItemStack): Boolean =
-        isActivated(stack) && SoulNetworkHandler.syphonFromNetwork(stack, 5) == 5
+        isActivated(stack) &&
+            SoulNetworkHandler.syphonFromNetwork(stack, BOUND_HAMMER_LP_PER_HARVEST) ==
+                BOUND_HAMMER_LP_PER_HARVEST
 }

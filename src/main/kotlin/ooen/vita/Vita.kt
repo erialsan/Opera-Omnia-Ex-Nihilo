@@ -20,6 +20,8 @@ import ooen.fundamentum.Fundamentum
 import ooen.materia.Tags
 import ooen.netheriteIngots
 
+private const val DISPENSER_FACING_MASK = 0b111
+
 @Mod(
     modid = "ooen_vita",
     name = "Opera Omnia Ex Nihilo: Vita",
@@ -54,7 +56,10 @@ object Vita {
                         source: IBlockSource,
                         stack: ItemStack,
                     ): ItemStack {
-                        val facing = ForgeDirection.getOrientation(source.blockMetadata and 7)
+                        val facing =
+                            ForgeDirection.getOrientation(
+                                source.blockMetadata and DISPENSER_FACING_MASK
+                            )
                         val x = source.xInt + facing.offsetX
                         val y = source.yInt + facing.offsetY
                         val z = source.zInt + facing.offsetZ

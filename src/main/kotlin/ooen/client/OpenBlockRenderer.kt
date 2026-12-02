@@ -11,6 +11,8 @@ import net.minecraft.client.renderer.RenderBlocks
 import net.minecraft.util.IIcon
 import net.minecraft.world.IBlockAccess
 
+private const val INNER_FACE_BRIGHTNESS = 0.6f
+
 @SideOnly(Side.CLIENT)
 internal class OpenBlockRenderer
 private constructor(
@@ -52,7 +54,11 @@ private constructor(
             tessellator.setColorOpaque_F(red, green, blue)
             renderer.renderFaceYPos(block, x.toDouble(), y.toDouble(), z.toDouble(), surface.icon)
             if (surface.doubleSided) {
-                tessellator.setColorOpaque_F(red * 0.6f, green * 0.6f, blue * 0.6f)
+                tessellator.setColorOpaque_F(
+                    red * INNER_FACE_BRIGHTNESS,
+                    green * INNER_FACE_BRIGHTNESS,
+                    blue * INNER_FACE_BRIGHTNESS,
+                )
                 renderer.renderFaceYNeg(
                     block,
                     x.toDouble(),

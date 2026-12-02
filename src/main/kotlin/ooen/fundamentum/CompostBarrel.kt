@@ -19,6 +19,7 @@ import ooen.isEmptyBucket
 
 internal const val COMPOST_CAPACITY = 8
 internal const val COMPOST_TICKS = 200
+private const val WOOD_BARREL_HARDNESS = 1.5f
 
 internal class CompostBarrel(
     private val wood: VanillaWood?,
@@ -33,7 +34,7 @@ internal class CompostBarrel(
             setStepSound(soundTypeStone)
             setHarvestLevel("pickaxe", 0)
         } else {
-            setHardness(1.5f)
+            setHardness(WOOD_BARREL_HARDNESS)
             setStepSound(soundTypeWood)
         }
     }

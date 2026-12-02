@@ -17,13 +17,19 @@ import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.BlockFluidClassic
 import net.minecraftforge.fluids.Fluid
 
+private const val WITCH_WATER_HARDNESS = 100f
+private const val MIX_SOUND_PITCH = 2.6f
+private const val MIX_SOUND_PITCH_VARIATION = 0.8f
+private const val MIX_SMOKE_PARTICLES = 10
+private const val LAVA_MIX_VARIANTS = 4
+
 internal class WitchWaterBlock(private val liquid: Fluid) :
     BlockFluidClassic(liquid, Material.water) {
     private lateinit var flowingIcon: IIcon
 
     init {
         setBlockName("ooen.witch_water")
-        setHardness(100f)
+        setHardness(WITCH_WATER_HARDNESS)
         setLightOpacity(3)
     }
 
@@ -86,7 +92,10 @@ internal class WitchWaterBlock(private val liquid: Fluid) :
                     else -> continue
                 }
             if (world.setBlock(x, y, z, result.first, result.second, 3)) {
-                val pitch = 2.6f + (world.rand.nextFloat() - world.rand.nextFloat()) * 0.8f
+                val pitch =
+                    MIX_SOUND_PITCH +
+                        (world.rand.nextFloat() - world.rand.nextFloat()) *
+                            MIX_SOUND_PITCH_VARIATION
                 world.playSoundEffect(
                     x + 0.5,
                     y + 0.5,
@@ -100,7 +109,7 @@ internal class WitchWaterBlock(private val liquid: Fluid) :
                     x + 0.5,
                     y + 0.5,
                     z + 0.5,
-                    10,
+                    MIX_SMOKE_PARTICLES,
                     0.5,
                     0.5,
                     0.5,
@@ -113,7 +122,7 @@ internal class WitchWaterBlock(private val liquid: Fluid) :
 
     private fun lavaMixResult(world: World): Pair<Block, Int> {
         val stone = GameRegistry.findBlock("etfuturum", "stone") ?: return Blocks.cobblestone to 0
-        return when (val variant = world.rand.nextInt(4)) {
+        return when (val variant = world.rand.nextInt(LAVA_MIX_VARIANTS)) {
             0 -> Blocks.cobblestone to 0
             else -> stone to (2 * variant - 1)
         }

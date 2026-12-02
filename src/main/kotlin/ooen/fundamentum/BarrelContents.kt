@@ -23,7 +23,12 @@ import ooen.ProcessingInventory
 
 internal const val WITCH_WATER_TICKS = 12_000
 internal const val WITCH_WATER_SECONDS = WITCH_WATER_TICKS / 20
+internal const val MIN_STONE_BARREL_TEMPERATURE = 301
 private const val SUMMON_SECONDS = 30
+private const val REACTION_MOB_SPAWN_ATTEMPTS = 4
+private const val REACTION_MOB_SPAWN_RADIUS = 4
+private const val MOB_SPAWNER_PARTICLES_EVENT = 2004
+private const val WITCH_WATER_MUSHROOM_CHANCE = 0.005
 
 internal const val BARREL_INPUT = 0
 internal const val BARREL_OUTPUT = 1
@@ -142,7 +147,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
     private fun spawnReactionMobs(name: String) {
         val world = worldObj
         if (world.difficultySetting == EnumDifficulty.PEACEFUL) return
-        repeat(4) {
+        repeat(REACTION_MOB_SPAWN_ATTEMPTS) {
             val mob = EntityList.createEntityByName(name, world) as? EntityLiving ?: return
             if (mob is EntitySlime) {
                 val tag = NBTTagCompound().also(mob::writeEntityToNBT)
@@ -156,7 +161,10 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
                 center: Double,
             ): Int =
                 MathHelper.floor_double(
-                    base + (world.rand.nextDouble() - world.rand.nextDouble()) * 4 + center
+                    base +
+                        (world.rand.nextDouble() - world.rand.nextDouble()) *
+                            REACTION_MOB_SPAWN_RADIUS +
+                        center
                 )
             val x = offset(xCoord, 0.5)
             val y = offset(yCoord, 0.0)
@@ -167,7 +175,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
                 world.getCollidingBoundingBoxes(mob, mob.boundingBox).isEmpty() &&
                     world.spawnEntityInWorld(mob)
             ) {
-                world.playAuxSFX(2004, xCoord, yCoord, zCoord, 0)
+                world.playAuxSFX(MOB_SPAWNER_PARTICLES_EVENT, xCoord, yCoord, zCoord, 0)
                 mob.spawnExplosionParticle()
             }
         }
@@ -235,7 +243,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         } else {
             markDirty()
         }
-        if (world.rand.nextDouble() < 0.005) growMushroom()
+        if (world.rand.nextDouble() < WITCH_WATER_MUSHROOM_CHANCE) growMushroom()
     }
 
     private fun growMushroom() {
@@ -273,7 +281,8 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
     }
 
     private fun acceptsFluid(fluid: Fluid): Boolean =
-        (getBlockType() as? CompostBarrel)?.isStone == true || fluid.temperature < 301
+        (getBlockType() as? CompostBarrel)?.isStone == true ||
+            fluid.temperature < MIN_STONE_BARREL_TEMPERATURE
 
     override fun canFill(
         from: ForgeDirection?,

@@ -24,9 +24,13 @@ import ooen.processingWork
 
 internal const val INPUT_SLOT = 0
 internal const val TOOL_SLOT = 1
-internal val OUTPUT_SLOTS = 2..10
+private const val OUTPUT_SLOT_COUNT = 9
+internal val OUTPUT_SLOTS = (TOOL_SLOT + 1)..(TOOL_SLOT + OUTPUT_SLOT_COUNT)
 internal const val ENERGY_CAPACITY = 10_000
 internal const val ENERGY_PER_TICK = 20
+private const val ENERGY_TRANSFER_PER_TICK = 200
+private const val SPEED_UPGRADE_ENERGY_PER_TICK = 10
+private const val FORTUNE_UPGRADE_ENERGY_PER_TICK = 20
 private const val WORK_PER_BATCH = 400
 
 internal abstract class AutoMachineTile<Recipe : Any>(
@@ -41,7 +45,8 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         var work: Int = 0,
     )
 
-    private val energy = EnergyStorage(ENERGY_CAPACITY, 200, 200)
+    private val energy =
+        EnergyStorage(ENERGY_CAPACITY, ENERGY_TRANSFER_PER_TICK, ENERGY_TRANSFER_PER_TICK)
     private val pending = ArrayDeque<ItemStack>()
     private var batch: Batch? = null
 
@@ -137,7 +142,10 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         val tool = slots.getStackInSlot(TOOL_SLOT)?.takeIf { it.stackSize > 0 }
         val speed = upgradeLevel(SieveUpgrade.SPEED)
         val fortune = upgradeLevel(SieveUpgrade.FORTUNE)
-        val energyCost = ENERGY_PER_TICK + 10 * speed + 20 * fortune
+        val energyCost =
+            ENERGY_PER_TICK +
+                SPEED_UPGRADE_ENERGY_PER_TICK * speed +
+                FORTUNE_UPGRADE_ENERGY_PER_TICK * fortune
         val previous = batch
         if (
             previous != null &&

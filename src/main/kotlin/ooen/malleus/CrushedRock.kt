@@ -6,6 +6,8 @@ import net.minecraft.block.BlockFalling
 import net.minecraft.world.IBlockAccess
 import ooen.fundamentum.Fundamentum
 
+private const val CRUSHED_ROCK_HARDNESS = 0.7f
+
 internal class CrushedRock(
     id: String,
     private val color: Int,
@@ -13,7 +15,7 @@ internal class CrushedRock(
     init {
         setBlockName("ooen.$id")
         setBlockTextureName("minecraft:gravel")
-        setHardness(0.7f)
+        setHardness(CRUSHED_ROCK_HARDNESS)
         setStepSound(soundTypeGravel)
         setHarvestLevel("shovel", 0)
         setCreativeTab(Fundamentum.creativeTab)

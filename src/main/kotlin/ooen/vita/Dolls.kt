@@ -9,6 +9,9 @@ import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.SummoningDoll
 import ooen.fundamentum.WITCH_WATER_NAME
 
+private const val DIAMOND_DOLL_YIELD = 4
+private const val EMERALD_DOLL_YIELD = 6
+
 internal object Dolls {
     private val porcelain =
         Item()
@@ -19,7 +22,8 @@ internal object Dolls {
     fun register() {
         GameRegistry.registerItem(porcelain, "porcelain_doll")
         val clay = requireNotNull(GameRegistry.findItem("ooen_transmutatio", "porcelain_clay"))
-        for ((gem, count) in listOf("gemDiamond" to 4, "gemEmerald" to 6)) {
+        for ((gem, count) in
+            listOf("gemDiamond" to DIAMOND_DOLL_YIELD, "gemEmerald" to EMERALD_DOLL_YIELD)) {
             GameRegistry.addRecipe(
                 ShapedOreRecipe(
                     ItemStack(porcelain, count),

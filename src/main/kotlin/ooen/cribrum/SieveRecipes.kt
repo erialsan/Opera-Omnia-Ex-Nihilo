@@ -22,7 +22,10 @@ internal object SieveRecipes {
     private const val RESOURCE = "/ooen/cribrum/sieve_drops.json"
     private const val METAL_TIERS = "/ooen/cribrum/metal_tiers.json"
     private const val DEFAULT_METAL_TIER = 2
+    private const val MAX_METAL_TIER = 4
     private const val EMERALD_CHANCE_MULTIPLIER = 1.15
+    // Vanilla fish metadata, repeated in proportion to each catch's weight.
+    private val fishByRoll = intArrayOf(0, 0, 0, 1, 1, 2, 3)
 
     data class Input(
         val block: Block,
@@ -73,7 +76,9 @@ internal object SieveRecipes {
             for (element in BundledJson.readArray(METAL_TIERS)) {
                 val row = element.asJsonObject
                 val tier = row.get("tier").asBigDecimal.intValueExact()
-                require(tier in 1..4) { "$METAL_TIERS: tier must be from 1 to 4" }
+                require(tier in 1..MAX_METAL_TIER) {
+                    "$METAL_TIERS: tier must be from 1 to $MAX_METAL_TIER"
+                }
                 for (metal in row.getAsJsonArray("metals")) {
                     require(put(metal.asString, tier) == null) {
                         "$METAL_TIERS: duplicate metal ${metal.asString}"
@@ -111,7 +116,9 @@ internal object SieveRecipes {
                     "Input block has no item: $inputId"
                 }
                 val tier = row.get("minimumTier")?.asBigDecimal?.intValueExact()
-                require(tier == null || tier in 0..4) { "minimumTier must be from 0 to 4" }
+                require(tier == null || tier in 0..MAX_METAL_TIER) {
+                    "minimumTier must be from 0 to $MAX_METAL_TIER"
+                }
                 val chances = readChances(row, tier)
                 val outputs = resolveOutputs(row, tier?.let(metalsByTier::get).orEmpty())
                 if (outputs.isEmpty()) return@mapIndexedNotNull null
@@ -241,17 +248,7 @@ internal object SieveRecipes {
                     .toInt()
                     .coerceIn(0, fishingLuck)
             repeat(count) {
-                val variant =
-                    when (random.nextInt(7)) {
-                        3,
-                        4 -> 1
-
-                        5 -> 2
-
-                        6 -> 3
-
-                        else -> 0
-                    }
+                val variant = fishByRoll[random.nextInt(fishByRoll.size)]
                 emit(ItemStack(Items.fish, 1, variant))
             }
         }

@@ -16,7 +16,7 @@ internal enum class VanillaWood(val suffix: String) {
         get() = ordinal
 
     val log: Block
-        get() = if (metadata < 4) Blocks.log else Blocks.log2
+        get() = if (metadata < ACACIA.metadata) Blocks.log else Blocks.log2
 
     val logMetadata: Int
         get() = metadata and 3

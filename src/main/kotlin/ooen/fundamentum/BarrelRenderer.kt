@@ -51,11 +51,7 @@ internal object BarrelRenderer {
                     )
                 }
 
-                brewing != null && fluid?.name == "water" -> {
-                    val icon = if (brewing < 50) Blocks.water.getIcon(1, 0) else witchWater
-                    val shade = 255 * kotlin.math.abs(50 - brewing) / 50
-                    Surface(icon, height, (shade shl 16) or (shade shl 8) or shade)
-                }
+                brewing != null && fluid?.name == "water" -> brewingSurface(brewing, height)
 
                 fluid?.name == WITCH_WATER_NAME -> {
                     Surface(witchWater, height)
@@ -87,12 +83,19 @@ internal object BarrelRenderer {
             }
         }
 
+    private fun brewingSurface(progress: Int, height: Double): Surface {
+        val icon = if (progress < BREW_COLOR_MIDPOINT) Blocks.water.getIcon(1, 0) else witchWater
+        val shade = 255 * kotlin.math.abs(BREW_COLOR_MIDPOINT - progress) / BREW_COLOR_MIDPOINT
+        return Surface(icon, height, (shade shl 16) or (shade shl 8) or shade)
+    }
+
     private const val OUTER_MIN = 2.0 / 16
     private const val OUTER_MAX = 14.0 / 16
     private const val INNER_MIN = 3.0 / 16
     private const val INNER_MAX = 13.0 / 16
     private const val FLOOR_TOP = 2.0 / 16
     private const val FILL_TOP = 15.0 / 16
+    private const val BREW_COLOR_MIDPOINT = 50
 
     private val parts =
         listOf(

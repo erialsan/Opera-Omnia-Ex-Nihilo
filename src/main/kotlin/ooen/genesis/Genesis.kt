@@ -27,6 +27,7 @@ import ooen.vita.Vita
 
 private const val START_XZ = 8
 private const val DIRT_Y = 64
+private const val CHUNK_COORDINATE_SHIFT = 4
 private const val STARTER_CAN_RECEIVED = "ooen_genesis:starter_can_received"
 
 @Mod(
@@ -70,7 +71,8 @@ object Genesis {
         val world = event.world as? WorldServer ?: return
         if (world.provider.dimensionId != 0 || world.worldInfo.terrainType !== skyblock) return
 
-        world.chunkProvider.loadChunk(START_XZ shr 4, START_XZ shr 4)
+        val startChunk = START_XZ shr CHUNK_COORDINATE_SHIFT
+        world.chunkProvider.loadChunk(startChunk, startChunk)
         world.setBlock(START_XZ, DIRT_Y, START_XZ, Blocks.dirt)
         check(
             WorldGenTrees(false).generate(world, Random(world.seed), START_XZ, DIRT_Y + 1, START_XZ)

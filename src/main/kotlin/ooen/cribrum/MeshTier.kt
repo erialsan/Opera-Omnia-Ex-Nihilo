@@ -7,13 +7,13 @@ internal enum class MeshTier(
     val color: Int,
     val oreTier: Int,
 ) {
-    STRING(0, "string_mesh", 0xFFFFFF, 0),
-    FLINT(1, "flint_mesh", 0x777C84, 1),
-    IRON(2, "iron_mesh", 0xCDD3DA, 2),
-    GOLD(3, "gold_mesh", 0xFFCB50, 3),
-    DIAMOND(4, "diamond_mesh", 0x62E7EE, 4),
-    EMERALD(5, "emerald_mesh", 0x5DE47F, 4),
-    NETHERITE(6, "netherite_mesh", 0x665565, 4);
+    STRING(metadata = 0, key = "string_mesh", color = 0xFFFFFF, oreTier = 0),
+    FLINT(metadata = 1, key = "flint_mesh", color = 0x777C84, oreTier = 1),
+    IRON(metadata = 2, key = "iron_mesh", color = 0xCDD3DA, oreTier = 2),
+    GOLD(metadata = 3, key = "gold_mesh", color = 0xFFCB50, oreTier = 3),
+    DIAMOND(metadata = 4, key = "diamond_mesh", color = 0x62E7EE, oreTier = 4),
+    EMERALD(metadata = 5, key = "emerald_mesh", color = 0x5DE47F, oreTier = 4),
+    NETHERITE(metadata = 6, key = "netherite_mesh", color = 0x665565, oreTier = 4);
 
     fun isAvailable(): Boolean = this != NETHERITE || Cribrum.netheriteAvailable
 

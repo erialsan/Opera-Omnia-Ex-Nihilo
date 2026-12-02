@@ -14,6 +14,9 @@ import net.minecraftforge.client.IItemRenderer.ItemRendererHelper
 import net.minecraftforge.client.MinecraftForgeClient
 import org.lwjgl.opengl.GL11
 
+private const val FIRST_PERSON_OFFSET_Y = 0.1
+private const val FIRST_PERSON_OFFSET_Z = 0.6
+
 @SideOnly(Side.CLIENT)
 internal abstract class AutoMachineRenderer : TileEntitySpecialRenderer(), IItemRenderer {
     fun register(
@@ -50,7 +53,8 @@ internal abstract class AutoMachineRenderer : TileEntitySpecialRenderer(), IItem
     ) {
         when (type) {
             ItemRenderType.EQUIPPED -> render(0.5, 0.0, 0.5)
-            ItemRenderType.EQUIPPED_FIRST_PERSON -> render(0.0, 0.1, 0.6)
+            ItemRenderType.EQUIPPED_FIRST_PERSON ->
+                render(0.0, FIRST_PERSON_OFFSET_Y, FIRST_PERSON_OFFSET_Z)
             else -> render(0.0, -0.5, 0.0)
         }
     }

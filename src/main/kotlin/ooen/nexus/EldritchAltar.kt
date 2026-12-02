@@ -15,6 +15,8 @@ import thaumcraft.api.aspects.AspectList
 import thaumcraft.api.nodes.INode
 import thaumcraft.api.nodes.NodeType
 
+private const val DARK_NODE_ENTROPY = 30
+
 internal fun registerEldritchAltar(resources: Item) {
     val altar = GameRegistry.findBlock("Thaumcraft", "blockEldritch") ?: return
     val airy = GameRegistry.findBlock("Thaumcraft", "blockAiry") ?: return
@@ -29,7 +31,7 @@ internal fun registerEldritchAltar(resources: Item) {
         'V',
         ItemStack(resources, 1, 16),
         'S',
-        ItemStack(resources, 1, 14),
+        ItemStack(resources, 1, SALIS_MUNDUS_META),
         'E',
         Items.ender_eye,
         'O',
@@ -92,8 +94,8 @@ private class EldritchAltarKit(
             return false
         }
         tile.setNodeType(NodeType.DARK)
-        tile.setAspects(AspectList().add(Aspect.ENTROPY, 30))
-        tile.setNodeVisBase(Aspect.ENTROPY, 30)
+        tile.setAspects(AspectList().add(Aspect.ENTROPY, DARK_NODE_ENTROPY))
+        tile.setNodeVisBase(Aspect.ENTROPY, DARK_NODE_ENTROPY.toShort())
         tile.markDirty()
         world.markBlockForUpdate(x, nodeY, z)
         if (!player.capabilities.isCreativeMode) stack.stackSize--

@@ -21,12 +21,18 @@ private const val PLAYER_DISTANCE = 6.0
 private const val MIN_HABITAT = 10
 private const val MAX_BAITS = 2
 private const val MAX_ANIMALS = 2
+private const val BAIT_HARDNESS = 0.1f
+private const val BABY_GROWTH_TICKS = 24_000
+private const val SPAWN_ATTEMPT_ODDS = 100
+private const val SPAWN_SMOKE_HORIZONTAL_SPREAD = 0.2
+private const val SPAWN_SMOKE_VERTICAL_SPREAD = 0.1
+private const val SPAWN_SMOKE_HEIGHT = 0.2
 
 internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
     init {
         setBlockName("ooen.${type.id}")
         setBlockTextureName("ooen_vita:${type.id}")
-        setHardness(0.1f)
+        setHardness(BAIT_HARDNESS)
         setStepSound(soundTypeGrass)
         setLightOpacity(0)
         setBlockBounds(0.125f, 0f, 0.125f, 0.875f, 0.125f, 0.875f)
@@ -137,7 +143,9 @@ internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
         if (habitatProblem(world, x, y, z) != null) return
 
         val animal = type.createAnimal(world)
-        if (animal is EntityAgeable && world.rand.nextBoolean()) animal.setGrowingAge(-24000)
+        if (animal is EntityAgeable && world.rand.nextBoolean()) {
+            animal.setGrowingAge(-BABY_GROWTH_TICKS)
+        }
         val spawnY = if (type.habitat == Habitat.WATER) y + 1.0 else y.toDouble()
         animal.setLocationAndAngles(x + 0.5, spawnY, z + 0.5, world.rand.nextFloat() * 360f, 0f)
         if (!world.getCollidingBoundingBoxes(animal, animal.boundingBox).isEmpty()) return
@@ -145,7 +153,17 @@ internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
         if (type.habitat != Habitat.WATER && world.isAnyLiquid(animal.boundingBox)) return
         if (world.spawnEntityInWorld(animal) && world.getBlock(x, y, z) === this) {
             world.setBlockToAir(x, y, z)
-            world.func_147487_a("smoke", x + 0.5, y + 0.2, z + 0.5, 8, 0.2, 0.1, 0.2, 0.0)
+            world.func_147487_a(
+                "smoke",
+                x + 0.5,
+                y + SPAWN_SMOKE_HEIGHT,
+                z + 0.5,
+                8,
+                SPAWN_SMOKE_HORIZONTAL_SPREAD,
+                SPAWN_SMOKE_VERTICAL_SPREAD,
+                SPAWN_SMOKE_HORIZONTAL_SPREAD,
+                0.0,
+            )
         }
     }
 }
@@ -153,7 +171,7 @@ internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
 internal class BaitSpawner : TileEntity() {
     override fun updateEntity() {
         val world = worldObj as? WorldServer ?: return
-        if (world.totalWorldTime % 20L != 0L || world.rand.nextInt(100) != 0) return
+        if (world.totalWorldTime % 20L != 0L || world.rand.nextInt(SPAWN_ATTEMPT_ODDS) != 0) return
         (world.getBlock(xCoord, yCoord, zCoord) as? AnimalBait)?.trySpawn(
             world,
             xCoord,

@@ -7,6 +7,10 @@ import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import net.minecraftforge.event.AnvilUpdateEvent
 
+private const val BASE_PROCESSING_WORK = 10
+private const val WORK_PER_EFFICIENCY_LEVEL = 5
+private const val ANVIL_RENAME_LEVEL_COST = 5
+
 internal fun fortuneMultiplier(
     random: Random,
     fortune: Int,
@@ -19,7 +23,7 @@ internal fun processingWork(tool: ItemStack): Int {
     val efficiency =
         EnchantmentHelper.getEnchantmentLevel(Enchantment.efficiency.effectId, tool)
             .coerceIn(0, Enchantment.efficiency.maxLevel)
-    return 10 + 5 * efficiency
+    return BASE_PROCESSING_WORK + WORK_PER_EFFICIENCY_LEVEL * efficiency
 }
 
 internal fun AnvilUpdateEvent.applyBookEnchantments(vararg supported: Enchantment) {
@@ -58,6 +62,6 @@ internal fun AnvilUpdateEvent.applyBookEnchantments(vararg supported: Enchantmen
     result.repairCost = maxOf(stack.repairCost, book.repairCost) + 2
 
     output = result
-    cost += levelsCost + if (renamed) 5 else 0
+    cost += levelsCost + if (renamed) ANVIL_RENAME_LEVEL_COST else 0
     materialCost = 1
 }

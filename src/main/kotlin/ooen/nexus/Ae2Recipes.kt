@@ -16,13 +16,14 @@ private const val ENGINEERING_PRESS = 14
 private const val LOGIC_PRESS = 15
 private const val SILICON_PRESS = 19
 private const val CRUSHED_SKY_STONE = "crushed_sky_stone"
+private const val SKY_STONE_TINT = 0x80808C
 
 internal fun registerAe2Recipes() {
     val materials = GameRegistry.findItem(AE2_MOD_ID, "item.ItemMultiMaterial") ?: return
     registerPressRecipes(materials)
 
     GameRegistry.findBlock(AE2_MOD_ID, "tile.BlockSkyStone") ?: return
-    Malleus.registerCrushedRock(CRUSHED_SKY_STONE, 0x80808C)
+    Malleus.registerCrushedRock(CRUSHED_SKY_STONE, SKY_STONE_TINT)
     SieveRecipes.addRecipeResource("/ooen/nexus/ae2_sieve_drops.json")
 }
 

@@ -24,6 +24,9 @@ import net.minecraftforge.fluids.IFluidBlock
 import ooen.exchangeBucket
 import ooen.fundamentum.Fundamentum
 
+private const val PORCELAIN_LAVA_BUCKET_BURN_TICKS = 20_000
+internal const val PORCELAIN_SMELTING_XP = 0.1f
+
 internal fun registerPorcelainBuckets(
     porcelain: Item,
     witchWater: Fluid,
@@ -41,14 +44,18 @@ internal fun registerPorcelainBuckets(
         // Forge 1.7.10 keys the fill mapping by item and metadata, ignoring stack size.
         val remainder = ItemStack(bucket, if (breaks) 0 else 1)
         check(FluidContainerRegistry.registerFluidContainer(fluid, ItemStack(item), remainder))
-        if (breaks) GameRegistry.registerFuelHandler { if (it?.item === item) 20_000 else 0 }
+        if (breaks) {
+            GameRegistry.registerFuelHandler {
+                if (it?.item === item) PORCELAIN_LAVA_BUCKET_BURN_TICKS else 0
+            }
+        }
     }
 
     filled("porcelain_water_bucket", Blocks.flowing_water, FluidRegistry.WATER)
     filled("porcelain_lava_bucket", Blocks.flowing_lava, FluidRegistry.LAVA)
     filled("porcelain_witch_water_bucket", witchWater.block, witchWater)
     GameRegistry.addShapedRecipe(ItemStack(unfired), "P P", " P ", 'P', porcelain)
-    GameRegistry.addSmelting(unfired, ItemStack(bucket), 0.1f)
+    GameRegistry.addSmelting(unfired, ItemStack(bucket), PORCELAIN_SMELTING_XP)
 }
 
 private fun registerBucket(

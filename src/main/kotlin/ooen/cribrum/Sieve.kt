@@ -28,6 +28,7 @@ internal const val MESH = 1
 internal const val COMPRESSED_SIEVE_ROLLS = 7
 internal const val LOADED = 2
 private const val SIEVE_RADIUS = 2
+private const val SIEVE_HARDNESS = 1.5f
 
 internal object SieveStage : MetaBlockProperty<String> {
     override fun getName(): String = "stage"
@@ -61,7 +62,7 @@ internal class Sieve(
     init {
         val id = if (compressed) "compressed_sieve" else "sieve"
         setBlockName("ooen.$id${wood.suffix}")
-        setHardness(1.5f)
+        setHardness(SIEVE_HARDNESS)
         setStepSound(soundTypeWood)
     }
 
@@ -226,7 +227,9 @@ internal class Sieve(
         val haste = player.getActivePotionEffect(Potion.digSpeed)?.let { it.amplifier + 1 } ?: 0
         if (!data.advance(processingWork(installedMesh) * (1 + haste))) return false
         val progress = data.progress
-        if (progress == 100 && world.setBlockMetadataWithNotify(x, y, z, MESH, 3)) {
+        if (
+            progress == SIFT_COMPLETE_PROGRESS && world.setBlockMetadataWithNotify(x, y, z, MESH, 3)
+        ) {
             data.updateInput(null)
             val batches = if (compressed) COMPRESSED_SIEVE_ROLLS else 1
             SieveRecipes.roll(input, data.tier, world.rand, installedMesh, batches) { stack ->

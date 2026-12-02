@@ -22,6 +22,13 @@ import ooen.malleus.Malleus
 import ooen.malleus.PoweredHammer
 
 internal const val REDSTONE_ARSENAL = "RedstoneArsenal"
+private const val FLUX_CROOK_MATERIAL_META = 192
+private const val FLUX_HAMMER_MATERIAL_META = 193
+private const val FLUX_TOOL_CAPACITY = 160_000
+private const val FLUX_TOOL_MAX_TRANSFER = 1_600
+private const val EMPOWERED_SOUND_PITCH = 1.4f
+private const val DISEMPOWERED_SOUND_PITCH = 0.7f
+private const val STATE_CHANGE_SOUND_VOLUME = 0.3f
 
 internal object FluxTools {
     private val crook = FluxCrook()
@@ -44,7 +51,7 @@ internal object FluxTools {
                 "cx ",
                 "yx ",
                 'x',
-                ItemStack(material, 1, 192),
+                ItemStack(material, 1, FLUX_CROOK_MATERIAL_META),
                 'y',
                 "gemCrystalFlux",
                 'c',
@@ -60,7 +67,7 @@ internal object FluxTools {
                 'x',
                 "ingotElectrumFlux",
                 'y',
-                ItemStack(material, 1, 193),
+                ItemStack(material, 1, FLUX_HAMMER_MATERIAL_META),
                 'h',
                 ironHammer,
             )
@@ -73,7 +80,10 @@ private abstract class FluxTool(
     private val cost: Int,
     private val boostedCost: Int,
     private val speed: Float,
-) : ItemEnergyContainer(160_000, 1_600), IEmpowerableItem, PoweredHarvestTool {
+) :
+    ItemEnergyContainer(FLUX_TOOL_CAPACITY, FLUX_TOOL_MAX_TRANSFER),
+    IEmpowerableItem,
+    PoweredHarvestTool {
     private lateinit var activeIcon: IIcon
     private lateinit var drainedIcon: IIcon
 
@@ -103,8 +113,8 @@ private abstract class FluxTool(
         player: EntityPlayer,
         stack: ItemStack,
     ) {
-        val pitch = if (isEmpowered(stack)) 1.4f else 0.7f
-        player.worldObj.playSoundAtEntity(player, "random.orb", 0.3f, pitch)
+        val pitch = if (isEmpowered(stack)) EMPOWERED_SOUND_PITCH else DISEMPOWERED_SOUND_PITCH
+        player.worldObj.playSoundAtEntity(player, "random.orb", STATE_CHANGE_SOUND_VOLUME, pitch)
     }
 
     override fun consumeHarvestEnergy(stack: ItemStack): Boolean {
@@ -175,7 +185,8 @@ private abstract class FluxTool(
     }
 }
 
-private class FluxCrook : FluxTool("flux_crook", 400, 1_200, 4f), PoweredCrook {
+private class FluxCrook :
+    FluxTool("flux_crook", cost = 400, boostedCost = 1_200, speed = 4f), PoweredCrook {
     override fun getDigSpeed(
         stack: ItemStack,
         block: Block,
@@ -183,7 +194,8 @@ private class FluxCrook : FluxTool("flux_crook", 400, 1_200, 4f), PoweredCrook {
     ): Float = if (block.material == Material.leaves) poweredSpeed(stack) else 1f
 }
 
-private class FluxHammer : FluxTool("flux_hammer", 200, 1_600, 8f), PoweredHammer {
+private class FluxHammer :
+    FluxTool("flux_hammer", cost = 200, boostedCost = 1_600, speed = 8f), PoweredHammer {
     override fun canHarvestBlock(
         block: Block,
         stack: ItemStack,

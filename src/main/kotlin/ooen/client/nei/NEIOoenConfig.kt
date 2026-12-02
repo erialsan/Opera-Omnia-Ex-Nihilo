@@ -28,6 +28,7 @@ import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.COMPOST_CAPACITY
 import ooen.fundamentum.COMPOST_TICKS
 import ooen.fundamentum.CompostBarrel
+import ooen.fundamentum.MIN_STONE_BARREL_TEMPERATURE
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
 import ooen.fundamentum.WITCH_WATER_NAME
@@ -51,6 +52,8 @@ class NEIOoenConfig : IConfigureNEI {
 
 private const val OUTPUT_COLUMNS = 7
 private const val OUTPUTS_PER_PAGE = OUTPUT_COLUMNS * 4
+private const val SLOT_EDGE = 17
+private const val LABEL_COLOR = 0x404040
 
 private enum class Category(
     val id: String,
@@ -155,33 +158,40 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
             Gui.drawRect(
                 slot.relx - 1,
                 slot.rely - 1,
-                slot.relx + 17,
-                slot.rely + 17,
+                slot.relx + SLOT_EDGE,
+                slot.rely + SLOT_EDGE,
                 if (slot in display.highlighted) 0xffcc8918.toInt() else 0xff555555.toInt(),
             )
-            Gui.drawRect(slot.relx, slot.rely, slot.relx + 17, slot.rely + 17, 0xff8b8b8b.toInt())
+            Gui.drawRect(
+                slot.relx,
+                slot.rely,
+                slot.relx + SLOT_EDGE,
+                slot.rely + SLOT_EDGE,
+                0xff8b8b8b.toInt(),
+            )
         }
     }
 
+    @Suppress("MagicNumber") // Recipe label positions in pixels.
     override fun drawExtras(recipe: Int) {
         val font = Minecraft.getMinecraft().fontRenderer
         val display = arecipes[recipe] as Display
         if (category != Category.BARREL) {
-            font.drawString("→", 26, 24, 0x404040)
-            font.drawString(display.details, 6, 82, 0x404040)
+            font.drawString("→", 26, 24, LABEL_COLOR)
+            font.drawString(display.details, 6, 82, LABEL_COLOR)
             display.pageLabel?.let {
-                font.drawString(it, 160 - font.getStringWidth(it), 82, 0x404040)
+                font.drawString(it, 160 - font.getStringWidth(it), 82, LABEL_COLOR)
             }
             return
         }
 
-        font.drawString("→", 91, 16, 0x404040)
+        font.drawString("→", 91, 16, LABEL_COLOR)
         for ((line, text) in font.listFormattedStringToWidth(display.details, 144).withIndex()) {
             font.drawString(
                 text,
                 (166 - font.getStringWidth(text)) / 2,
                 32 + line * font.FONT_HEIGHT,
-                0x404040,
+                LABEL_COLOR,
             )
         }
     }
@@ -219,6 +229,8 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
         val pageLabel: String?,
     ) : CachedRecipe() {
         val details = row.details
+
+        @Suppress("MagicNumber") // Recipe input slot positions in pixels.
         private val inputSlots =
             row.inputs.mapIndexed { index, stacks ->
                 val matching = selected?.let { stack ->
@@ -235,6 +247,7 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
                 PositionedStack(matching ?: stacks.map(ItemStack::copy), x, y)
             }
 
+        @Suppress("MagicNumber") // Recipe output slot positions in pixels.
         val outputSlots = outputs.mapIndexed { index, output ->
             val (x, y) =
                 if (category == Category.BARREL) {
@@ -312,7 +325,7 @@ private fun barrelRows(): List<Row> = buildList {
 
 private fun barrelReactionRows(reaction: BarrelReactions.Reaction): List<Row> {
     val inputBucket = bucket(reaction.fluid) ?: return emptyList()
-    val stoneOnly = reaction.fluid.temperature >= 301
+    val stoneOnly = reaction.fluid.temperature >= MIN_STONE_BARREL_TEMPERATURE
     if (stoneOnly && !hasStoneBarrel) return emptyList()
     val details = if (stoneOnly) StatCollector.translateToLocal("ooen.nei.barrel.stone") else ""
     val variants = if (reaction.copyMetadata) 0..15 else 0..0

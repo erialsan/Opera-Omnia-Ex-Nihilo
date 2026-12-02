@@ -18,6 +18,7 @@ style:
       - '0.875'
       - '0.9375'
       # Half-block pixels, maximum block metadata, and block or chunk width
+      - '-8'
       - '8'
       - '15'
       - '16'
@@ -25,7 +26,11 @@ style:
       - '18'
       - '20'
       - '64'
-      # RGB channel maximum, GUI texture size, and untinted white
+      # Percentages, common texture sizes, RGB channel maximum, and untinted white
+      - '100'
+      - '128'
       - '255'
       - '256'
       - '0xFFFFFF'
+      # Degrees in a full rotation
+      - '360'

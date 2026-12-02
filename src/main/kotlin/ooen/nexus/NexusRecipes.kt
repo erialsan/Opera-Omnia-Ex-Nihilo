@@ -16,6 +16,13 @@ import ooen.fundamentum.WITCH_WATER_NAME
 import ooen.malleus.Hammer
 import ooen.vita.Dolls
 
+internal const val SALIS_MUNDUS_META = 14
+private const val MAGIC_TALLOW_META = 4
+private const val QUICKSILVER_META = 3
+private const val AMBER_META = 6
+private const val THAUMIUM_BARREL_HARDNESS = 4f
+private const val THAUMIUM_HAMMER_DURABILITY = 400
+
 internal fun registerOtherWoodBarrels() {
     val planks = GameRegistry.findBlock("BiomesOPlenty", "planks") ?: return
     for (element in BundledJson.readArray("/ooen/nexus/bop_barrels.json")) {
@@ -64,7 +71,7 @@ internal fun registerThaumcraftFeatures() {
     val stoneBarrel = GameRegistry.findBlock("ooen_transmutatio", "stone_barrel") ?: return
     val barrel =
         CompostBarrel(null, "barrel_thaumium", Blocks.iron_block to 0)
-            .setHardness(4f)
+            .setHardness(THAUMIUM_BARREL_HARDNESS)
             .setCreativeTab(Fundamentum.creativeTab)
     GameRegistry.registerBlock(barrel, "barrel_thaumium")
     GameRegistry.addShapedRecipe(
@@ -78,7 +85,7 @@ internal fun registerThaumcraftFeatures() {
         stoneBarrel,
     )
     val hammer =
-        Hammer("thaumium_hammer", 400)
+        Hammer("thaumium_hammer", durability = THAUMIUM_HAMMER_DURABILITY)
             .setTextureName("ooen_malleus:iron_hammer")
             .setCreativeTab(Fundamentum.creativeTab)
     GameRegistry.registerItem(hammer, "thaumium_hammer")
@@ -98,7 +105,7 @@ internal fun registerThaumcraftFeatures() {
     registerMagicalDoll(
         "pech_doll",
         "thaumcraft.common.entities.monster.EntityPech",
-        ItemStack(resources, 1, 14),
+        ItemStack(resources, 1, SALIS_MUNDUS_META),
     )
     val eldritch = GameRegistry.findItem("Thaumcraft", "ItemEldritchObject") ?: return
     registerEldritchAltar(resources)
@@ -145,9 +152,9 @@ internal fun registerMagicBeeRecipes() {
     )
     val catalysts =
         listOf(
-            ItemStack(resource, 1, 4),
-            ItemStack(resource, 1, 3),
-            ItemStack(resource, 1, 6),
+            ItemStack(resource, 1, MAGIC_TALLOW_META),
+            ItemStack(resource, 1, QUICKSILVER_META),
+            ItemStack(resource, 1, AMBER_META),
             ItemStack(Blocks.stone),
             ItemStack(Blocks.nether_brick),
             ItemStack(Blocks.end_stone),

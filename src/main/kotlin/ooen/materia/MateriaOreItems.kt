@@ -15,6 +15,11 @@ import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.BundledJson
 import ooen.fundamentum.Fundamentum
 
+// The 2×2 ore recipe combines four fragments into one block.
+internal const val FRAGMENTS_PER_ORE_BLOCK = 4
+private const val DEFAULT_ORE_TINT = 0xA8A5A0
+private const val GRAVEL_HARDNESS = 0.6f
+
 internal object MateriaOreItems {
     val forms =
         listOf(
@@ -31,7 +36,7 @@ internal object MateriaOreItems {
             }
         for (metal in MetalCatalog.names()) {
             val ingot = MetalCatalog.candidates(metal, MetalForm.INGOT).firstOrNull() ?: continue
-            val color = MetalCatalog.color(metal) ?: colors[metal] ?: 0xA8A5A0
+            val color = MetalCatalog.color(metal) ?: colors[metal] ?: DEFAULT_ORE_TINT
             val name = metal.lowercase()
             for ((small, full) in forms) {
                 val block = OreBlock(metal, full, color)
@@ -97,7 +102,7 @@ internal class OreBlock(
             }
         )
         val gravel = form == MetalForm.GRAVEL
-        setHardness(if (gravel) 0.6f else 0.5f)
+        setHardness(if (gravel) GRAVEL_HARDNESS else 0.5f)
         setStepSound(if (gravel) soundTypeGravel else soundTypeSand)
         setHarvestLevel("shovel", 0)
     }

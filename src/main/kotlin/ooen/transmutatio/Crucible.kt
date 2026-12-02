@@ -22,6 +22,10 @@ import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
 import ooen.isEmptyBucket
 
+private const val WOOD_CRUCIBLE_HARDNESS = 1.5f
+private const val PLANT_WATER_YIELD = BUCKET_VOLUME / 4
+private const val WOOD_CRUCIBLE_RATE = 5
+
 internal class Crucible(private val wood: VanillaWood?) :
     Block(if (wood == null) Material.rock else Material.wood) {
     val isWooden = wood != null
@@ -34,7 +38,7 @@ internal class Crucible(private val wood: VanillaWood?) :
             setHarvestLevel("pickaxe", 0)
         } else {
             setBlockName("ooen.wooden_crucible${wood.suffix}")
-            setHardness(1.5f)
+            setHardness(WOOD_CRUCIBLE_HARDNESS)
             setStepSound(soundTypeWood)
         }
     }
@@ -97,7 +101,7 @@ internal class Crucible(private val wood: VanillaWood?) :
     fun inputOutput(stack: ItemStack): FluidStack? =
         if (isWooden) {
             if (PlantInputs.accepts(stack)) {
-                FluidStack(FluidRegistry.WATER, BUCKET_VOLUME / 4)
+                FluidStack(FluidRegistry.WATER, PLANT_WATER_YIELD)
             } else {
                 null
             }
@@ -129,7 +133,7 @@ internal class Crucible(private val wood: VanillaWood?) :
         z: Int,
     ): Int =
         if (isWooden) {
-            5
+            WOOD_CRUCIBLE_RATE
         } else {
             CrucibleHeat.rate(world.getBlock(x, y - 1, z), world.getBlockMetadata(x, y - 1, z))
         }
@@ -141,11 +145,7 @@ internal class Crucible(private val wood: VanillaWood?) :
         side: Int,
         metadata: Int,
     ): IIcon {
-        val woodMeta = wood?.metadata ?: return Blocks.hardened_clay.getIcon(side, 0)
-        return if (woodMeta < 4) {
-            Blocks.log.getIcon(2, woodMeta)
-        } else {
-            Blocks.log2.getIcon(2, woodMeta - 4)
-        }
+        val wood = wood ?: return Blocks.hardened_clay.getIcon(side, 0)
+        return wood.log.getIcon(2, wood.logMetadata)
     }
 }

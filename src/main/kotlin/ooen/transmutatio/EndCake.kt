@@ -8,6 +8,9 @@ import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.world.World
 
+private const val LAST_SLICE_METADATA = 6
+private const val SLICE_SATURATION = 0.1f
+
 internal class EndCake : BlockCake() {
     init {
         setBlockName("ooen.end_cake")
@@ -62,13 +65,13 @@ internal class EndCake : BlockCake() {
         if (player.dimension == 1 || !player.canEat(false)) return false
         if (!world.isRemote) {
             val eaten =
-                if (bites < 6) {
+                if (bites < LAST_SLICE_METADATA) {
                     world.setBlockMetadataWithNotify(x, y, z, bites + 1, 3)
                 } else {
                     world.setBlockToAir(x, y, z)
                 }
             if (eaten) {
-                player.foodStats.addStats(2, 0.1f)
+                player.foodStats.addStats(2, SLICE_SATURATION)
                 if (canTravel) player.travelToDimension(1)
             }
         }

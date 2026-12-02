@@ -21,6 +21,7 @@ import ooen.BundledJson
 internal object WitchWaterContact {
     private const val RESOURCE = "/ooen/transmutatio/witch_water_contact.json"
     private const val REFRESH_INTERVAL = 20
+    private const val MAX_POTION_LEVEL = Byte.MAX_VALUE + 1
     private lateinit var rules: List<Rule>
 
     private class Rule(
@@ -55,7 +56,9 @@ internal object WitchWaterContact {
                     val potion = requireNotNull(potions[name]) { "$RESOURCE: unknown potion $name" }
                     val ticks = effect.get("ticks").asBigDecimal.intValueExact()
                     val level = effect.get("level").asBigDecimal.intValueExact()
-                    require(ticks > 0 && level in 1..128) { "$RESOURCE: invalid effect $effect" }
+                    require(ticks > 0 && level in 1..MAX_POTION_LEVEL) {
+                        "$RESOURCE: invalid effect $effect"
+                    }
                     PotionEffect(potion.id, ticks, level - 1)
                 }
                 .orEmpty()

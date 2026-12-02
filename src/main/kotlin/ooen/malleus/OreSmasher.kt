@@ -9,8 +9,11 @@ import net.minecraft.item.ItemStack
 import net.minecraft.world.World
 import net.minecraftforge.oredict.OreDictionary
 import ooen.fundamentum.Fundamentum
+import ooen.materia.FRAGMENTS_PER_ORE_BLOCK
 import ooen.materia.MetalCatalog
 import ooen.materia.MetalForm
+
+private const val ORE_SMASHER_DIG_SPEED = 4f
 
 internal class OreSmasher : Item() {
     init {
@@ -30,7 +33,9 @@ internal class OreSmasher : Item() {
         stack: ItemStack,
         block: Block,
         metadata: Int,
-    ): Float = if (canHarvestBlock(block, stack)) 4f else super.getDigSpeed(stack, block, metadata)
+    ): Float =
+        if (canHarvestBlock(block, stack)) ORE_SMASHER_DIG_SPEED
+        else super.getDigSpeed(stack, block, metadata)
 
     @SideOnly(Side.CLIENT)
     override fun getColorFromItemStack(
@@ -85,7 +90,7 @@ internal class OreSmasher : Item() {
         for (metal in MetalCatalog.names()) {
             for ((fragments, form) in PLACEABLE_FORMS) {
                 val samples = OreDictionary.getOres(fragments.oreKey(metal), false)
-                var remaining = 4
+                var remaining = FRAGMENTS_PER_ORE_BLOCK
                 val ingredients = mutableMapOf<Int, Int>()
                 for ((slot, item) in carried) {
                     if (samples.none { OreDictionary.itemMatches(it, item, false) }) continue

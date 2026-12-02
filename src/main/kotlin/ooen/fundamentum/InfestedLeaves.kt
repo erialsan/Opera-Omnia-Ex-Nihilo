@@ -24,12 +24,16 @@ private const val MATURE = 1
 private const val START = 2
 private const val TICKS_PER_PERCENT = 7
 private const val MATURE_TICKS = 100 * TICKS_PER_PERCENT
+private const val LEAF_HARDNESS = 0.2f
+private const val STRING_CHANCE_DIVISOR_WITHOUT_CROOK = 40_000f
+private const val SPREAD_INTERVAL_PERCENT = 5
+private const val LEGACY_PROGRESS_STEPS = 10
 
 internal class InfestedLeaves : Block(Material.leaves), IShearable {
     init {
         setBlockName("ooen.infested_leaves")
         setBlockTextureName("minecraft:leaves_oak")
-        setHardness(0.2f)
+        setHardness(LEAF_HARDNESS)
         setStepSound(soundTypeGrass)
         setTickRandomly(true)
     }
@@ -135,7 +139,8 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable {
             if (Fundamentum.useCrook(player)) {
                 if (world.rand.nextFloat() < progress / 100f) world.rand.nextInt(3) else 0
             } else {
-                if (world.rand.nextFloat() < progress / 40_000f) 1 else 0
+                if (world.rand.nextFloat() < progress / STRING_CHANCE_DIVISOR_WITHOUT_CROOK) 1
+                else 0
             }
         if (count > 0) dropBlockAsItem(world, x, y, z, ItemStack(Items.string, count))
     }
@@ -241,7 +246,9 @@ internal class InfestedLeafData : TileEntity() {
             world.setBlockMetadataWithNotify(xCoord, yCoord, zCoord, MATURE, 3)
         } else {
             world.markBlockForUpdate(xCoord, yCoord, zCoord)
-            if (progress > 15 && progress % 5 == 0) block.spread(world, xCoord, yCoord, zCoord)
+            if (progress > 15 && progress % SPREAD_INTERVAL_PERCENT == 0) {
+                block.spread(world, xCoord, yCoord, zCoord)
+            }
         }
     }
 
@@ -289,4 +296,9 @@ internal class InfestedLeafData : TileEntity() {
 }
 
 private fun elapsedFor(metadata: Int): Int =
-    if (metadata == MATURE) MATURE_TICKS else (metadata - START).coerceIn(0, 9) * MATURE_TICKS / 10
+    if (metadata == MATURE) {
+        MATURE_TICKS
+    } else {
+        (metadata - START).coerceIn(0, LEGACY_PROGRESS_STEPS - 1) * MATURE_TICKS /
+            LEGACY_PROGRESS_STEPS
+    }

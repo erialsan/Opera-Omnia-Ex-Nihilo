@@ -6,6 +6,8 @@ import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.StringMesh
 
+private const val FORTUNE_EXTRA_BATCH_ODDS = 4
+
 internal class AutoSieveTile :
     AutoMachineTile<Pair<SieveRecipes.Input, MeshTier>>("auto_sieve", SieveUpgrade.entries) {
     override fun acceptsInput(stack: ItemStack): Boolean = SieveRecipes.acceptsInput(stack)
@@ -28,7 +30,7 @@ internal class AutoSieveTile :
     ): List<ItemStack> = buildList {
         var batches = 1
         repeat(upgradeLevel(SieveUpgrade.FORTUNE)) {
-            if (random.nextInt(4) == 0) batches++
+            if (random.nextInt(FORTUNE_EXTRA_BATCH_ODDS) == 0) batches++
         }
         SieveRecipes.roll(recipe.first, recipe.second, random, tool, batches) { add(it) }
     }
