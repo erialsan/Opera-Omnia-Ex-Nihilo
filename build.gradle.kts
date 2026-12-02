@@ -78,6 +78,10 @@ tasks.withType<AbstractArchiveTask>().configureEach {
   isReproducibleFileOrder = true
 }
 
+val projectLicense = layout.projectDirectory.file("LICENSE")
+tasks.processResources { from(projectLicense) }
+tasks.named<Jar>("sourcesJar") { from(projectLicense) }
+
 configure<com.diffplug.gradle.spotless.SpotlessExtension> {
   kotlin {
     // The inherited ktfmt 0.39 cannot parse GraalVM's JDK 25 version string.
