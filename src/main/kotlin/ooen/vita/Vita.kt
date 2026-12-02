@@ -31,7 +31,10 @@ private const val DISPENSER_FACING_MASK = 0b111
         "required-after:ooen_fundamentum;required-after:ooen_transmutatio;$COMMON_DEPENDENCIES",
 )
 object Vita {
-    @JvmStatic @Mod.InstanceFactory private fun modInstance(): Vita = this
+    @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
+    @JvmStatic
+    @Mod.InstanceFactory
+    private fun modInstance(): Vita = this
 
     private val wateringCans = ToolTier.entries.associateWith(::WateringCan)
     private val baits = BaitType.entries.associateWith(::AnimalBait)
@@ -43,6 +46,7 @@ object Vita {
         }
     }
 
+    @Suppress("UnusedParameter")
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         Dolls.register()
@@ -89,6 +93,7 @@ object Vita {
         }
     }
 
+    @Suppress("UnusedParameter")
     @Mod.EventHandler
     fun registerRecipes(event: FMLInitializationEvent) {
         for ((type, bait) in baits) type.registerRecipe(bait)
@@ -109,6 +114,7 @@ object Vita {
         }
     }
 
+    @Suppress("UnusedParameter")
     @Mod.EventHandler
     fun enableNetherite(event: FMLLoadCompleteEvent) {
         if (netheriteIngots().isNotEmpty()) {

@@ -25,7 +25,10 @@ internal const val MATERIALS_CATEGORY = "materials"
     guiFactory = "ooen.materia.MateriaGuiFactory",
 )
 object Materia {
-    @JvmStatic @Mod.InstanceFactory private fun modInstance(): Materia = this
+    @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
+    @JvmStatic
+    @Mod.InstanceFactory
+    private fun modInstance(): Materia = this
 
     internal lateinit var config: Configuration
         private set
@@ -60,6 +63,7 @@ object Materia {
         if (event.modID == MOD_ID) config.save()
     }
 
+    @Suppress("UnusedParameter")
     @Mod.EventHandler
     fun onLoadComplete(event: FMLLoadCompleteEvent) {
         // JAOPCA sorts after all mods and discovers its materials before load completion.

@@ -38,7 +38,10 @@ internal val LUCK_OF_THE_SEA: Enchantment
         "required-after:ooen_fundamentum;required-after:ooen_malleus;required-after:ooen_materia;$COMMON_DEPENDENCIES",
 )
 object Cribrum {
-    @JvmStatic @Mod.InstanceFactory private fun modInstance(): Cribrum = this
+    @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
+    @JvmStatic
+    @Mod.InstanceFactory
+    private fun modInstance(): Cribrum = this
 
     private val mesh = StringMesh()
     internal var netheriteAvailable = false
@@ -141,6 +144,7 @@ object Cribrum {
         }
     }
 
+    @Suppress("UnusedParameter")
     @Mod.EventHandler
     fun onLoadComplete(event: FMLLoadCompleteEvent) {
         SieveRecipes.load()

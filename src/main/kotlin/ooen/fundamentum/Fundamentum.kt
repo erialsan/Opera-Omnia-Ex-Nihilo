@@ -36,7 +36,10 @@ import ooen.registerNeiMetadata
 )
 object Fundamentum {
     // Forge resolves required mods before calling the instance factory.
-    @JvmStatic @Mod.InstanceFactory private fun modInstance(): Fundamentum = this
+    @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
+    @JvmStatic
+    @Mod.InstanceFactory
+    private fun modInstance(): Fundamentum = this
 
     internal var barrelRenderType: Int = 0
         private set
@@ -100,7 +103,9 @@ object Fundamentum {
         MinecraftForge.EVENT_BUS.register(this)
     }
 
-    @Mod.EventHandler fun loadPlantInputs(event: FMLLoadCompleteEvent) = PlantInputs.load()
+    @Suppress("UnusedParameter")
+    @Mod.EventHandler
+    fun loadPlantInputs(event: FMLLoadCompleteEvent) = PlantInputs.load()
 
     @SubscribeEvent
     fun harvestLeaves(event: HarvestDropsEvent) {
