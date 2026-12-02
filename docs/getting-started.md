@@ -39,7 +39,7 @@ nix develop .#lint --command detekt --input src/main/kotlin \
 
 `./gradlew regressionTest` は画面やワールドを起動せず、Forge のクラスを使用してメッシュ番号、樽と粉砕の JSON レシピ、樽の NBT、RF 機械の進捗と搬出待ちを検証する。`check` と `build` からも実行される。
 
-クライアントの起動確認は Linux で次を実行する。CI の `client-startup` ジョブも同じコマンドを使う。
+PR と `main`・`master` への push では、CI の `build-and-test` ジョブが Nix 環境でビルドと回帰テストを行い、続けてクライアントを起動する。Linux で同じ起動確認を行うには次を実行する。
 
 ```sh
 nix develop .#clientSmoke --command scripts/check-client-startup.sh
