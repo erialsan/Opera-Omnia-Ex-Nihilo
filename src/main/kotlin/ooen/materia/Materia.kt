@@ -37,7 +37,7 @@ object Materia {
                 .map { it.asString }
                 .toTypedArray()
         config = Configuration(event.suggestedConfigurationFile)
-        MetalCatalog.configure(
+        val whitelist =
             config.getStringList(
                 "metalWhitelist",
                 MATERIALS_CATEGORY,
@@ -46,7 +46,14 @@ object Materia {
                 null,
                 "ooen_materia.config.metalWhitelist",
             )
-        )
+        val metals =
+            if (whitelist.toSet() == defaults.toSet() - "Zinc") {
+                config.getCategory(MATERIALS_CATEGORY)["metalWhitelist"]?.set(defaults)
+                defaults
+            } else {
+                whitelist
+            }
+        MetalCatalog.configure(metals)
         val category = config.getCategory(MATERIALS_CATEGORY)
         category.setLanguageKey("ooen_materia.config.materials")
         category.setRequiresMcRestart(true)

@@ -3,6 +3,7 @@
   { "metal": "Gold", "rgb": "ffd458" },
   { "metal": "Copper", "rgb": "e89165" },
   { "metal": "Tin", "rgb": "c8dce9" },
+  { "metal": "Zinc", "rgb": "bfc55c" },
   { "metal": "Aluminum", "rgb": "b9cbd9" },
   { "metal": "Aluminium", "rgb": "b9cbd9" },
   { "metal": "Lead", "rgb": "827395" },
