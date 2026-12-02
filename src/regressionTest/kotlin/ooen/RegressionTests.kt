@@ -10,15 +10,23 @@ import cpw.mods.fml.relauncher.Side
 import java.io.File
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
+import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.init.Bootstrap
 import net.minecraft.init.Items
+import net.minecraft.inventory.Container
+import net.minecraft.inventory.InventoryCrafting
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
+import net.minecraft.item.crafting.CraftingManager
+import net.minecraft.item.crafting.FurnaceRecipes
+import net.minecraft.item.crafting.ShapedRecipes
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.nbt.NBTTagList
 import net.minecraftforge.fluids.BlockFluidClassic
 import net.minecraftforge.fluids.Fluid
+import net.minecraftforge.fluids.FluidContainerRegistry
+import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
@@ -40,7 +48,9 @@ import ooen.transmutatio.CrucibleContents
 import ooen.transmutatio.CrucibleHeat
 import ooen.transmutatio.CrucibleInputs
 import ooen.transmutatio.HardStoneCuring
+import ooen.transmutatio.WitchWaterBlock
 import ooen.transmutatio.registerHardStone
+import ooen.transmutatio.registerPorcelainBuckets
 
 internal object RegressionTests {
     @JvmStatic
@@ -74,7 +84,8 @@ internal object RegressionTests {
         checkMachineSave(controller)
         checkCrucibleCompatibility(controller)
         checkHardStone(controller)
-        println("Passed seven Forge regression checks.")
+        checkPorcelainBuckets(controller)
+        println("Passed eight Forge regression checks.")
     }
 
     private fun checkMeshMetadata() {
@@ -310,6 +321,53 @@ internal object RegressionTests {
                 readFromNBT(NBTTagCompound().apply { setInteger("CuringTicks", 1400) })
             }
         check(NBTTagCompound().also(curing::writeToNBT).getInteger("CuringTicks") == 1400)
+    }
+
+    private fun checkPorcelainBuckets(controller: LoadController) {
+        setActiveMod(controller, "ooen_transmutatio")
+        val porcelain = Item()
+        GameRegistry.registerItem(porcelain, "porcelain_clay")
+        val witchWater = FluidRegistry.getFluid(WITCH_WATER_NAME)
+        GameRegistry.registerBlock(WitchWaterBlock(witchWater), null, "witch_water")
+        registerPorcelainBuckets(porcelain, witchWater)
+
+        val unfired = GameRegistry.findItem("ooen_transmutatio", "unfired_porcelain_bucket")
+        val bucket = GameRegistry.findItem("ooen_transmutatio", "porcelain_bucket")
+        val grid =
+            InventoryCrafting(
+                object : Container() {
+                    override fun canInteractWith(player: EntityPlayer): Boolean = false
+                },
+                3,
+                3,
+            )
+        for (slot in listOf(0, 2, 4)) grid.setInventorySlotContents(slot, ItemStack(porcelain))
+        val recipe =
+            CraftingManager.getInstance().recipeList.filterIsInstance<ShapedRecipes>().single {
+                it.recipeOutput.item === unfired
+            }
+        check(recipe.matches(grid, null))
+        val empty = FurnaceRecipes.smelting().getSmeltingResult(ItemStack(unfired))
+        check(empty.item === bucket && empty.isEmptyBucket())
+
+        for (fluid in listOf(FluidRegistry.WATER, FluidRegistry.LAVA, witchWater)) {
+            val volume = FluidStack(fluid, BUCKET_VOLUME)
+            check(
+                FluidContainerRegistry.fillFluidContainer(
+                    FluidStack(fluid, BUCKET_VOLUME - 1),
+                    empty,
+                ) == null
+            )
+            val filled = FluidContainerRegistry.fillFluidContainer(volume, empty)
+            check(
+                FluidContainerRegistry.getFluidForFilledItem(filled).isFluidStackIdentical(volume)
+            )
+            val breaks = fluid === FluidRegistry.LAVA
+            val remainder = FluidContainerRegistry.drainFluidContainer(filled)
+            check(remainder.item === bucket && remainder.stackSize == if (breaks) 0 else 1)
+            check(filled.item.getContainerItem(filled)?.item === if (breaks) null else bucket)
+            check(GameRegistry.getFuelValue(filled) == if (breaks) 20_000 else 0)
+        }
     }
 
     private fun setActiveMod(

@@ -136,6 +136,7 @@ object Transmutatio {
         )
         GameRegistry.addShapedRecipe(ItemStack(unfired), "P P", "P P", "PPP", 'P', porcelain)
         GameRegistry.addSmelting(unfired, ItemStack(fired), 0.1f)
+        registerPorcelainBuckets(porcelain, fluid)
     }
 
     @Mod.EventHandler
@@ -160,7 +161,12 @@ object Transmutatio {
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    fun fillWitchWaterBucket(event: FillBucketEvent) {
+    fun fillBucket(event: FillBucketEvent) {
+        val porcelain = event.current.item as? PorcelainBucket
+        if (porcelain?.isEmpty == true) {
+            porcelain.fillBucket(event)
+            return
+        }
         if (event.current.item != Items.bucket || event.getResult() != Result.DEFAULT) return
         val hit = event.target ?: return
         if (hit.typeOfHit != MovingObjectType.BLOCK) return

@@ -66,6 +66,8 @@ Genesis の Void World は、Ex Deorum の初期スポーン時の植樹と、Le
 
 糸のメッシュはクライアントで白い羊毛のテクスチャから格子を生成する。生成した格子を、アイテムアイコンと篩に張った状態の上面に使う。
 
+磁器バケツには KnightMiner の **Ceramics** 1.12 の `unfired_bucket.png`、`clay_bucket_base.png`、`clay_bucket_cover.png` を収録した。中身入りのアイコンはベースと覆いの間に着色した液面を合成している。MIT ライセンスと著作権表示を [Ceramics-MIT.txt](../src/main/resources/META-INF/licenses/Ceramics-MIT.txt) として JAR に同梱する。 [Ceramics のテクスチャ](https://github.com/KnightMiner/Ceramics/tree/1d91a716a8144474973cf8c246cc06bc341f9372/src/main/resources/assets/ceramics/textures/items)
+
 木製バレルは Creatio の木製バレルと同じく、木材に対応するバニラの板材テクスチャを使う。[Creatio の木製バレルモデル](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/models/block/block_barrel0.json)
 
 Industria は **Ex Astris** の自動篩の本体・網・GUI のスロットのテクスチャと、自動ハンマーの本体・アームのモデルとテクスチャを使う。Mike Lydeamore（insaneau）と LoveHoly のプロジェクトで、上流 README はテクスチャ協力者として Nark を記載している。各素材は MIT ライセンスで配布された Ex Astris 1.16-36 から変更せずに収録し、[ExAstris-MIT.txt](../src/main/resources/META-INF/licenses/ExAstris-MIT.txt) を同梱する。 [上流のテクスチャ](https://github.com/MikeLydeamore/Ex-Astris/tree/fe6bd1b736c1eaf87306ccfc4a1e1ac7b39e811c/src/main/resources/assets/exastris/textures) · [上流のモデル](https://github.com/MikeLydeamore/Ex-Astris/tree/fe6bd1b736c1eaf87306ccfc4a1e1ac7b39e811c/src/main/resources/assets/exastris/models) · [配布元のライセンス](https://www.curseforge.com/minecraft/mc-mods/ex-astris/license)

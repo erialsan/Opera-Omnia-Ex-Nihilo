@@ -7,7 +7,6 @@ import net.minecraft.block.material.Material
 import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
-import net.minecraft.init.Items
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
 import net.minecraft.world.World
@@ -16,6 +15,7 @@ import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import ooen.collectBlockOutput
 import ooen.exchangeBucket
+import ooen.isEmptyBucket
 
 internal const val COMPOST_CAPACITY = 8
 internal const val COMPOST_TICKS = 200
@@ -78,14 +78,14 @@ internal class CompostBarrel(
         val direction = ForgeDirection.getOrientation(side)
         val filled = FluidContainerRegistry.getFluidForFilledItem(held)
         val empty = FluidContainerRegistry.drainFluidContainer(held)
-        if (filled?.amount == BUCKET_VOLUME && empty?.item == Items.bucket) {
+        if (filled?.amount == BUCKET_VOLUME && empty != null && empty.isEmptyBucket()) {
             if (contents.fill(direction, filled, false) == filled.amount && !world.isRemote) {
                 contents.fill(direction, filled, true)
                 if (!player.capabilities.isCreativeMode) player.exchangeBucket(held, empty)
             }
             return true
         }
-        if (held.item == Items.bucket) {
+        if (held.isEmptyBucket()) {
             val fluid = contents.drain(direction, BUCKET_VOLUME, false) ?: return true
             if (fluid.amount != BUCKET_VOLUME) return true
             val bucket = FluidContainerRegistry.fillFluidContainer(fluid, held) ?: return true

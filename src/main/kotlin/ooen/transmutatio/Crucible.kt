@@ -7,7 +7,6 @@ import net.minecraft.block.material.Material
 import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
-import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
@@ -21,6 +20,7 @@ import ooen.collectBlockOutput
 import ooen.exchangeBucket
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
+import ooen.isEmptyBucket
 
 internal class Crucible(private val wood: VanillaWood?) :
     Block(if (wood == null) Material.rock else Material.wood) {
@@ -75,7 +75,7 @@ internal class Crucible(private val wood: VanillaWood?) :
             return true
         }
         if (held.stackSize <= 0) return false
-        if (held.item == Items.bucket) {
+        if (held.isEmptyBucket()) {
             if (!world.isRemote && contents.fluidAmount >= BUCKET_VOLUME) {
                 val direction = ForgeDirection.getOrientation(side)
                 val liquid = contents.drain(direction, BUCKET_VOLUME, false) ?: return true
