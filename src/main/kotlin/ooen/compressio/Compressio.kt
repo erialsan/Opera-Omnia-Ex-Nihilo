@@ -22,7 +22,10 @@ import ooen.registerNeiMetadata
     dependencies = "required-after:ooen_cribrum;after:*;$COMMON_DEPENDENCIES",
 )
 object Compressio {
-    @JvmStatic @Mod.InstanceFactory private fun modInstance(): Compressio = this
+    @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
+    @JvmStatic
+    @Mod.InstanceFactory
+    private fun modInstance(): Compressio = this
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
@@ -48,6 +51,7 @@ object Compressio {
         }
     }
 
+    @Suppress("UnusedParameter")
     @Mod.EventHandler
     fun onLoadComplete(event: FMLLoadCompleteEvent) {
         CompressedBlocks.register()

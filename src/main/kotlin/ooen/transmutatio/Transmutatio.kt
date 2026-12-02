@@ -37,7 +37,10 @@ import ooen.materia.Tags
         "required-after:ooen_fundamentum;required-after:ooen_malleus;$COMMON_DEPENDENCIES",
 )
 object Transmutatio {
-    @JvmStatic @Mod.InstanceFactory private fun modInstance(): Transmutatio = this
+    @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
+    @JvmStatic
+    @Mod.InstanceFactory
+    private fun modInstance(): Transmutatio = this
 
     internal var crucibleRenderType = 0
         private set
@@ -139,6 +142,7 @@ object Transmutatio {
         registerPorcelainBuckets(porcelain, fluid)
     }
 
+    @Suppress("UnusedParameter")
     @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
         BarrelReactions.load()

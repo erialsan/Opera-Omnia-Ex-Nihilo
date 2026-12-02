@@ -40,8 +40,12 @@ private const val STARTER_CAN_RECEIVED = "ooen_genesis:starter_can_received"
 object Genesis {
     private val skyblock = SkyblockWorldType()
 
-    @JvmStatic @Mod.InstanceFactory private fun modInstance(): Genesis = this
+    @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
+    @JvmStatic
+    @Mod.InstanceFactory
+    private fun modInstance(): Genesis = this
 
+    @Suppress("UnusedParameter")
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         MinecraftForge.EVENT_BUS.register(this)
