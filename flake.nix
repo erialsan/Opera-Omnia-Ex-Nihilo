@@ -17,6 +17,7 @@
       in
       {
         default = pkgs.mkShell buildShell;
+        lint = pkgs.mkShellNoCC { packages = [ pkgs.detekt ]; };
         clientSmoke = pkgs.mkShell (buildShell // {
           packages = buildShell.packages ++ (with pkgs; [ weston xwayland-run ]);
           LD_LIBRARY_PATH = nixpkgs.lib.makeLibraryPath (with pkgs; [

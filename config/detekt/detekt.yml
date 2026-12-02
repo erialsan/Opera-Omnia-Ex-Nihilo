@@ -1,0 +1,31 @@
+style:
+  MagicNumber:
+    ignoreNumbers:
+      # Detekt defaults
+      - '-1'
+      - '0'
+      - '1'
+      - '2'
+      # World#setBlock and World#setBlockMetadataWithNotify update flags
+      - '3'
+      # Block centers and common fractions on the 16-pixel model grid
+      - '-0.5'
+      - '0.0625'
+      - '0.125'
+      - '0.25'
+      - '0.5'
+      - '0.75'
+      - '0.875'
+      - '0.9375'
+      # Half-block pixels, maximum block metadata, and block or chunk width
+      - '8'
+      - '15'
+      - '16'
+      # Inventory slot spacing, ticks per second, and standard stack size
+      - '18'
+      - '20'
+      - '64'
+      # RGB channel maximum, GUI texture size, and untinted white
+      - '255'
+      - '256'
+      - '0xFFFFFF'

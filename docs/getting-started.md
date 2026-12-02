@@ -24,6 +24,17 @@ Minecraft **1.7.10**、Forge **10.13.4.1614**、MCP **stable 12** を使う。�
 
 Kotlin 移行後の実測（2026-11-26）：`build` と `runClient25` が成功。Forgelin が Kotlin 2.4.10 をロードし、Materia のロード完了時に `ingotIron entries=1` を確認した。MaterialsLib・JAOPCA は未導入。`runServer25` は初回の EULA 確認で停止したため、専用サーバーは未検証。
 
+## Kotlin の静的解析
+
+リポジトリのルートで次を実行すると、Nix 開発シェルの Detekt が `src/main/kotlin` を解析する。指摘がある場合の終了コードは `2`。
+
+```sh
+nix develop .#lint --command detekt --input src/main/kotlin \
+  --build-upon-default-config --config config/detekt/detekt.yml
+```
+
+[`config/detekt/detekt.yml`](../config/detekt/detekt.yml) の `MagicNumber` では、ブロック更新フラグの `3`、ブロック中心の `0.5`、毎秒の tick 数の `20` など、Minecraft 1.7.10／Forge でよく使う値を許可している。例外は値単位で解析対象全体に適用される。
+
 ## CI とリリース
 
 `./gradlew regressionTest` は画面やワールドを起動せず、Forge のクラスを使用してメッシュ番号、樽と粉砕の JSON レシピ、樽の NBT、RF 機械の進捗と搬出待ちを検証する。`check` と `build` からも実行される。
