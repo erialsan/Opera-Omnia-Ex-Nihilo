@@ -46,14 +46,7 @@ object Materia {
                 null,
                 "ooen_materia.config.metalWhitelist",
             )
-        val metals =
-            if (whitelist.toSet() == defaults.toSet() - "Zinc") {
-                config.getCategory(MATERIALS_CATEGORY)["metalWhitelist"]?.set(defaults)
-                defaults
-            } else {
-                whitelist
-            }
-        MetalCatalog.configure(metals)
+        MetalCatalog.configure(whitelist)
         val category = config.getCategory(MATERIALS_CATEGORY)
         category.setLanguageKey("ooen_materia.config.materials")
         category.setRequiresMcRestart(true)
