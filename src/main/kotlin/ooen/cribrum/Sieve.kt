@@ -1,7 +1,7 @@
 package ooen.cribrum
 
+import com.gtnewhorizon.gtnhlib.blockstate.core.BlockProperty
 import com.gtnewhorizon.gtnhlib.blockstate.core.BlockPropertyTrait
-import com.gtnewhorizon.gtnhlib.blockstate.core.MetaBlockProperty
 import cpw.mods.fml.common.eventhandler.Event.Result
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -23,33 +23,26 @@ import ooen.collectBlockOutput
 import ooen.fundamentum.VanillaWood
 import ooen.processingWork
 
-internal const val FRAME = 0
-internal const val MESH = 1
 internal const val COMPRESSED_SIEVE_ROLLS = 7
-internal const val LOADED = 2
 private const val SIEVE_RADIUS = 2
 private const val SIEVE_HARDNESS = 1.5f
 
-internal object SieveStage : MetaBlockProperty<String> {
+internal object SieveStage : BlockProperty<String> {
     override fun getName(): String = "stage"
 
     override fun getType(): Class<String> = String::class.java
 
     override fun hasTrait(trait: BlockPropertyTrait): Boolean =
-        trait == BlockPropertyTrait.SupportsWorld || trait == BlockPropertyTrait.OnlyNeedsMeta
+        trait == BlockPropertyTrait.SupportsWorld
 
-    override fun getValue(meta: Int): String =
-        when (meta) {
-            FRAME -> "frame"
-            MESH -> "mesh"
-            else -> "loaded"
+    override fun getValue(world: IBlockAccess, x: Int, y: Int, z: Int): String {
+        val data = world.getTileEntity(x, y, z) as? SieveMeshData
+        return when {
+            data?.input != null -> "loaded"
+            data?.mesh != null -> "mesh"
+            else -> "frame"
         }
-
-    // The mesh and input are managed by the sieve's tile entity.
-    override fun getMeta(
-        value: String,
-        meta: Int,
-    ): Int = meta
+    }
 }
 
 internal class Sieve(
@@ -114,43 +107,31 @@ internal class Sieve(
         hitY: Float,
         hitZ: Float,
     ): Boolean {
-        val stage = world.getBlockMetadata(x, y, z)
+        val data = meshData(world, x, y, z) ?: return false
         val held = player.currentEquippedItem
-
-        fun changeStage(next: Int): Boolean =
-            !world.isRemote && world.setBlockMetadataWithNotify(x, y, z, next, 3)
-
-        if (stage >= MESH && player.isSneaking && held == null) {
-            val contents = contents(stage, meshData(world, x, y, z))
-            if (changeStage(FRAME)) {
-                meshData(world, x, y, z)?.setMesh(MeshTier.STRING)
-                for (stack in contents) player.collectBlockOutput(world, x, y, z, stack)
-            }
-            return true
-        }
-        when (stage) {
-            FRAME -> {
-                if (held == null || held.item != mesh) return false
-                val tier = MeshTier.fromMetadata(held.itemDamage) ?: return false
-                if (!tier.isAvailable()) return false
-                val data = meshData(world, x, y, z) ?: return false
-                if (changeStage(MESH)) {
-                    data.setMesh(tier, held)
+        val tier = data.tier
+        when {
+            tier == null -> {
+                if (held == null || held.item != mesh || held.stackSize <= 0) return false
+                if (MeshTier.fromMetadata(held.itemDamage)?.isAvailable() != true) return false
+                if (!world.isRemote) {
+                    data.installMesh(held)
                     if (!player.capabilities.isCreativeMode) held.stackSize--
                 }
             }
-
-            MESH -> {
-                if (held == null) return false
-                val data = meshData(world, x, y, z) ?: return false
-                if (SieveRecipes.inputFor(held, data.tier, compressed) == null) return false
+            player.isSneaking && held == null -> {
+                if (!world.isRemote) {
+                    val contents = data.contents()
+                    data.installMesh(null)
+                    for (stack in contents) player.collectBlockOutput(world, x, y, z, stack)
+                }
+            }
+            data.input == null -> {
+                if (held == null || SieveRecipes.inputFor(held, tier, compressed) == null)
+                    return false
                 if (!world.isRemote) loadArea(data, held, player, side)
             }
-
-            else -> {
-                val data = meshData(world, x, y, z) ?: return false
-                if (!world.isRemote) siftArea(data, player, side)
-            }
+            !world.isRemote -> siftArea(data, tier, player, side)
         }
         return true
     }
@@ -161,36 +142,29 @@ internal class Sieve(
         player: EntityPlayer,
         side: Int,
     ) {
-        val world = center.getWorldObj()
-
-        fun load(data: SieveMeshData): Boolean {
-            if (
-                !world.setBlockMetadataWithNotify(data.xCoord, data.yCoord, data.zCoord, LOADED, 3)
-            ) {
-                return false
-            }
+        val tier = center.tier ?: return
+        fun load(data: SieveMeshData) {
             data.updateInput(held)
             if (!player.capabilities.isCreativeMode) held.stackSize--
-            return true
         }
 
-        if (!load(center)) return
+        load(center)
         forEachNeighbor(center) { data ->
-            if (held.stackSize <= 0 || data.tier != center.tier) return@forEachNeighbor
-            if (data.stage() != MESH || !canUseNeighbor(data, player, side)) return@forEachNeighbor
-            if (data.stage() == MESH) load(data)
+            fun canLoad() = held.stackSize > 0 && data.tier == tier && data.input == null
+            if (canLoad() && canUseNeighbor(data, player, side) && canLoad()) load(data)
         }
     }
 
     private fun siftArea(
         center: SieveMeshData,
+        tier: MeshTier,
         player: EntityPlayer,
         side: Int,
     ) {
-        val input = loadedInput(center) ?: return
-        val recipe = SieveRecipes.inputFor(input, center.tier, compressed) ?: return
+        val input = center.input ?: return
+        val recipe = SieveRecipes.inputFor(input, tier, compressed) ?: return
         val progress = center.progress
-        if (sift(center, recipe, player)) {
+        if (sift(center, recipe, tier, player)) {
             val world = center.getWorldObj()
             val sound = recipe.block.stepSound
             world.playSoundEffect(
@@ -203,40 +177,36 @@ internal class Sieve(
             )
         }
         forEachNeighbor(center) { data ->
-            if (data.stage() < LOADED || data.tier != center.tier) return@forEachNeighbor
-            if (
-                data.progress != progress || !ItemStack.areItemStacksEqual(loadedInput(data), input)
-            ) {
-                return@forEachNeighbor
-            }
-            if (!canUseNeighbor(data, player, side)) return@forEachNeighbor
-            if (data.stage() >= LOADED) sift(data, recipe, player)
+            fun matches() =
+                data.tier == tier &&
+                    data.progress == progress &&
+                    ItemStack.areItemStacksEqual(data.input, input)
+            if (matches() && canUseNeighbor(data, player, side) && matches())
+                sift(data, recipe, tier, player)
         }
     }
 
     private fun sift(
         data: SieveMeshData,
         input: SieveRecipes.Input,
+        tier: MeshTier,
         player: EntityPlayer,
     ): Boolean {
         val world = data.getWorldObj()
         val x = data.xCoord
         val y = data.yCoord
         val z = data.zCoord
-        val installedMesh = data.meshStack(mesh)
+        val installedMesh = data.mesh ?: return false
         val haste = player.getActivePotionEffect(Potion.digSpeed)?.let { it.amplifier + 1 } ?: 0
-        if (!data.advance(processingWork(installedMesh) * (1 + haste))) return false
-        val progress = data.progress
-        if (
-            progress == SIFT_COMPLETE_PROGRESS && world.setBlockMetadataWithNotify(x, y, z, MESH, 3)
-        ) {
+        val advanced = data.advance(processingWork(installedMesh) * (1 + haste))
+        if (advanced && data.progress == SIFT_COMPLETE_PROGRESS) {
             data.updateInput(null)
             val batches = if (compressed) COMPRESSED_SIEVE_ROLLS else 1
-            SieveRecipes.roll(input, data.tier, world.rand, installedMesh, batches) { stack ->
+            SieveRecipes.roll(input, tier, world.rand, installedMesh, batches) { stack ->
                 player.collectBlockOutput(world, x, y, z, stack)
             }
         }
-        return true
+        return advanced
     }
 
     private inline fun forEachNeighbor(
@@ -259,8 +229,6 @@ internal class Sieve(
             }
         }
     }
-
-    private fun SieveMeshData.stage(): Int = getWorldObj().getBlockMetadata(xCoord, yCoord, zCoord)
 
     private fun canUseNeighbor(
         data: SieveMeshData,
@@ -295,16 +263,8 @@ internal class Sieve(
         fortune: Int,
     ): ArrayList<ItemStack> =
         arrayListOf(ItemStack(this)).apply {
-            if (metadata >= MESH) addAll(contents(metadata, meshData(world, x, y, z)))
+            meshData(world, x, y, z)?.let { addAll(it.contents()) }
         }
-
-    private fun contents(
-        stage: Int,
-        data: SieveMeshData?,
-    ): List<ItemStack> = buildList {
-        add(installedMesh(data))
-        if (stage >= LOADED) loadedInput(data)?.copy()?.let(::add)
-    }
 
     @SideOnly(Side.CLIENT)
     override fun registerBlockIcons(register: IIconRegister) {
@@ -323,43 +283,20 @@ internal class Sieve(
             Blocks.planks.getIcon(side, wood.metadata)
         }
 
-    @SideOnly(Side.CLIENT)
-    fun installedMeshIcon(
-        world: IBlockAccess,
-        x: Int,
-        y: Int,
-        z: Int,
-    ): IIcon = meshIcons[(meshData(world, x, y, z)?.tier ?: MeshTier.STRING).ordinal]
+    @SideOnly(Side.CLIENT) fun installedMeshIcon(tier: MeshTier): IIcon = meshIcons[tier.ordinal]
 
     @SideOnly(Side.CLIENT)
     fun loadedInputSurface(
-        world: IBlockAccess,
-        x: Int,
-        y: Int,
-        z: Int,
+        stack: ItemStack,
+        tier: MeshTier,
         height: Double,
     ): Surface {
-        val stack = loadedInput(meshData(world, x, y, z))
-        if (stack != null) {
-            val block = Block.getBlockFromItem(stack.item)
-            val icon = block.getIcon(1, stack.itemDamage)
-            if (icon != null) {
-                return Surface(
-                    icon,
-                    height,
-                    block.getRenderColor(stack.itemDamage),
-                    doubleSided = true,
-                )
-            }
-        }
-        return Surface(installedMeshIcon(world, x, y, z), height, doubleSided = true)
+        val block = Block.getBlockFromItem(stack.item)
+        val icon =
+            block.getIcon(1, stack.itemDamage)
+                ?: return Surface(installedMeshIcon(tier), height, doubleSided = true)
+        return Surface(icon, height, block.getRenderColor(stack.itemDamage), doubleSided = true)
     }
-
-    fun installedMesh(data: SieveMeshData?): ItemStack = data?.meshStack(mesh) ?: ItemStack(mesh)
-
-    // Older saves only recorded the mesh tier. Every loaded sieve then held dirt.
-    fun loadedInput(data: SieveMeshData?): ItemStack? =
-        data?.input ?: if (compressed) null else ItemStack(Blocks.dirt)
 
     private fun meshData(
         world: IBlockAccess,

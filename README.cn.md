@@ -20,6 +20,8 @@ description: Minecraft 1.7.10 空岛模组的安装、玩法和模块介绍。
 
 从 OOEN **0.1.4** 起，FalsePatternLib 为可选依赖。其他模组需要时再安装。
 
+**更新到 Beta 0.2 前**，请取出普通筛和压缩筛中的筛网与材料，并熔炼库存及世界中已放置的 Materia 矿石砂砾、矿砂和矿粉方块。旧方块 ID 和筛中物品不会迁移。退出游戏，记下自定义白名单后删除 `config/ooen_materia.cfg`，下次启动时会重新生成。
+
 从 **0.1.1 或更早版本**更新前，请取出仅以旧版方块元数据或旧版 NBT 保存的木桶内容。这些旧格式中的内容和进度无法恢复。 [0.1.2 发布说明（日语）](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.2)
 
 ## OOEN 的特点

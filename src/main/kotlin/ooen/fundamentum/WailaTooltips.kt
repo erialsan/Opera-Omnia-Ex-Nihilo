@@ -15,8 +15,6 @@ import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidStack
-import ooen.cribrum.LOADED
-import ooen.cribrum.MESH
 import ooen.cribrum.Sieve
 import ooen.cribrum.SieveMeshData
 import ooen.industria.AutoMachineBlock
@@ -52,7 +50,6 @@ internal object WailaTooltips : IWailaDataProvider {
         accessor: IWailaDataAccessor,
         config: IWailaConfigHandler,
     ): MutableList<String> {
-        val metadata = accessor.metadata
         when (val block = accessor.block) {
             is InfestedLeaves -> {
                 val pos = accessor.position
@@ -135,17 +132,15 @@ internal object WailaTooltips : IWailaDataProvider {
 
             is Sieve -> {
                 val data = accessor.tileEntity as? SieveMeshData
-                if (metadata < MESH) {
+                val mesh = data?.mesh
+                if (mesh == null) {
                     tooltip.add(text("ooen.sieve.no_mesh"))
                 } else {
-                    tooltip.add(text("ooen.sieve.mesh", block.installedMesh(data).displayName))
+                    tooltip.add(text("ooen.sieve.mesh", mesh.displayName))
                 }
-                if (metadata >= LOADED) {
-                    block.loadedInput(data)?.let {
-                        tooltip.add(text("ooen.tooltip.input", it.displayName))
-                    }
-                    val progress =
-                        accessor.nbtData?.getInteger("OoenProgress") ?: data?.progress ?: 0
+                data?.input?.let {
+                    tooltip.add(text("ooen.tooltip.input", it.displayName))
+                    val progress = accessor.nbtData?.getInteger("OoenProgress") ?: data.progress
                     tooltip.add(text("ooen.sieve.progress", progress))
                 }
             }

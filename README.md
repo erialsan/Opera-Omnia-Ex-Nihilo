@@ -20,6 +20,8 @@ Optional integrations include CoFH Core for RF machines, Waila for tooltips, NEI
 
 FalsePatternLib is optional in OOEN **0.1.4 or later**. Add it if another installed mod requires it.
 
+**Before upgrading to beta 0.2**, empty manual and compressed sieves and smelt all stored or placed Materia ore gravel, sand and dust blocks. The old block IDs and sieve contents do not migrate. Close the game, note any custom whitelist, and delete `config/ooen_materia.cfg`. It regenerates on startup.
+
 When updating from **0.1.1 or earlier**, empty barrels whose contents or progress were saved only in legacy block metadata or legacy NBT. Those values will be lost on upgrade. [0.1.2 release notes (Japanese)](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.2)
 
 ## What OOEN offers

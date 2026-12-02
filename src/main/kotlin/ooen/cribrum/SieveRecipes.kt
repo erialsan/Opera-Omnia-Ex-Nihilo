@@ -21,9 +21,7 @@ import ooen.materia.MetalForm
 internal object SieveRecipes {
     private const val RESOURCE = "/ooen/cribrum/sieve_drops.json"
     private const val METAL_TIERS = "/ooen/cribrum/metal_tiers.json"
-    private const val DEFAULT_METAL_TIER = 2
-    private const val MAX_METAL_TIER = 4
-    private const val EMERALD_CHANCE_MULTIPLIER = 1.15
+    private const val TIER_MULTIPLIER = 1.15
     // Vanilla fish metadata, repeated in proportion to each catch's weight.
     private val fishByRoll = intArrayOf(0, 0, 0, 1, 1, 2, 3)
 
@@ -34,18 +32,18 @@ internal object SieveRecipes {
 
     class Drop(
         val outputs: List<ItemStack>,
-        chances: Map<MeshTier, Double>,
+        minimumMesh: MeshTier,
+        percent: Double,
     ) {
-        val chances: Map<MeshTier, Double> = chances.let { base ->
-            val diamond = base[MeshTier.DIAMOND] ?: return@let base
-            val emerald = base[MeshTier.EMERALD] ?: return@let base
-            val boosted = (diamond * EMERALD_CHANCE_MULTIPLIER).coerceAtMost(100.0)
-            if (emerald >= boosted) return@let base
+        init {
+            require(percent > 0.0 && percent <= 100.0) { "Base drop chance must be in (0, 100]" }
+        }
 
-            buildMap {
-                putAll(base)
-                put(MeshTier.EMERALD, boosted)
-                base[MeshTier.NETHERITE]?.let { put(MeshTier.NETHERITE, maxOf(it, boosted)) }
+        val chances = buildMap {
+            var chance = percent
+            for (mesh in MeshTier.progression.dropWhile { it != minimumMesh }) {
+                put(mesh, chance)
+                chance = (chance * TIER_MULTIPLIER).coerceAtMost(100.0)
             }
         }
     }
@@ -75,10 +73,7 @@ internal object SieveRecipes {
         val metalTiers = buildMap {
             for (element in BundledJson.readArray(METAL_TIERS)) {
                 val row = element.asJsonObject
-                val tier = row.get("tier").asBigDecimal.intValueExact()
-                require(tier in 1..MAX_METAL_TIER) {
-                    "$METAL_TIERS: tier must be from 1 to $MAX_METAL_TIER"
-                }
+                val tier = MeshTier.valueOf(row.get("minimumMesh").asString)
                 for (metal in row.getAsJsonArray("metals")) {
                     require(put(metal.asString, tier) == null) {
                         "$METAL_TIERS: duplicate metal ${metal.asString}"
@@ -86,7 +81,7 @@ internal object SieveRecipes {
                 }
             }
         }
-        val metalsByTier = MetalCatalog.names().groupBy { metalTiers[it] ?: DEFAULT_METAL_TIER }
+        val metalsByTier = MetalCatalog.names().groupBy { metalTiers[it] ?: MeshTier.IRON }
         drops =
             recipeResources
                 .flatMap { readDrops(it, metalsByTier) }
@@ -96,7 +91,7 @@ internal object SieveRecipes {
 
     private fun readDrops(
         path: String,
-        metalsByTier: Map<Int, List<String>>,
+        metalsByTier: Map<MeshTier, List<String>>,
     ) =
         BundledJson.readArray(path).mapIndexedNotNull { index, element ->
             try {
@@ -115,16 +110,13 @@ internal object SieveRecipes {
                 require(Item.getItemFromBlock(input) != null) {
                     "Input block has no item: $inputId"
                 }
-                val tier = row.get("minimumTier")?.asBigDecimal?.intValueExact()
-                require(tier == null || tier in 0..MAX_METAL_TIER) {
-                    "minimumTier must be from 0 to $MAX_METAL_TIER"
-                }
-                val chances = readChances(row, tier)
-                val outputs = resolveOutputs(row, tier?.let(metalsByTier::get).orEmpty())
+                val minimum = MeshTier.valueOf(row.get("minimumMesh").asString)
+                val percent = row.get("percent").asDouble
+                val outputs = resolveOutputs(row, metalsByTier[minimum].orEmpty())
                 if (outputs.isEmpty()) return@mapIndexedNotNull null
                 val metadata = row.get("inputMetadata")?.asBigDecimal?.intValueExact() ?: 0
                 require(metadata in 0..15) { "Invalid input metadata: $metadata" }
-                Input(input, metadata) to Drop(outputs, chances)
+                Input(input, metadata) to Drop(outputs, minimum, percent)
             } catch (exception: RuntimeException) {
                 throw IllegalArgumentException(
                     "$path, entry ${index + 1}: ${exception.message}",
@@ -132,44 +124,6 @@ internal object SieveRecipes {
                 )
             }
         }
-
-    private fun readChances(
-        row: JsonObject,
-        minimumTier: Int?,
-    ): Map<MeshTier, Double> {
-        val byMesh = row.getAsJsonObject("meshChances")
-        if (byMesh == null) {
-            val tier = requireNotNull(minimumTier) { "Missing minimumTier" }
-            val percent = row.get("percent").asDouble
-            require(percent > 0 && percent <= 100) {
-                "percent must be greater than zero and at most 100"
-            }
-            return MeshTier.entries.filter { it.oreTier >= tier }.associateWith { percent }
-        }
-        require(
-            byMesh.entrySet().isNotEmpty() &&
-                minimumTier == null &&
-                !row.has("percent") &&
-                (!row.has("form") || row.has("metal"))
-        ) {
-            "meshChances requires explicit outputs and replaces minimumTier and percent"
-        }
-        val overrides =
-            byMesh.entrySet().associate { (mesh, chance) ->
-                val percent = chance.asDouble
-                require(percent > 0 && percent <= 100) {
-                    "meshChances percentages must be greater than zero and at most 100"
-                }
-                MeshTier.valueOf(mesh) to percent
-            }
-        return buildMap {
-            var percent = 0.0
-            for (mesh in MeshTier.progression) {
-                percent = overrides[mesh] ?: percent
-                if (percent > 0) put(mesh, percent)
-            }
-        }
-    }
 
     private fun resolveOutputs(
         row: JsonObject,

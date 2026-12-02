@@ -34,7 +34,7 @@ internal class OreSmasher : Item() {
         block: Block,
         metadata: Int,
     ): Float =
-        if (canHarvestBlock(block, stack)) ORE_SMASHER_DIG_SPEED
+        if (Malleus.canCrushOre(block, metadata)) ORE_SMASHER_DIG_SPEED
         else super.getDigSpeed(stack, block, metadata)
 
     @SideOnly(Side.CLIENT)
@@ -82,7 +82,7 @@ internal class OreSmasher : Item() {
         }
 
         for ((slot, item) in carried) {
-            if (Malleus.canCrushOre(Block.getBlockFromItem(item.item))) {
+            if (Malleus.canCrushOre(Block.getBlockFromItem(item.item), item.itemDamage)) {
                 return place(item, mapOf(slot to 1))
             }
         }

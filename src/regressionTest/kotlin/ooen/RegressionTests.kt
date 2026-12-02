@@ -30,9 +30,11 @@ import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
+import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveMeshData
 import ooen.cribrum.SieveRecipes
+import ooen.cribrum.StringMesh
 import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.PlantInputs
@@ -41,8 +43,10 @@ import ooen.industria.AutoHammerTile
 import ooen.industria.AutoSieveTile
 import ooen.industria.SieveUpgrade
 import ooen.malleus.CrushingRecipes
+import ooen.malleus.Malleus
 import ooen.materia.MateriaOreItems
 import ooen.materia.MetalCatalog
+import ooen.materia.MetalForm
 import ooen.nexus.Nexus
 import ooen.nexus.registerMagicalDirt
 import ooen.transmutatio.CrucibleContents
@@ -78,8 +82,9 @@ internal object RegressionTests {
             .apply { isAccessible = true }
             .set(loader, emptyMap<String, DummyModContainer>())
 
+        setActiveMod(controller, "ooen_cribrum")
         checkMeshMetadata()
-        checkEmeraldMeshChances()
+        checkMeshChances()
         checkBundledRecipes(controller)
         checkMateriaRegistration(controller)
         checkBarrelSave()
@@ -102,31 +107,46 @@ internal object RegressionTests {
                 MeshTier.EMERALD,
                 MeshTier.NETHERITE,
             )
+        val mesh = StringMesh()
+        GameRegistry.registerItem(mesh, "string_mesh")
+        GameRegistry.registerTileEntity(SieveMeshData::class.java, "ooen_cribrum:sieve_mesh")
         for ((metadata, tier) in expected.withIndex()) {
             check(MeshTier.fromMetadata(metadata) == tier) { "Mesh metadata $metadata changed" }
             check(tier.previous() == expected.getOrNull(metadata - 1)) {
                 "Wrong upgrade order for $tier"
             }
             val sieve = SieveMeshData()
-            sieve.readFromNBT(NBTTagCompound().apply { setInteger("MeshTier", metadata) })
-            check(sieve.tier == tier && sieve.meshStack(Items.string).itemDamage == metadata) {
-                "Saved sieve did not restore $tier"
-            }
+            val enchanted =
+                ItemStack(mesh, 1, metadata).apply {
+                    addEnchantment(net.minecraft.enchantment.Enchantment.efficiency, 2)
+                }
+            val leaves = ItemStack(Blocks.leaves, 1, 3)
+            sieve.installMesh(enchanted)
+            sieve.updateInput(leaves)
+            val saved = NBTTagCompound().also(sieve::writeToNBT)
+            saved.setInteger("Progress", 40)
+            val restored = SieveMeshData().apply { readFromNBT(saved) }
+            check(restored.tier == tier && restored.progress == 40)
+            val contents = restored.contents()
+            check(contents.size == 2 && ItemStack.areItemStacksEqual(contents[0], enchanted))
+            check(ItemStack.areItemStacksEqual(contents[1], leaves))
+            restored.installMesh(null)
+            restored.writeToNBT(saved)
+            sieve.readFromNBT(saved)
+            check(sieve.contents().isEmpty() && sieve.progress == 0)
         }
     }
 
-    private fun checkEmeraldMeshChances() {
+    private fun checkMeshChances() {
         val diamond = MeshTier.DIAMOND
         val emerald = MeshTier.EMERALD
         val netherite = MeshTier.NETHERITE
         val outputs = listOf(ItemStack(Items.apple))
-        val standard =
-            SieveRecipes.Drop(outputs, mapOf(diamond to 20.0, emerald to 20.0, netherite to 20.0))
-        check(standard.chances == mapOf(diamond to 20.0, emerald to 23.0, netherite to 23.0))
-        val capped = SieveRecipes.Drop(outputs, mapOf(diamond to 95.0, emerald to 95.0))
-        check(capped.chances[emerald] == 100.0)
-        val custom = mapOf(diamond to 3.0, emerald to 6.0, netherite to 8.0)
-        check(SieveRecipes.Drop(outputs, custom).chances == custom)
+        val chances = SieveRecipes.Drop(outputs, diamond, 20.0).chances
+        check(chances.keys == setOf(diamond, emerald, netherite))
+        check(chances[diamond] == 20.0 && chances[emerald] == 23.0)
+        check(kotlin.math.abs(chances.getValue(netherite) - 26.45) < 0.000001)
+        check(SieveRecipes.Drop(outputs, diamond, 95.0).chances[netherite] == 100.0)
     }
 
     private fun checkBundledRecipes(controller: LoadController) {
@@ -229,14 +249,46 @@ internal object RegressionTests {
         MetalCatalog.configure(arrayOf("Copper", "Draconium"))
         MateriaOreItems.register()
 
-        for (form in listOf("ore_gravel", "ore_sand", "ore_dust")) {
-            check(GameRegistry.findBlock("ooen_materia", "copper_$form") != null)
-            check(GameRegistry.findItem("ooen_materia", "small_copper_$form") != null)
-            check(GameRegistry.findBlock("ooen_materia", "draconium_$form") == null) {
-                "Draconium block registered without a corresponding ingot: $form"
-            }
-            check(GameRegistry.findItem("ooen_materia", "small_draconium_$form") == null) {
-                "Draconium fragment registered without a corresponding ingot: $form"
+        val ore = requireNotNull(GameRegistry.findBlock("ooen_materia", "copper_ore"))
+        check(GameRegistry.findBlock("ooen_materia", "draconium_ore") == null)
+        for ((metadata, form) in
+            listOf(MetalForm.GRAVEL, MetalForm.SAND, MetalForm.POWDER).withIndex()) {
+            val stack = MetalCatalog.candidates("Copper", form).single()
+            check(stack.item == Item.getItemFromBlock(ore) && stack.itemDamage == metadata)
+            val fragment =
+                requireNotNull(
+                    GameRegistry.findItem("ooen_materia", "small_copper_${form.texture}")
+                )
+            val grid =
+                InventoryCrafting(
+                    object : Container() {
+                        override fun canInteractWith(player: EntityPlayer): Boolean = false
+                    },
+                    2,
+                    2,
+                )
+            for (slot in 0 until grid.sizeInventory) grid.setInventorySlotContents(
+                slot,
+                ItemStack(fragment),
+            )
+            val crafted =
+                CraftingManager.getInstance()
+                    .recipeList
+                    .filterIsInstance<ShapedOreRecipe>()
+                    .single { it.recipeOutput.item == stack.item && it.matches(grid, null) }
+            check(ItemStack.areItemStacksEqual(crafted.recipeOutput, stack))
+            check(
+                stack.item.getMetadata(metadata) == metadata &&
+                    ore.damageDropped(metadata) == metadata
+            )
+            check(FurnaceRecipes.smelting().getSmeltingResult(stack)?.item == copper)
+            val recipe = Malleus.crushingRecipe(ore, metadata, false)
+            val expected =
+                listOf("small_copper_ore_sand", "small_copper_ore_dust").getOrNull(metadata)
+            if (expected == null) check(recipe == null)
+            else {
+                val drops = requireNotNull(recipe).roll(java.util.Random(1), 0)
+                check(drops.single().item == GameRegistry.findItem("ooen_materia", expected))
             }
         }
     }
@@ -292,9 +344,10 @@ internal object RegressionTests {
     private fun checkCrucibleCompatibility(controller: LoadController) {
         val copper = Fluid("copper.molten")
         check(FluidRegistry.registerFluid(copper))
-        val powder = requireNotNull(GameRegistry.findBlock("ooen_materia", "copper_ore_dust"))
+        val ore = requireNotNull(GameRegistry.findBlock("ooen_materia", "copper_ore"))
         CrucibleInputs.load()
-        val melted = CrucibleInputs.output(ItemStack(powder))
+        check(CrucibleInputs.output(ItemStack(ore, 1, 0)) == null)
+        val melted = CrucibleInputs.output(ItemStack(ore, 1, 2))
         check(melted?.getFluid() == copper && melted.amount == 144)
         check(
             CrucibleInputs.output(ItemStack(Blocks.cobblestone))?.getFluid() == FluidRegistry.LAVA

@@ -5,11 +5,15 @@ import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
+import net.minecraft.creativetab.CreativeTabs
+import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemBlock
 import net.minecraft.item.ItemStack
+import net.minecraft.util.IIcon
 import net.minecraft.util.StatCollector
 import net.minecraft.world.IBlockAccess
+import net.minecraft.world.World
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.BundledJson
@@ -21,6 +25,7 @@ private const val DEFAULT_ORE_TINT = 0xA8A5A0
 private const val GRAVEL_HARDNESS = 0.6f
 
 internal object MateriaOreItems {
+    // The list index is the saved block metadata: gravel 0, sand 1, powder 2.
     val forms =
         listOf(
             MetalForm.SMALL_GRAVEL to MetalForm.GRAVEL,
@@ -38,19 +43,15 @@ internal object MateriaOreItems {
             val ingot = MetalCatalog.candidates(metal, MetalForm.INGOT).firstOrNull() ?: continue
             val color = MetalCatalog.color(metal) ?: colors[metal] ?: DEFAULT_ORE_TINT
             val name = metal.lowercase()
-            for ((small, full) in forms) {
-                val block = OreBlock(metal, full, color)
-                GameRegistry.registerBlock(
-                    block,
-                    MateriaOreBlockItem::class.java,
-                    "${name}_${full.texture}",
-                )
+            val block = OreBlock(metal, color)
+            GameRegistry.registerBlock(block, MateriaOreBlockItem::class.java, "${name}_ore")
+            for ((metadata, pair) in forms.withIndex()) {
+                val (small, full) = pair
                 val fragment = OreFragment(metal, small, color)
                 val fragmentId = "small_${name}_${small.texture.removePrefix("small_")}"
                 GameRegistry.registerItem(fragment, fragmentId)
                 fragment.setCreativeTab(Fundamentum.creativeTab)
-                block.setCreativeTab(Fundamentum.creativeTab)
-                val output = ItemStack(block)
+                val output = ItemStack(block, 1, metadata)
                 val oreKey = small.oreKey(metal)
                 OreDictionary.registerOre(full.oreKey(metal), output)
                 OreDictionary.registerOre(oreKey, ItemStack(fragment))
@@ -88,23 +89,36 @@ internal class OreFragment(
 
 internal class OreBlock(
     val metal: String,
-    val form: MetalForm,
     private val color: Int,
 ) : Block(Material.sand) {
     init {
-        setBlockName("ooen.${form.texture}")
-        setBlockTextureName(
-            when (form) {
-                MetalForm.GRAVEL -> "minecraft:gravel"
-                MetalForm.SAND -> "minecraft:sand"
-                MetalForm.POWDER -> "ooen_malleus:dust"
-                else -> error("No block texture for $form")
-            }
-        )
-        val gravel = form == MetalForm.GRAVEL
-        setHardness(if (gravel) GRAVEL_HARDNESS else 0.5f)
-        setStepSound(if (gravel) soundTypeGravel else soundTypeSand)
+        setBlockName("ooen.ore_gravel")
+        setBlockTextureName("ooen_malleus:dust")
+        setCreativeTab(Fundamentum.creativeTab)
+        setHardness(0.5f)
+        setStepSound(soundTypeSand)
         setHarvestLevel("shovel", 0)
+    }
+
+    fun form(metadata: Int): MetalForm? = MateriaOreItems.forms.getOrNull(metadata)?.second
+
+    override fun getBlockHardness(world: World, x: Int, y: Int, z: Int): Float =
+        if (form(world.getBlockMetadata(x, y, z)) == MetalForm.GRAVEL) GRAVEL_HARDNESS
+        else blockHardness
+
+    override fun damageDropped(metadata: Int): Int = metadata
+
+    @SideOnly(Side.CLIENT)
+    override fun getIcon(side: Int, metadata: Int): IIcon =
+        when (form(metadata)) {
+            MetalForm.SAND -> Blocks.sand.getIcon(side, 0)
+            MetalForm.POWDER -> blockIcon
+            else -> Blocks.gravel.getIcon(side, 0)
+        }
+
+    @SideOnly(Side.CLIENT)
+    override fun getSubBlocks(item: Item, tab: CreativeTabs, stacks: MutableList<ItemStack>) {
+        for (metadata in MateriaOreItems.forms.indices) stacks.add(ItemStack(item, 1, metadata))
     }
 
     override fun getLocalizedName(): String = oreName(unlocalizedName, metal)
@@ -120,8 +134,27 @@ internal class OreBlock(
     ): Int = color
 }
 
-internal class MateriaOreBlockItem(private val block: Block) : ItemBlock(block) {
-    override fun getItemStackDisplayName(stack: ItemStack): String = block.localizedName
+internal class MateriaOreBlockItem(block: Block) : ItemBlock(block) {
+    private val ore = block as OreBlock
+
+    init {
+        setHasSubtypes(true)
+    }
+
+    override fun getMetadata(damage: Int): Int = damage
+
+    @SideOnly(Side.CLIENT)
+    override fun getIconFromDamage(damage: Int): IIcon = ore.getIcon(0, damage)
+
+    @SideOnly(Side.CLIENT)
+    override fun getColorFromItemStack(stack: ItemStack, pass: Int): Int =
+        ore.getRenderColor(stack.itemDamage)
+
+    override fun getUnlocalizedName(stack: ItemStack): String =
+        "tile.ooen.${(ore.form(stack.itemDamage) ?: MetalForm.GRAVEL).texture}"
+
+    override fun getItemStackDisplayName(stack: ItemStack): String =
+        oreName(getUnlocalizedName(stack), ore.metal)
 }
 
 private fun oreName(

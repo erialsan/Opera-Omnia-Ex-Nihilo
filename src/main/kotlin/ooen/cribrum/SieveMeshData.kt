@@ -1,24 +1,21 @@
 package ooen.cribrum
 
 import com.gtnewhorizon.gtnhlib.util.ItemUtil
-import net.minecraft.block.Block
-import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.network.NetworkManager
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity
 import net.minecraft.tileentity.TileEntity
-import net.minecraft.world.World
-import net.minecraftforge.common.util.Constants.NBT
 
 private const val SIFT_INTERVAL_TICKS = 4
 internal const val SIFT_COMPLETE_PROGRESS = 100
 
 internal class SieveMeshData : TileEntity() {
-    var tier: MeshTier = MeshTier.STRING
+    var mesh: ItemStack? = null
         private set
 
-    private var meshTag: NBTTagCompound? = null
+    val tier: MeshTier?
+        get() = mesh?.let { MeshTier.fromMetadata(it.itemDamage) }
 
     var input: ItemStack? = null
         private set
@@ -28,25 +25,18 @@ internal class SieveMeshData : TileEntity() {
 
     private var nextSiftTick = 0L
 
-    fun setMesh(
-        tier: MeshTier,
-        stack: ItemStack? = null,
-    ) {
-        this.tier = tier
-        meshTag = stack?.tagCompound?.copy() as? NBTTagCompound
+    fun installMesh(stack: ItemStack?) {
+        mesh = ItemUtil.copyAmount(1, stack)
         updateInput(null)
     }
 
-    fun meshStack(item: Item): ItemStack =
-        ItemStack(item, 1, tier.metadata).also {
-            it.tagCompound = meshTag?.copy() as? NBTTagCompound
-        }
+    fun contents(): List<ItemStack> = listOfNotNull(mesh?.copy(), input?.copy())
 
     fun updateInput(input: ItemStack?) {
         this.input = ItemUtil.copyAmount(1, input)
         progress = 0
         markDirty()
-        worldObj.markBlockForUpdate(xCoord, yCoord, zCoord)
+        worldObj?.markBlockForUpdate(xCoord, yCoord, zCoord)
     }
 
     fun advance(amount: Int): Boolean {
@@ -60,42 +50,26 @@ internal class SieveMeshData : TileEntity() {
 
     override fun writeToNBT(tag: NBTTagCompound) {
         super.writeToNBT(tag)
-        tag.setInteger("MeshTier", tier.metadata)
-        val storedMeshTag = meshTag
-        if (storedMeshTag == null) {
-            tag.removeTag("MeshTag")
-        } else {
-            tag.setTag("MeshTag", storedMeshTag.copy())
-        }
-        val storedInput = input
-        if (storedInput == null) {
-            tag.removeTag("SieveInput")
-        } else {
-            tag.setTag("SieveInput", storedInput.writeToNBT(NBTTagCompound()))
-        }
-        tag.setInteger("SieveProgress", progress)
+        mesh?.let { tag.setTag("Mesh", it.writeToNBT(NBTTagCompound())) } ?: tag.removeTag("Mesh")
+        input?.let { tag.setTag("Input", it.writeToNBT(NBTTagCompound())) }
+            ?: tag.removeTag("Input")
+        tag.setInteger("Progress", progress)
     }
 
     override fun readFromNBT(tag: NBTTagCompound) {
         super.readFromNBT(tag)
-        tier = MeshTier.fromMetadata(tag.getInteger("MeshTier")) ?: MeshTier.STRING
-        meshTag =
-            if (tag.hasKey("MeshTag", NBT.TAG_COMPOUND)) {
-                tag.getCompoundTag("MeshTag").copy() as? NBTTagCompound
-            } else {
-                null
+        fun readStack(key: String) =
+            ItemStack.loadItemStackFromNBT(tag.getCompoundTag(key))
+                ?.takeIf { it.stackSize > 0 }
+                ?.apply { stackSize = 1 }
+        mesh =
+            readStack("Mesh")?.takeIf {
+                it.item is StringMesh && MeshTier.fromMetadata(it.itemDamage) != null
             }
-        input =
-            if (tag.hasKey("SieveInput", NBT.TAG_COMPOUND)) {
-                ItemStack.loadItemStackFromNBT(tag.getCompoundTag("SieveInput"))?.apply {
-                    stackSize = 1
-                }
-            } else {
-                // Older saves recorded the block's registry name without item metadata.
-                val block = Block.blockRegistry.getObject(tag.getString("SieveInput")) as? Block
-                block?.let(Item::getItemFromBlock)?.let(::ItemStack)
-            }
-        progress = tag.getInteger("SieveProgress").coerceIn(0, SIFT_COMPLETE_PROGRESS - 1)
+        input = if (mesh == null) null else readStack("Input")
+        progress =
+            if (input == null) 0
+            else tag.getInteger("Progress").coerceIn(0, SIFT_COMPLETE_PROGRESS - 1)
     }
 
     override fun getDescriptionPacket(): S35PacketUpdateTileEntity {
@@ -104,22 +78,8 @@ internal class SieveMeshData : TileEntity() {
         return S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, tag)
     }
 
-    override fun onDataPacket(
-        net: NetworkManager,
-        packet: S35PacketUpdateTileEntity,
-    ) {
+    override fun onDataPacket(net: NetworkManager, packet: S35PacketUpdateTileEntity) {
         readFromNBT(packet.func_148857_g())
         worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord)
     }
-
-    override fun shouldRefresh(
-        oldBlock: Block,
-        newBlock: Block,
-        oldMeta: Int,
-        newMeta: Int,
-        world: World,
-        x: Int,
-        y: Int,
-        z: Int,
-    ): Boolean = oldBlock != newBlock
 }

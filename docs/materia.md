@@ -13,6 +13,8 @@ Materia はホワイトリストにあり、対応インゴットが見つかっ
 
 同じ金属・形態の小片アイテム4個を 2×2 に並べると、Materia の鉱石砂利・鉱石砂・鉱石塵ブロックになる。篩や粉砕からは Materia の小片が出る。OreDictionary に登録された他 MOD の小片もクラフトに使える。精錬先は対応するインゴットから選び、同じ OreDictionary キーではバニラを優先し、登録 ID とメタデータの順で決める。
 
+Beta 0.2 の鉱石ブロックは金属ごとに1つの登録IDを使う。たとえば銅は `ooen_materia:copper_ore` で、メタデータは砂利が0、砂が1、塵が2。小片のIDと OreDictionary のキーは従来どおり。
+
 `MetalCatalog.candidates("Iron", MetalForm.GRAVEL)` のように素材名と形態を指定して候補を取得できる。鉱石ブロックの場合は Materia のブロックが返る。ブロックは `ooenOreGravel`、`ooenOreSand`、`ooenOrePowder`、小片は `ooenSmallOreGravel`、`ooenSmallOreSand`、`ooenSmallOrePowder` を接頭辞に使う。
 
 JAOPCA 連携を開発クライアントで確認する場合は、対応する JAOPCA とその依存 MOD を実行環境の `mods/` に置いて起動する。配布元は [開発環境と起動](getting-started.md#必須依存) を参照。

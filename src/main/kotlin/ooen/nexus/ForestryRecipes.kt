@@ -81,11 +81,7 @@ private fun registerBeeDrops() {
                     val stack = root.getMemberStack(bee, type.ordinal) ?: return@mapNotNull null
                     val chance = row.getAsJsonObject(key)
                     val minimum = MeshTier.valueOf(chance.get("minimumMesh").asString)
-                    val chances =
-                        MeshTier.progression
-                            .dropWhile { it != minimum }
-                            .associateWith { chance.get("percent").asDouble }
-                    SieveRecipes.Drop(listOf(stack), chances)
+                    SieveRecipes.Drop(listOf(stack), minimum, chance.get("percent").asDouble)
                 }
         for (input in inputs) SieveRecipes.addDrops(input, drops)
     }

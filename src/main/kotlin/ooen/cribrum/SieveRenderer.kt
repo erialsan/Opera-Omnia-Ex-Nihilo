@@ -9,23 +9,15 @@ import ooen.client.OpenBlockRenderer.Surface
 @SideOnly(Side.CLIENT)
 internal object SieveRenderer {
     fun register(): Int =
-        OpenBlockRenderer.register(frame, INNER_MIN, INNER_MAX) { block, world, x, y, z, metadata ->
-            when (metadata) {
-                FRAME -> {
-                    null
-                }
-
-                MESH -> {
-                    Surface(
-                        (block as Sieve).installedMeshIcon(world, x, y, z),
-                        MESH_HEIGHT,
-                        doubleSided = true,
-                    )
-                }
-
-                else -> {
-                    (block as Sieve).loadedInputSurface(world, x, y, z, INPUT_HEIGHT)
-                }
+        OpenBlockRenderer.register(frame, INNER_MIN, INNER_MAX) { block, world, x, y, z, _ ->
+            val data = world.getTileEntity(x, y, z) as? SieveMeshData ?: return@register null
+            val tier = data.tier ?: return@register null
+            val sieve = block as Sieve
+            val input = data.input
+            if (input == null) {
+                Surface(sieve.installedMeshIcon(tier), MESH_HEIGHT, doubleSided = true)
+            } else {
+                sieve.loadedInputSurface(input, tier, INPUT_HEIGHT)
             }
         }
 

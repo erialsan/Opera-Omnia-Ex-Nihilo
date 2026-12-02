@@ -171,7 +171,7 @@ object Malleus {
         val powered = tool.item as? PoweredHammer
         val oreOnly = tool.item is OreSmasher
         if (hammer == null && powered == null && !oreOnly) return
-        if (oreOnly && !canCrushOre(event.block)) return
+        if (oreOnly && !canCrushOre(event.block, event.blockMetadata)) return
         val recipe =
             crushingRecipe(event.block, event.blockMetadata, hammer?.compressed == true) ?: return
         if (
@@ -207,7 +207,7 @@ object Malleus {
         }
         val ore = block as? OreBlock
         if (ore != null) {
-            val oreForm = crushedOreForm(ore.form) ?: return null
+            val oreForm = crushedOreForm(ore.form(metadata)) ?: return null
             val output = MetalCatalog.candidates(ore.metal, oreForm).firstOrNull()
             return output?.let { CrushingRecipe(it, CrushingRecipe.Kind.ORE) }
         }
@@ -220,14 +220,14 @@ object Malleus {
         compressed: Boolean,
         metadata: Int? = null,
     ): Boolean =
-        canCrushOre(block) ||
+        canCrushOre(block, metadata) ||
             CrushingRecipes.output(block, metadata) != null ||
             (compressed && CrushingRecipes.compressedOutput(block, metadata) != null)
 
-    internal fun canCrushOre(block: Block): Boolean =
-        block is OreBlock && crushedOreForm(block.form) != null
+    internal fun canCrushOre(block: Block, metadata: Int? = null): Boolean =
+        block is OreBlock && (metadata == null || crushedOreForm(block.form(metadata)) != null)
 
-    private fun crushedOreForm(form: MetalForm): MetalForm? =
+    private fun crushedOreForm(form: MetalForm?): MetalForm? =
         when (form) {
             MetalForm.GRAVEL -> MetalForm.SMALL_SAND
             MetalForm.SAND -> MetalForm.SMALL_POWDER

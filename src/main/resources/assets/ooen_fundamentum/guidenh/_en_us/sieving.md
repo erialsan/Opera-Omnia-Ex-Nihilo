@@ -24,7 +24,7 @@ Meshes progress from string to flint, iron, gold, diamond, and emerald. To upgra
 
 ## Finding drops
 
-In NEI, hover over the input and press `U` to see the outputs grouped by input block and mesh. Press `R` over the item you want to find ways to obtain it. Hover over an output to see its chances before Fortune.
+In NEI, hover over the input and press `U` to see the outputs grouped by input block and mesh. Press `R` over the item you want to find ways to obtain it. Hover over an output to see its chances before Fortune. Each mesh tier above the minimum multiplies the base chance cumulatively by 1.15, up to 100%.
 
 | Input | Common or notable drops |
 | --- | --- |
