@@ -16,10 +16,12 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.util.IIcon
 import net.minecraft.util.ResourceLocation
+import org.apache.logging.log4j.LogManager
 
 private const val SIZE = 16
 private const val MESH_BORDER_START = 2
 private const val MESH_BORDER_END = SIZE - MESH_BORDER_START - 1
+private val logger = LogManager.getLogger("ooen_cribrum")
 
 internal class StringMesh : Item() {
     private lateinit var icons: List<IIcon>
@@ -83,17 +85,19 @@ private class MeshSprite(
         manager: IResourceManager,
         location: ResourceLocation,
     ): Boolean {
+        val woolTexture =
+            ResourceUtil.getCompleteBlockTextureResourceLocation("minecraft:wool_colored_white")
         val wool =
             try {
-                manager
-                    .getResource(
-                        ResourceUtil.getCompleteBlockTextureResourceLocation(
-                            "minecraft:wool_colored_white"
-                        )
-                    )
-                    .inputStream
-                    .use { ImageIO.read(it) }
+                manager.getResource(woolTexture).inputStream.use { ImageIO.read(it) }
+                    ?: throw IOException("Unsupported image format for $woolTexture")
             } catch (exception: IOException) {
+                logger.warn(
+                    "Using a solid-color mesh for {} because {} could not be read",
+                    location,
+                    woolTexture,
+                    exception,
+                )
                 null
             }
         val icon = BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB)
