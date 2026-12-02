@@ -7,7 +7,7 @@ description: 同梱テクスチャと参照した実装の出所、クレジッ�
 
 ## プロジェクト
 
-リポジトリのライセンスは GNU LGPL v3。本文は [LICENSE](../LICENSE) を参照。
+Beta 0.2 から OOEN 本体には GNU GPL v3（GPL-3.0-only）を適用する。同梱する第三者素材の著作権表示と個別ライセンスは以下の出典に記載する。本文は [LICENSE](../LICENSE) を参照。
 
 ## 篩の操作
 
