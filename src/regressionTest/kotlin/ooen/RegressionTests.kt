@@ -32,6 +32,7 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveMeshData
+import ooen.cribrum.SieveRecipes
 import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.PlantInputs
@@ -78,6 +79,7 @@ internal object RegressionTests {
             .set(loader, emptyMap<String, DummyModContainer>())
 
         checkMeshMetadata()
+        checkEmeraldMeshChances()
         checkBundledRecipes(controller)
         checkMateriaRegistration(controller)
         checkBarrelSave()
@@ -85,7 +87,7 @@ internal object RegressionTests {
         checkCrucibleCompatibility(controller)
         checkHardStone(controller)
         checkPorcelainBuckets(controller)
-        println("Passed eight Forge regression checks.")
+        println("Passed nine Forge regression checks.")
     }
 
     private fun checkMeshMetadata() {
@@ -110,6 +112,20 @@ internal object RegressionTests {
                 "Saved sieve did not restore $tier"
             }
         }
+    }
+
+    private fun checkEmeraldMeshChances() {
+        val diamond = MeshTier.DIAMOND
+        val emerald = MeshTier.EMERALD
+        val netherite = MeshTier.NETHERITE
+        val outputs = listOf(ItemStack(Items.apple))
+        val standard =
+            SieveRecipes.Drop(outputs, mapOf(diamond to 20.0, emerald to 20.0, netherite to 20.0))
+        check(standard.chances == mapOf(diamond to 20.0, emerald to 23.0, netherite to 23.0))
+        val capped = SieveRecipes.Drop(outputs, mapOf(diamond to 95.0, emerald to 95.0))
+        check(capped.chances[emerald] == 100.0)
+        val custom = mapOf(diamond to 3.0, emerald to 6.0, netherite to 8.0)
+        check(SieveRecipes.Drop(outputs, custom).chances == custom)
     }
 
     private fun checkBundledRecipes(controller: LoadController) {

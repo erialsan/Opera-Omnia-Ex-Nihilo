@@ -22,6 +22,7 @@ internal object SieveRecipes {
     private const val RESOURCE = "/ooen/cribrum/sieve_drops.json"
     private const val METAL_TIERS = "/ooen/cribrum/metal_tiers.json"
     private const val DEFAULT_METAL_TIER = 2
+    private const val EMERALD_CHANCE_MULTIPLIER = 1.15
 
     data class Input(
         val block: Block,
@@ -30,8 +31,21 @@ internal object SieveRecipes {
 
     class Drop(
         val outputs: List<ItemStack>,
-        val chances: Map<MeshTier, Double>,
-    )
+        chances: Map<MeshTier, Double>,
+    ) {
+        val chances: Map<MeshTier, Double> = chances.let { base ->
+            val diamond = base[MeshTier.DIAMOND] ?: return@let base
+            val emerald = base[MeshTier.EMERALD] ?: return@let base
+            val boosted = (diamond * EMERALD_CHANCE_MULTIPLIER).coerceAtMost(100.0)
+            if (emerald >= boosted) return@let base
+
+            buildMap {
+                putAll(base)
+                put(MeshTier.EMERALD, boosted)
+                base[MeshTier.NETHERITE]?.let { put(MeshTier.NETHERITE, maxOf(it, boosted)) }
+            }
+        }
+    }
 
     private val recipeResources = mutableListOf(RESOURCE)
     private val additionalDrops = mutableMapOf<Input, MutableList<Drop>>()
