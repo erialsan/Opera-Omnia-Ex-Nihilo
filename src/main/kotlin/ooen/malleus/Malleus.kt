@@ -55,7 +55,10 @@ private const val COMPRESSED_HAMMER_TINT = 0xB0B0B0
         "required-after:ooen_fundamentum;required-after:ooen_materia;$COMMON_DEPENDENCIES",
 )
 object Malleus {
-    @JvmStatic @Mod.InstanceFactory private fun modInstance(): Malleus = this
+    @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
+    @JvmStatic
+    @Mod.InstanceFactory
+    private fun modInstance(): Malleus = this
 
     private val hammers =
         ToolTier.entries.associateWith { tier ->
@@ -80,6 +83,7 @@ object Malleus {
             .setHardness(0.5f)
             .setStepSound(Block.soundTypeSand)
 
+    @Suppress("UnusedParameter")
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         GameRegistry.registerBlock(dust.setCreativeTab(Fundamentum.creativeTab), "dust")
@@ -141,6 +145,7 @@ object Malleus {
         GameRegistry.registerBlock(crushed, id)
     }
 
+    @Suppress("UnusedParameter")
     @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
         CrushingRecipes.load()

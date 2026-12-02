@@ -22,7 +22,10 @@ import ooen.materia.Tags
         "required-after:ooen_cribrum;required-after:modularui2@[2.4.4-1.7.10,);after:CoFHCore;$COMMON_DEPENDENCIES",
 )
 object Industria {
-    @JvmStatic @Mod.InstanceFactory private fun modInstance(): Industria = this
+    @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
+    @JvmStatic
+    @Mod.InstanceFactory
+    private fun modInstance(): Industria = this
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
