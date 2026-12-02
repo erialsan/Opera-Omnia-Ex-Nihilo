@@ -34,12 +34,24 @@ internal object SieveRecipes {
     )
 
     private val recipeResources = mutableListOf(RESOURCE)
+    private val additionalDrops = mutableMapOf<Input, MutableList<Drop>>()
     private lateinit var drops: Map<Input, List<Drop>>
 
     fun entries(): Map<Input, List<Drop>> = drops
 
     fun addRecipeResource(path: String) {
         recipeResources.add(path)
+    }
+
+    fun addDrops(input: Input, recipes: List<Drop>) {
+        additionalDrops.getOrPut(input, ::mutableListOf).addAll(recipes)
+    }
+
+    fun dropsFor(input: Input): List<Drop> {
+        val exact = drops[input].orEmpty()
+        if (input.metadata == OreDictionary.WILDCARD_VALUE) return exact
+        val wildcard = drops[Input(input.block, OreDictionary.WILDCARD_VALUE)] ?: return exact
+        return exact + wildcard
     }
 
     fun load() {
@@ -59,6 +71,7 @@ internal object SieveRecipes {
         drops =
             recipeResources
                 .flatMap { readDrops(it, metalsByTier) }
+                .plus(additionalDrops.flatMap { (input, recipes) -> recipes.map { input to it } })
                 .groupBy({ it.first }, { it.second })
     }
 
@@ -169,7 +182,7 @@ internal object SieveRecipes {
 
     fun acceptsInput(stack: ItemStack): Boolean {
         val input = resolveInput(stack, compressed = false) ?: return false
-        return drops[input].orEmpty().any { drop -> drop.chances.keys.any(MeshTier::isAvailable) }
+        return dropsFor(input).any { drop -> drop.chances.keys.any(MeshTier::isAvailable) }
     }
 
     fun inputFor(
@@ -178,7 +191,7 @@ internal object SieveRecipes {
         compressed: Boolean = false,
     ): Input? {
         val input = resolveInput(stack, compressed) ?: return null
-        return input.takeIf { drops[it].orEmpty().any { drop -> tier in drop.chances } }
+        return input.takeIf { dropsFor(it).any { drop -> tier in drop.chances } }
     }
 
     private fun resolveInput(
@@ -202,7 +215,7 @@ internal object SieveRecipes {
         emit: (ItemStack) -> Unit,
     ) {
         val fortune = EnchantmentHelper.getEnchantmentLevel(Enchantment.fortune.effectId, mesh)
-        val inputDrops = drops[input].orEmpty()
+        val inputDrops = dropsFor(input)
         repeat(batches) { rollBatch(inputDrops, tier, random, fortune).forEach(emit) }
 
         val fishingLuck =

@@ -35,7 +35,7 @@ private const val PYROTHEUM = "pyrotheum"
             "after:RedstoneArsenal;after:academy-craft;after:aura;after:arsmagica2;" +
             "after:Thaumcraft;after:witchery;after:BiomesOPlenty;" +
             "after:FoodPlus;after:Botania;after:AWWayofTime;after:TConstruct;after:MagicBees;" +
-            "after:etfuturum;after:chisel;after:BigReactors;after:TSteelworks;" +
+            "after:etfuturum;after:chisel;after:BigReactors;after:TSteelworks;after:Forestry;" +
             "after:integrateddynamics;" +
             COMMON_DEPENDENCIES,
 )
@@ -64,6 +64,7 @@ object Nexus {
         registerFoodPlusSeeds()
         registerOtherWoodBarrels()
         registerThaumcraftFeatures()
+        if (Loader.isModLoaded("Forestry")) registerForestryRecipes()
         registerMagicBeeRecipes()
         registerWitcherySummoning()
         if (

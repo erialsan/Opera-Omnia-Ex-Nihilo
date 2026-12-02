@@ -344,15 +344,22 @@ private fun sieveRows(compressed: Boolean): List<Row> = buildList {
     val mesh = requireNotNull(GameRegistry.findItem("ooen_cribrum", "string_mesh"))
     val tiers = MeshTier.progression.filter(MeshTier::isAvailable)
     val percent = NumberFormat.getPercentInstance().apply { maximumFractionDigits = 2 }
-    for ((input, drops) in SieveRecipes.entries()) {
+    val entries = SieveRecipes.entries()
+    for ((input, recipes) in entries) {
+        val base = SieveRecipes.Input(input.block)
         val inputs =
             if (compressed) {
-                if (input.metadata != 0) continue
+                if (
+                    input != base &&
+                        (input.metadata != OreDictionary.WILDCARD_VALUE || base in entries)
+                )
+                    continue
                 CompressedBlocks.variants(input.block)
             } else {
                 listOf(ItemStack(input.block, 1, input.metadata))
             }
         if (inputs.isEmpty()) continue
+        val drops = if (compressed) SieveRecipes.dropsFor(base) else recipes
         for (tier in tiers) {
             val rolls = drops.flatMap { drop ->
                 val chance = drop.chances[tier] ?: return@flatMap emptyList()

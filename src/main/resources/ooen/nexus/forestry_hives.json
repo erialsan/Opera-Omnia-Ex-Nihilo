@@ -1,0 +1,9 @@
+[
+  { "hiveMetadata": 1, "dimension": 0, "adjacent": [{ "ore": "logWood" }, { "ore": "treeLeaves" }] },
+  { "hiveMetadata": 2, "dimension": 0, "adjacent": [{ "ore": "flower", "blocks": ["minecraft:yellow_flower", "minecraft:red_flower"] }] },
+  { "hiveMetadata": 3, "dimension": 0, "adjacent": [{ "ore": "sand" }] },
+  { "hiveMetadata": 4, "dimension": 0, "adjacent": [{ "blocks": ["minecraft:log"], "metadata": 3 }, { "ore": "treeLeaves" }] },
+  { "hiveMetadata": 5, "dimension": 1, "adjacent": [{ "blocks": ["minecraft:end_stone"] }] },
+  { "hiveMetadata": 6, "dimension": 0, "adjacent": [{ "blocks": ["minecraft:snow", "minecraft:snow_layer"] }, { "blocks": ["minecraft:ice"] }] },
+  { "hiveMetadata": 7, "dimension": 0, "adjacent": [{ "blocks": ["minecraft:dirt"] }] }
+]

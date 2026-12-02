@@ -1,0 +1,25 @@
+[
+  {
+    "inputOre": "treeLeaves",
+    "species": "forestry.speciesForest",
+    "drone": { "minimumMesh": "FLINT", "percent": 5 },
+    "ignoble": { "minimumMesh": "IRON", "percent": 5 },
+    "pristine": { "minimumMesh": "DIAMOND", "percent": 1 }
+  },
+  {
+    "input": "minecraft:leaves",
+    "inputMetadata": 3,
+    "species": "forestry.speciesTropical",
+    "drone": { "minimumMesh": "FLINT", "percent": 5 },
+    "ignoble": { "minimumMesh": "IRON", "percent": 5 },
+    "pristine": { "minimumMesh": "DIAMOND", "percent": 1 }
+  },
+  {
+    "input": "Forestry:soil",
+    "inputMetadata": 0,
+    "species": "forestry.speciesMarshy",
+    "drone": { "minimumMesh": "FLINT", "percent": 5 },
+    "ignoble": { "minimumMesh": "IRON", "percent": 5 },
+    "pristine": { "minimumMesh": "DIAMOND", "percent": 1 }
+  }
+]

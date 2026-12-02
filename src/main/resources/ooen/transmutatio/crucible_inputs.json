@@ -6,5 +6,7 @@
   { "item": "minecraft:sand", "metadata": 1, "millibuckets": 100 },
   { "item": "ooen_malleus:dust", "millibuckets": 50 },
   { "ore": "netherrack", "item": "minecraft:netherrack", "millibuckets": 1000 },
-  { "ore": "obsidian", "item": "minecraft:obsidian", "millibuckets": 1000 }
+  { "ore": "obsidian", "item": "minecraft:obsidian", "millibuckets": 1000 },
+  { "item": "minecraft:wheat_seeds", "ore": "listAllseed", "fluid": "seedoil", "fallbackFluids": ["seed.oil", "seed_oil"], "millibuckets": 10, "optional": true },
+  { "ore": "dropHoney", "fluid": "for.honey", "fallbackFluids": ["honey"], "millibuckets": 10, "optional": true }
 ]

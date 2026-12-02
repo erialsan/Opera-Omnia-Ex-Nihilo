@@ -44,6 +44,10 @@ Tinkers’ Construct の精錬炉で鉱石の各段階を溶かせる挙動は *
 
 Botania の素材で作るハンマーとクローク、マナでの耐久回復は **Ex Naturae** を参考にした。 [Ex Naturae の道具](https://github.com/ChaoticTrials/ExNaturae/blob/1.19.x/src/main/java/de/melanx/exnaturae/item/ModItems.java)
 
+Metallurgy の鉱石を振るう素材は **Ex Astris** のオーバーワールド・ネザー・エンドの配分を参考にした。 [Ex Astris の Metallurgy 連携](https://github.com/MikeLydeamore/Ex-Astris/blob/fe6bd1b736c1eaf87306ccfc4a1e1ac7b39e811c/src/main/java/ExAstris/Bridge/Metallurgy.java)
+
+人工蜂の巣、種油への浸漬、周囲のブロックによる巣の変化、葉や腐植土から出る蜂のレシピは **Ex Nihilo: Creatio** を参考にした。 [巣のレシピ](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/recipes/artifical_hive.json) · [Forestry のレシピ](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/java/exnihilocreatio/recipes/defaults/Forestry.java)
+
 Thaumcraft の苗木は、浸魔祭壇を組み立てる前でも入手できるよう、ウィッチウォーターでジャングルの苗木をグレートウッドに変え、グレートウッドからシルバーウッドを浸魔する。
 
 ## ワールド生成

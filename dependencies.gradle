@@ -36,6 +36,7 @@
 dependencies {
     compileOnly("curse.maven:jaopca-266936:8859967") { transitive = false } // JAOPCA 1.7.10-W.0.8.32
     compileOnly("com.github.GTNewHorizons:Botania:1.13.25-GTNH:api") { transitive = false }
+    compileOnly("com.github.GTNewHorizons:ForestryMC:4.12.3:dev") { transitive = false }
     compileOnly("com.github.GTNewHorizons:BloodMagic:1.10.1:dev") { transitive = false }
     compileOnly("com.github.GTNewHorizons:TinkersConstruct:1.15.2-GTNH:dev") { transitive = false }
     compileOnly("curse.maven:thaumcraft-223628:2227552") { transitive = false } // Thaumcraft 4.2.3.5 API

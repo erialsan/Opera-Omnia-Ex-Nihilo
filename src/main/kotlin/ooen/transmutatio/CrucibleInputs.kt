@@ -11,7 +11,7 @@ import ooen.materia.MetalCatalog
 import ooen.materia.MetalForm
 
 internal object CrucibleInputs {
-    private const val LAVA = "/ooen/transmutatio/crucible_lava_inputs.json"
+    private const val RESOURCE = "/ooen/transmutatio/crucible_inputs.json"
     private const val MILLIBUCKETS_PER_INGOT = 144
     private val metalAliasResources = mutableListOf<String>()
 
@@ -31,23 +31,35 @@ internal object CrucibleInputs {
     }
 
     fun load() {
-        val lava =
-            BundledJson.readArray(LAVA).map { element ->
+        val liquids =
+            BundledJson.readArray(RESOURCE).mapNotNull { element ->
                 val row = element.asJsonObject
                 val amount = row.get("millibuckets").asBigDecimal.intValueExact()
                 require(amount in 1..CRUCIBLE_CAPACITY) {
-                    "$LAVA: invalid millibuckets $amount"
+                    "$RESOURCE: invalid millibuckets $amount"
                 }
                 val id = row.get("item")?.asString
                 val item = id?.let { Item.itemRegistry.getObject(it) as? Item }
-                require(id == null || item != null) { "$LAVA: unknown item $id" }
+                require(id == null || item != null) { "$RESOURCE: unknown item $id" }
                 val ore = row.get("ore")?.asString
-                require(item != null || ore != null) { "$LAVA: missing item or ore" }
+                require(item != null || ore != null) { "$RESOURCE: missing item or ore" }
                 val metadata = row.get("metadata")?.asBigDecimal?.intValueExact() ?: 0
                 require(metadata in 0..<OreDictionary.WILDCARD_VALUE) {
-                    "$LAVA: invalid metadata $metadata"
+                    "$RESOURCE: invalid metadata $metadata"
                 }
-                Input(item, metadata, ore, FluidRegistry.LAVA, amount)
+                val fluidName = row.get("fluid")?.asString ?: "lava"
+                val fluid =
+                    FluidRegistry.getFluid(fluidName)
+                        ?: row.getAsJsonArray("fallbackFluids")?.firstNotNullOfOrNull {
+                            FluidRegistry.getFluid(it.asString)
+                        }
+                if (fluid == null) {
+                    require(row.get("optional")?.asBoolean == true) {
+                        "$RESOURCE: unknown fluid $fluidName"
+                    }
+                    return@mapNotNull null
+                }
+                Input(item, metadata, ore, fluid, amount)
             }
         val aliases =
             metalAliasResources.flatMap(BundledJson::readArray).associate { element ->
@@ -67,7 +79,7 @@ internal object CrucibleInputs {
         val metals = metalFluids.map { (metal, fluid) ->
             Input(null, 0, MetalForm.POWDER.oreKey(metal), fluid, MILLIBUCKETS_PER_INGOT)
         }
-        inputs = lava + metals
+        inputs = liquids + metals
     }
 
     fun metalOutput(metal: String): FluidStack? =
