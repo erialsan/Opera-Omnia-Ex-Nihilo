@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Release version (e.g. 0.1.0 or 0.1.0-rc.1)
+        description: Release version (e.g. 0.2.0, 0.2.0hotfix1, or 0.2.0-rc.1)
         type: string
         required: true
 
@@ -65,4 +65,4 @@ jobs:
           if [[ "$VERSION" == *-* ]]; then
             flags+=(--prerelease)
           fi
-          gh release create "$VERSION" --verify-tag "${notes[@]}" "${flags[@]}" dist/*.jar
+          gh release create "$VERSION" --title "$VERSION" --verify-tag "${notes[@]}" "${flags[@]}" dist/*.jar
