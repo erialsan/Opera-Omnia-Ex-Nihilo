@@ -12,7 +12,6 @@ import thaumcraft.api.research.ResearchCategories
 import thaumcraft.api.research.ResearchItem
 import thaumcraft.api.research.ResearchPage
 
-private const val CATEGORY = "OOEN_SKYBLOCK"
 private const val START = "OOEN_THAUMIC_RESOURCES"
 private const val FILTER = "OOEN_VIS_FILTER"
 private const val MATRIX = "OOEN_RUNIC_MATRIX"
@@ -28,22 +27,14 @@ private val dollResearch = ThaumcraftResearchNode(DOLLS, column = -2, row = -2, 
 
 private data class CruciblePlant(val metadata: Int, val catalyst: ItemStack, val aspect: Aspect)
 
-internal data class ThaumcraftResearchNode(
-    val key: String,
-    val column: Int,
-    val row: Int,
-    val parent: String,
-    val hiddenParent: String? = null,
-)
-
 internal fun registerThaumcraftResearch() {
     val shard = thaumcraftStack("ItemShard") ?: return
     ResearchCategories.registerCategory(
-        CATEGORY,
+        THAUMCRAFT_RESEARCH_CATEGORY,
         ResourceLocation("ooen_vita", "textures/items/porcelain_doll.png"),
         ResourceLocation("thaumcraft", "textures/gui/gui_researchback.png"),
     )
-    ResearchItem(START, CATEGORY, AspectList(), 0, 0, 0, shard)
+    ResearchItem(START, THAUMCRAFT_RESEARCH_CATEGORY, AspectList(), 0, 0, 0, shard)
         .setPages(ResearchPage("ooen.research.$START"))
         .setStub()
         .setRound()
@@ -201,28 +192,6 @@ private fun registerDollResearch() {
         aspects(amount = 10, Aspect.MAGIC, Aspect.SOUL),
         pages,
     )
-}
-
-// Kotlin 2.4 emits a single array for the Array initializer passed to this Java vararg.
-@Suppress("SpreadOperator")
-internal fun registerThaumcraftNode(
-    node: ThaumcraftResearchNode,
-    icon: ItemStack,
-    cost: AspectList,
-    recipes: List<ResearchPage>,
-) {
-    val research =
-        ResearchItem(node.key, CATEGORY, cost, node.column, node.row, 0, icon)
-            .setPages(
-                *Array(recipes.size + 1) { index ->
-                    if (index == 0) ResearchPage("ooen.research.${node.key}")
-                    else recipes[index - 1]
-                }
-            )
-            .setParents(node.parent)
-            .setSecondary()
-    if (node.hiddenParent != null) research.setParentsHidden(node.hiddenParent)
-    research.registerResearchItem()
 }
 
 internal fun thaumcraftStack(id: String, metadata: Int = 0): ItemStack? =
