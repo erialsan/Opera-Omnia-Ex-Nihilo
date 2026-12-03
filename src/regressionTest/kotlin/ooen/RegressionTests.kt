@@ -1,5 +1,6 @@
 package ooen
 
+import codechicken.nei.api.ItemInfo
 import com.google.gson.JsonArray
 import com.google.gson.JsonParser
 import cpw.mods.fml.common.DummyModContainer
@@ -36,6 +37,7 @@ import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
+import ooen.client.nei.hideInactiveMateriaItems
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveMeshData
 import ooen.cribrum.SieveRecipes
@@ -417,15 +419,23 @@ internal object RegressionTests {
 
         setActiveMod(controller, "ooen_materia")
         MateriaOreItems.register(checkMateriaConfig())
+        hideInactiveMateriaItems()
 
         val ore = requireNotNull(GameRegistry.findBlock("ooen_materia", "copper_ore"))
-        // Iron was disabled, Draconium has no ingot, and the custom metal was removed.
-        for (name in listOf("Iron", "Draconium", "CustomMetal")) {
+        // Iron was disabled, Thorium has no ingot, and the custom metal was removed.
+        for (name in listOf("Iron", "Thorium", "CustomMetal")) {
             val id = name.lowercase()
             val disabled = requireNotNull(GameRegistry.findBlock("ooen_materia", "${id}_ore"))
             val saved = ItemStack(disabled, 1, 2).writeToNBT(NBTTagCompound())
             check(ItemStack.loadItemStackFromNBT(saved)?.itemDamage == 2)
-            check(GameRegistry.findItem("ooen_materia", "small_${id}_ore_dust") != null)
+            for ((metadata, forms) in MateriaOreItems.forms.withIndex()) {
+                val fragment =
+                    requireNotNull(
+                        GameRegistry.findItem("ooen_materia", "small_${id}_${forms.second.texture}")
+                    )
+                check(ItemInfo.isHidden(ItemStack(disabled, 1, metadata)))
+                check(ItemInfo.isHidden(ItemStack(fragment)))
+            }
             check(MetalCatalog.candidates(name, MetalForm.POWDER).isEmpty())
             check(OreDictionary.getOres(MetalForm.POWDER.oreKey(name), false).isEmpty())
             check(FurnaceRecipes.smelting().getSmeltingResult(ItemStack(disabled, 1, 2)) == null)
@@ -438,6 +448,8 @@ internal object RegressionTests {
                 requireNotNull(
                     GameRegistry.findItem("ooen_materia", "small_copper_${form.texture}")
                 )
+            check(!ItemInfo.isHidden(stack))
+            check(!ItemInfo.isHidden(ItemStack(fragment)))
             val grid =
                 InventoryCrafting(
                     object : Container() {
@@ -476,7 +488,7 @@ internal object RegressionTests {
         val file = Files.createTempFile("ooen-materia-regression", ".cfg").toFile()
         try {
             val initial = Configuration(file)
-            val defaults = arrayOf("Copper", "Draconium")
+            val defaults = arrayOf("Copper", "Thorium")
             initial
                 .get(MATERIALS_CATEGORY, "metalWhitelist", defaults)
                 .set(defaults + "CustomMetal")

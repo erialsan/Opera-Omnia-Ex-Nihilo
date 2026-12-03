@@ -1,5 +1,6 @@
 package ooen.client.nei
 
+import codechicken.nei.ItemStackMap
 import codechicken.nei.PositionedStack
 import codechicken.nei.api.API
 import codechicken.nei.api.IConfigureNEI
@@ -33,6 +34,8 @@ import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
 import ooen.fundamentum.WITCH_WATER_NAME
 import ooen.fundamentum.WITCH_WATER_SECONDS
+import ooen.materia.MateriaOreBlockItem
+import ooen.materia.OreFragment
 import ooen.materia.Tags
 
 class NEIOoenConfig : IConfigureNEI {
@@ -41,11 +44,21 @@ class NEIOoenConfig : IConfigureNEI {
     override fun getVersion(): String = Tags.VERSION
 
     override fun loadConfig() {
+        hideInactiveMateriaItems()
         for (category in Category.entries) {
             val handler = ProcessHandler(category)
             API.registerRecipeHandler(handler)
             API.registerUsageHandler(handler)
             for (machine in category.machines) API.addRecipeCatalyst(ItemStack(machine), handler)
+        }
+    }
+}
+
+internal fun hideInactiveMateriaItems() {
+    // NEI enumerates registered items even when they have no creative tab.
+    for (item in Item.itemRegistry.filterIsInstance<Item>()) {
+        if ((item is OreFragment || item is MateriaOreBlockItem) && item.creativeTab == null) {
+            API.hideItem(ItemStackMap.wildcard(item))
         }
     }
 }
