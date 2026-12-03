@@ -7,13 +7,15 @@ description: 金属の検出、ホワイトリスト、鉱石素材の登録と�
 
 タイトル画面の Mods から Materia を選び、Config の「金属のホワイトリスト」で対象を指定する。専用サーバーでは `config/ooen_materia.cfg` の `materials.metalWhitelist` を編集する。JAOPCA の素材名を大文字・小文字も含めて指定し、編集後は再起動する。合金や別名で検出された素材にも個別の許可が必要。空のリストでは全素材を無効にできる。
 
-初期値は [同梱ホワイトリスト](../src/main/resources/ooen/materia/metal_whitelist.json) を参照。Beta 0.2 への更新時は、ゲームを終了して `config/ooen_materia.cfg` を削除し、次回起動で再生成する。独自設定があれば控えておき、必要な項目を再設定する。以後、保存したリストはそのまま使われる。
+初期値は [同梱ホワイトリスト](../src/main/resources/ooen/materia/metal_whitelist.json) を参照。0.2.0 への更新時も `config/ooen_materia.cfg` は削除しない。保存済みのリストはそのまま使われるため、0.2.0 で初期値に加わった金属も使いたい場合は個別に追記する。
 
-Materia はホワイトリストにあり、対応インゴットが見つかった金属のブロック・小片と加工レシピを登録する。登録した素材はクリエイティブタブにも現れる。JAOPCA がある場合は、JAOPCA の金属判定と別名も使う。Forge がインゴット扱いするバニラのレンガは対象外。
+同梱リストにある金属の鉱石ブロックと小片は、ホワイトリストから外したりインゴットの供給元がなくなったりしても ID が残る。独自に追加した金属は `materials.registeredExtraMetals` に記録する。セーブで使った ID を残すため、この項目は消さない。マルチプレイでは同じ設定ファイルをクライアントとサーバーで使う。
+
+篩のドロップ、鉱石辞書への登録、Materia の加工レシピ、クリエイティブタブに表示されるのは、ホワイトリストにあり、対応インゴットが見つかった金属だけ。JAOPCA がある場合は、JAOPCA の金属判定と別名も使う。Forge がインゴット扱いするバニラのレンガは対象外。
 
 同じ金属・形態の小片アイテム4個を 2×2 に並べると、Materia の鉱石砂利・鉱石砂・鉱石塵ブロックになる。篩や粉砕からは Materia の小片が出る。OreDictionary に登録された他 MOD の小片もクラフトに使える。精錬先は対応するインゴットから選び、同じ OreDictionary キーではバニラを優先し、登録 ID とメタデータの順で決める。
 
-Beta 0.2 の鉱石ブロックは金属ごとに1つの登録IDを使う。たとえば銅は `ooen_materia:copper_ore` で、メタデータは砂利が0、砂が1、塵が2。小片のIDと OreDictionary のキーは従来どおり。
+0.2.0 の鉱石ブロックは金属ごとに1つの登録 ID を使う。たとえば銅は `ooen_materia:copper_ore` で、メタデータは砂利が0、砂が1、塵が2。小片の ID と OreDictionary のキーは従来どおり。
 
 `MetalCatalog.candidates("Iron", MetalForm.GRAVEL)` のように素材名と形態を指定して候補を取得できる。鉱石ブロックの場合は Materia のブロックが返る。ブロックは `ooenOreGravel`、`ooenOreSand`、`ooenOrePowder`、小片は `ooenSmallOreGravel`、`ooenSmallOreSand`、`ooenSmallOrePowder` を接頭辞に使う。
 

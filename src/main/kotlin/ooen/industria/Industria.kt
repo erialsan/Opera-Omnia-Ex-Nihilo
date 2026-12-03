@@ -2,7 +2,6 @@ package ooen.industria
 
 import cpw.mods.fml.common.Loader
 import cpw.mods.fml.common.Mod
-import cpw.mods.fml.common.event.FMLInitializationEvent
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.registry.GameRegistry
@@ -56,13 +55,8 @@ object Industria {
 
     @Suppress("UnusedParameter")
     @Mod.EventHandler
-    fun init(event: FMLInitializationEvent) {
-        if (Loader.isModLoaded("EnderIO")) registerElectricalSteelNugget()
-    }
-
-    @Suppress("UnusedParameter")
-    @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
+        if (Loader.isModLoaded("EnderIO")) registerElectricalSteelNugget()
         val sieve = GameRegistry.findBlock("ooen_industria", "auto_sieve") ?: return
         val hammer = GameRegistry.findBlock("ooen_industria", "auto_hammer") ?: return
         registerMachineIntegrationRecipes(sieve, hammer)

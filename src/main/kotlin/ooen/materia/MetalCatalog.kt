@@ -31,15 +31,8 @@ internal enum class MetalForm(
 internal object MetalCatalog {
     private var allowedMetals: Set<String> = emptySet()
 
-    fun configure(whitelist: Array<String>) {
-        val validName = Regex("[A-Za-z0-9_.-]+")
-        allowedMetals =
-            whitelist
-                .map(String::trim)
-                .filter(validName::matches)
-                .sorted()
-                .distinctBy(String::lowercase)
-                .toSet()
+    fun configure(whitelist: Set<String>) {
+        allowedMetals = whitelist.toSet()
     }
 
     @JvmStatic
@@ -55,14 +48,16 @@ internal object MetalCatalog {
         metal: String,
         form: MetalForm,
     ): List<ItemStack> {
+        if (metal !in allowedMetals) return emptyList()
         if (Loader.isModLoaded("jaopca")) {
             val candidates = JaopcaMetals.candidates(metal, form, allowedMetals)
             if (candidates.isNotEmpty() || metal != "Netherite") return candidates
         }
-        if (metal !in allowedMetals) return emptyList()
-        val ingots = ingots(metal)
-        if (form == MetalForm.INGOT) return ingots.sortedWith(stackOrder).copies()
-        return if (ingots.any()) stacks(sequenceOf(metal), form).copies() else emptyList()
+        return when {
+            form == MetalForm.INGOT -> ingots(metal).sortedWith(stackOrder).copies()
+            ingots(metal).any() -> stacks(sequenceOf(metal), form).copies()
+            else -> emptyList()
+        }
     }
 
     fun color(metal: String): Int? =

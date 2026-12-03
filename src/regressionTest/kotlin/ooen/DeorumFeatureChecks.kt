@@ -2,6 +2,7 @@ package ooen
 
 import com.mojang.authlib.GameProfile
 import cpw.mods.fml.common.registry.GameRegistry
+import java.nio.file.Files
 import java.util.UUID
 import net.minecraft.block.material.Material
 import net.minecraft.entity.Entity
@@ -24,6 +25,8 @@ import net.minecraft.world.biome.BiomeGenBase
 import net.minecraft.world.chunk.Chunk
 import net.minecraft.world.chunk.IChunkProvider
 import net.minecraft.world.gen.ChunkProviderFlat
+import net.minecraft.world.storage.MapStorage
+import net.minecraft.world.storage.SaveHandler
 import net.minecraft.world.storage.SaveHandlerMP
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidContainerRegistry
@@ -35,6 +38,7 @@ import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.VanillaWood
 import ooen.genesis.VoidChunkProvider
+import ooen.genesis.VoidDimensionSettings
 import ooen.transmutatio.CRUCIBLE_INPUT
 import ooen.transmutatio.Crucible
 import ooen.transmutatio.CrucibleContents
@@ -49,6 +53,7 @@ internal fun checkDeorumFeatures() {
     checkWitchWaterGenerators(world)
     checkProcessingActivation(FeatureTestWorld())
     checkBucketPlacement(FeatureTestWorld())
+    checkVoidDimensionSettings()
     checkVoidDimensions()
 }
 
@@ -196,6 +201,23 @@ private fun checkWitchWaterGenerators(world: World) {
         world.getBlock(8, 64, 1).material === Material.water &&
             world.getBlockMetadata(8, 64, 1) == 0
     )
+}
+
+private fun checkVoidDimensionSettings() {
+    val directory = Files.createTempDirectory("ooen-genesis-regression").toFile()
+    try {
+        fun storage(name: String) = MapStorage(SaveHandler(directory, name, false))
+        check(VoidDimensionSettings.load(storage("legacy")) == null)
+        val newWorld = storage("new")
+        VoidDimensionSettings.saveNew(newWorld, voidNether = true, voidEnd = false)
+        newWorld.saveAllData()
+
+        val reloaded = requireNotNull(VoidDimensionSettings.load(storage("new")))
+        check(reloaded.voidNether && !reloaded.voidEnd)
+        check(VoidDimensionSettings.load(storage("legacy")) == null)
+    } finally {
+        directory.deleteRecursively()
+    }
 }
 
 private fun checkVoidDimensions() {

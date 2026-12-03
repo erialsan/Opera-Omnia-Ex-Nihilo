@@ -17,15 +17,16 @@ private const val ELECTRICAL_NUGGET = "nuggetElectricalSteel"
 private const val ELECTRUM_GEAR_METADATA = 135
 
 internal fun registerElectricalSteelNugget() {
-    if (concreteOreStacks(ELECTRICAL_NUGGET).any()) return
-    val ingot = GameRegistry.findItem(ENDER_IO, "itemAlloy") ?: return
+    val hasOtherNugget = available(ELECTRICAL_NUGGET)
     val nugget =
         Item()
             .setUnlocalizedName("ooen.electrical_steel_nugget")
             .setTextureName("ooen_materia:small_ore_gravel_template")
-            .setCreativeTab(Fundamentum.creativeTab)
     GameRegistry.registerItem(nugget, "electrical_steel_nugget")
     OreDictionary.registerOre(ELECTRICAL_NUGGET, nugget)
+    if (hasOtherNugget) return
+    val ingot = GameRegistry.findItem(ENDER_IO, "itemAlloy") ?: return
+    nugget.setCreativeTab(Fundamentum.creativeTab)
     GameRegistry.addShapelessRecipe(ItemStack(nugget, 9), ItemStack(ingot))
     GameRegistry.addRecipe(
         ShapedOreRecipe(ItemStack(ingot), "NNN", "NNN", "NNN", 'N', ELECTRICAL_NUGGET)

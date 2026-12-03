@@ -33,23 +33,12 @@ object Materia {
     internal lateinit var config: Configuration
         private set
 
+    private var registeredMetals = emptyList<String>()
+
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
-        val defaults =
-            BundledJson.readArray("/ooen/materia/metal_whitelist.json")
-                .map { it.asString }
-                .toTypedArray()
         config = Configuration(event.suggestedConfigurationFile)
-        val whitelist =
-            config.getStringList(
-                "metalWhitelist",
-                MATERIALS_CATEGORY,
-                defaults,
-                "JAOPCA material names allowed in Materia. Names are case-sensitive.",
-                null,
-                "ooen_materia.config.metalWhitelist",
-            )
-        MetalCatalog.configure(whitelist)
+        registeredMetals = configureMateriaMetals(config)
         val category = config.getCategory(MATERIALS_CATEGORY)
         category.setLanguageKey("ooen_materia.config.materials")
         category.setRequiresMcRestart(true)
@@ -67,8 +56,49 @@ object Materia {
     @Mod.EventHandler
     fun onLoadComplete(event: FMLLoadCompleteEvent) {
         // JAOPCA sorts after all mods and discovers its materials before load completion.
-        MateriaOreItems.register()
+        MateriaOreItems.register(registeredMetals)
         val metals = MetalCatalog.names()
         LogManager.getLogger(MOD_ID).info("Materia metals: count={} names={}", metals.size, metals)
     }
+}
+
+internal fun configureMateriaMetals(config: Configuration): List<String> {
+    val defaults =
+        BundledJson.readArray("/ooen/materia/metal_whitelist.json")
+            .map { it.asString }
+            .toTypedArray()
+    val whitelist =
+        config.getStringList(
+            "metalWhitelist",
+            MATERIALS_CATEGORY,
+            defaults,
+            "Metal names enabled for drops and processing. Names are case-sensitive.",
+            null,
+            "ooen_materia.config.metalWhitelist",
+        )
+    val savedExtras =
+        config
+            .get(
+                MATERIALS_CATEGORY,
+                "registeredExtraMetals",
+                emptyArray<String>(),
+                "Custom metal IDs retained for saved worlds. Keep this list when updating.",
+            )
+            .setShowInGui(false)
+    val builtInNames = defaults.map(String::lowercase).toSet()
+    val extras =
+        validMetalNames((savedExtras.stringList + whitelist).asIterable())
+            .filter { it.lowercase() !in builtInNames }
+            .toTypedArray()
+    if (!savedExtras.stringList.contentEquals(extras)) savedExtras.set(extras)
+
+    val registered = defaults.toList() + extras
+    val enabled = validMetalNames(whitelist.asIterable()).toSet()
+    MetalCatalog.configure(registered.filterTo(mutableSetOf()) { it in enabled })
+    return registered
+}
+
+private fun validMetalNames(names: Iterable<String>): List<String> {
+    val validName = Regex("[A-Za-z0-9_.-]+")
+    return names.map(String::trim).filter(validName::matches).distinctBy(String::lowercase)
 }

@@ -7,9 +7,11 @@ import cpw.mods.fml.common.LoadController
 import cpw.mods.fml.common.Loader
 import cpw.mods.fml.common.ModMetadata
 import cpw.mods.fml.common.registry.GameRegistry
+import cpw.mods.fml.relauncher.FMLInjectionData
 import cpw.mods.fml.relauncher.FMLRelaunchLog
 import cpw.mods.fml.relauncher.Side
 import java.io.File
+import java.nio.file.Files
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.entity.player.EntityPlayer
@@ -25,6 +27,7 @@ import net.minecraft.item.crafting.FurnaceRecipes
 import net.minecraft.item.crafting.ShapedRecipes
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.nbt.NBTTagList
+import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.fluids.BlockFluidClassic
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry
@@ -47,11 +50,14 @@ import ooen.fundamentum.WITCH_WATER_NAME
 import ooen.industria.AutoHammerTile
 import ooen.industria.AutoSieveTile
 import ooen.industria.SieveUpgrade
+import ooen.industria.registerElectricalSteelNugget
 import ooen.malleus.CrushingRecipes
 import ooen.malleus.Malleus
+import ooen.materia.MATERIALS_CATEGORY
 import ooen.materia.MateriaOreItems
 import ooen.materia.MetalCatalog
 import ooen.materia.MetalForm
+import ooen.materia.configureMateriaMetals
 import ooen.nexus.Nexus
 import ooen.nexus.registerMaterialOres
 import ooen.transmutatio.CrucibleContents
@@ -67,6 +73,11 @@ internal object RegressionTests {
     @JvmStatic
     fun run() {
         Loader.injectData("7", "10", "0", "1614", "1.7.10", "9.05", File("."), emptyList<String>())
+        FMLInjectionData::class
+            .java
+            .getDeclaredField("minecraftHome")
+            .apply { isAccessible = true }
+            .set(null, File("."))
         FMLRelaunchLog::class
             .java
             .getDeclaredField("side")
@@ -96,12 +107,13 @@ internal object RegressionTests {
         checkBarrelSave()
         checkGlassBarrels(controller)
         checkMachineSave(controller)
+        checkElectricalSteelNugget(controller)
         checkCrucibleCompatibility(controller)
         checkHardStone(controller)
         checkPorcelainBuckets(controller)
         checkDeorumFeatures()
         checkTextureSprites()
-        println("Passed twelve Forge regression checks.")
+        println("Passed Forge regression checks.")
     }
 
     private fun checkMeshMetadata() {
@@ -404,11 +416,20 @@ internal object RegressionTests {
         OreDictionary.registerOre("ingotCopper", copper)
 
         setActiveMod(controller, "ooen_materia")
-        MetalCatalog.configure(arrayOf("Copper", "Draconium"))
-        MateriaOreItems.register()
+        MateriaOreItems.register(checkMateriaConfig())
 
         val ore = requireNotNull(GameRegistry.findBlock("ooen_materia", "copper_ore"))
-        check(GameRegistry.findBlock("ooen_materia", "draconium_ore") == null)
+        // Iron was disabled, Draconium has no ingot, and the custom metal was removed.
+        for (name in listOf("Iron", "Draconium", "CustomMetal")) {
+            val id = name.lowercase()
+            val disabled = requireNotNull(GameRegistry.findBlock("ooen_materia", "${id}_ore"))
+            val saved = ItemStack(disabled, 1, 2).writeToNBT(NBTTagCompound())
+            check(ItemStack.loadItemStackFromNBT(saved)?.itemDamage == 2)
+            check(GameRegistry.findItem("ooen_materia", "small_${id}_ore_dust") != null)
+            check(MetalCatalog.candidates(name, MetalForm.POWDER).isEmpty())
+            check(OreDictionary.getOres(MetalForm.POWDER.oreKey(name), false).isEmpty())
+            check(FurnaceRecipes.smelting().getSmeltingResult(ItemStack(disabled, 1, 2)) == null)
+        }
         for ((metadata, form) in
             listOf(MetalForm.GRAVEL, MetalForm.SAND, MetalForm.POWDER).withIndex()) {
             val stack = MetalCatalog.candidates("Copper", form).single()
@@ -449,6 +470,42 @@ internal object RegressionTests {
                 check(drops.single().item == GameRegistry.findItem("ooen_materia", expected))
             }
         }
+    }
+
+    private fun checkMateriaConfig(): List<String> {
+        val file = Files.createTempFile("ooen-materia-regression", ".cfg").toFile()
+        try {
+            val initial = Configuration(file)
+            val defaults = arrayOf("Copper", "Draconium")
+            initial
+                .get(MATERIALS_CATEGORY, "metalWhitelist", defaults)
+                .set(defaults + "CustomMetal")
+            check("CustomMetal" in configureMateriaMetals(initial))
+            initial.save()
+
+            val reloaded = Configuration(file)
+            reloaded.get(MATERIALS_CATEGORY, "metalWhitelist", defaults).set(defaults)
+            return configureMateriaMetals(reloaded)
+        } finally {
+            file.delete()
+        }
+    }
+
+    private fun checkElectricalSteelNugget(controller: LoadController) {
+        setActiveMod(controller, "EnderIO")
+        GameRegistry.registerItem(Item(), "itemAlloy")
+        setActiveMod(controller, "ooen_regression_fixture")
+        val external = Item()
+        GameRegistry.registerItem(external, "electrical_steel_nugget")
+        OreDictionary.registerOre("nuggetElectricalSteel", external)
+        setActiveMod(controller, "ooen_industria")
+        val recipeCount = CraftingManager.getInstance().recipeList.size
+        registerElectricalSteelNugget()
+        val local =
+            requireNotNull(GameRegistry.findItem("ooen_industria", "electrical_steel_nugget"))
+        val oreItems = concreteOreStacks("nuggetElectricalSteel").map { it.item }.toSet()
+        check(oreItems == setOf(external, local))
+        check(CraftingManager.getInstance().recipeList.size == recipeCount)
     }
 
     private fun checkMachineSave(controller: LoadController) {

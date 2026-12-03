@@ -45,8 +45,8 @@ private const val STARTER_CAN_RECEIVED = "ooen_genesis:starter_can_received"
 )
 object Genesis {
     private val skyblock = SkyblockWorldType()
-    private var voidNether = true
-    private var voidEnd = true
+    private var newWorldVoidNether = true
+    private var newWorldVoidEnd = true
 
     @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
     @JvmStatic
@@ -56,19 +56,19 @@ object Genesis {
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         val config = Configuration(event.suggestedConfigurationFile)
-        voidNether =
+        newWorldVoidNether =
             config.getBoolean(
                 "voidNether",
                 "world",
                 true,
-                "Use empty terrain in Void World's Nether.",
+                "Use empty Nether terrain when creating a new Void World.",
             )
-        voidEnd =
+        newWorldVoidEnd =
             config.getBoolean(
                 "voidEnd",
                 "world",
                 true,
-                "Keep only a central dragon arena in Void World's End.",
+                "Keep only a central dragon arena in the End of a new Void World.",
             )
         if (config.hasChanged()) config.save()
         MinecraftForge.EVENT_BUS.register(this)
@@ -79,14 +79,15 @@ object Genesis {
     fun createVoidDimensions(event: WorldEvent.Load) {
         val world = event.world as? WorldServer ?: return
         if (world.worldInfo.terrainType !== skyblock) return
+        val settings = VoidDimensionSettings.load(world.mapStorage) ?: return
         val chunks = world.theChunkProviderServer
         val generatorType = chunks.currentChunkProvider?.javaClass
         when {
-            voidNether &&
+            settings.voidNether &&
                 world.provider.dimensionId == -1 &&
                 generatorType == ChunkProviderHell::class.java ->
                 chunks.currentChunkProvider = VoidChunkProvider(world, BiomeGenBase.hell)
-            voidEnd &&
+            settings.voidEnd &&
                 world.provider.dimensionId == 1 &&
                 generatorType == ChunkProviderEnd::class.java ->
                 chunks.currentChunkProvider =
@@ -127,6 +128,7 @@ object Genesis {
         }
         val spawnY = world.getPrecipitationHeight(START_XZ, START_XZ)
         world.setSpawnLocation(START_XZ, spawnY, START_XZ)
+        VoidDimensionSettings.saveNew(world.mapStorage, newWorldVoidNether, newWorldVoidEnd)
         event.isCanceled = true
     }
 }

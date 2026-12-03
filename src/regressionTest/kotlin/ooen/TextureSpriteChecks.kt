@@ -70,13 +70,15 @@ private fun checkOreSprites() {
     val tint = 0xCF6832
     // A block atlas constructor needs a running Minecraft client.
     val atlas = TextureMap(1, "textures/items")
-    val ore = OreBlock("Iron", tint)
+    // Use a name the atlas has not already loaded from the item registry.
+    val metal = "TextureFixture"
+    val ore = OreBlock(metal, tint)
     val itemBlock = MateriaOreBlockItem(ore)
     ore.registerBlockIcons(atlas)
 
     for ((metadata, forms) in MateriaOreItems.forms.withIndex()) {
         val (small, full) = forms
-        val fragment = OreFragment("Iron", small, tint)
+        val fragment = OreFragment(metal, small, tint)
         fragment.registerIcons(atlas)
         checkOreSprite(fragment.getIconFromDamage(0), "items/${small.texture}", tint)
         val blockIcon = ore.getIcon(0, metadata)
