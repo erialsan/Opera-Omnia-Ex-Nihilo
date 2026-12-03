@@ -5,12 +5,13 @@ Ex Nihilo 1.7.10 by Erasmus_Crowley and the LegacyModdingMC contributors
 Wooden crook, oak, spruce, birch, jungle and acacia seeds, cactus, carrot,
 potato, sugar cane and grass seeds, mycelium spores, gold hammer, porcelain,
 blaze and ender dolls, dust, and witch water block textures and animation data.
+Base and template layers for the gravel, sand and dust ore blocks.
 https://github.com/LegacyModdingMC/ex-nihilo/tree/e470c46d20386d28e6934e90bc794cb4d872e876
 
 Ex Nihilo Omnia by jozufozu and contributors
 Dark oak and rubber seeds, and the bases and templates for the gravel, sand,
-and dust ore fragment icons. On 2026-12-03, OOEN combined the layers and
-converted the result to grayscale for in-game tinting.
+and dust ore fragment icons. The layers are combined at runtime after tinting
+the template with the metal color.
 https://github.com/Jozufozu/ExNihiloOmnia/tree/de2c582686fcf3014201b208bb68b0f037a4542a
 https://www.curseforge.com/minecraft/mc-mods/ex-nihilo-omnia/files/2812778
 

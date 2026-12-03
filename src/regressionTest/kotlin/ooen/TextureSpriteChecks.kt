@@ -4,6 +4,7 @@ import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.io.FileNotFoundException
 import javax.imageio.ImageIO
+import kotlin.math.abs
 import net.minecraft.client.renderer.texture.TextureAtlasSprite
 import net.minecraft.client.renderer.texture.TextureMap
 import net.minecraft.client.resources.IResource
@@ -12,9 +13,15 @@ import net.minecraft.client.resources.SimpleResource
 import net.minecraft.client.resources.data.AnimationMetadataSection
 import net.minecraft.client.resources.data.AnimationMetadataSectionSerializer
 import net.minecraft.client.resources.data.IMetadataSerializer
+import net.minecraft.item.ItemStack
+import net.minecraft.util.IIcon
 import net.minecraft.util.ResourceLocation
 import ooen.cribrum.MeshTier
 import ooen.cribrum.registerMeshIcon
+import ooen.materia.MateriaOreBlockItem
+import ooen.materia.MateriaOreItems
+import ooen.materia.OreBlock
+import ooen.materia.OreFragment
 import ooen.transmutatio.registerWitchWaterBucketIcon
 
 internal fun checkTextureSprites() {
@@ -56,6 +63,71 @@ internal fun checkTextureSprites() {
         )
     )
     check(mesh.iconWidth == 16 && mesh.iconHeight == 16 && mesh.frameCount == 1)
+    checkOreSprites()
+}
+
+private fun checkOreSprites() {
+    val tint = 0xCF6832
+    // A block atlas constructor needs a running Minecraft client.
+    val atlas = TextureMap(1, "textures/items")
+    val ore = OreBlock("Iron", tint)
+    val itemBlock = MateriaOreBlockItem(ore)
+    ore.registerBlockIcons(atlas)
+
+    for ((metadata, forms) in MateriaOreItems.forms.withIndex()) {
+        val (small, full) = forms
+        val fragment = OreFragment("Iron", small, tint)
+        fragment.registerIcons(atlas)
+        checkOreSprite(fragment.getIconFromDamage(0), "items/${small.texture}", tint)
+        val blockIcon = ore.getIcon(0, metadata)
+        checkOreSprite(blockIcon, "blocks/${full.texture}", tint)
+        check(itemBlock.getIconFromDamage(metadata) === blockIcon)
+        check(ore.getRenderColor(metadata) == 0xFFFFFF)
+        check(fragment.getColorFromItemStack(ItemStack(fragment), 0) == 0xFFFFFF)
+    }
+    check(ore.getIcon(0, -1) === ore.getIcon(0, 0))
+}
+
+private fun checkOreSprite(icon: IIcon, path: String, tint: Int) {
+    val sprite = icon as TextureAtlasSprite
+    val resources = textureResources { location ->
+        val pathInJar = "/assets/${location.resourceDomain}/${location.resourcePath}"
+        val stream =
+            checkNotNull(OreBlock::class.java.getResourceAsStream(pathInJar)) {
+                "Missing ore sprite resource: $location"
+            }
+        SimpleResource(location, stream, null, IMetadataSerializer())
+    }
+    check(!sprite.load(resources, ResourceLocation(sprite.iconName)))
+    check(sprite.frameCount == 1)
+    val pixels = sprite.getFrameTextureData(0).first()
+    fun readLayer(suffix: String): IntArray {
+        val location = ResourceLocation("ooen_materia", "textures/$path$suffix.png")
+        return resources.getResource(location).inputStream.use { stream ->
+            val image = ImageIO.read(stream)
+            check(image.width == sprite.iconWidth && image.height == sprite.iconHeight)
+            image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
+        }
+    }
+    val base = readLayer("")
+    val template = readLayer("_template")
+    check(pixels.indices.any { template[it] ushr 24 > 0 && pixels[it] != base[it] })
+    for (index in pixels.indices) {
+        if (base[index] ushr 24 != 255) continue
+        val alpha = template[index] ushr 24
+        if (alpha == 0) {
+            check(pixels[index] == base[index]) { "Base pixel was recolored: $path" }
+            continue
+        }
+        check(pixels[index] ushr 24 == 255)
+        for (shift in 0..16 step 8) {
+            val background = (base[index] ushr shift) and 255
+            val foreground = (tint ushr shift) and 255
+            val actual = (pixels[index] ushr shift) and 255
+            val expected = (background * (255 - alpha) + foreground * alpha) / 255
+            check(abs(actual - expected) <= 1) { "Incorrect overlay tint: $path" }
+        }
+    }
 }
 
 private fun png(height: Int, color: Int): ByteArray {
@@ -89,7 +161,8 @@ private fun bucketResources(
 
 private fun textureResources(load: (ResourceLocation) -> IResource): IResourceManager =
     object : IResourceManager {
-        override fun getResourceDomains(): Set<String> = setOf("minecraft", "ooen_transmutatio")
+        override fun getResourceDomains(): Set<String> =
+            setOf("minecraft", "ooen_materia", "ooen_transmutatio")
 
         override fun getResource(location: ResourceLocation): IResource = load(location)
 

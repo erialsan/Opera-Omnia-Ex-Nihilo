@@ -5,14 +5,13 @@ import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
+import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.creativetab.CreativeTabs
-import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemBlock
 import net.minecraft.item.ItemStack
 import net.minecraft.util.IIcon
 import net.minecraft.util.StatCollector
-import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
@@ -70,7 +69,7 @@ internal object MateriaOreItems {
 
 internal class OreFragment(
     private val metal: String,
-    form: MetalForm,
+    private val form: MetalForm,
     private val color: Int,
 ) : Item() {
     init {
@@ -81,19 +80,20 @@ internal class OreFragment(
     override fun getItemStackDisplayName(stack: ItemStack): String = oreName(unlocalizedName, metal)
 
     @SideOnly(Side.CLIENT)
-    override fun getColorFromItemStack(
-        stack: ItemStack,
-        pass: Int,
-    ): Int = color
+    override fun registerIcons(register: IIconRegister) {
+        itemIcon = registerOreIcon(register, metal, form, color, "items")
+    }
 }
 
 internal class OreBlock(
     val metal: String,
     private val color: Int,
 ) : Block(Material.sand) {
+    private var oreIcons: List<IIcon> = emptyList()
+
     init {
         setBlockName("ooen.ore_gravel")
-        setBlockTextureName("ooen_malleus:dust")
+        setBlockTextureName("ooen_materia:ore_gravel")
         setCreativeTab(Fundamentum.creativeTab)
         setHardness(0.5f)
         setStepSound(soundTypeSand)
@@ -109,12 +109,17 @@ internal class OreBlock(
     override fun damageDropped(metadata: Int): Int = metadata
 
     @SideOnly(Side.CLIENT)
+    override fun registerBlockIcons(register: IIconRegister) {
+        oreIcons =
+            MateriaOreItems.forms.map { (_, form) ->
+                registerOreIcon(register, metal, form, color, "blocks")
+            }
+        blockIcon = oreIcons.first()
+    }
+
+    @SideOnly(Side.CLIENT)
     override fun getIcon(side: Int, metadata: Int): IIcon =
-        when (form(metadata)) {
-            MetalForm.SAND -> Blocks.sand.getIcon(side, 0)
-            MetalForm.POWDER -> blockIcon
-            else -> Blocks.gravel.getIcon(side, 0)
-        }
+        oreIcons.getOrNull(metadata) ?: blockIcon
 
     @SideOnly(Side.CLIENT)
     override fun getSubBlocks(item: Item, tab: CreativeTabs, stacks: MutableList<ItemStack>) {
@@ -122,16 +127,6 @@ internal class OreBlock(
     }
 
     override fun getLocalizedName(): String = oreName(unlocalizedName, metal)
-
-    @SideOnly(Side.CLIENT) override fun getRenderColor(metadata: Int): Int = color
-
-    @SideOnly(Side.CLIENT)
-    override fun colorMultiplier(
-        world: IBlockAccess,
-        x: Int,
-        y: Int,
-        z: Int,
-    ): Int = color
 }
 
 internal class MateriaOreBlockItem(block: Block) : ItemBlock(block) {
@@ -145,10 +140,6 @@ internal class MateriaOreBlockItem(block: Block) : ItemBlock(block) {
 
     @SideOnly(Side.CLIENT)
     override fun getIconFromDamage(damage: Int): IIcon = ore.getIcon(0, damage)
-
-    @SideOnly(Side.CLIENT)
-    override fun getColorFromItemStack(stack: ItemStack, pass: Int): Int =
-        ore.getRenderColor(stack.itemDamage)
 
     override fun getUnlocalizedName(stack: ItemStack): String =
         "tile.ooen.${(ore.form(stack.itemDamage) ?: MetalForm.GRAVEL).texture}"
