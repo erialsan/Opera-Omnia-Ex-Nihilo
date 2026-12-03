@@ -28,17 +28,21 @@ internal fun EntityPlayer.collectBlockOutput(
     y: Int,
     z: Int,
     stack: ItemStack,
-) {
-    if (world.isRemote || world.restoringBlockSnapshots || stack.stackSize <= 0) return
+): ItemStack? {
+    if (stack.stackSize <= 0) return null
+    if (world.isRemote || world.restoringBlockSnapshots) return stack
+    val remaining = stack.copy()
     val automated = this is FakePlayer
     // Automation uses the world drop, and creative insertion can discard an unaccepted stack.
-    if (!automated && !capabilities.isCreativeMode && inventory.addItemStackToInventory(stack)) {
+    if (
+        !automated && !capabilities.isCreativeMode && inventory.addItemStackToInventory(remaining)
+    ) {
         // Send changed slots before the block-use handler suppresses slot packets.
         openContainer.detectAndSendChanges()
     }
-    if (stack.stackSize <= 0) return
+    if (remaining.stackSize <= 0) return null
 
-    val drop = EntityItem(world, x + 0.5, y + DROP_HEIGHT_ABOVE_BLOCK, z + 0.5, stack)
+    val drop = EntityItem(world, x + 0.5, y + DROP_HEIGHT_ABOVE_BLOCK, z + 0.5, remaining)
     if (!automated && world.getCollidingBoundingBoxes(drop, drop.boundingBox).isNotEmpty()) {
         drop.setPosition(posX, boundingBox.minY + drop.yOffset, posZ)
     }
@@ -46,5 +50,5 @@ internal fun EntityPlayer.collectBlockOutput(
     drop.motionY = 0.0
     drop.motionZ = 0.0
     drop.delayBeforeCanPickup = DROP_PICKUP_DELAY_TICKS
-    world.spawnEntityInWorld(drop)
+    return if (world.spawnEntityInWorld(drop)) null else remaining
 }

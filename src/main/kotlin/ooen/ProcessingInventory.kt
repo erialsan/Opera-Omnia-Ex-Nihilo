@@ -13,6 +13,7 @@ internal abstract class ProcessingInventory(
     size: Int,
 ) : TileEntity(), ISidedInventory {
     private val stacks = arrayOfNulls<ItemStack>(size)
+    private var collecting = false
 
     override fun getSizeInventory(): Int = stacks.size
 
@@ -63,10 +64,15 @@ internal abstract class ProcessingInventory(
         decrStackSize(slot, inventoryStackLimit)
 
     fun collectSlot(slot: Int, player: EntityPlayer): Boolean {
-        if (getStackInSlot(slot) == null) return false
-        if (!worldObj.isRemote) {
-            getStackInSlotOnClosing(slot)?.let {
-                player.collectBlockOutput(worldObj, xCoord, yCoord, zCoord, it)
+        val stack = getStackInSlot(slot) ?: return false
+        if (!worldObj.isRemote && !collecting) {
+            collecting = true
+            try {
+                val remaining = player.collectBlockOutput(worldObj, xCoord, yCoord, zCoord, stack)
+                if (remaining?.stackSize != stack.stackSize)
+                    setInventorySlotContents(slot, remaining)
+            } finally {
+                collecting = false
             }
         }
         return true

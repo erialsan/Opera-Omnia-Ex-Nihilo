@@ -19,7 +19,6 @@ import net.minecraft.world.World
 import net.minecraftforge.event.ForgeEventFactory
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.Action
 import ooen.client.OpenBlockRenderer.Surface
-import ooen.collectBlockOutput
 import ooen.fundamentum.VanillaWood
 import ooen.processingWork
 
@@ -81,7 +80,20 @@ internal class Sieve(
         y: Int,
         z: Int,
         willHarvest: Boolean,
-    ): Boolean = willHarvest || super.removedByPlayer(world, player, x, y, z, false)
+    ): Boolean {
+        if (!world.isRemote) {
+            val data = meshData(world, x, y, z)
+            if (data != null && (willHarvest || data.hasPendingOutput)) {
+                // A rejected drop must remain in the tile for the next collection attempt.
+                data.collectOutput(player)
+                if (data.hasPendingOutput) return false
+                data.removeMesh()
+                data.collectOutput(player)
+                if (data.hasPendingOutput) return false
+            }
+        }
+        return willHarvest || super.removedByPlayer(world, player, x, y, z, false)
+    }
 
     override fun harvestBlock(
         world: World,
@@ -91,7 +103,7 @@ internal class Sieve(
         z: Int,
         metadata: Int,
     ) {
-        // Keep the tile available until Forge has collected the installed mesh.
+        // Forge gathers the frame drop before the tile is removed.
         super.harvestBlock(world, player, x, y, z, metadata)
         world.setBlockToAir(x, y, z)
     }
@@ -111,12 +123,15 @@ internal class Sieve(
         val held = player.currentEquippedItem
         val tier = data.tier
         return when {
+            data.hasPendingOutput -> {
+                if (!world.isRemote) data.collectOutput(player)
+                true
+            }
             tier == null -> installHeldMesh(data, held, player)
             player.isSneaking && held == null -> {
                 if (!world.isRemote) {
-                    val contents = data.contents()
-                    data.installMesh(null)
-                    for (stack in contents) player.collectBlockOutput(world, x, y, z, stack)
+                    data.removeMesh()
+                    data.collectOutput(player)
                 }
                 true
             }
@@ -172,7 +187,11 @@ internal class Sieve(
 
         load(center)
         forEachNeighbor(center) { data ->
-            fun canLoad() = held.stackSize > 0 && data.tier == tier && data.input == null
+            fun canLoad() =
+                !data.hasPendingOutput &&
+                    held.stackSize > 0 &&
+                    data.tier == tier &&
+                    data.input == null
             if (canLoad() && canUseNeighbor(data, player, side) && canLoad()) load(data)
         }
     }
@@ -200,7 +219,8 @@ internal class Sieve(
         }
         forEachNeighbor(center) { data ->
             fun matches() =
-                data.tier == tier &&
+                !data.hasPendingOutput &&
+                    data.tier == tier &&
                     data.progress == progress &&
                     ItemStack.areItemStacksEqual(data.input, input)
             if (matches() && canUseNeighbor(data, player, side) && matches())
@@ -215,18 +235,16 @@ internal class Sieve(
         player: EntityPlayer,
     ): Boolean {
         val world = data.getWorldObj()
-        val x = data.xCoord
-        val y = data.yCoord
-        val z = data.zCoord
         val installedMesh = data.mesh ?: return false
         val haste = player.getActivePotionEffect(Potion.digSpeed)?.let { it.amplifier + 1 } ?: 0
         val advanced = data.advance(processingWork(installedMesh) * (1 + haste))
         if (advanced && data.progress == SIFT_COMPLETE_PROGRESS) {
-            data.updateInput(null)
             val batches = if (compressed) COMPRESSED_SIEVE_ROLLS else 1
-            SieveRecipes.roll(input, tier, world.rand, installedMesh, batches) { stack ->
-                player.collectBlockOutput(world, x, y, z, stack)
+            val drops = buildList {
+                SieveRecipes.roll(input, tier, world.rand, installedMesh, batches, ::add)
             }
+            data.finishSifting(drops)
+            data.collectOutput(player)
         }
         return advanced
     }

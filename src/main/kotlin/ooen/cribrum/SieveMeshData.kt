@@ -1,11 +1,15 @@
 package ooen.cribrum
 
 import com.gtnewhorizon.gtnhlib.util.ItemUtil
+import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
+import net.minecraft.nbt.NBTTagList
 import net.minecraft.network.NetworkManager
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity
 import net.minecraft.tileentity.TileEntity
+import net.minecraftforge.common.util.Constants.NBT
+import ooen.collectBlockOutput
 
 private const val SIFT_INTERVAL_TICKS = 4
 internal const val SIFT_COMPLETE_PROGRESS = 100
@@ -24,17 +28,60 @@ internal class SieveMeshData : TileEntity() {
         private set
 
     private var nextSiftTick = 0L
+    private val pendingOutput = mutableListOf<ItemStack>()
+    private var collecting = false
+
+    val hasPendingOutput: Boolean
+        get() = pendingOutput.isNotEmpty()
 
     fun installMesh(stack: ItemStack?) {
         mesh = ItemUtil.copyAmount(1, stack)
         updateInput(null)
     }
 
-    fun contents(): List<ItemStack> = listOfNotNull(mesh?.copy(), input?.copy())
+    fun contents(): List<ItemStack> =
+        (listOfNotNull(mesh, input) + pendingOutput).map(ItemStack::copy)
+
+    fun removeMesh() {
+        pendingOutput.addAll(listOfNotNull(mesh, input))
+        installMesh(null)
+    }
+
+    fun finishSifting(output: List<ItemStack>) {
+        pendingOutput.addAll(output)
+        updateInput(null)
+    }
+
+    fun collectOutput(player: EntityPlayer) {
+        if (collecting || !hasPendingOutput) return
+        collecting = true
+        var changed = false
+        try {
+            val output = pendingOutput.listIterator()
+            while (output.hasNext()) {
+                val stack = output.next()
+                val remaining = player.collectBlockOutput(worldObj, xCoord, yCoord, zCoord, stack)
+                if (remaining == null) {
+                    output.remove()
+                    changed = true
+                } else if (remaining.stackSize != stack.stackSize) {
+                    output.set(remaining)
+                    changed = true
+                }
+            }
+        } finally {
+            collecting = false
+            if (changed) sync()
+        }
+    }
 
     fun updateInput(input: ItemStack?) {
         this.input = ItemUtil.copyAmount(1, input)
         progress = 0
+        sync()
+    }
+
+    private fun sync() {
         markDirty()
         worldObj?.markBlockForUpdate(xCoord, yCoord, zCoord)
     }
@@ -54,6 +101,13 @@ internal class SieveMeshData : TileEntity() {
         input?.let { tag.setTag("Input", it.writeToNBT(NBTTagCompound())) }
             ?: tag.removeTag("Input")
         tag.setInteger("Progress", progress)
+        if (hasPendingOutput) {
+            val outputs = NBTTagList()
+            for (stack in pendingOutput) outputs.appendTag(stack.writeToNBT(NBTTagCompound()))
+            tag.setTag("PendingOutput", outputs)
+        } else {
+            tag.removeTag("PendingOutput")
+        }
     }
 
     override fun readFromNBT(tag: NBTTagCompound) {
@@ -70,6 +124,12 @@ internal class SieveMeshData : TileEntity() {
         progress =
             if (input == null) 0
             else tag.getInteger("Progress").coerceIn(0, SIFT_COMPLETE_PROGRESS - 1)
+        pendingOutput.clear()
+        val outputs = tag.getTagList("PendingOutput", NBT.TAG_COMPOUND)
+        for (index in 0..<outputs.tagCount()) {
+            val stack = ItemStack.loadItemStackFromNBT(outputs.getCompoundTagAt(index))
+            if (stack != null && stack.stackSize > 0) pendingOutput.add(stack)
+        }
     }
 
     override fun getDescriptionPacket(): S35PacketUpdateTileEntity {
