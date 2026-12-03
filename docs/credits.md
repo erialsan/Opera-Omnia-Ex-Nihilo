@@ -50,23 +50,30 @@ Metallurgy の鉱石を振るう素材は **Ex Astris** のオーバーワール
 
 Thaumcraft の苗木は、浸魔祭壇を組み立てる前でも入手できるよう、ウィッチウォーターでジャングルの苗木をグレートウッドに変え、グレートウッドからシルバーウッドを浸魔する。
 
+ゴムノキの苗木の選び方と登録名は Ex Nihilo 1.7.10 を参考にした。 [ゴムノキの種](https://github.com/LegacyModdingMC/ex-nihilo/blob/e470c46d20386d28e6934e90bc794cb4d872e876/src/main/java/exnihilo/items/seeds/ItemSeedRubber.java) · [IC2 連携](https://github.com/LegacyModdingMC/ex-nihilo/blob/e470c46d20386d28e6934e90bc794cb4d872e876/src/main/java/exnihilo/compatibility/IC2.java) · [MineFactory Reloaded 連携](https://github.com/LegacyModdingMC/ex-nihilo/blob/e470c46d20386d28e6934e90bc794cb4d872e876/src/main/java/exnihilo/compatibility/MineFactoryReloaded.java)
+
 ## ワールド生成
 
 Genesis の Void World は、Ex Deorum の初期スポーン時の植樹と、LexManos の YUNoMakeGoodMap の空のワールドタイプを参考に、Forge 1.7.10 向けに実装した。 [Ex Deorum のスポーン処理](https://github.com/thedarkcolour/ExDeorum/blob/1.21.1/src/main/java/thedarkcolour/exdeorum/event/EventHandler.java) · [YUNoMakeGoodMap のワールドタイプ](https://github.com/LexManos/YUNoMakeGoodMap/blob/master/src/main/java/net/minecraftforge/lex/yunomakegoodmap/VoidWorldType.java)
 
 ## テクスチャ
 
-この節で Creatio 由来と記した PNG は、ウィッチウォーター入りバケツの合成を除き、**Ex Nihilo: Creatio** から画像を変更せずに収録した。上流のライセンスに記載されたテクスチャのクレジットは **© 2019 Wolforce**。MIT ライセンスと上流の著作権表示の全文を [ExNihiloCreatio-MIT.txt](../src/main/resources/META-INF/licenses/ExNihiloCreatio-MIT.txt) として JAR に同梱する。
+### GNU GPL v3
 
-- 木のクローク → [Creatio の `crook_wood.png`](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/textures/items/tools/crook/crook_wood.png)
-- 蚕蛾の幼虫 → [Creatio の `silkworm.png`](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/textures/items/silkworm.png)
-- 焼いた蚕蛾の幼虫 → [Creatio の `silkwormcooked.png`](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/textures/items/silkwormcooked.png)
-- 木の種7種（ゴムノキを含む） → [Creatio のアイテムテクスチャ](https://github.com/BloodyMods/ExNihiloCreatio/tree/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/textures/items)。各画像を変更せずに収録した。Nexus の苗木の選び方と登録名は Ex Nihilo 1.7.10 を参考にした。 [ゴムノキの種](https://github.com/LegacyModdingMC/ex-nihilo/blob/e470c46d20386d28e6934e90bc794cb4d872e876/src/main/java/exnihilo/items/seeds/ItemSeedRubber.java) · [IC2 連携](https://github.com/LegacyModdingMC/ex-nihilo/blob/e470c46d20386d28e6934e90bc794cb4d872e876/src/main/java/exnihilo/compatibility/IC2.java) · [MineFactory Reloaded 連携](https://github.com/LegacyModdingMC/ex-nihilo/blob/e470c46d20386d28e6934e90bc794cb4d872e876/src/main/java/exnihilo/compatibility/MineFactoryReloaded.java)
-- 作物の種4種、草の種、菌糸の胞子 → `seedcactus.png`、`seedsugarcane.png`、`seedcarrot.png`、`seedpotato.png`、`grassseeds.png`、`ancientspores.png`。 [Creatio のアイテムテクスチャ](https://github.com/BloodyMods/ExNihiloCreatio/tree/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/textures/items)
-- 金のハンマーと圧縮金のハンマー → [Creatio の `hammergold.png`](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/textures/items/hammergold.png)
-- エンドケーキとウィッチウォーター → `end_cake_top.png`、`end_cake_bottom.png`、`end_cake_side.png`、`end_cake_inner.png`、`fluidwitchwaterstill.png`、`fluidwitchwaterflow.png`。液体は上流のアニメーション設定も収録した。 [Creatio のブロックテクスチャ](https://github.com/BloodyMods/ExNihiloCreatio/tree/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/textures/blocks)
+以下のテクスチャは OOEN 本体と同じ GNU GPL v3 の下で取得し、同梱する。ライセンス本文と出典表記を JAR に収録する。 [LICENSE](../LICENSE) · [ExNihiloAssets-GPL-3.0.txt](../src/main/resources/META-INF/licenses/ExNihiloAssets-GPL-3.0.txt)
+
+- **Ex Nihilo 1.7.10**（原作者 Erasmus_Crowley、LegacyModdingMC のフォーク）。木のクローク、木の種5種（オーク、トウヒ、シラカバ、ジャングル、アカシア）、作物の種4種（サボテン、ニンジン、ジャガイモ、サトウキビ）、草の種、菌糸の胞子、金のハンマーと圧縮金のハンマー、磁器・炎・エンダーのドールを収録した。ダストには `IconBlockDust.png` を使い、ウィッチウォーターの液体ブロックには `IconWitchWaterStill.png` と `IconWitchWaterFlow.png` およびアニメーション設定を使う。 [アイテム画像](https://github.com/LegacyModdingMC/ex-nihilo/tree/e470c46d20386d28e6934e90bc794cb4d872e876/src/main/resources/assets/exnihilo/textures/items) · [ブロック画像](https://github.com/LegacyModdingMC/ex-nihilo/tree/e470c46d20386d28e6934e90bc794cb4d872e876/src/main/resources/assets/exnihilo/textures/blocks) · [GPL v3](https://github.com/LegacyModdingMC/ex-nihilo/blob/e470c46d20386d28e6934e90bc794cb4d872e876/LICENSE)
+- **Ex Nihilo Omnia**（jozufozu）。ダークオークとゴムノキの種には `seed_dark_oak.png` と `seed_rubber.png` を使う。Materia の鉱石小片（砂利・砂・塵）には、それぞれ `ore_chunk_*`、`ore_crushed_*`、`ore_powder_*` のベースとテンプレートを合成し、ゲーム内で金属別に着色できるようグレースケール化した画像を使う。取得した元画像は GPL v3 表記のある 1.12.2-0.0.2 配布 JAR と一致する。 [アイテム画像](https://github.com/Jozufozu/ExNihiloOmnia/tree/de2c582686fcf3014201b208bb68b0f037a4542a/src/main/resources/assets/exnihiloomnia/textures/items) · [配布版と GPL v3 表記](https://www.curseforge.com/minecraft/mc-mods/ex-nihilo-omnia/files/2812778)
+- **Ex Deorum**（thedarkcolour）。石の小石 `stone_pebble.png`、蚕蛾の幼虫 `silkworm.png`、焼いた蚕蛾の幼虫 `cooked_silkworm.png`、エンドケーキの上面・底面・側面・断面の4枚を収録した。 [アイテム画像](https://github.com/thedarkcolour/ExDeorum/tree/9b7b15d52d4be942335aac333e8cd402e28cc92d/src/main/resources/assets/exdeorum/textures/item) · [ブロック画像](https://github.com/thedarkcolour/ExDeorum/tree/9b7b15d52d4be942335aac333e8cd402e28cc92d/src/main/resources/assets/exdeorum/textures/block) · [GPL v3](https://github.com/thedarkcolour/ExDeorum/blob/9b7b15d52d4be942335aac333e8cd402e28cc92d/LICENSE.md)
+
+### Ex Nihilo: Creatio（MIT）
+
+上流のライセンスに記載されたテクスチャのクレジットは **© 2019 Wolforce**。MIT ライセンスと著作権表示の全文を JAR に同梱する。 [ExNihiloCreatio-MIT.txt](../src/main/resources/META-INF/licenses/ExNihiloCreatio-MIT.txt)
+
 - ウィッチウォーター入りバケツの液面は、Creatio のアニメーションからバニラの水入りバケツに合う範囲を切り出した。Forge 1.12 の汎用バケツと同様に、クライアントでバニラの空バケツに重ねて表示する。 [Creatio の液面テクスチャ](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/textures/blocks/fluidwitchwaterstill.png) · [Forge の汎用バケツモデル](https://github.com/MinecraftForge/MinecraftForge/blob/1.12.x/src/main/java/net/minecraftforge/client/model/ModelDynBucket.java)
-- ドール6種 → [Creatio のアイテムテクスチャ](https://github.com/BloodyMods/ExNihiloCreatio/tree/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/textures/items)。`doll.png`、`dollblaze.png`、`dollender.png`、`dollblizz.png`、`dollblitz.png`、`dollbasalz.png` を画像の変更なしで収録。
+- Thermal 連携のドール3種には `dollblizz.png`、`dollblitz.png`、`dollbasalz.png` を画像の変更なしで収録した。 [Creatio のアイテムテクスチャ](https://github.com/BloodyMods/ExNihiloCreatio/tree/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/textures/items)
+
+### その他のテクスチャ
 
 糸のメッシュはクライアントで白い羊毛のテクスチャから格子を生成する。生成した格子を、アイテムアイコンと篩に張った状態の上面に使う。
 
