@@ -11,6 +11,7 @@ import net.minecraft.network.NetworkManager
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity
 import net.minecraft.util.MathHelper
 import net.minecraft.world.EnumDifficulty
+import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
@@ -57,6 +58,9 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
     val summonSeconds: Int?
         get() = remainingSeconds.takeIf { doll != null }
 
+    private val isOccupied: Boolean
+        get() = product != null || doll != null || brewTicks > 0
+
     override fun setInventorySlotContents(
         slot: Int,
         stack: ItemStack?,
@@ -90,8 +94,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
     ): Boolean = slot == BARREL_OUTPUT && side == ForgeDirection.DOWN.ordinal
 
     fun accepts(stack: ItemStack): Boolean {
-        val occupied = product != null || doll != null || brewTicks > 0
-        if (stack.stackSize <= 0 || occupied) return false
+        if (isOccupied || stack.stackSize <= 0) return false
         val fluid = liquid
         val summoningDoll = stack.item as? SummoningDoll
         return when {
@@ -104,30 +107,38 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
     fun process(stack: ItemStack): Boolean {
         if (!accepts(stack)) return false
         val fluid = liquid
-        if (fluid == null) {
-            compostFill++
-            if (compostFill == COMPOST_CAPACITY) compostTicks = COMPOST_TICKS
-            sync()
-            return true
+        return when {
+            fluid == null -> {
+                compostFill++
+                if (compostFill == COMPOST_CAPACITY) compostTicks = COMPOST_TICKS
+                sync()
+                true
+            }
+            fluid.amount < BUCKET_VOLUME -> false
+            stack.item is SummoningDoll -> startSummoning(stack)
+            else -> processReaction(fluid, stack)
         }
-        if (fluid.amount < BUCKET_VOLUME) return false
-        if (stack.item is SummoningDoll) {
-            if (worldObj.difficultySetting == EnumDifficulty.PEACEFUL) return false
-            doll = stack.copy().apply { stackSize = 1 }
-            remainingSeconds = SUMMON_SECONDS
-            ticksUntilCheck = 20
-            sync()
-            return true
-        }
+    }
+
+    private fun startSummoning(stack: ItemStack): Boolean {
+        if (worldObj.difficultySetting == EnumDifficulty.PEACEFUL) return false
+        doll = stack.copy().apply { stackSize = 1 }
+        remainingSeconds = SUMMON_SECONDS
+        ticksUntilCheck = 20
+        sync()
+        return true
+    }
+
+    private fun processReaction(fluid: FluidStack, stack: ItemStack): Boolean {
         val reaction = reaction(fluid, stack) ?: return false
         val outputFluid = reaction.liquid
         if (outputFluid != null) {
             setLiquid(FluidStack(outputFluid, BUCKET_VOLUME))
-            return true
+        } else {
+            val output = reaction.output(stack.itemDamage) ?: return false
+            finishReaction(output)
+            reaction.spawn?.let(::spawnReactionMobs)
         }
-        val output = reaction.output(stack.itemDamage) ?: return false
-        finishReaction(output)
-        reaction.spawn?.let(::spawnReactionMobs)
         return true
     }
 
@@ -254,16 +265,15 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         val world = worldObj
         for (x in xCoord - 1..xCoord + 1) {
             for (z in zCoord - 1..zCoord + 1) {
-                if (
+                val canGrow =
                     world.blockExists(x, yCoord, z) &&
                         world.getBlock(x, yCoord - 1, z) == Blocks.mycelium &&
                         world.isAirBlock(x, yCoord, z)
-                ) {
-                    val mushroom =
-                        if (world.rand.nextBoolean()) Blocks.brown_mushroom else Blocks.red_mushroom
-                    world.setBlock(x, yCoord, z, mushroom)
-                    return
-                }
+                if (!canGrow) continue
+                val mushroom =
+                    if (world.rand.nextBoolean()) Blocks.brown_mushroom else Blocks.red_mushroom
+                world.setBlock(x, yCoord, z, mushroom)
+                return
             }
         }
     }
@@ -292,15 +302,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         from: ForgeDirection?,
         fluid: Fluid?,
     ): Boolean {
-        if (
-            fluid == null ||
-                !acceptsFluid(fluid) ||
-                product != null ||
-                doll != null ||
-                brewTicks > 0
-        ) {
-            return false
-        }
+        if (fluid == null || !acceptsFluid(fluid) || isOccupied) return false
         val current = liquid
         return if (current == null) {
             compostFill == 0
@@ -375,8 +377,10 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
             remainingSeconds--
             sync()
         }
-        if (remainingSeconds > 0) return
+        if (remainingSeconds <= 0) trySpawnSummonedMob(world, doll)
+    }
 
+    private fun trySpawnSummonedMob(world: World, doll: SummoningDoll) {
         val mob = EntityList.createEntityByName(doll.entityName, world) as? EntityLiving ?: return
         mob.setLocationAndAngles(
             xCoord + 0.5,
@@ -385,13 +389,14 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
             world.rand.nextFloat() * 360f,
             0f,
         )
-        if (!world.getCollidingBoundingBoxes(mob, mob.boundingBox).isEmpty()) return
-        if (!world.checkNoEntityCollision(mob.boundingBox) || world.isAnyLiquid(mob.boundingBox)) {
-            return
+        val collisionFree =
+            world.getCollidingBoundingBoxes(mob, mob.boundingBox).isEmpty() &&
+                world.checkNoEntityCollision(mob.boundingBox)
+        val canSpawn = collisionFree && !world.isAnyLiquid(mob.boundingBox)
+        if (canSpawn && world.spawnEntityInWorld(mob)) {
+            this.doll = null
+            if (world.getTileEntity(xCoord, yCoord, zCoord) === this) setLiquid(null)
         }
-        if (!world.spawnEntityInWorld(mob)) return
-        this.doll = null
-        if (world.getTileEntity(xCoord, yCoord, zCoord) === this) setLiquid(null)
     }
 
     private fun sync() {

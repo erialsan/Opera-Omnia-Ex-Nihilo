@@ -65,8 +65,8 @@ internal object SieveRecipes {
     fun dropsFor(input: Input): List<Drop> {
         val exact = drops[input].orEmpty()
         if (input.metadata == OreDictionary.WILDCARD_VALUE) return exact
-        val wildcard = drops[Input(input.block, OreDictionary.WILDCARD_VALUE)] ?: return exact
-        return exact + wildcard
+        val wildcard = drops[Input(input.block, OreDictionary.WILDCARD_VALUE)]
+        return if (wildcard == null) exact else exact + wildcard
     }
 
     fun load() {

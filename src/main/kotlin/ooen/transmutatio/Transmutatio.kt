@@ -170,31 +170,30 @@ object Transmutatio {
         val porcelain = event.current.item as? PorcelainBucket
         if (porcelain?.isEmpty == true) {
             porcelain.fillBucket(event)
-            return
+        } else if (event.current.item == Items.bucket && event.getResult() == Result.DEFAULT) {
+            fillWitchWaterBucket(event)
         }
-        if (event.current.item != Items.bucket || event.getResult() != Result.DEFAULT) return
-        val hit = event.target ?: return
-        if (hit.typeOfHit != MovingObjectType.BLOCK) return
+    }
+
+    private fun fillWitchWaterBucket(event: FillBucketEvent) {
+        val hit = event.target?.takeIf { it.typeOfHit == MovingObjectType.BLOCK } ?: return
         val world = event.world
         val x = hit.blockX
         val y = hit.blockY
         val z = hit.blockZ
-        if (world.getBlock(x, y, z) !== witchWater || !witchWater.canDrain(world, x, y, z)) return
+        val canDrain = world.getBlock(x, y, z) === witchWater && witchWater.canDrain(world, x, y, z)
         val player = event.entityPlayer
-        if (
-            !world.canMineBlock(player, x, y, z) ||
-                !player.canPlayerEdit(x, y, z, hit.sideHit, event.current)
-        ) {
-            return
-        }
-        if (
-            !world.isRemote && !player.capabilities.isCreativeMode && !world.setBlockToAir(x, y, z)
-        ) {
+        val canEdit =
+            canDrain &&
+                world.canMineBlock(player, x, y, z) &&
+                player.canPlayerEdit(x, y, z, hit.sideHit, event.current)
+        if (!canEdit) return
+        if (world.isRemote || player.capabilities.isCreativeMode || world.setBlockToAir(x, y, z)) {
+            event.result = ItemStack(witchWaterBucket)
+            event.setResult(Result.ALLOW)
+        } else {
             event.isCanceled = true
-            return
         }
-        event.result = ItemStack(witchWaterBucket)
-        event.setResult(Result.ALLOW)
     }
 
     private fun ingredient(id: String): Item =

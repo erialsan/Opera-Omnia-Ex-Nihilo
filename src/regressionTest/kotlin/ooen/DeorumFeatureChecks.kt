@@ -1,14 +1,19 @@
 package ooen
 
+import com.mojang.authlib.GameProfile
 import cpw.mods.fml.common.registry.GameRegistry
+import java.util.UUID
 import net.minecraft.block.material.Material
 import net.minecraft.entity.Entity
 import net.minecraft.entity.boss.EntityDragon
+import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.profiler.Profiler
+import net.minecraft.util.ChunkCoordinates
+import net.minecraft.util.IChatComponent
 import net.minecraft.world.World
 import net.minecraft.world.WorldProvider
 import net.minecraft.world.WorldProviderEnd
@@ -24,19 +29,96 @@ import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import ooen.fundamentum.BARREL_INPUT
+import ooen.fundamentum.BARREL_OUTPUT
 import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.VanillaWood
 import ooen.genesis.VoidChunkProvider
+import ooen.transmutatio.CRUCIBLE_INPUT
 import ooen.transmutatio.Crucible
 import ooen.transmutatio.CrucibleContents
+import ooen.transmutatio.PorcelainBucket
+import ooen.transmutatio.WitchWaterBlock
+import ooen.transmutatio.WitchWaterBucket
 import ooen.vita.WateringCan
 
 internal fun checkDeorumFeatures() {
     val world = FeatureTestWorld()
     checkRainAndContainers(world)
     checkWitchWaterGenerators(world)
+    checkProcessingActivation(FeatureTestWorld())
+    checkBucketPlacement(FeatureTestWorld())
     checkVoidDimensions()
+}
+
+private fun checkProcessingActivation(world: World) {
+    val barrel = requireNotNull(GameRegistry.findBlock("ooen_transmutatio", "glass_barrel"))
+    val crucible = Crucible(VanillaWood.OAK)
+    GameRegistry.registerBlock(crucible, "regression_wooden_crucible")
+    check(world.setBlock(0, 64, 0, barrel))
+    check(world.setBlock(1, 64, 0, crucible))
+    val barrelContents = world.getTileEntity(0, 64, 0) as BarrelContents
+    val crucibleContents = world.getTileEntity(1, 64, 0) as CrucibleContents
+    val player =
+        object : EntityPlayer(world, GameProfile(UUID(0, 1), "ProcessingTest")) {
+            override fun addChatMessage(message: IChatComponent) = Unit
+
+            override fun canCommandSenderUseCommand(permissionLevel: Int, command: String) = false
+
+            override fun getPlayerCoordinates() = ChunkCoordinates(0, 64, 0)
+        }
+    val side = ForgeDirection.UP.ordinal
+    fun useBarrel() = barrel.onBlockActivated(world, 0, 64, 0, player, side, 0.5f, 0.5f, 0.5f)
+    fun useCrucible() = crucible.onBlockActivated(world, 1, 64, 0, player, side, 0.5f, 0.5f, 0.5f)
+
+    val heldSlot = player.inventory.currentItem
+    player.inventory.setInventorySlotContents(heldSlot, ItemStack(Items.lava_bucket))
+    check(useBarrel())
+    check(barrelContents.liquid?.getFluid() === FluidRegistry.LAVA)
+    check(player.currentEquippedItem.item === Items.bucket)
+
+    val redstone = ItemStack(Items.redstone, 2)
+    player.inventory.setInventorySlotContents(heldSlot, redstone)
+    check(useBarrel() && redstone.stackSize == 1)
+    check(barrelContents.liquid == null)
+    check(barrelContents.product?.item === Item.getItemFromBlock(Blocks.netherrack))
+
+    barrelContents.setInventorySlotContents(BARREL_INPUT, ItemStack(Items.apple))
+    player.inventory.setInventorySlotContents(heldSlot, null)
+    check(useBarrel())
+    check(barrelContents.getStackInSlot(BARREL_OUTPUT) == null)
+    check(barrelContents.getStackInSlot(BARREL_INPUT) != null)
+    player.inventory.setInventorySlotContents(heldSlot, null)
+    player.isSneaking = true
+    check(useBarrel() && barrelContents.getStackInSlot(BARREL_INPUT) == null)
+
+    player.inventory.setInventorySlotContents(heldSlot, null)
+    crucibleContents.setInventorySlotContents(CRUCIBLE_INPUT, ItemStack(Items.apple))
+    player.isSneaking = false
+    check(!useCrucible() && crucibleContents.getStackInSlot(CRUCIBLE_INPUT) != null)
+    player.isSneaking = true
+    check(useCrucible() && crucibleContents.getStackInSlot(CRUCIBLE_INPUT) == null)
+
+    val apple = ItemStack(Items.apple)
+    player.capabilities.isCreativeMode = true
+    player.inventory.setInventorySlotContents(heldSlot, apple)
+    check(useBarrel() && barrelContents.compostFill == 1 && apple.stackSize == 1)
+    check(useCrucible() && crucibleContents.pending == 250 && apple.stackSize == 1)
+}
+
+private fun checkBucketPlacement(world: World) {
+    val witch = GameRegistry.findBlock("ooen_transmutatio", "witch_water") as WitchWaterBlock
+    val witchBucket = WitchWaterBucket(witch)
+    val porcelain = PorcelainBucket(Blocks.flowing_water)
+    world.setBlock(0, 63, 0, Blocks.stone)
+    world.setBlock(0, 64, 0, Blocks.torch, 5, 3)
+    check(world.getBlock(0, 64, 0) === Blocks.torch)
+    check(!witchBucket.tryPlaceContainedLiquid(world, 0, 64, 0))
+    check(porcelain.tryPlaceContainedLiquid(world, 0, 64, 0))
+    check(!porcelain.tryPlaceContainedLiquid(world, 0, 64, 0))
+    check(witchBucket.tryPlaceContainedLiquid(world, 0, 64, 0))
+    check(!witchBucket.tryPlaceContainedLiquid(world, 0, 64, 0))
 }
 
 private fun checkRainAndContainers(world: World) {
