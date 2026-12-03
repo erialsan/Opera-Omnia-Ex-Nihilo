@@ -38,20 +38,29 @@ internal object Dolls {
                 )
             )
         }
-        registerSummoning("ooen_vita", "blazing_doll", "lava", "Blaze", Items.blaze_powder)
-        registerSummoning("ooen_vita", "creeping_doll", WITCH_WATER_NAME, "Enderman", "dyeBlack")
+        registerSummoning(
+            "blazing_doll",
+            setOf("lava"),
+            "Blaze",
+            Items.blaze_powder,
+            "ooen_vita:blazing_doll",
+        )
+        registerSummoning(
+            "creeping_doll",
+            setOf(WITCH_WATER_NAME),
+            "Enderman",
+            "dyeBlack",
+            "ooen_vita:creeping_doll",
+        )
     }
 
     fun registerSummoning(
-        modId: String,
         id: String,
-        fluid: String,
+        fluids: Set<String>,
         entity: String,
         corner: Any,
-        texture: String = "$modId:$id",
-        additionalFluids: Set<String> = emptySet(),
+        texture: String,
     ) {
-        val fluids = additionalFluids + fluid
         val doll =
             SummoningDoll(fluids, entity)
                 .setUnlocalizedName("ooen.$id")

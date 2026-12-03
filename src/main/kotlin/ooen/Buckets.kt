@@ -35,15 +35,13 @@ internal fun EntityPlayer.exchangeBucket(
 ) {
     val remainder = output.takeIf { it.stackSize > 0 }
     if (capabilities.isCreativeMode) {
-        if (
-            remainder == null ||
+        val alreadyOwned =
+            remainder != null &&
                 inventory.mainInventory.any {
-                    it != null &&
-                        it.isItemEqual(remainder) &&
+                    it?.isItemEqual(remainder) == true &&
                         ItemStack.areItemStackTagsEqual(it, remainder)
                 }
-        )
-            return
+        if (alreadyOwned) return
     } else {
         held.stackSize--
         if (held.stackSize == 0) {

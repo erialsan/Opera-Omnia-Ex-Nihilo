@@ -15,6 +15,8 @@ private const val ENDER_IO = "EnderIO"
 private const val ELECTRICAL_STEEL = "ingotElectricalSteel"
 private const val ELECTRICAL_NUGGET = "nuggetElectricalSteel"
 private const val ELECTRUM_GEAR_METADATA = 135
+private const val NUGGETS_PER_INGOT = 9
+private const val PULSATING_CRYSTAL_METADATA = 7
 
 internal fun registerElectricalSteelNugget() {
     val hasOtherNugget = available(ELECTRICAL_NUGGET)
@@ -27,7 +29,7 @@ internal fun registerElectricalSteelNugget() {
     if (hasOtherNugget) return
     val ingot = GameRegistry.findItem(ENDER_IO, "itemAlloy") ?: return
     nugget.setCreativeTab(Fundamentum.creativeTab)
-    GameRegistry.addShapelessRecipe(ItemStack(nugget, 9), ItemStack(ingot))
+    GameRegistry.addShapelessRecipe(ItemStack(nugget, NUGGETS_PER_INGOT), ItemStack(ingot))
     GameRegistry.addRecipe(
         ShapedOreRecipe(ItemStack(ingot), "NNN", "NNN", "NNN", 'N', ELECTRICAL_NUGGET)
     )
@@ -64,7 +66,9 @@ internal fun registerMachineIntegrationRecipes(sieve: Block, hammer: Block) {
                 ?: return
         val crystal =
             concreteOreStacks("itemPulsatingCrystal").firstOrNull()
-                ?: GameRegistry.findItem(ENDER_IO, "itemMaterial")?.let { ItemStack(it, 1, 7) }
+                ?: GameRegistry.findItem(ENDER_IO, "itemMaterial")?.let {
+                    ItemStack(it, 1, PULSATING_CRYSTAL_METADATA)
+                }
         if (crystal != null) {
             addUpgradeRecipe(
                 SieveUpgrade.SPEED,

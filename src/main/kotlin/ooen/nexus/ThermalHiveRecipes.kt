@@ -21,13 +21,15 @@ internal fun registerThermalHiveRecipes() {
         val variant = row.get("variant").asInt
         val material = row.get("material")?.asString
         if (material != null) {
-            val ingredient = Item.itemRegistry.getObject(material) as? Item ?: continue
-            SmelterManager.addRecipe(
-                HIVE_RECIPE_ENERGY,
-                ItemStack(scented),
-                ItemStack(ingredient, SMELTER_MATERIAL_COUNT),
-                ItemStack(forestryHive, 1, variant),
-            )
+            val ingredient = Item.itemRegistry.getObject(material) as? Item
+            if (ingredient != null) {
+                SmelterManager.addRecipe(
+                    HIVE_RECIPE_ENERGY,
+                    ItemStack(scented),
+                    ItemStack(ingredient, SMELTER_MATERIAL_COUNT),
+                    ItemStack(forestryHive, 1, variant),
+                )
+            }
         } else if (extraHive != null) {
             val fluid =
                 FluidRegistry.getFluidStack(row.get("fluid").asString, TRANSPOSER_FLUID_AMOUNT)

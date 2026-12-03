@@ -78,27 +78,32 @@ private class EldritchAltarKit(
         ) {
             return false
         }
-        if (world.isRemote) return true
+        return when {
+            world.isRemote -> true
+            world.placeWithNode(x, y + 1, z) -> {
+                if (!player.capabilities.isCreativeMode) stack.stackSize--
+                true
+            }
+            else -> false
+        }
+    }
 
-        val altarY = y + 1
-        val nodeY = y + 2
-        if (!world.setBlock(x, altarY, z, altar, 0, 3)) return false
-        if (!world.setBlock(x, nodeY, z, airy, 0, 3)) {
-            world.setBlockToAir(x, altarY, z)
-            return false
+    private fun World.placeWithNode(x: Int, altarY: Int, z: Int): Boolean {
+        if (!setBlock(x, altarY, z, altar, 0, 3)) return false
+        val nodeY = altarY + 1
+        val placed = setBlock(x, nodeY, z, airy, 0, 3)
+        val tile = if (placed) getTileEntity(x, nodeY, z) else null
+        return if (tile is INode) {
+            tile.setNodeType(NodeType.DARK)
+            tile.setAspects(AspectList().add(Aspect.ENTROPY, DARK_NODE_ENTROPY))
+            tile.setNodeVisBase(Aspect.ENTROPY, DARK_NODE_ENTROPY.toShort())
+            tile.markDirty()
+            markBlockForUpdate(x, nodeY, z)
+            true
+        } else {
+            if (placed) setBlockToAir(x, nodeY, z)
+            setBlockToAir(x, altarY, z)
+            false
         }
-        val tile = world.getTileEntity(x, nodeY, z)
-        if (tile !is INode) {
-            world.setBlockToAir(x, nodeY, z)
-            world.setBlockToAir(x, altarY, z)
-            return false
-        }
-        tile.setNodeType(NodeType.DARK)
-        tile.setAspects(AspectList().add(Aspect.ENTROPY, DARK_NODE_ENTROPY))
-        tile.setNodeVisBase(Aspect.ENTROPY, DARK_NODE_ENTROPY.toShort())
-        tile.markDirty()
-        world.markBlockForUpdate(x, nodeY, z)
-        if (!player.capabilities.isCreativeMode) stack.stackSize--
-        return true
     }
 }

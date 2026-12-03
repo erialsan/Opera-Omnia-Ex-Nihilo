@@ -265,13 +265,8 @@ private fun applyCrushing(event: HarvestDropsEvent, player: EntityPlayer, tool: 
 private fun harvestCrushingRecipe(event: HarvestDropsEvent, tool: ItemStack): CrushingRecipe? {
     val hammer = tool.item as? Hammer
     val oreOnly = tool.item is OreSmasher
-    if (
-        hammer == null &&
-            tool.item !is PoweredHammer &&
-            !oreOnly &&
-            !TinkersHarvestModifier.SMASHING.isOn(tool)
-    )
-        return null
+    val supportedTool = hammer != null || tool.item is PoweredHammer || oreOnly
+    if (!supportedTool && !TinkersHarvestModifier.SMASHING.isOn(tool)) return null
     return if (!oreOnly || Malleus.canCrushOre(event.block, event.blockMetadata)) {
         Malleus.crushingRecipe(event.block, event.blockMetadata, hammer?.compressed == true)
     } else null

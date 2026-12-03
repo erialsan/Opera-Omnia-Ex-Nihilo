@@ -145,12 +145,16 @@ object Fundamentum {
     internal fun useCrook(player: EntityPlayer): Boolean {
         val tool = player.currentEquippedItem ?: return false
         val powered = tool.item as? PoweredCrook
-        if (powered != null) return powered.consumeHarvestEnergy(tool)
-        if (TinkersHarvestModifier.CROOKING.isOn(tool)) return true
-        if (tool.item !is Crook) return false
-        tool.damageItem(1, player)
-        if (tool.stackSize <= 0) player.destroyCurrentEquippedItem()
-        return true
+        return when {
+            powered != null -> powered.consumeHarvestEnergy(tool)
+            TinkersHarvestModifier.CROOKING.isOn(tool) -> true
+            tool.item is Crook -> {
+                tool.damageItem(1, player)
+                if (tool.stackSize <= 0) player.destroyCurrentEquippedItem()
+                true
+            }
+            else -> false
+        }
     }
 }
 

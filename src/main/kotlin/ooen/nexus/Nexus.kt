@@ -132,12 +132,11 @@ object Nexus {
             if (supportsWater && FluidRegistry.isFluidRegistered(PYROTHEUM)) setOf(PYROTHEUM)
             else emptySet()
         Dolls.registerSummoning(
-            "ooen_nexus",
             id,
-            fluid,
+            additional + fluid,
             entity,
             corner,
-            additionalFluids = additional,
+            "ooen_nexus:$id",
         )
     }
 }

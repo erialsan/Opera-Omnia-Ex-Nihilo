@@ -91,7 +91,7 @@ internal class WitchWaterBlock(private val liquid: Fluid) :
                 Blocks.water,
                 Blocks.flowing_water ->
                     if (flowing) {
-                        replaceFluid(world, x, y, z, Blocks.dirt, world.rand.nextInt(3))
+                        world.replaceFluid(x, y, z, Blocks.dirt, world.rand.nextInt(3))
                         return
                     }
 
@@ -100,20 +100,19 @@ internal class WitchWaterBlock(private val liquid: Fluid) :
                     val result =
                         if (world.getBlockMetadata(nx, ny, nz) == 0) Blocks.obsidian
                         else Blocks.netherrack
-                    replaceFluid(world, nx, ny, nz, result, 0)
+                    world.replaceFluid(nx, ny, nz, result, 0)
                     return
                 }
             }
         }
     }
 
-    private fun replaceFluid(world: World, x: Int, y: Int, z: Int, block: Block, metadata: Int) {
-        if (!world.setBlock(x, y, z, block, metadata, 3)) return
+    private fun World.replaceFluid(x: Int, y: Int, z: Int, block: Block, metadata: Int) {
+        if (!setBlock(x, y, z, block, metadata, 3)) return
         val pitch =
-            MIX_SOUND_PITCH +
-                (world.rand.nextFloat() - world.rand.nextFloat()) * MIX_SOUND_PITCH_VARIATION
-        world.playSoundEffect(x + 0.5, y + 0.5, z + 0.5, block.stepSound.breakSound, 0.5f, pitch)
-        (world as? WorldServer)?.func_147487_a(
+            MIX_SOUND_PITCH + (rand.nextFloat() - rand.nextFloat()) * MIX_SOUND_PITCH_VARIATION
+        playSoundEffect(x + 0.5, y + 0.5, z + 0.5, block.stepSound.breakSound, 0.5f, pitch)
+        (this as? WorldServer)?.func_147487_a(
             "largesmoke",
             x + 0.5,
             y + 0.5,

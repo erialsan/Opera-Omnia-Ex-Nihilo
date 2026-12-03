@@ -87,9 +87,10 @@ internal class Sieve(
             if (data != null && (willHarvest || data.hasPendingOutput)) {
                 // A rejected drop must remain in the tile for the next collection attempt.
                 data.collectOutput(player)
-                if (data.hasPendingOutput) return false
-                data.removeMesh()
-                data.collectOutput(player)
+                if (!data.hasPendingOutput) {
+                    data.removeMesh()
+                    data.collectOutput(player)
+                }
                 if (data.hasPendingOutput) return false
             }
         }
@@ -297,8 +298,9 @@ internal class Sieve(
                 side,
                 world,
             )
-        if (event.isCanceled || event.useBlock == Result.DENY) return false
-        return world.getTileEntity(x, y, z) === data
+        return !event.isCanceled &&
+            event.useBlock != Result.DENY &&
+            world.getTileEntity(x, y, z) === data
     }
 
     override fun getDrops(
