@@ -20,11 +20,7 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.ItemFluidContainer
 import ooen.ToolTier
 
-internal class WateringCan(tier: ToolTier) :
-    ItemFluidContainer(
-        0,
-        if (tier == ToolTier.NETHERITE) 64 * BUCKET_VOLUME else BUCKET_VOLUME shl tier.ordinal,
-    ) {
+internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME shl tier.ordinal) {
     private val radius = tier.ordinal
 
     init {

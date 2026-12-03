@@ -85,6 +85,9 @@ internal object CrucibleInputs {
     fun metalOutput(metal: String): FluidStack? =
         metalFluids[metal]?.let { FluidStack(it, MILLIBUCKETS_PER_INGOT) }
 
+    fun produces(fluid: Fluid): Boolean =
+        fluid === FluidRegistry.LAVA || inputs.any { it.fluid === fluid }
+
     fun output(stack: ItemStack): FluidStack? {
         inputs
             .firstOrNull { it.item === stack.item && it.metadata == stack.itemDamage }

@@ -20,10 +20,11 @@ import net.minecraftforge.fluids.FluidTankInfo
 import net.minecraftforge.fluids.IFluidBlock
 import net.minecraftforge.fluids.IFluidHandler
 import ooen.ProcessingInventory
+import ooen.collectRainWater
 
 internal const val WITCH_WATER_TICKS = 12_000
 internal const val WITCH_WATER_SECONDS = WITCH_WATER_TICKS / 20
-internal const val MIN_STONE_BARREL_TEMPERATURE = 301
+internal const val HOT_FLUID_TEMPERATURE = 301
 private const val SUMMON_SECONDS = 30
 private const val REACTION_MOB_SPAWN_ATTEMPTS = 4
 private const val REACTION_MOB_SPAWN_RADIUS = 4
@@ -195,6 +196,9 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
             }
             return
         }
+        if (getStackInSlot(BARREL_INPUT) == null) {
+            collectRainWater(this, worldObj, xCoord, yCoord, zCoord)
+        }
         val current = storedLiquid ?: return
         if (current.amount < BUCKET_VOLUME) return
         val fluid = current.getFluid()
@@ -281,8 +285,8 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
     }
 
     private fun acceptsFluid(fluid: Fluid): Boolean =
-        (getBlockType() as? CompostBarrel)?.isStone == true ||
-            fluid.temperature < MIN_STONE_BARREL_TEMPERATURE
+        (getBlockType() as? CompostBarrel)?.acceptsHotFluids == true ||
+            fluid.temperature < HOT_FLUID_TEMPERATURE
 
     override fun canFill(
         from: ForgeDirection?,

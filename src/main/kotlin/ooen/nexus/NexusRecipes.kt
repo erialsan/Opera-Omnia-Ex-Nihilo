@@ -10,6 +10,7 @@ import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.BundledJson
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.TreeSeed
+import ooen.fundamentum.BarrelMaterial
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.WITCH_WATER_NAME
@@ -37,7 +38,7 @@ internal fun registerOtherWoodBarrels() {
                 GameRegistry.findBlock("BiomesOPlenty", slabId) ?: continue
             }
         val barrel =
-            CompostBarrel(null, id, planks to plank, isStone = false)
+            CompostBarrel(null, id, planks to plank, kind = BarrelMaterial.WOOD)
                 .setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerBlock(barrel, id)
         GameRegistry.addShapedRecipe(

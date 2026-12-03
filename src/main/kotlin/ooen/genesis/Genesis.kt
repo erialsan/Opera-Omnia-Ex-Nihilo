@@ -6,6 +6,8 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.eventhandler.SubscribeEvent
 import cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent
 import java.util.Random
+import net.minecraft.block.Block
+import net.minecraft.entity.boss.EntityDragon
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.entity.player.EntityPlayerMP
 import net.minecraft.init.Blocks
@@ -17,9 +19,12 @@ import net.minecraft.world.biome.WorldChunkManager
 import net.minecraft.world.biome.WorldChunkManagerHell
 import net.minecraft.world.chunk.Chunk
 import net.minecraft.world.chunk.IChunkProvider
+import net.minecraft.world.gen.ChunkProviderEnd
 import net.minecraft.world.gen.ChunkProviderFlat
+import net.minecraft.world.gen.ChunkProviderHell
 import net.minecraft.world.gen.feature.WorldGenTrees
 import net.minecraftforge.common.MinecraftForge
+import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.event.world.WorldEvent
 import ooen.COMMON_DEPENDENCIES
 import ooen.materia.Tags
@@ -27,6 +32,7 @@ import ooen.vita.Vita
 
 private const val START_XZ = 8
 private const val DIRT_Y = 64
+private const val END_ARENA_Y = 63
 private const val CHUNK_COORDINATE_SHIFT = 4
 private const val STARTER_CAN_RECEIVED = "ooen_genesis:starter_can_received"
 
@@ -39,17 +45,53 @@ private const val STARTER_CAN_RECEIVED = "ooen_genesis:starter_can_received"
 )
 object Genesis {
     private val skyblock = SkyblockWorldType()
+    private var voidNether = true
+    private var voidEnd = true
 
     @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
     @JvmStatic
     @Mod.InstanceFactory
     private fun modInstance(): Genesis = this
 
-    @Suppress("UnusedParameter")
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
+        val config = Configuration(event.suggestedConfigurationFile)
+        voidNether =
+            config.getBoolean(
+                "voidNether",
+                "world",
+                true,
+                "Use empty terrain in Void World's Nether.",
+            )
+        voidEnd =
+            config.getBoolean(
+                "voidEnd",
+                "world",
+                true,
+                "Keep only a central dragon arena in Void World's End.",
+            )
+        if (config.hasChanged()) config.save()
         MinecraftForge.EVENT_BUS.register(this)
         FMLCommonHandler.instance().bus().register(this)
+    }
+
+    @SubscribeEvent
+    fun createVoidDimensions(event: WorldEvent.Load) {
+        val world = event.world as? WorldServer ?: return
+        if (world.worldInfo.terrainType !== skyblock) return
+        val chunks = world.theChunkProviderServer
+        val generatorType = chunks.currentChunkProvider?.javaClass
+        when {
+            voidNether &&
+                world.provider.dimensionId == -1 &&
+                generatorType == ChunkProviderHell::class.java ->
+                chunks.currentChunkProvider = VoidChunkProvider(world, BiomeGenBase.hell)
+            voidEnd &&
+                world.provider.dimensionId == 1 &&
+                generatorType == ChunkProviderEnd::class.java ->
+                chunks.currentChunkProvider =
+                    VoidChunkProvider(world, BiomeGenBase.sky, dragonArena = true)
+        }
     }
 
     @SubscribeEvent
@@ -102,7 +144,7 @@ private class SkyblockWorldType : WorldType("ooen_void") {
         generatorOptions: String,
     ): IChunkProvider =
         if (world.provider.dimensionId == 0) {
-            VoidChunkProvider(world)
+            VoidChunkProvider(world, BiomeGenBase.plains)
         } else {
             super.getChunkGenerator(world, generatorOptions)
         }
@@ -114,14 +156,41 @@ private class SkyblockWorldType : WorldType("ooen_void") {
         if (world.provider.dimensionId == 0) 0.0 else super.getHorizon(world)
 }
 
-private class VoidChunkProvider(world: World) :
-    ChunkProviderFlat(world, world.seed, false, "2;0x0;${BiomeGenBase.plains.biomeID};") {
+internal class VoidChunkProvider(
+    private val world: World,
+    biome: BiomeGenBase,
+    dragonArena: Boolean = false,
+) : ChunkProviderFlat(world, world.seed, false, "2;0x0;${biome.biomeID};") {
+    private val arena =
+        if (dragonArena) {
+            val floor = Block.getIdFromBlock(Blocks.end_stone)
+            ChunkProviderFlat(
+                world,
+                world.seed,
+                false,
+                "2;${END_ARENA_Y}x0,$floor;${biome.biomeID};",
+            )
+        } else null
+
     override fun provideChunk(
         x: Int,
         z: Int,
-    ): Chunk =
-        super.provideChunk(x, z).also { chunk ->
-            // Bypass Forge's population pass, including registered world generators.
-            chunk.isTerrainPopulated = true
-        }
+    ): Chunk {
+        val chunk =
+            if (arena != null && x in -1..0 && z in -1..0) {
+                arena.provideChunk(x, z)
+            } else {
+                super.provideChunk(x, z)
+            }
+        // Only the origin of the End needs a one-time population pass to spawn the dragon.
+        chunk.isTerrainPopulated = arena == null || x != 0 || z != 0
+        return chunk
+    }
+
+    override fun populate(provider: IChunkProvider, x: Int, z: Int) {
+        if (arena == null || x != 0 || z != 0) return
+        val dragon = EntityDragon(world)
+        dragon.setLocationAndAngles(0.0, 128.0, 0.0, world.rand.nextFloat() * 360.0f, 0f)
+        world.spawnEntityInWorld(dragon)
+    }
 }

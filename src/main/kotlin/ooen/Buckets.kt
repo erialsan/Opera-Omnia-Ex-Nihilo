@@ -22,7 +22,11 @@ internal fun EntityPlayer.exchangeBucket(
     if (capabilities.isCreativeMode) {
         if (
             remainder == null ||
-                inventory.mainInventory.any { it != null && it.isItemEqual(remainder) }
+                inventory.mainInventory.any {
+                    it != null &&
+                        it.isItemEqual(remainder) &&
+                        ItemStack.areItemStackTagsEqual(it, remainder)
+                }
         )
             return
     } else {

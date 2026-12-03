@@ -12,6 +12,7 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.FluidTankInfo
 import net.minecraftforge.fluids.IFluidHandler
 import ooen.ProcessingInventory
+import ooen.collectRainWater
 
 internal const val CRUCIBLE_CAPACITY = 4 * BUCKET_VOLUME
 
@@ -75,13 +76,31 @@ internal class CrucibleContents :
     override fun canFill(
         from: ForgeDirection?,
         fluid: Fluid?,
-    ): Boolean = false
+    ): Boolean {
+        val crucible = crucible ?: return false
+        if (fluid == null || total >= CRUCIBLE_CAPACITY || (total > 0 && fluid != this.fluid)) {
+            return false
+        }
+        return if (crucible.isWooden) fluid === FluidRegistry.WATER
+        else CrucibleInputs.produces(fluid)
+    }
 
     override fun fill(
         from: ForgeDirection?,
         resource: FluidStack?,
         doFill: Boolean,
-    ): Int = 0
+    ): Int {
+        if (resource == null || resource.amount <= 0 || resource.tag != null) return 0
+        val fluid = resource.getFluid()
+        if (!canFill(from, fluid)) return 0
+        val amount = minOf(CRUCIBLE_CAPACITY - total, resource.amount)
+        if (doFill && !worldObj.isRemote) {
+            moltenFluid = fluid
+            fluidAmount += amount
+            changes(sync = true)
+        }
+        return amount
+    }
 
     override fun canDrain(
         from: ForgeDirection?,
@@ -121,6 +140,7 @@ internal class CrucibleContents :
         val crucible = crucible ?: return
         val stack = getStackInSlot(CRUCIBLE_INPUT)
         if (stack != null && addInput(stack)) decrStackSize(CRUCIBLE_INPUT, 1)
+        if (crucible.isWooden) collectRainWater(this, worldObj, xCoord, yCoord, zCoord)
         if (pending == 0) return
         val amount = minOf(pending, crucible.rate(worldObj, xCoord, yCoord, zCoord))
         if (amount == 0) return

@@ -88,6 +88,7 @@ object Transmutatio {
             'L',
             ItemStack(Blocks.stone_slab),
         )
+        registerGlassBarrels()
 
         val oakCrucible = Crucible(VanillaWood.OAK).setCreativeTab(Fundamentum.creativeTab)
         for (wood in VanillaWood.entries) {

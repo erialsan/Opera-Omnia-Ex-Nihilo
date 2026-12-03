@@ -64,7 +64,8 @@ object Malleus {
         ToolTier.entries.associateWith { tier ->
             val durability =
                 when (tier) {
-                    ToolTier.WOOD -> 64
+                    ToolTier.WOOD,
+                    ToolTier.GOLD -> 64
 
                     ToolTier.STONE -> STONE_HAMMER_DURABILITY
 
@@ -91,7 +92,6 @@ object Malleus {
         registerCrushedRock("crushed_end_stone", END_STONE_TINT)
         MinecraftForge.EVENT_BUS.register(this)
         for ((tier, variants) in hammers) registerHammers(variants, tier.material)
-        registerHammers(hammerVariants("golden_hammer", 64), "ingotGold")
         val smasher = OreSmasher()
         GameRegistry.registerItem(smasher, "ore_smasher")
         GameRegistry.addShapelessRecipe(
