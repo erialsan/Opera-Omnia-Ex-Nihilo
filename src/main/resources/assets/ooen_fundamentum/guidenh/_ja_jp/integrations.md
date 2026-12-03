@@ -3,9 +3,8 @@ navigation:
   title: 他 MOD との連携
   parent: index.md
   position: 10
-  icon: ooen_nexus:magical_dirt
+  icon: minecraft:dirt
 item_ids:
-  - ooen_nexus:magical_dirt
   - ooen_nexus:rubber_seeds
   - ooen_nexus:flux_crook
   - ooen_nexus:flux_hammer
@@ -13,17 +12,23 @@ item_ids:
 
 # 他 MOD との連携
 
-## 魔法の土と苗木
+## 苗木
 
-ウィッチウォーター入りの樽に土を入れて <ItemLink id="ooen_nexus:magical_dirt" showIcon="left" /> を作ります。篩うと、導入している MOD に応じてグレートウッド、シルバーウッド、ウィッチウッド、メンリルの苗木が出ます。
+- Ars Magica 2 導入時は、糸以上のメッシュで土を篩うとウィッチウッドの苗木が出ます。
+- Integrated Dynamics 導入時は、エメラルド以上のメッシュで土を篩うとメンリルの苗木が出ます。
+- Thaumcraft 導入時は、ウィッチウォーター入りの樽にジャングルの苗木を入れるとグレートウッドになり、さらに浸魔するとシルバーウッドになります。
 
 IC2 または MineFactory Reloaded 導入時は、普通の土からゴムノキの種も出ます。両方ある場合は、植えるたびにどちらかの苗木が等確率で選ばれます。
 
 ## 素材
 
-- 金以上のメッシュで砂を篩うと、Thaumcraft の結晶片と Ars Magica 2 の宝石を入手できます。塵からは Project Red の Electrotine と Ars Magica 2 のビンテウムの粉が出ます。
+- 金以上のメッシュで砂を篩うと、Thaumcraft の結晶片や、Ars Magica 2 の宝石とビンテウムの粉が出ます。塵からは Project Red の Electrotine とビンテウムの粉、砕いたネザーラックからは Sunstone が出ます。
 - AE2 導入時は、塵からスカイストーンの粉などが出ます。溶岩入りの石の樽でスカイストーンにし、砕いて篩うとケルタスクォーツを得られます。金型は鉄ブロックと対応する素材で作れます。
 - AcademyCraft、Aura Cascade、Ars Magica 2 の素材や宝石は、対応する鉱石辞書のキーが使えます。
+
+## Liquid Essence
+
+Ars Magica 2 導入時は、ウィッチウォーターで満たした樽に Vinteum Block を入れると Liquid Essence ができます。バケツや液体パイプで回収できます。Vinteum Torch は磁器るつぼの熱源になり、毎 tick 1 mB を溶かします。
 
 ## 電動工具
 

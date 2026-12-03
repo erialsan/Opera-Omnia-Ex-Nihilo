@@ -1,8 +1,9 @@
 tile.ooen.auto_sieve.name=Automatic Sieve
 tile.ooen.auto_hammer.name=Automatic Hammer
-item.ooen.sieve_speed_upgrade.name=Sieve Speed Upgrade
-item.ooen.sieve_fortune_upgrade.name=Sieve Fortune Upgrade
+item.ooen.sieve_speed_upgrade.name=Machine Speed Upgrade
+item.ooen.sieve_fortune_upgrade.name=Machine Fortune Upgrade
 ooen.industria.energy=%s / %s RF
 ooen.machine.energy=Energy: %s/%s RF
 ooen.machine.progress=Progress: %s%%
 ooen.machine.output_blocked=Waiting for output space
+item.ooen.electrical_steel_nugget.name=Electrical Steel Nugget

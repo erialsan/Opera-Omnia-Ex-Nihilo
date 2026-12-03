@@ -1,5 +1,6 @@
 package ooen
 
+import com.google.gson.JsonArray
 import com.google.gson.JsonParser
 import cpw.mods.fml.common.DummyModContainer
 import cpw.mods.fml.common.LoadController
@@ -52,7 +53,7 @@ import ooen.materia.MateriaOreItems
 import ooen.materia.MetalCatalog
 import ooen.materia.MetalForm
 import ooen.nexus.Nexus
-import ooen.nexus.registerMagicalDirt
+import ooen.nexus.registerMaterialOres
 import ooen.transmutatio.CrucibleContents
 import ooen.transmutatio.CrucibleHeat
 import ooen.transmutatio.CrucibleInputs
@@ -183,8 +184,6 @@ internal object RegressionTests {
         check(BarrelReactions.entries.none { it.ingredient.item == materials })
 
         Nexus.registerRecipeResources()
-        registerMagicalDirt()
-        check(GameRegistry.findBlock("ooen_nexus", "magical_dirt") == null)
         BarrelReactions.load()
         CrushingRecipes.load()
         val reaction = BarrelReactions.entries.single { it.ingredient.item == materials }
@@ -197,19 +196,12 @@ internal object RegressionTests {
         check(CrushingRecipes.output(Blocks.nether_brick, 0) == null)
         setActiveMod(controller, "Thaumcraft")
         val plants = registerBlock("blockCustomPlant")
-        setActiveMod(controller, "ooen_nexus")
-        registerMagicalDirt()
-        check(GameRegistry.findBlock("ooen_nexus", "magical_dirt") == null)
         BarrelReactions.load()
         val greatwood =
             BarrelReactions.entries.single { it.product?.item == Item.getItemFromBlock(plants) }
         check(greatwood.matches(ItemStack(Blocks.sapling, 1, 3)))
         check(!greatwood.matches(ItemStack(Blocks.sapling, 1, 0)))
-        setActiveMod(controller, "arsmagica2")
-        registerBlock("saplingWitchwood")
-        setActiveMod(controller, "ooen_nexus")
-        registerMagicalDirt()
-        check(GameRegistry.findBlock("ooen_nexus", "magical_dirt") != null)
+        checkArsMagicaAndSaplingRecipes(controller, crushedNetherrack)
 
         setActiveMod(controller, "ooen_regression_fixture")
         val anotherDust = Item()
@@ -234,6 +226,70 @@ internal object RegressionTests {
         check(PlantInputs.accepts(ItemStack(flower)))
     }
 
+    private fun checkArsMagicaAndSaplingRecipes(
+        controller: LoadController,
+        crushedNetherrack: Block,
+    ) {
+        setActiveMod(controller, "arsmagica2")
+        val witchwood = Item.getItemFromBlock(registerBlock("saplingWitchwood"))
+        val vinteum = registerBlock("vinteumOre")
+        val torch = registerBlock("VinteumTorch")
+        val ores = Item()
+        GameRegistry.registerItem(ores, "itemOre")
+        setActiveMod(controller, "integrateddynamics")
+        val menril = Item.getItemFromBlock(registerBlock("menril_sapling"))
+
+        registerMaterialOres()
+        val dirt = SieveRecipes.Input(Blocks.dirt)
+        val nexusRecipes = "/ooen/nexus/sieve_drops.json"
+        val drops =
+            readSieveDrops(nexusRecipes, BundledJson.readArray(nexusRecipes), emptyMap())
+                .filter { it.first == dirt }
+                .map { it.second }
+        val witchwoodDrop = drops.single { it.outputs.any { stack -> stack.item === witchwood } }
+        val menrilDrop = drops.single { it.outputs.any { stack -> stack.item === menril } }
+        check(witchwoodDrop.chances[MeshTier.STRING] == 5.0)
+        check(menrilDrop.chances.keys == setOf(MeshTier.EMERALD, MeshTier.NETHERITE))
+        check(menrilDrop.chances[MeshTier.EMERALD] == 5.0)
+        val baseRecipes = "/ooen/cribrum/sieve_drops.json"
+        val oreRows =
+            JsonArray().apply {
+                BundledJson.readArray(baseRecipes)
+                    .filter { it.asJsonObject.has("ore") }
+                    .forEach(::add)
+            }
+        val oreDrops =
+            readSieveDrops(baseRecipes, oreRows, emptyMap()).groupBy({ it.first }, { it.second })
+        val sandDrops = oreDrops[SieveRecipes.Input(Blocks.sand)].orEmpty()
+        check(
+            sandDrops
+                .flatMap { it.outputs }
+                .filter { it.item === ores }
+                .map { it.itemDamage }
+                .toSet() == setOf(0, 4, 5, 6, 7)
+        )
+        val netherDrops = oreDrops[SieveRecipes.Input(crushedNetherrack)].orEmpty()
+        check(
+            netherDrops.any {
+                it.chances[MeshTier.GOLD] == 5.0 &&
+                    it.outputs.any { stack -> stack.item === ores && stack.itemDamage == 6 }
+            }
+        )
+
+        CrucibleHeat.load()
+        check(CrucibleHeat.rate(torch, 0) == 1)
+        BarrelReactions.load()
+        check(BarrelReactions.entries.none { it.ingredient.item == Item.getItemFromBlock(vinteum) })
+        val essence = Fluid("liquidEssence")
+        check(FluidRegistry.registerFluid(essence))
+        BarrelReactions.load()
+        val reaction = BarrelReactions.entries.single { it.liquid === essence }
+        check(reaction.fluid === FluidRegistry.getFluid(WITCH_WATER_NAME))
+        check(reaction.matches(ItemStack(vinteum, 1, 6)))
+        check(!reaction.matches(ItemStack(vinteum, 1, 0)))
+        check(reaction.ingredientOptions(0).single().itemDamage == 6)
+    }
+
     private fun checkSieveRecipeParsing() {
         val path = "/regression/sieve_drops.json"
         val valid =
@@ -243,6 +299,22 @@ internal object RegressionTests {
         val entries = parser.parse("[$missingOptional, $valid]").asJsonArray
         val (input, drop) = readSieveDrops(path, entries, emptyMap()).single()
         check(input.block === Blocks.dirt && drop.outputs.single().item === Items.apple)
+        val preferred = "\"preferredOutput\":{\"item\":\"minecraft:dye\",\"metadata\":3}"
+        val preferredRow = "[${valid.dropLast(1)}, $preferred}]"
+        val selected = readSieveDrops(path, parser.parse(preferredRow).asJsonArray, emptyMap())
+        val cocoa = selected.single().second.outputs.single()
+        check(cocoa.item === Items.dye && cocoa.itemDamage == 3)
+        val fallbackRow = preferredRow.replace("minecraft:dye", "missing_mod:dye")
+        val fallback = readSieveDrops(path, parser.parse(fallbackRow).asJsonArray, emptyMap())
+        check(fallback.single().second.outputs.single().item === Items.apple)
+        OreDictionary.registerOre("ooenRegressionOre", ItemStack(Blocks.iron_ore))
+        val fallbackOre =
+            """[{"input":"minecraft:gravel","minimumMesh":"IRON","percent":5,
+            "form":"GRAVEL","metal":"Unavailable","fallbackOre":"ooenRegressionOre"}]"""
+        val oreDrop = readSieveDrops(path, parser.parse(fallbackOre).asJsonArray, emptyMap())
+        check(
+            oreDrop.single().second.outputs.single().item === Item.getItemFromBlock(Blocks.iron_ore)
+        )
 
         val malformedRows =
             listOf(
@@ -410,7 +482,27 @@ internal object RegressionTests {
         val restored = AutoSieveTile().apply { readFromNBT(saved) }
         check(restored.outputBlocked)
         check(restored.removeContents().single().stackSize == 3) { "Pending output was lost" }
-        check(AutoHammerTile().sizeInventory == 11)
+        GameRegistry.registerTileEntity(AutoHammerTile::class.java, "ooen_industria:auto_hammer")
+        val oldHammerSave =
+            NBTTagCompound().apply {
+                setTag("Inventory", NBTTagCompound().apply { setInteger("Size", 11) })
+            }
+        val hammer = AutoHammerTile().apply { readFromNBT(oldHammerSave) }
+        val hammerFortune = hammer.upgradeSlot(1)
+        check(hammer.sizeInventory == machine.sizeInventory)
+        check(hammer.slots.isItemValid(hammerFortune, ItemStack(SieveUpgrade.FORTUNE.item)))
+        check(
+            hammer.slots.insertItem(
+                hammerFortune,
+                ItemStack(SieveUpgrade.FORTUNE.item, 2),
+                false,
+            ) == null
+        )
+        val upgradedHammer =
+            AutoHammerTile().apply {
+                readFromNBT(NBTTagCompound().also(hammer::writeToNBT))
+            }
+        check(upgradedHammer.getStackInSlot(hammerFortune)?.stackSize == 2)
         val speed = machine.upgradeSlot(0)
         val fortune = machine.upgradeSlot(1)
         check(machine.slots.isItemValid(speed, ItemStack(SieveUpgrade.SPEED.item)))

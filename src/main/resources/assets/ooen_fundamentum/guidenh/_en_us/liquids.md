@@ -34,6 +34,6 @@ Look at a vessel with Waila to see its contents and any queued input. Sneak and 
 Use mycelium spores on dirt. Place a water-filled barrel with one face against the mycelium. The water turns purple after about 30 seconds.
 
 - Collect Witch Water with an empty bucket.
-- Add sand to make soul sand, or dirt to make [Magical Dirt](./integrations.md).
+- Add sand to make soul sand or a Vinteum Block to make [Liquid Essence](./integrations.md).
 - Pour Witch Water out to transform mobs such as skeletons and spiders. Players who touch it get effects including blindness and slowness.
 - Flowing Witch Water turns to dirt on contact with water. Lava in contact with Witch Water turns to netherrack if flowing or obsidian if it is a source.

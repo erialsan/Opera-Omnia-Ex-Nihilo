@@ -10,7 +10,8 @@ import ooen.malleus.Hammer
 import ooen.malleus.Malleus
 import ooen.malleus.PoweredHammer
 
-internal class AutoHammerTile : AutoMachineTile<CrushingRecipe>("auto_hammer") {
+internal class AutoHammerTile :
+    AutoMachineTile<CrushingRecipe>("auto_hammer", SieveUpgrade.entries) {
     override fun acceptsInput(stack: ItemStack): Boolean = crushingRecipe(stack, true) != null
 
     override fun acceptsTool(stack: ItemStack): Boolean =
@@ -29,7 +30,9 @@ internal class AutoHammerTile : AutoMachineTile<CrushingRecipe>("auto_hammer") {
         random: Random,
         tool: ItemStack,
     ): List<ItemStack> {
-        val fortune = EnchantmentHelper.getEnchantmentLevel(Enchantment.fortune.effectId, tool)
+        val fortune =
+            EnchantmentHelper.getEnchantmentLevel(Enchantment.fortune.effectId, tool) +
+                upgradeLevel(SieveUpgrade.FORTUNE)
         return recipe.roll(random, fortune)
     }
 

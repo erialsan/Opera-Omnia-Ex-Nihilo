@@ -24,6 +24,7 @@ import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
 import ooen.PoweredHarvestTool
+import ooen.TinkersHarvestModifier
 import ooen.materia.Tags
 import ooen.registerNeiMetadata
 
@@ -147,6 +148,7 @@ object Fundamentum {
         val tool = player.currentEquippedItem ?: return false
         val powered = tool.item as? PoweredCrook
         if (powered != null) return powered.consumeHarvestEnergy(tool)
+        if (TinkersHarvestModifier.CROOKING.isOn(tool)) return true
         if (tool.item !is Crook) return false
         tool.damageItem(1, player)
         if (tool.stackSize <= 0) player.destroyCurrentEquippedItem()

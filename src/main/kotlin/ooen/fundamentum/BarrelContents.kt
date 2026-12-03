@@ -99,7 +99,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         val summoningDoll = stack.item as? SummoningDoll
         return when {
             fluid == null -> compostFill < COMPOST_CAPACITY && PlantInputs.accepts(stack)
-            summoningDoll != null -> summoningDoll.fluidName == fluid.getFluid().name
+            summoningDoll != null -> summoningDoll.acceptsFluid(fluid.getFluid().name)
             else -> reaction(fluid, stack) != null
         }
     }

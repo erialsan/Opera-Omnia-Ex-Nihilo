@@ -25,6 +25,7 @@ import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
 import ooen.PoweredHarvestTool
+import ooen.TinkersHarvestModifier
 import ooen.ToolTier
 import ooen.addStackCopies
 import ooen.applyBookEnchantments
@@ -264,7 +265,13 @@ private fun applyCrushing(event: HarvestDropsEvent, player: EntityPlayer, tool: 
 private fun harvestCrushingRecipe(event: HarvestDropsEvent, tool: ItemStack): CrushingRecipe? {
     val hammer = tool.item as? Hammer
     val oreOnly = tool.item is OreSmasher
-    if (hammer == null && tool.item !is PoweredHammer && !oreOnly) return null
+    if (
+        hammer == null &&
+            tool.item !is PoweredHammer &&
+            !oreOnly &&
+            !TinkersHarvestModifier.SMASHING.isOn(tool)
+    )
+        return null
     return if (!oreOnly || Malleus.canCrushOre(event.block, event.blockMetadata)) {
         Malleus.crushingRecipe(event.block, event.blockMetadata, hammer?.compressed == true)
     } else null

@@ -1,4 +1,6 @@
 [
+  {"input": "minecraft:dirt", "output": "arsmagica2:saplingWitchwood", "percent": 5, "optional": true, "minimumMesh": "STRING"},
+  {"input": "minecraft:dirt", "output": "integrateddynamics:menril_sapling", "percent": 5, "optional": true, "minimumMesh": "EMERALD"},
   {"input": "minecraft:sand", "output": "Thaumcraft:ItemShard", "metadata": 6, "percent": 5, "optional": true, "minimumMesh": "GOLD"},
   {"input": "minecraft:stone", "output": "TConstruct:ore.berries.one", "metadata": 8, "percent": 1.05, "optional": true, "minimumMesh": "FLINT"},
   {"input": "minecraft:stone", "output": "TConstruct:ore.berries.one", "metadata": 9, "percent": 1.05, "optional": true, "minimumMesh": "FLINT"},
@@ -35,5 +37,13 @@
   {"input": "Natura:soil.tainted", "output": "Natura:NetherBerryBush", "metadata": 13, "percent": 1.6, "optional": true, "minimumMesh": "STRING"},
   {"input": "Natura:soil.tainted", "output": "Natura:NetherBerryBush", "metadata": 14, "percent": 1.6, "optional": true, "minimumMesh": "STRING"},
   {"input": "Natura:soil.tainted", "output": "Natura:NetherBerryBush", "metadata": 15, "percent": 1.6, "optional": true, "minimumMesh": "STRING"},
-  {"input": "Thaumcraft:blockCosmeticSolid", "output": "Thaumcraft:ItemEldritchObject", "metadata": 3, "inputMetadata": 11, "percent": 0.2, "optional": true, "minimumMesh": "DIAMOND"}
+  {"input": "minecraft:stone", "output": "ooen_nexus:marble_chip", "percent": 100, "optional": true, "minimumMesh": "FLINT"},
+  {"input": "minecraft:stone", "output": "ooen_nexus:marble_chip", "percent": 50, "optional": true, "minimumMesh": "FLINT"},
+  {"input": "minecraft:stone", "output": "ooen_nexus:marble_chip", "percent": 25, "optional": true, "minimumMesh": "FLINT"},
+  {"input": "minecraft:stone", "output": "ooen_nexus:marble_chip", "percent": 6.25, "optional": true, "minimumMesh": "FLINT"},
+  {"input": "minecraft:stone", "output": "ooen_nexus:limestone_chip", "percent": 100, "optional": true, "minimumMesh": "FLINT"},
+  {"input": "minecraft:stone", "output": "ooen_nexus:limestone_chip", "percent": 50, "optional": true, "minimumMesh": "FLINT"},
+  {"input": "minecraft:stone", "output": "ooen_nexus:limestone_chip", "percent": 25, "optional": true, "minimumMesh": "FLINT"},
+  {"input": "minecraft:stone", "output": "ooen_nexus:limestone_chip", "percent": 6.25, "optional": true, "minimumMesh": "FLINT"},
+  {"input": "Thaumcraft:blockCosmeticSolid", "output": "Thaumcraft:ItemEldritchObject", "metadata": 3, "preferredOutput": {"item": "WitchingGadgets:item.WG_Material", "metadata": 12}, "inputMetadata": 11, "percent": 0.2, "optional": true, "minimumMesh": "DIAMOND"}
 ]
