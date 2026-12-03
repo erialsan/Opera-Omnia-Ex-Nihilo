@@ -28,7 +28,7 @@ import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.COMPOST_CAPACITY
 import ooen.fundamentum.COMPOST_TICKS
 import ooen.fundamentum.CompostBarrel
-import ooen.fundamentum.MIN_STONE_BARREL_TEMPERATURE
+import ooen.fundamentum.HOT_FLUID_TEMPERATURE
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
 import ooen.fundamentum.WITCH_WATER_NAME
@@ -78,23 +78,25 @@ private enum class Category(
     }
 }
 
-private fun isStoneBarrel(item: Item): Boolean =
-    (Block.getBlockFromItem(item) as? CompostBarrel)?.isStone == true
+private fun isHeatResistantBarrel(item: Item): Boolean =
+    (Block.getBlockFromItem(item) as? CompostBarrel)?.acceptsHotFluids == true
 
-private val hasStoneBarrel: Boolean by lazy { Category.BARREL.machines.any(::isStoneBarrel) }
+private val hasHeatResistantBarrel: Boolean by lazy {
+    Category.BARREL.machines.any(::isHeatResistantBarrel)
+}
 
 private class Row(
     val inputs: List<List<ItemStack>>,
     val outputs: List<Output>,
     val details: String = "",
-    val stoneOnly: Boolean = false,
+    val heatResistantOnly: Boolean = false,
 ) {
     constructor(
         inputs: List<List<ItemStack>>,
         output: ItemStack,
         details: String,
-        stoneOnly: Boolean = false,
-    ) : this(inputs, listOf(Output(output)), details, stoneOnly)
+        heatResistantOnly: Boolean = false,
+    ) : this(inputs, listOf(Output(output)), details, heatResistantOnly)
 }
 
 private class Output(
@@ -135,7 +137,7 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
     override fun loadUsageRecipes(ingredient: ItemStack) {
         val machine = ingredient.item in category.machines
         for (row in rows()) {
-            if (machine && (!row.stoneOnly || isStoneBarrel(ingredient.item))) {
+            if (machine && (!row.heatResistantOnly || isHeatResistantBarrel(ingredient.item))) {
                 addPages(row)
             } else if (
                 row.inputs.any { slot ->
@@ -305,7 +307,7 @@ private fun barrelRows(): List<Row> = buildList {
     }
 
     addAll(BarrelReactions.entries.flatMap(::barrelReactionRows))
-    if (hasStoneBarrel) {
+    if (hasHeatResistantBarrel) {
         for ((first, above, output) in
             listOf(
                 Triple(Items.water_bucket, Items.lava_bucket, Blocks.cobblestone),
@@ -325,9 +327,11 @@ private fun barrelRows(): List<Row> = buildList {
 
 private fun barrelReactionRows(reaction: BarrelReactions.Reaction): List<Row> {
     val inputBucket = bucket(reaction.fluid) ?: return emptyList()
-    val stoneOnly = reaction.fluid.temperature >= MIN_STONE_BARREL_TEMPERATURE
-    if (stoneOnly && !hasStoneBarrel) return emptyList()
-    val details = if (stoneOnly) StatCollector.translateToLocal("ooen.nei.barrel.stone") else ""
+    val heatResistantOnly = reaction.fluid.temperature >= HOT_FLUID_TEMPERATURE
+    if (heatResistantOnly && !hasHeatResistantBarrel) return emptyList()
+    val details =
+        if (heatResistantOnly) StatCollector.translateToLocal("ooen.nei.barrel.heat_resistant")
+        else ""
     val variants = if (reaction.copyMetadata) 0..15 else 0..0
     return variants.mapNotNull { meta ->
         val output =
@@ -336,7 +340,7 @@ private fun barrelReactionRows(reaction: BarrelReactions.Reaction): List<Row> {
             listOf(listOf(inputBucket), reaction.ingredientOptions(meta)),
             output,
             details,
-            stoneOnly,
+            heatResistantOnly,
         )
     }
 }

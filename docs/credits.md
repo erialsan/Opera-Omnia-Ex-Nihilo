@@ -32,6 +32,10 @@ Vita と Nexus のドールは **Ex Nihilo** の召喚方法と **Ex Nihilo: Cre
 
 木製・焼成るつぼの寸法は Creatio の標準モデルを参照した。 [Creatio のるつぼモデル](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/models/block/block_crucible_big.json)
 
+## ガラスの樽
+
+透明・色付きガラスの樽とクラフトレシピは **Ex Nihilo Omnia** 1.10 を参考にした。OOEN の樽モデルにバニラのガラスのテクスチャを使い、側面からも中身が見えるようにした。 [Omnia のガラスの樽](https://github.com/Jozufozu/ExNihiloOmnia/blob/2102972f182c39fc3e6cd1c477958451a38e2a48/src/main/java/exnihiloomnia/blocks/ENOBlocks.java) · [Omnia の樽のレシピ](https://github.com/Jozufozu/ExNihiloOmnia/blob/2102972f182c39fc3e6cd1c477958451a38e2a48/src/main/java/exnihiloomnia/crafting/recipes/BarrelRecipes.java)
+
 ## AE2 連携レシピ
 
 Nexus の AE2 連携は、NovaMachina Mods の **Ex Nihilo: Sequentia - AE Addon** の粉砕・篩・溶岩バレルのレシピを参考に、Minecraft 1.7.10 の AE2 と OOEN のメッシュ構成に合わせて実装した。 [ExNihiloAE のレシピ](https://github.com/NovaMachina-Mods/ExNihiloAE/tree/e1fd3601645a66ac493eaba2c995ec80a274e799/src/generated/resources/data/exnihiloae/recipes)

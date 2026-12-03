@@ -22,7 +22,7 @@ internal object BarrelRenderer {
     }
 
     fun register(): Int =
-        OpenBlockRenderer.register(parts, INNER_MIN, INNER_MAX) { _, world, x, y, z, _ ->
+        OpenBlockRenderer.register(parts, INNER_MIN, INNER_MAX, FLOOR_TOP) { _, world, x, y, z, _ ->
             val barrel = world.getTileEntity(x, y, z) as? BarrelContents
             barrel ?: return@register null
             val product = barrel.product

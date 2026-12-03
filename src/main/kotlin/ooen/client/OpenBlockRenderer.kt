@@ -12,6 +12,7 @@ import net.minecraft.util.IIcon
 import net.minecraft.world.IBlockAccess
 
 private const val INNER_FACE_BRIGHTNESS = 0.6f
+private const val CONTENTS_INSET = 0.001
 
 @SideOnly(Side.CLIENT)
 internal class OpenBlockRenderer
@@ -20,6 +21,7 @@ private constructor(
     private val parts: List<Part>,
     private val innerMin: Double,
     private val innerMax: Double,
+    private val visibleContentsBottom: Double?,
     private val surfaceAt: (Block, IBlockAccess, Int, Int, Int, Int) -> Surface?,
 ) : ISimpleBlockRenderingHandler {
     override fun getRenderId(): Int = id
@@ -45,14 +47,30 @@ private constructor(
             val metadata = world.getBlockMetadata(x, y, z)
             val surface = surfaceAt(block, world, x, y, z, metadata) ?: return true
             val height = surface.height
-            renderer.setRenderBounds(innerMin, height, innerMin, innerMax, height, innerMax)
+            val worldX = x.toDouble()
+            val worldY = y.toDouble()
+            val worldZ = z.toDouble()
             val tessellator = TessellatorManager.get()
             tessellator.setBrightness(block.getMixedBrightnessForBlock(world, x, y, z))
             val red = ColorARGB.unpackRed(surface.color) / 255f
             val green = ColorARGB.unpackGreen(surface.color) / 255f
             val blue = ColorARGB.unpackBlue(surface.color) / 255f
             tessellator.setColorOpaque_F(red, green, blue)
-            renderer.renderFaceYPos(block, x.toDouble(), y.toDouble(), z.toDouble(), surface.icon)
+            if (visibleContentsBottom != null && block.renderBlockPass != 0) {
+                // Inset the contents so their faces do not overlap the glass walls or floor.
+                val min = innerMin + CONTENTS_INSET
+                val max = innerMax - CONTENTS_INSET
+                val bottom = minOf(visibleContentsBottom + CONTENTS_INSET, height)
+                renderer.setRenderBounds(min, bottom, min, max, height, max)
+                renderer.renderFaceYNeg(block, worldX, worldY, worldZ, surface.icon)
+                renderer.renderFaceXNeg(block, worldX, worldY, worldZ, surface.icon)
+                renderer.renderFaceXPos(block, worldX, worldY, worldZ, surface.icon)
+                renderer.renderFaceZNeg(block, worldX, worldY, worldZ, surface.icon)
+                renderer.renderFaceZPos(block, worldX, worldY, worldZ, surface.icon)
+            } else {
+                renderer.setRenderBounds(innerMin, height, innerMin, innerMax, height, innerMax)
+            }
+            renderer.renderFaceYPos(block, worldX, worldY, worldZ, surface.icon)
             if (surface.doubleSided) {
                 tessellator.setColorOpaque_F(
                     red * INNER_FACE_BRIGHTNESS,
@@ -61,9 +79,9 @@ private constructor(
                 )
                 renderer.renderFaceYNeg(
                     block,
-                    x.toDouble(),
-                    y.toDouble(),
-                    z.toDouble(),
+                    worldX,
+                    worldY,
+                    worldZ,
                     surface.icon,
                 )
             }
@@ -108,11 +126,12 @@ private constructor(
             parts: List<Part>,
             innerMin: Double,
             innerMax: Double,
+            visibleContentsBottom: Double? = null,
             surfaceAt: (Block, IBlockAccess, Int, Int, Int, Int) -> Surface?,
         ): Int {
             val id = RenderingRegistry.getNextAvailableRenderId()
             RenderingRegistry.registerBlockHandler(
-                OpenBlockRenderer(id, parts, innerMin, innerMax, surfaceAt)
+                OpenBlockRenderer(id, parts, innerMin, innerMax, visibleContentsBottom, surfaceAt)
             )
             return id
         }

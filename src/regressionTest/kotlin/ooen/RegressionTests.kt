@@ -37,7 +37,9 @@ import ooen.cribrum.SieveRecipes
 import ooen.cribrum.StringMesh
 import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.BarrelReactions
+import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.PlantInputs
+import ooen.fundamentum.VanillaWood
 import ooen.fundamentum.WITCH_WATER_NAME
 import ooen.industria.AutoHammerTile
 import ooen.industria.AutoSieveTile
@@ -54,6 +56,7 @@ import ooen.transmutatio.CrucibleHeat
 import ooen.transmutatio.CrucibleInputs
 import ooen.transmutatio.HardStoneCuring
 import ooen.transmutatio.WitchWaterBlock
+import ooen.transmutatio.registerGlassBarrels
 import ooen.transmutatio.registerHardStone
 import ooen.transmutatio.registerPorcelainBuckets
 
@@ -88,12 +91,13 @@ internal object RegressionTests {
         checkBundledRecipes(controller)
         checkMateriaRegistration(controller)
         checkBarrelSave()
+        checkGlassBarrels(controller)
         checkMachineSave(controller)
         checkCrucibleCompatibility(controller)
         checkHardStone(controller)
         checkPorcelainBuckets(controller)
         checkTextureSprites()
-        println("Passed ten Forge regression checks.")
+        println("Passed eleven Forge regression checks.")
     }
 
     private fun checkMeshMetadata() {
@@ -237,6 +241,52 @@ internal object RegressionTests {
         val saved = NBTTagCompound().also(barrel::writeToNBT)
         val reloaded = BarrelContents().apply { readFromNBT(saved) }
         check(reloaded.liquid?.amount == 275) { "Barrel liquid was lost on reload" }
+    }
+
+    private fun checkGlassBarrels(controller: LoadController) {
+        setActiveMod(controller, "ooen_transmutatio")
+        registerGlassBarrels()
+        val clear = requireNotNull(GameRegistry.findBlock("ooen_transmutatio", "glass_barrel"))
+        val stained =
+            requireNotNull(GameRegistry.findBlock("ooen_transmutatio", "stained_glass_barrel"))
+        val grid =
+            InventoryCrafting(
+                object : Container() {
+                    override fun canInteractWith(player: EntityPlayer): Boolean = false
+                },
+                3,
+                3,
+            )
+        val recipes = CraftingManager.getInstance().recipeList.filterIsInstance<ShapedRecipes>()
+        val lava = FluidStack(FluidRegistry.LAVA, BUCKET_VOLUME)
+        for (barrel in listOf(clear, stained)) {
+            check(barrel.material == Material.glass && barrel.renderBlockPass == 1)
+            val contents = BarrelContents().apply { blockType = barrel }
+            check(contents.fill(null, lava, false) == BUCKET_VOLUME)
+            val blockItem = Item.getItemFromBlock(barrel)
+            val glass = if (barrel === clear) Blocks.glass else Blocks.stained_glass
+            val pane = if (barrel === clear) Blocks.glass_pane else Blocks.stained_glass_pane
+            for (color in if (barrel === clear) 0..0 else 0..15) {
+                for (slot in listOf(0, 2, 3, 5, 6, 8)) {
+                    grid.setInventorySlotContents(slot, ItemStack(glass, 1, color))
+                }
+                grid.setInventorySlotContents(7, ItemStack(pane, 1, color))
+                val recipe = recipes.single {
+                    it.recipeOutput.item === blockItem && it.recipeOutput.itemDamage == color
+                }
+                check(recipe.matches(grid, null))
+                check(barrel.damageDropped(color) == color)
+                if (barrel === stained) check(blockItem.getMetadata(color) == color)
+            }
+        }
+        grid.setInventorySlotContents(7, ItemStack(Blocks.stained_glass_pane, 1, 0))
+        check(
+            recipes.none {
+                it.recipeOutput.item === Item.getItemFromBlock(stained) && it.matches(grid, null)
+            }
+        )
+        val wood = BarrelContents().apply { blockType = CompostBarrel(VanillaWood.OAK) }
+        check(wood.fill(null, lava, false) == 0)
     }
 
     private fun checkMateriaRegistration(controller: LoadController) {
