@@ -14,6 +14,7 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.util.MovingObjectPosition.MovingObjectType
 import net.minecraftforge.common.MinecraftForge
+import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.event.entity.player.FillBucketEvent
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry
@@ -58,7 +59,16 @@ object Transmutatio {
         val fluid = registerWitchWater()
         MinecraftForge.EVENT_BUS.register(this)
 
-        endCake = EndCake().setCreativeTab(Fundamentum.creativeTab)
+        val config = Configuration(event.suggestedConfigurationFile)
+        val allowEatingWhileFull =
+            config.getBoolean(
+                "allowEndCakeEatingWhileFull",
+                "endCake",
+                false,
+                "Allow players to use the End Cake even when their hunger bar is full.",
+            )
+        if (config.hasChanged()) config.save()
+        endCake = EndCake(allowEatingWhileFull).setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerBlock(endCake, "end_cake")
 
         registerBarrels()
@@ -177,6 +187,18 @@ object Transmutatio {
             Items.cake,
             'C',
             crystal ?: ItemStack(Items.ghast_tear),
+        )
+        GameRegistry.addShapedRecipe(
+            ItemStack(endCake),
+            "EEE",
+            "KAK",
+            "EEE",
+            'E',
+            Items.ender_eye,
+            'K',
+            Items.cake,
+            'A',
+            Items.golden_apple,
         )
     }
 
