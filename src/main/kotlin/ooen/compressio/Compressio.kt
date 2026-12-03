@@ -8,10 +8,10 @@ import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
 import ooen.SIEVE_NEI_HEIGHT
+import ooen.Tags
 import ooen.cribrum.Sieve
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
-import ooen.materia.Tags
 import ooen.registerNeiMetadata
 
 @Mod(
@@ -31,7 +31,8 @@ object Compressio {
     fun preInit(event: FMLPreInitializationEvent) {
         val mesh = requireNotNull(GameRegistry.findItem("ooen_cribrum", "string_mesh"))
         for (wood in VanillaWood.entries) {
-            val sieve = Sieve(mesh, wood, compressed = true).setCreativeTab(Fundamentum.creativeTab)
+            val sieve =
+                Sieve(mesh, wood, CompressedBlocks::baseFor).setCreativeTab(Fundamentum.creativeTab)
             GameRegistry.registerBlock(sieve, "compressed_sieve${wood.suffix}")
             GameRegistry.addRecipe(
                 ShapedOreRecipe(

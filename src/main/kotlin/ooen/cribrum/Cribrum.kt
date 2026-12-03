@@ -18,10 +18,10 @@ import net.minecraftforge.oredict.RecipeSorter
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
 import ooen.SIEVE_NEI_HEIGHT
+import ooen.Tags
 import ooen.applyBookEnchantments
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
-import ooen.materia.Tags
 import ooen.netheriteIngots
 import ooen.registerNeiMetadata
 

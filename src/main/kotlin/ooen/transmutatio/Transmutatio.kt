@@ -21,13 +21,13 @@ import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
+import ooen.Tags
 import ooen.concreteOreStacks
 import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
 import ooen.fundamentum.WITCH_WATER_NAME
-import ooen.materia.Tags
 
 @Mod(
     modid = "ooen_transmutatio",

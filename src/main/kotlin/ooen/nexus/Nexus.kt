@@ -3,6 +3,7 @@ package ooen.nexus
 import cpw.mods.fml.common.Loader
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLInitializationEvent
+import cpw.mods.fml.common.event.FMLInterModComms
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPostInitializationEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
@@ -11,12 +12,12 @@ import net.minecraft.entity.EntityList
 import net.minecraft.init.Items
 import net.minecraftforge.fluids.FluidRegistry
 import ooen.COMMON_DEPENDENCIES
+import ooen.Tags
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.TreeSeed
 import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.PlantInputs
 import ooen.malleus.CrushingRecipes
-import ooen.materia.Tags
 import ooen.transmutatio.CrucibleHeat
 import ooen.transmutatio.CrucibleInputs
 import ooen.vita.Dolls
@@ -49,6 +50,7 @@ object Nexus {
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         registerRecipeResources()
+        FMLInterModComms.sendMessage("Waila", "register", "ooen.nexus.WailaTooltips.register")
         if (Loader.isModLoaded(REDSTONE_ARSENAL)) FluxTools.register()
     }
 

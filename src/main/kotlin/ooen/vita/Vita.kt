@@ -15,9 +15,9 @@ import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
+import ooen.Tags
 import ooen.ToolTier
 import ooen.fundamentum.Fundamentum
-import ooen.materia.Tags
 import ooen.netheriteIngots
 
 private const val DISPENSER_FACING_MASK = 0b111

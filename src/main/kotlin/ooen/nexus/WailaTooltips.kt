@@ -1,4 +1,4 @@
-package ooen.fundamentum
+package ooen.nexus
 
 import cpw.mods.fml.common.Loader
 import mcp.mobius.waila.api.IWailaConfigHandler
@@ -17,6 +17,13 @@ import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidStack
 import ooen.cribrum.Sieve
 import ooen.cribrum.SieveMeshData
+import ooen.fundamentum.BARREL_INPUT
+import ooen.fundamentum.BarrelContents
+import ooen.fundamentum.COMPOST_CAPACITY
+import ooen.fundamentum.CompostBarrel
+import ooen.fundamentum.InfestedLeaves
+import ooen.fundamentum.WITCH_WATER_NAME
+import ooen.fundamentum.extraSummoningFluids
 import ooen.industria.AutoMachineBlock
 import ooen.industria.AutoMachineTile
 import ooen.transmutatio.CRUCIBLE_CAPACITY

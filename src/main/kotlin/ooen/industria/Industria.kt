@@ -10,9 +10,9 @@ import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import ooen.COMMON_DEPENDENCIES
+import ooen.Tags
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
-import ooen.materia.Tags
 
 @Mod(
     modid = "ooen_industria",

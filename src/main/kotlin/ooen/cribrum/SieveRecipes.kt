@@ -14,7 +14,6 @@ import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
 import ooen.BundledJson
 import ooen.addStackCopies
-import ooen.compressio.CompressedBlocks
 import ooen.concreteOreStacks
 import ooen.fortuneMultiplier
 import ooen.materia.MetalCatalog
@@ -92,30 +91,21 @@ internal object SieveRecipes {
     }
 
     fun acceptsInput(stack: ItemStack): Boolean {
-        val input = resolveInput(stack, compressed = false) ?: return false
+        val input = resolveInput(stack) ?: return false
         return dropsFor(input).any { drop -> drop.chances.keys.any(MeshTier::isAvailable) }
     }
 
-    fun inputFor(
-        stack: ItemStack,
-        tier: MeshTier,
-        compressed: Boolean = false,
-    ): Input? {
-        val input = resolveInput(stack, compressed) ?: return null
-        return input.takeIf { dropsFor(it).any { drop -> tier in drop.chances } }
+    fun inputFor(stack: ItemStack, tier: MeshTier): Input? =
+        resolveInput(stack)?.let { inputFor(it, tier) }
+
+    fun inputFor(input: Input, tier: MeshTier): Input? = input.takeIf {
+        dropsFor(it).any { drop -> tier in drop.chances }
     }
 
-    private fun resolveInput(
-        stack: ItemStack,
-        compressed: Boolean,
-    ): Input? {
-        if (stack.stackSize <= 0) return null
-        return if (compressed) {
-            Input(CompressedBlocks.baseFor(stack) ?: return null)
-        } else {
-            Input(Block.getBlockFromItem(stack.item), stack.itemDamage)
-        }
-    }
+    private fun resolveInput(stack: ItemStack): Input? =
+        stack
+            .takeIf { it.stackSize > 0 }
+            ?.let { Input(Block.getBlockFromItem(it.item), it.itemDamage) }
 
     fun roll(
         input: Input,
@@ -123,11 +113,10 @@ internal object SieveRecipes {
         random: Random,
         mesh: ItemStack,
         batches: Int = 1,
-        emit: (ItemStack) -> Unit,
-    ) {
+    ): List<ItemStack> = buildList {
         val fortune = EnchantmentHelper.getEnchantmentLevel(Enchantment.fortune.effectId, mesh)
         val inputDrops = dropsFor(input)
-        repeat(batches) { rollBatch(inputDrops, tier, random, fortune).forEach(emit) }
+        repeat(batches) { addAll(rollBatch(inputDrops, tier, random, fortune)) }
 
         val fishingLuck =
             EnchantmentHelper.getEnchantmentLevel(LUCK_OF_THE_SEA.effectId, mesh)
@@ -139,7 +128,7 @@ internal object SieveRecipes {
                     .coerceIn(0, fishingLuck)
             repeat(count) {
                 val variant = fishByRoll[random.nextInt(fishByRoll.size)]
-                emit(ItemStack(Items.fish, 1, variant))
+                add(ItemStack(Items.fish, 1, variant))
             }
         }
     }

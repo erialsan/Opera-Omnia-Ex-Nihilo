@@ -47,9 +47,10 @@ internal object SieveStage : BlockProperty<String> {
 internal class Sieve(
     private val mesh: Item,
     private val wood: VanillaWood,
-    private val compressed: Boolean = false,
+    private val compressedBase: ((ItemStack) -> Block?)? = null,
 ) : Block(Material.wood) {
     private lateinit var meshIcons: List<IIcon>
+    private val compressed = compressedBase != null
 
     init {
         val id = if (compressed) "compressed_sieve" else "sieve"
@@ -168,7 +169,7 @@ internal class Sieve(
         player: EntityPlayer,
         side: Int,
     ): Boolean {
-        if (held == null || SieveRecipes.inputFor(held, tier, compressed) == null) return false
+        if (held == null || recipeInput(held, tier) == null) return false
         if (!data.worldObj.isRemote) loadArea(data, held, player, side)
         return true
     }
@@ -203,7 +204,7 @@ internal class Sieve(
         side: Int,
     ) {
         val input = center.input ?: return
-        val recipe = SieveRecipes.inputFor(input, tier, compressed) ?: return
+        val recipe = recipeInput(input, tier) ?: return
         val progress = center.progress
         if (sift(center, recipe, tier, player)) {
             val world = center.getWorldObj()
@@ -228,6 +229,12 @@ internal class Sieve(
         }
     }
 
+    private fun recipeInput(stack: ItemStack, tier: MeshTier): SieveRecipes.Input? {
+        val baseFor = compressedBase ?: return SieveRecipes.inputFor(stack, tier)
+        if (stack.stackSize <= 0) return null
+        return baseFor(stack)?.let { SieveRecipes.inputFor(SieveRecipes.Input(it), tier) }
+    }
+
     private fun sift(
         data: SieveMeshData,
         input: SieveRecipes.Input,
@@ -240,9 +247,7 @@ internal class Sieve(
         val advanced = data.advance(processingWork(installedMesh) * (1 + haste))
         if (advanced && data.progress == SIFT_COMPLETE_PROGRESS) {
             val batches = if (compressed) COMPRESSED_SIEVE_ROLLS else 1
-            val drops = buildList {
-                SieveRecipes.roll(input, tier, world.rand, installedMesh, batches, ::add)
-            }
+            val drops = SieveRecipes.roll(input, tier, world.rand, installedMesh, batches)
             data.finishSifting(drops)
             data.collectOutput(player)
         }

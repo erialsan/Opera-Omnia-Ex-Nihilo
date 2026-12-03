@@ -25,6 +25,7 @@ import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
 import ooen.PoweredHarvestTool
+import ooen.Tags
 import ooen.TinkersHarvestModifier
 import ooen.ToolTier
 import ooen.addStackCopies
@@ -35,7 +36,6 @@ import ooen.fundamentum.Fundamentum
 import ooen.materia.MetalCatalog
 import ooen.materia.MetalForm
 import ooen.materia.OreBlock
-import ooen.materia.Tags
 import ooen.netheriteIngots
 
 private const val STONE_HAMMER_DURABILITY = 128

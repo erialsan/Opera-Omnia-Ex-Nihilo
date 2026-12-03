@@ -11,6 +11,7 @@ import cpw.mods.fml.relauncher.SideOnly
 import net.minecraftforge.common.config.Configuration
 import ooen.BundledJson
 import ooen.COMMON_DEPENDENCIES
+import ooen.Tags
 import org.apache.logging.log4j.LogManager
 
 internal const val MOD_ID = "ooen_materia"
