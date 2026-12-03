@@ -55,6 +55,18 @@ object Transmutatio {
         GameRegistry.registerTileEntity(CrucibleContents::class.java, "ooen_transmutatio:crucible")
         registerHardStone()
 
+        val fluid = registerWitchWater()
+        MinecraftForge.EVENT_BUS.register(this)
+
+        endCake = EndCake().setCreativeTab(Fundamentum.creativeTab)
+        GameRegistry.registerBlock(endCake, "end_cake")
+
+        registerBarrels()
+        registerWoodenCrucibles()
+        registerPorcelainCrucible(fluid)
+    }
+
+    private fun registerWitchWater(): Fluid {
         val fluid = Fluid(WITCH_WATER_NAME).setUnlocalizedName("ooen.witch_water")
         FluidRegistry.registerFluid(fluid)
         witchWater = WitchWaterBlock(fluid)
@@ -71,11 +83,10 @@ object Transmutatio {
             ItemStack(witchWaterBucket),
             ItemStack(Items.bucket),
         )
-        MinecraftForge.EVENT_BUS.register(this)
+        return fluid
+    }
 
-        endCake = EndCake().setCreativeTab(Fundamentum.creativeTab)
-        GameRegistry.registerBlock(endCake, "end_cake")
-
+    private fun registerBarrels() {
         val barrel = CompostBarrel(null).setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerBlock(barrel, "stone_barrel")
         GameRegistry.addShapedRecipe(
@@ -89,7 +100,9 @@ object Transmutatio {
             ItemStack(Blocks.stone_slab),
         )
         registerGlassBarrels()
+    }
 
+    private fun registerWoodenCrucibles() {
         val oakCrucible = Crucible(VanillaWood.OAK).setCreativeTab(Fundamentum.creativeTab)
         for (wood in VanillaWood.entries) {
             val crucible =
@@ -128,7 +141,9 @@ object Transmutatio {
                 "stickWood",
             )
         )
+    }
 
+    private fun registerPorcelainCrucible(fluid: Fluid) {
         val porcelain = ingredient("porcelain_clay")
         val unfired = ingredient("unfired_crucible")
         val fired = Crucible(null).setCreativeTab(Fundamentum.creativeTab)

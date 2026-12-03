@@ -35,27 +35,7 @@ internal fun autoMachinePanel(
             .subAreaXYWH(7, 34, 18, 18)
             .build()
 
-    // CoFHCore's 32×64 RF sprite contains the empty and full 16×42 bars side by side.
-    val rf = UITexture.fullImage("cofh", "textures/gui/elements/Energy.png")
-    val energyBarHeight = 42
-    val energyBarTextureHeight = energyBarHeight / 64f
-    val energyBar =
-        ProgressWidget()
-            .texture(
-                rf.getSubArea(0f, 0f, 0.5f, energyBarTextureHeight),
-                rf.getSubArea(0.5f, 0f, 1f, energyBarTextureHeight),
-                energyBarHeight,
-            )
-            .direction(ProgressWidget.Direction.UP)
-            .value(DoubleValue.Dynamic({ energy.intValue.toDouble() / ENERGY_CAPACITY }, null))
-            .size(16, energyBarHeight)
-            .pos(8, 28)
-            .tooltipDynamic { tooltip ->
-                tooltip.addLine(
-                    IKey.lang("ooen.industria.energy", energy.intValue, ENERGY_CAPACITY)
-                )
-            }
-
+    val energyBar = machineEnergyBar(energy)
     val panel =
         ModularPanel.defaultPanel("ooen_${tile.id}", 176, 176)
             .child(IKey.lang(tile.inventoryName).asWidget().pos(8, 7))
@@ -73,18 +53,7 @@ internal fun autoMachinePanel(
                     .background(slotBackground)
                     .pos(36, 60)
             )
-            .child(
-                ProgressWidget()
-                    .texture(GuiTextures.PROGRESS_ARROW, 20)
-                    .syncHandler("progress")
-                    .size(24, 16)
-                    .pos(72, 43)
-                    .tooltipDynamic { tooltip ->
-                        if (outputBlocked.boolValue) {
-                            tooltip.addLine(IKey.lang("ooen.machine.output_blocked"))
-                        }
-                    }
-            )
+            .child(machineProgressBar(outputBlocked))
             .child(
                 SlotGroupWidget.playerInventory(7, true) { _, slot ->
                     slot.background(slotBackground)
@@ -109,3 +78,37 @@ internal fun autoMachinePanel(
     }
     return panel
 }
+
+@Suppress("MagicNumber") // Widget positions and sprite regions are fixed pixel coordinates.
+private fun machineEnergyBar(energy: IntSyncValue): ProgressWidget {
+    // CoFHCore's 32×64 RF sprite contains the empty and full 16×42 bars side by side.
+    val rf = UITexture.fullImage("cofh", "textures/gui/elements/Energy.png")
+    val energyBarHeight = 42
+    val energyBarTextureHeight = energyBarHeight / 64f
+    return ProgressWidget()
+        .texture(
+            rf.getSubArea(0f, 0f, 0.5f, energyBarTextureHeight),
+            rf.getSubArea(0.5f, 0f, 1f, energyBarTextureHeight),
+            energyBarHeight,
+        )
+        .direction(ProgressWidget.Direction.UP)
+        .value(DoubleValue.Dynamic({ energy.intValue.toDouble() / ENERGY_CAPACITY }, null))
+        .size(16, energyBarHeight)
+        .pos(8, 28)
+        .tooltipDynamic { tooltip ->
+            tooltip.addLine(IKey.lang("ooen.industria.energy", energy.intValue, ENERGY_CAPACITY))
+        }
+}
+
+@Suppress("MagicNumber") // Widget positions and sizes are fixed pixel coordinates.
+private fun machineProgressBar(outputBlocked: BooleanSyncValue): ProgressWidget =
+    ProgressWidget()
+        .texture(GuiTextures.PROGRESS_ARROW, 20)
+        .syncHandler("progress")
+        .size(24, 16)
+        .pos(72, 43)
+        .tooltipDynamic { tooltip ->
+            if (outputBlocked.boolValue) {
+                tooltip.addLine(IKey.lang("ooen.machine.output_blocked"))
+            }
+        }
