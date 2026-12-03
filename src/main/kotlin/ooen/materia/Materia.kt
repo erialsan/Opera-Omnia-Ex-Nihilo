@@ -53,7 +53,7 @@ object Materia {
         if (event.modID == MOD_ID) config.save()
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun onLoadComplete(event: FMLLoadCompleteEvent) {
         // JAOPCA sorts after all mods and discovers its materials before load completion.

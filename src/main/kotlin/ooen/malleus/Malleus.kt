@@ -85,7 +85,7 @@ object Malleus {
             .setHardness(0.5f)
             .setStepSound(Block.soundTypeSand)
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         GameRegistry.registerBlock(dust.setCreativeTab(Fundamentum.creativeTab), "dust")
@@ -146,7 +146,7 @@ object Malleus {
         GameRegistry.registerBlock(crushed, id)
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
         CrushingRecipes.load()

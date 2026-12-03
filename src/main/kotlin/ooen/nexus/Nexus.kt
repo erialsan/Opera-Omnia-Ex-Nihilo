@@ -45,8 +45,7 @@ object Nexus {
     @Mod.InstanceFactory
     private fun modInstance(): Nexus = this
 
-    // Forge selects each lifecycle handler by its event parameter type.
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         registerRecipeResources()
@@ -54,7 +53,7 @@ object Nexus {
         if (Loader.isModLoaded(REDSTONE_ARSENAL)) FluxTools.register()
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun init(event: FMLInitializationEvent) {
         registerMaterialOres()
@@ -64,7 +63,7 @@ object Nexus {
         if (Loader.isModLoaded("AWWayofTime")) registerBloodMagicFeatures()
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun postInit(event: FMLPostInitializationEvent) {
         if (Loader.isModLoaded(AE2_MOD_ID)) registerAe2Recipes()
@@ -85,7 +84,7 @@ object Nexus {
         }
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
         if (Loader.isModLoaded("TConstruct")) registerSmelteryRecipes()

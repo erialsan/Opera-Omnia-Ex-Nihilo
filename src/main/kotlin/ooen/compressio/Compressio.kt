@@ -52,7 +52,7 @@ object Compressio {
         }
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun onLoadComplete(event: FMLLoadCompleteEvent) {
         CompressedBlocks.register()

@@ -102,7 +102,7 @@ object Fundamentum {
         MinecraftForge.EVENT_BUS.register(this)
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun loadPlantInputs(event: FMLLoadCompleteEvent) = PlantInputs.load()
 

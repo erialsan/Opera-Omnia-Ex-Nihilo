@@ -46,7 +46,7 @@ object Vita {
         }
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         Dolls.register()
@@ -93,7 +93,7 @@ object Vita {
         }
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun registerRecipes(event: FMLInitializationEvent) {
         for ((type, bait) in baits) type.registerRecipe(bait)
@@ -114,7 +114,7 @@ object Vita {
         }
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun enableNetherite(event: FMLLoadCompleteEvent) {
         if (netheriteIngots().isNotEmpty()) {

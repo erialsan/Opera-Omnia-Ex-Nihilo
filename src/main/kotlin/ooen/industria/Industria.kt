@@ -53,7 +53,7 @@ object Industria {
         registerRecipe(hammer, Blocks.piston)
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
         if (Loader.isModLoaded("EnderIO")) registerElectricalSteelNugget()

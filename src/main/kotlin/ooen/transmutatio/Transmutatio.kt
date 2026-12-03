@@ -168,7 +168,7 @@ object Transmutatio {
         registerPorcelainBuckets(porcelain, fluid)
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
         BarrelReactions.load()
