@@ -61,9 +61,35 @@ internal fun checkDeorumFeatures() {
     checkEndCakeRefill(FeatureTestWorld(WorldProviderEnd()))
     checkProcessingActivation(FeatureTestWorld())
     checkRejectedOutput(FeatureTestWorld())
+    checkRejectedRemoval()
     checkBucketPlacement(FeatureTestWorld())
     checkVoidDimensionSettings()
     checkVoidDimensions()
+}
+
+private fun checkRejectedRemoval() {
+    val barrel = requireNotNull(GameRegistry.findBlock("ooen_transmutatio", "glass_barrel"))
+    val crucible = Crucible(VanillaWood.BIRCH)
+    GameRegistry.registerBlock(crucible, "regression_recovery_crucible")
+    for ((block, slot) in listOf(barrel to BARREL_OUTPUT, crucible to CRUCIBLE_INPUT)) {
+        val world = FeatureTestWorld()
+        val player = processingTestPlayer(world)
+        player.capabilities.isCreativeMode = true
+        check(world.setBlock(0, 64, 0, block))
+        val contents = world.getTileEntity(0, 64, 0) as ProcessingInventory
+        contents.setInventorySlotContents(slot, ItemStack(Items.apple, 2))
+
+        world.rejectDrops = true
+        check(!block.removedByPlayer(world, player, 0, 64, 0, false))
+        check(world.getBlock(0, 64, 0) === block && world.spawned.isEmpty())
+        check(contents.getStackInSlot(slot)?.stackSize == 2)
+
+        world.rejectDrops = false
+        check(block.removedByPlayer(world, player, 0, 64, 0, false))
+        check(world.getBlock(0, 64, 0) === Blocks.air)
+        val recovered = world.spawned.filterIsInstance<EntityItem>().single().entityItem
+        check(recovered.item === Items.apple && recovered.stackSize == 2)
+    }
 }
 
 private fun checkProcessingActivation(world: World) {

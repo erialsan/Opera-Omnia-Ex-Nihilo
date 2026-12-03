@@ -85,6 +85,20 @@ internal class Crucible(private val wood: VanillaWood?) :
 
     fun accepts(stack: ItemStack): Boolean = inputOutput(stack) != null
 
+    override fun removedByPlayer(
+        world: World,
+        player: EntityPlayer,
+        x: Int,
+        y: Int,
+        z: Int,
+        willHarvest: Boolean,
+    ): Boolean {
+        val contents =
+            if (world.isRemote) null else world.getTileEntity(x, y, z) as? CrucibleContents
+        if (contents?.collectContents(player) == false) return false
+        return super.removedByPlayer(world, player, x, y, z, willHarvest)
+    }
+
     override fun breakBlock(
         world: World,
         x: Int,

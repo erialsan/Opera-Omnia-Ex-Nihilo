@@ -109,6 +109,19 @@ internal class CompostBarrel(
 
     override fun damageDropped(metadata: Int): Int = if (stained) metadata else 0
 
+    override fun removedByPlayer(
+        world: World,
+        player: EntityPlayer,
+        x: Int,
+        y: Int,
+        z: Int,
+        willHarvest: Boolean,
+    ): Boolean {
+        val contents = if (world.isRemote) null else world.getTileEntity(x, y, z) as? BarrelContents
+        if (contents?.collectContents(player) == false) return false
+        return super.removedByPlayer(world, player, x, y, z, willHarvest)
+    }
+
     override fun breakBlock(
         world: World,
         x: Int,

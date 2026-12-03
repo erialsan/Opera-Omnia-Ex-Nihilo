@@ -78,6 +78,11 @@ internal abstract class ProcessingInventory(
         return true
     }
 
+    fun collectContents(player: EntityPlayer): Boolean {
+        for (slot in stacks.indices) collectSlot(slot, player)
+        return stacks.all { it == null }
+    }
+
     override fun writeToNBT(tag: NBTTagCompound) {
         super.writeToNBT(tag)
         for (slot in stacks.indices) {
