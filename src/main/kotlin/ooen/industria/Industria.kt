@@ -2,6 +2,8 @@ package ooen.industria
 
 import cpw.mods.fml.common.Loader
 import cpw.mods.fml.common.Mod
+import cpw.mods.fml.common.event.FMLInitializationEvent
+import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.block.Block
@@ -19,7 +21,8 @@ import ooen.materia.Tags
     version = Tags.VERSION,
     acceptedMinecraftVersions = "[1.7.10]",
     dependencies =
-        "required-after:ooen_cribrum;required-after:modularui2@[2.4.4-1.7.10,);after:CoFHCore;$COMMON_DEPENDENCIES",
+        "required-after:ooen_cribrum;required-after:modularui2@[2.4.4-1.7.10,);" +
+            "after:CoFHCore;after:EnderIO;$COMMON_DEPENDENCIES",
 )
 object Industria {
     @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
@@ -49,6 +52,20 @@ object Industria {
             registerRecipe(sieve, manual)
         }
         registerRecipe(hammer, Blocks.piston)
+    }
+
+    @Suppress("UnusedParameter")
+    @Mod.EventHandler
+    fun init(event: FMLInitializationEvent) {
+        if (Loader.isModLoaded("EnderIO")) registerElectricalSteelNugget()
+    }
+
+    @Suppress("UnusedParameter")
+    @Mod.EventHandler
+    fun loadRecipes(event: FMLLoadCompleteEvent) {
+        val sieve = GameRegistry.findBlock("ooen_industria", "auto_sieve") ?: return
+        val hammer = GameRegistry.findBlock("ooen_industria", "auto_hammer") ?: return
+        registerMachineIntegrationRecipes(sieve, hammer)
     }
 
     private fun registerRecipe(

@@ -421,7 +421,27 @@ internal object RegressionTests {
         val restored = AutoSieveTile().apply { readFromNBT(saved) }
         check(restored.outputBlocked)
         check(restored.removeContents().single().stackSize == 3) { "Pending output was lost" }
-        check(AutoHammerTile().sizeInventory == 11)
+        GameRegistry.registerTileEntity(AutoHammerTile::class.java, "ooen_industria:auto_hammer")
+        val oldHammerSave =
+            NBTTagCompound().apply {
+                setTag("Inventory", NBTTagCompound().apply { setInteger("Size", 11) })
+            }
+        val hammer = AutoHammerTile().apply { readFromNBT(oldHammerSave) }
+        val hammerFortune = hammer.upgradeSlot(1)
+        check(hammer.sizeInventory == machine.sizeInventory)
+        check(hammer.slots.isItemValid(hammerFortune, ItemStack(SieveUpgrade.FORTUNE.item)))
+        check(
+            hammer.slots.insertItem(
+                hammerFortune,
+                ItemStack(SieveUpgrade.FORTUNE.item, 2),
+                false,
+            ) == null
+        )
+        val upgradedHammer =
+            AutoHammerTile().apply {
+                readFromNBT(NBTTagCompound().also(hammer::writeToNBT))
+            }
+        check(upgradedHammer.getStackInSlot(hammerFortune)?.stackSize == 2)
         val speed = machine.upgradeSlot(0)
         val fortune = machine.upgradeSlot(1)
         check(machine.slots.isItemValid(speed, ItemStack(SieveUpgrade.SPEED.item)))
