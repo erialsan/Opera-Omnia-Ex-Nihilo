@@ -1,4 +1,0 @@
-[
-  {"input": "ooen_nexus:magical_dirt", "output": "arsmagica2:saplingWitchwood", "percent": 5, "optional": true, "minimumMesh": "STRING"},
-  {"input": "ooen_nexus:magical_dirt", "output": "integrateddynamics:menril_sapling", "percent": 5, "optional": true, "minimumMesh": "STRING"}
-]

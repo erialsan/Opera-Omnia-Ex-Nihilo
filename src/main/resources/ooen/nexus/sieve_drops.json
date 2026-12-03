@@ -1,4 +1,6 @@
 [
+  {"input": "minecraft:dirt", "output": "arsmagica2:saplingWitchwood", "percent": 5, "optional": true, "minimumMesh": "STRING"},
+  {"input": "minecraft:dirt", "output": "integrateddynamics:menril_sapling", "percent": 5, "optional": true, "minimumMesh": "EMERALD"},
   {"input": "minecraft:sand", "output": "Thaumcraft:ItemShard", "metadata": 6, "percent": 5, "optional": true, "minimumMesh": "GOLD"},
   {"input": "minecraft:stone", "output": "TConstruct:ore.berries.one", "metadata": 8, "percent": 1.05, "optional": true, "minimumMesh": "FLINT"},
   {"input": "minecraft:stone", "output": "TConstruct:ore.berries.one", "metadata": 9, "percent": 1.05, "optional": true, "minimumMesh": "FLINT"},

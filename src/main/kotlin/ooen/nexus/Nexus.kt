@@ -68,7 +68,6 @@ object Nexus {
     fun postInit(event: FMLPostInitializationEvent) {
         if (Loader.isModLoaded(AE2_MOD_ID)) registerAe2Recipes()
         if (Loader.isModLoaded("Botania")) registerBotaniaTools()
-        registerMagicalDirt()
         registerRubberSeeds()
         registerFoodPlusSeeds()
         registerOtherWoodBarrels()

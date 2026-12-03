@@ -6,7 +6,6 @@ item.ooen.crushing_doll.name=クラッシングドール
 item.ooen.crushing_doll.desc=燃え盛るパイロジウムで満たした石のバレルに使うとバザルツを召喚します。
 tile.ooen.crushed_sky_stone.name=砕いたスカイストーン
 item.ooen.rubber_seeds.name=ゴムノキの種
-tile.ooen.magical_dirt.name=魔法の土
 item.ooen.flux_crook.name=電動クローク
 item.ooen.flux_hammer.name=電動ハンマー
 ooen.flux_tool.empowered=強化モード

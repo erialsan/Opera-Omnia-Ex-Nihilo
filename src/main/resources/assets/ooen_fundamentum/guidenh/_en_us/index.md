@@ -14,6 +14,6 @@ Start with one block of dirt and an oak tree. This guide takes you from your fir
 - [Water, lava, and Witch Water](./liquids.md) covers barrels and crucibles.
 - [Compression and automation](./automation.md) covers compressed tools and RF machines.
 - [Farming, animals, and summoning](./life.md) covers seeds, watering cans, bait, and dolls.
-- [Mod integrations](./integrations.md) covers Magical Dirt, AE2, flux tools, and new materials.
+- [Mod integrations](./integrations.md) covers saplings, Ars Magica 2, AE2, and flux tools.
 
 Hold `G` while hovering over an indexed item to jump to its guide entry.

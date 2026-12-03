@@ -1,5 +1,6 @@
 package ooen
 
+import com.google.gson.JsonArray
 import com.google.gson.JsonParser
 import cpw.mods.fml.common.DummyModContainer
 import cpw.mods.fml.common.LoadController
@@ -52,7 +53,7 @@ import ooen.materia.MateriaOreItems
 import ooen.materia.MetalCatalog
 import ooen.materia.MetalForm
 import ooen.nexus.Nexus
-import ooen.nexus.registerMagicalDirt
+import ooen.nexus.registerMaterialOres
 import ooen.transmutatio.CrucibleContents
 import ooen.transmutatio.CrucibleHeat
 import ooen.transmutatio.CrucibleInputs
@@ -183,8 +184,6 @@ internal object RegressionTests {
         check(BarrelReactions.entries.none { it.ingredient.item == materials })
 
         Nexus.registerRecipeResources()
-        registerMagicalDirt()
-        check(GameRegistry.findBlock("ooen_nexus", "magical_dirt") == null)
         BarrelReactions.load()
         CrushingRecipes.load()
         val reaction = BarrelReactions.entries.single { it.ingredient.item == materials }
@@ -197,30 +196,12 @@ internal object RegressionTests {
         check(CrushingRecipes.output(Blocks.nether_brick, 0) == null)
         setActiveMod(controller, "Thaumcraft")
         val plants = registerBlock("blockCustomPlant")
-        setActiveMod(controller, "ooen_nexus")
-        registerMagicalDirt()
-        check(GameRegistry.findBlock("ooen_nexus", "magical_dirt") == null)
         BarrelReactions.load()
         val greatwood =
             BarrelReactions.entries.single { it.product?.item == Item.getItemFromBlock(plants) }
         check(greatwood.matches(ItemStack(Blocks.sapling, 1, 3)))
         check(!greatwood.matches(ItemStack(Blocks.sapling, 1, 0)))
-        setActiveMod(controller, "arsmagica2")
-        registerBlock("saplingWitchwood")
-        val vinteum = registerBlock("vinteumOre")
-        setActiveMod(controller, "ooen_nexus")
-        registerMagicalDirt()
-        check(GameRegistry.findBlock("ooen_nexus", "magical_dirt") != null)
-        BarrelReactions.load()
-        check(BarrelReactions.entries.none { it.ingredient.item == Item.getItemFromBlock(vinteum) })
-        val essence = Fluid("liquidEssence")
-        check(FluidRegistry.registerFluid(essence))
-        BarrelReactions.load()
-        val essenceReaction = BarrelReactions.entries.single { it.liquid === essence }
-        check(essenceReaction.fluid === FluidRegistry.getFluid(WITCH_WATER_NAME))
-        check(essenceReaction.matches(ItemStack(vinteum, 1, 6)))
-        check(!essenceReaction.matches(ItemStack(vinteum, 1, 0)))
-        check(essenceReaction.ingredientOptions(0).single().itemDamage == 6)
+        checkArsMagicaAndSaplingRecipes(controller, crushedNetherrack)
 
         setActiveMod(controller, "ooen_regression_fixture")
         val anotherDust = Item()
@@ -243,6 +224,70 @@ internal object RegressionTests {
         OreDictionary.registerOre("mysticFlowerWhite", ItemStack(flower))
         PlantInputs.load()
         check(PlantInputs.accepts(ItemStack(flower)))
+    }
+
+    private fun checkArsMagicaAndSaplingRecipes(
+        controller: LoadController,
+        crushedNetherrack: Block,
+    ) {
+        setActiveMod(controller, "arsmagica2")
+        val witchwood = Item.getItemFromBlock(registerBlock("saplingWitchwood"))
+        val vinteum = registerBlock("vinteumOre")
+        val torch = registerBlock("VinteumTorch")
+        val ores = Item()
+        GameRegistry.registerItem(ores, "itemOre")
+        setActiveMod(controller, "integrateddynamics")
+        val menril = Item.getItemFromBlock(registerBlock("menril_sapling"))
+
+        registerMaterialOres()
+        val dirt = SieveRecipes.Input(Blocks.dirt)
+        val nexusRecipes = "/ooen/nexus/sieve_drops.json"
+        val drops =
+            readSieveDrops(nexusRecipes, BundledJson.readArray(nexusRecipes), emptyMap())
+                .filter { it.first == dirt }
+                .map { it.second }
+        val witchwoodDrop = drops.single { it.outputs.any { stack -> stack.item === witchwood } }
+        val menrilDrop = drops.single { it.outputs.any { stack -> stack.item === menril } }
+        check(witchwoodDrop.chances[MeshTier.STRING] == 5.0)
+        check(menrilDrop.chances.keys == setOf(MeshTier.EMERALD, MeshTier.NETHERITE))
+        check(menrilDrop.chances[MeshTier.EMERALD] == 5.0)
+        val baseRecipes = "/ooen/cribrum/sieve_drops.json"
+        val oreRows =
+            JsonArray().apply {
+                BundledJson.readArray(baseRecipes)
+                    .filter { it.asJsonObject.has("ore") }
+                    .forEach(::add)
+            }
+        val oreDrops =
+            readSieveDrops(baseRecipes, oreRows, emptyMap()).groupBy({ it.first }, { it.second })
+        val sandDrops = oreDrops[SieveRecipes.Input(Blocks.sand)].orEmpty()
+        check(
+            sandDrops
+                .flatMap { it.outputs }
+                .filter { it.item === ores }
+                .map { it.itemDamage }
+                .toSet() == setOf(0, 4, 5, 6, 7)
+        )
+        val netherDrops = oreDrops[SieveRecipes.Input(crushedNetherrack)].orEmpty()
+        check(
+            netherDrops.any {
+                it.chances[MeshTier.GOLD] == 5.0 &&
+                    it.outputs.any { stack -> stack.item === ores && stack.itemDamage == 6 }
+            }
+        )
+
+        CrucibleHeat.load()
+        check(CrucibleHeat.rate(torch, 0) == 1)
+        BarrelReactions.load()
+        check(BarrelReactions.entries.none { it.ingredient.item == Item.getItemFromBlock(vinteum) })
+        val essence = Fluid("liquidEssence")
+        check(FluidRegistry.registerFluid(essence))
+        BarrelReactions.load()
+        val reaction = BarrelReactions.entries.single { it.liquid === essence }
+        check(reaction.fluid === FluidRegistry.getFluid(WITCH_WATER_NAME))
+        check(reaction.matches(ItemStack(vinteum, 1, 6)))
+        check(!reaction.matches(ItemStack(vinteum, 1, 0)))
+        check(reaction.ingredientOptions(0).single().itemDamage == 6)
     }
 
     private fun checkSieveRecipeParsing() {

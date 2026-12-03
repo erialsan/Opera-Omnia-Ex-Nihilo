@@ -112,9 +112,11 @@ Redstone Arsenal 導入時は Nexus の電動ハンマーも装着できる。�
 
 空が見える場所の樽と木のるつぼは、雨が当たると毎秒20 mBの水を集める。バケツ、ガラス瓶、セルなど Forge に登録された流体容器と、内部に液量を持つ流体アイテムは、手に持って樽やるつぼを右クリックすると対応する液体を出し入れできる。ガラス瓶1本は水250 mB。木のるつぼには水が、磁器るつぼには溶岩と溶かせる金属の液体が入る。
 
-### Ars Magica 2 の Liquid Essence
+### Ars Magica 2 連携
 
 Ars Magica 2 を導入すると、ウィッチウォーター 1,000 mB の入った樽に Vinteum Block を1個入れて Liquid Essence 1,000 mB を作れる。空のバケツや液体パイプで回収でき、投入にはホッパーも使える。
+
+Vinteum Torch は磁器るつぼの熱源になり、毎 tick 1 mB を溶かす。金以上のメッシュでは、砂からビンテウムの粉・Chimerite・Blue Topaz・Sunstone・Moonstone、塵からビンテウムの粉、砕いたネザーラックから Sunstone を入手できる。
 
 ### 自動搬入・搬出
 
@@ -205,6 +207,8 @@ Ars Magica 2 を導入すると、ウィッチウォーター 1,000 mB の入っ
 - **Tinkers’ Construct** の工具改造に木のクロークまたはダイヤモンドハンマーを使うと、対応する工具にクローク効果または粉砕効果を付けられる。工具の改造枠を1つ使う。
 - **Thaumcraft** を導入すると、Thaumonomicon の「Opera Omnia Ex Nihilo」タブにヴィスフィルター、ルーンのマトリクス、魔術の植物、道具、ドール、浸魔のレシピが載る。Magic Bees を併用すると蜂の巣の研究も追加される。Witching Gadgets を導入すると、異界の石を篩ったときの真珠のドロップが Powerless Pearl Base に変わる。
 - **Thermal Expansion** を Forestry と併用すると、香り付きの巣を誘導精錬炉で加工して通常の巣を作れる。Extra Bees の巣は液体転送機で作る。
+
+土から手に入る追加の苗木は、Ars Magica 2 のウィッチウッドが糸メッシュ以上、Integrated Dynamics のメンリルがエメラルドメッシュ以上。いずれも最低ティアでの基本確率は5%。
 
 ## Nexus の AE2 連携
 
