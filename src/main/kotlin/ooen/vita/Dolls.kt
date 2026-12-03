@@ -8,6 +8,7 @@ import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.SummoningDoll
 import ooen.fundamentum.WITCH_WATER_NAME
+import ooen.fundamentum.extraSummoningFluids
 
 private const val DIAMOND_DOLL_YIELD = 4
 private const val EMERALD_DOLL_YIELD = 6
@@ -48,13 +49,16 @@ internal object Dolls {
         entity: String,
         corner: Any,
         texture: String = "$modId:$id",
+        additionalFluids: Set<String> = emptySet(),
     ) {
+        val fluids = additionalFluids + fluid
         val doll =
-            SummoningDoll(fluid, entity)
+            SummoningDoll(fluids, entity)
                 .setUnlocalizedName("ooen.$id")
                 .setTextureName(texture)
                 .setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerItem(doll, id)
+        extraSummoningFluids.addAll(fluids)
         GameRegistry.addRecipe(
             ShapedOreRecipe(
                 ItemStack(doll),

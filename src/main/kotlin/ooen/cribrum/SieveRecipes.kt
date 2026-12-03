@@ -220,24 +220,35 @@ private fun resolveOutputs(
         row.has("form") -> {
             val form = MetalForm.valueOf(row.get("form").asString)
             val outputMetals = row.get("metal")?.asString?.let(::listOf) ?: metals
-            outputMetals.mapNotNull { MetalCatalog.candidates(it, form).firstOrNull() }
+            val stacks = outputMetals.mapNotNull { MetalCatalog.candidates(it, form).firstOrNull() }
+            val fallback = row.get("fallbackOre")?.asString
+            stacks.ifEmpty { fallback?.let(::oreOutput).orEmpty() }
         }
 
-        row.has("ore") -> {
-            val stack = concreteOreStacks(row.get("ore").asString).firstOrNull()
-            listOfNotNull(ItemUtil.copyAmount(1, stack))
-        }
+        row.has("ore") -> oreOutput(row.get("ore").asString)
 
         else -> {
+            val preferred =
+                row.getAsJsonObject("preferredOutput")?.let { candidate ->
+                    val id = candidate.requireField("item").asString
+                    val item = Item.itemRegistry.getObject(id) as? Item
+                    item?.let { ItemStack(it, 1, outputMetadata(candidate)) }
+                }
             val outputId = row.requireField("output").asString
-            val metadata = row.get("metadata")?.asBigDecimal?.intValueExact() ?: 0
-            require(metadata in 0..<OreDictionary.WILDCARD_VALUE) {
-                "Invalid metadata: $metadata"
-            }
+            val metadata = outputMetadata(row)
             val item = Item.itemRegistry.getObject(outputId) as? Item
-            require(item != null || row.get("optional")?.asBoolean == true) {
+            require(item != null || preferred != null || row.get("optional")?.asBoolean == true) {
                 "Unknown output item: $outputId"
             }
-            if (item == null) emptyList() else listOf(ItemStack(item, 1, metadata))
+            listOfNotNull(preferred ?: item?.let { ItemStack(it, 1, metadata) })
         }
     }
+
+private fun oreOutput(ore: String): List<ItemStack> =
+    listOfNotNull(ItemUtil.copyAmount(1, concreteOreStacks(ore).firstOrNull()))
+
+private fun outputMetadata(row: JsonObject): Int {
+    val metadata = row.get("metadata")?.asBigDecimal?.intValueExact() ?: 0
+    require(metadata in 0..<OreDictionary.WILDCARD_VALUE) { "Invalid metadata: $metadata" }
+    return metadata
+}

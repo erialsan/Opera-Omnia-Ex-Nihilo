@@ -1,0 +1,13 @@
+[
+  { "material": "minecraft:leaves", "variant": 1 },
+  { "material": "minecraft:grass", "variant": 2 },
+  { "material": "minecraft:sand", "variant": 3 },
+  { "material": "minecraft:vine", "variant": 4 },
+  { "material": "minecraft:ender_pearl", "variant": 5 },
+  { "material": "minecraft:ice", "variant": 6 },
+  { "material": "minecraft:mycelium", "variant": 7 },
+  { "fluid": "water", "variant": 0 },
+  { "fluid": "lava", "variant": 1 },
+  { "fluid": "redstone", "variant": 2 },
+  { "fluid": "glowstone", "variant": 3 }
+]

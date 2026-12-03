@@ -254,6 +254,22 @@ internal object RegressionTests {
         val entries = parser.parse("[$missingOptional, $valid]").asJsonArray
         val (input, drop) = readSieveDrops(path, entries, emptyMap()).single()
         check(input.block === Blocks.dirt && drop.outputs.single().item === Items.apple)
+        val preferred = "\"preferredOutput\":{\"item\":\"minecraft:dye\",\"metadata\":3}"
+        val preferredRow = "[${valid.dropLast(1)}, $preferred}]"
+        val selected = readSieveDrops(path, parser.parse(preferredRow).asJsonArray, emptyMap())
+        val cocoa = selected.single().second.outputs.single()
+        check(cocoa.item === Items.dye && cocoa.itemDamage == 3)
+        val fallbackRow = preferredRow.replace("minecraft:dye", "missing_mod:dye")
+        val fallback = readSieveDrops(path, parser.parse(fallbackRow).asJsonArray, emptyMap())
+        check(fallback.single().second.outputs.single().item === Items.apple)
+        OreDictionary.registerOre("ooenRegressionOre", ItemStack(Blocks.iron_ore))
+        val fallbackOre =
+            """[{"input":"minecraft:gravel","minimumMesh":"IRON","percent":5,
+            "form":"GRAVEL","metal":"Unavailable","fallbackOre":"ooenRegressionOre"}]"""
+        val oreDrop = readSieveDrops(path, parser.parse(fallbackOre).asJsonArray, emptyMap())
+        check(
+            oreDrop.single().second.outputs.single().item === Item.getItemFromBlock(Blocks.iron_ore)
+        )
 
         val malformedRows =
             listOf(

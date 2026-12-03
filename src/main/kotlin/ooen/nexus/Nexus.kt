@@ -15,7 +15,6 @@ import ooen.cribrum.SieveRecipes
 import ooen.cribrum.TreeSeed
 import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.PlantInputs
-import ooen.fundamentum.extraSummoningFluids
 import ooen.malleus.CrushingRecipes
 import ooen.materia.Tags
 import ooen.transmutatio.CrucibleHeat
@@ -36,7 +35,7 @@ private const val PYROTHEUM = "pyrotheum"
             "after:Thaumcraft;after:witchery;after:BiomesOPlenty;" +
             "after:FoodPlus;after:Botania;after:AWWayofTime;after:TConstruct;after:MagicBees;" +
             "after:etfuturum;after:chisel;after:BigReactors;after:TSteelworks;after:Forestry;" +
-            "after:integrateddynamics;" +
+            "after:integrateddynamics;after:ThermalExpansion;after:ExtraBees;" +
             COMMON_DEPENDENCIES,
 )
 object Nexus {
@@ -57,6 +56,9 @@ object Nexus {
     @Mod.EventHandler
     fun init(event: FMLInitializationEvent) {
         registerMaterialOres()
+        if (Loader.isModLoaded("chisel")) registerChiselVariations()
+        if (Loader.isModLoaded("TConstruct")) registerTinkersHarvestModifiers()
+        if (Loader.isModLoaded("Forestry")) registerForestryHives()
         if (Loader.isModLoaded(REDSTONE_ARSENAL)) FluxTools.registerRecipes()
         if (Loader.isModLoaded("AWWayofTime")) registerBloodMagicFeatures()
     }
@@ -71,17 +73,16 @@ object Nexus {
         registerFoodPlusSeeds()
         registerOtherWoodBarrels()
         registerThaumcraftFeatures()
-        if (Loader.isModLoaded("Forestry")) registerForestryRecipes()
+        if (Loader.isModLoaded("Forestry")) registerBeeDrops()
         registerMagicBeeRecipes()
+        if (Loader.isModLoaded("Thaumcraft")) registerThaumcraftResearch()
         registerWitcherySummoning()
-        if (
-            !Loader.isModLoaded("ThermalFoundation") || !FluidRegistry.isFluidRegistered(PYROTHEUM)
-        ) {
-            return
+        if (!Loader.isModLoaded("ThermalFoundation")) return
+        registerThermalDoll("freezing_doll", "Blizz", Items.snowball, supportsWater = true)
+        if (FluidRegistry.isFluidRegistered(PYROTHEUM)) {
+            registerThermalDoll("breezing_doll", "Blitz", "dustSaltpeter")
+            registerThermalDoll("crushing_doll", "Basalz", "dustObsidian")
         }
-        registerThermalDoll("freezing_doll", "Blizz", Items.snowball)
-        registerThermalDoll("breezing_doll", "Blitz", "dustSaltpeter")
-        registerThermalDoll("crushing_doll", "Basalz", "dustObsidian")
     }
 
     @Suppress("UnusedParameter")
@@ -119,13 +120,24 @@ object Nexus {
         id: String,
         mob: String,
         corner: Any,
+        supportsWater: Boolean = false,
     ) {
         // Thermal Foundation can register its mobs with global or mod-scoped entity names.
         val className = "cofh.thermalfoundation.entity.monster.Entity$mob"
         val entity =
             EntityList.classToStringMapping.entries.firstOrNull { it.key.name == className }?.value
                 ?: return
-        Dolls.registerSummoning("ooen_nexus", id, PYROTHEUM, entity, corner)
-        extraSummoningFluids.add(PYROTHEUM)
+        val fluid = if (supportsWater) "water" else PYROTHEUM
+        val additional =
+            if (supportsWater && FluidRegistry.isFluidRegistered(PYROTHEUM)) setOf(PYROTHEUM)
+            else emptySet()
+        Dolls.registerSummoning(
+            "ooen_nexus",
+            id,
+            fluid,
+            entity,
+            corner,
+            additionalFluids = additional,
+        )
     }
 }

@@ -176,8 +176,7 @@ private fun appendBarrelLiquid(
             liquid.localizedName
         }
     tooltip.add(text("ooen.barrel.liquid", name, liquid.amount))
-    val summonsMob =
-        fluidName in extraSummoningFluids || fluidName == WITCH_WATER_NAME || fluidName == "lava"
+    val summonsMob = fluidName in extraSummoningFluids
     if (
         liquid.amount == BUCKET_VOLUME &&
             accessor.world.difficultySetting == EnumDifficulty.PEACEFUL &&
