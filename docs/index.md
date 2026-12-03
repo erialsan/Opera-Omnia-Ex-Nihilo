@@ -11,6 +11,7 @@
 ## 素材と検証
 
 - [Materia の金属カタログ](materia.md) - OreDictionary と任意の JAOPCA 連携、ホワイトリスト、加工形態。
+- [Et Futurum Requiem 互換の検討用リスト](et-futurum-candidates.md) - Ex Deorum の新版 Minecraft 向け要素と参照先。
 
 ## プロジェクト情報
 

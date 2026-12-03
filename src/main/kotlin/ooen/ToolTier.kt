@@ -7,6 +7,7 @@ internal enum class ToolTier(
     WOOD("wooden", "plankWood"),
     STONE("stone", "cobblestone"),
     IRON("iron", "ingotIron"),
+    GOLD("golden", "ingotGold"),
     DIAMOND("diamond", "gemDiamond"),
     EMERALD("emerald", "gemEmerald"),
     NETHERITE("netherite", null),

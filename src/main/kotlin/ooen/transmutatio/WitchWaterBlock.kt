@@ -1,10 +1,10 @@
 package ooen.transmutatio
 
-import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
-import net.minecraft.block.material.Material
+import net.minecraft.block.material.MapColor
+import net.minecraft.block.material.MaterialLiquid
 import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.entity.Entity
 import net.minecraft.entity.EntityLivingBase
@@ -21,10 +21,15 @@ private const val WITCH_WATER_HARDNESS = 100f
 private const val MIX_SOUND_PITCH = 2.6f
 private const val MIX_SOUND_PITCH_VARIATION = 0.8f
 private const val MIX_SMOKE_PARTICLES = 10
-private const val LAVA_MIX_VARIANTS = 4
+
+// Vanilla fluids must leave witch water in place until the custom reaction runs.
+private val witchWaterMaterial =
+    object : MaterialLiquid(MapColor.waterColor) {
+        override fun blocksMovement(): Boolean = true
+    }
 
 internal class WitchWaterBlock(private val liquid: Fluid) :
-    BlockFluidClassic(liquid, Material.water) {
+    BlockFluidClassic(liquid, witchWaterMaterial) {
     private lateinit var flowingIcon: IIcon
 
     init {
@@ -74,58 +79,50 @@ internal class WitchWaterBlock(private val liquid: Fluid) :
         z: Int,
     ) {
         if (world.isRemote || world.getBlock(x, y, z) !== this) return
+        val flowing = world.getBlockMetadata(x, y, z) != 0
         for (side in ForgeDirection.VALID_DIRECTIONS) {
-            if (side == ForgeDirection.DOWN) continue
             val nx = x + side.offsetX
             val ny = y + side.offsetY
             val nz = z + side.offsetZ
             if (!world.blockExists(nx, ny, nz)) continue
             val neighbor = world.getBlock(nx, ny, nz)
-            val result =
-                when (neighbor) {
-                    Blocks.water,
-                    Blocks.flowing_water -> Blocks.dirt to world.rand.nextInt(3)
+            when (neighbor) {
+                Blocks.water,
+                Blocks.flowing_water ->
+                    if (flowing) {
+                        replaceFluid(world, x, y, z, Blocks.dirt, world.rand.nextInt(3))
+                        return
+                    }
 
-                    Blocks.lava,
-                    Blocks.flowing_lava -> lavaMixResult(world)
-
-                    else -> continue
+                Blocks.lava,
+                Blocks.flowing_lava -> {
+                    val result =
+                        if (world.getBlockMetadata(nx, ny, nz) == 0) Blocks.obsidian
+                        else Blocks.netherrack
+                    replaceFluid(world, nx, ny, nz, result, 0)
+                    return
                 }
-            if (world.setBlock(x, y, z, result.first, result.second, 3)) {
-                val pitch =
-                    MIX_SOUND_PITCH +
-                        (world.rand.nextFloat() - world.rand.nextFloat()) *
-                            MIX_SOUND_PITCH_VARIATION
-                world.playSoundEffect(
-                    x + 0.5,
-                    y + 0.5,
-                    z + 0.5,
-                    result.first.stepSound.breakSound,
-                    0.5f,
-                    pitch,
-                )
-                (world as? WorldServer)?.func_147487_a(
-                    "largesmoke",
-                    x + 0.5,
-                    y + 0.5,
-                    z + 0.5,
-                    MIX_SMOKE_PARTICLES,
-                    0.5,
-                    0.5,
-                    0.5,
-                    0.0,
-                )
             }
-            return
         }
     }
 
-    private fun lavaMixResult(world: World): Pair<Block, Int> {
-        val stone = GameRegistry.findBlock("etfuturum", "stone") ?: return Blocks.cobblestone to 0
-        return when (val variant = world.rand.nextInt(LAVA_MIX_VARIANTS)) {
-            0 -> Blocks.cobblestone to 0
-            else -> stone to (2 * variant - 1)
-        }
+    private fun replaceFluid(world: World, x: Int, y: Int, z: Int, block: Block, metadata: Int) {
+        if (!world.setBlock(x, y, z, block, metadata, 3)) return
+        val pitch =
+            MIX_SOUND_PITCH +
+                (world.rand.nextFloat() - world.rand.nextFloat()) * MIX_SOUND_PITCH_VARIATION
+        world.playSoundEffect(x + 0.5, y + 0.5, z + 0.5, block.stepSound.breakSound, 0.5f, pitch)
+        (world as? WorldServer)?.func_147487_a(
+            "largesmoke",
+            x + 0.5,
+            y + 0.5,
+            z + 0.5,
+            MIX_SMOKE_PARTICLES,
+            0.5,
+            0.5,
+            0.5,
+            0.0,
+        )
     }
 
     override fun onEntityCollidedWithBlock(

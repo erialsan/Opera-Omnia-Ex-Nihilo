@@ -96,8 +96,9 @@ internal object RegressionTests {
         checkCrucibleCompatibility(controller)
         checkHardStone(controller)
         checkPorcelainBuckets(controller)
+        checkDeorumFeatures()
         checkTextureSprites()
-        println("Passed eleven Forge regression checks.")
+        println("Passed twelve Forge regression checks.")
     }
 
     private fun checkMeshMetadata() {

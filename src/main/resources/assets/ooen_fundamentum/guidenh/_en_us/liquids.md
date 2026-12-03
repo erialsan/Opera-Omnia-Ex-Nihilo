@@ -19,9 +19,13 @@ item_ids:
 
 Add redstone to a lava-filled stone barrel for Nether quartz, or glowstone dust for End Stone.
 
+## Rainwater and fluid containers
+
+Barrels and wooden crucibles collect rainwater under an open sky. Right-click with a bucket, cell, or other Forge fluid container to transfer a compatible fluid. Each glass bottle holds 250 mB of water.
+
 ## Hoppers and pipes
 
-Feed barrels and crucibles from above or from a side. Collect a barrel's solid products from below. Fluid pipes can fill or drain barrels and drain the water or lava produced by crucibles. A barrel needs 1,000 mB before it can use a reaction ingredient or a summoning doll.
+Feed barrels and crucibles from above or from a side. Collect a barrel's solid products from below. Fluid pipes can transfer compatible fluids into and out of barrels and crucibles. A barrel needs 1,000 mB before it can use a reaction ingredient or a summoning doll.
 
 Look at a vessel with Waila to see its contents and any queued input. Sneak and right-click with an empty hand to take back queued items.
 
@@ -32,3 +36,4 @@ Use mycelium spores on dirt. Place a water-filled barrel with one face against t
 - Collect Witch Water with an empty bucket.
 - Add sand to make soul sand, or dirt to make [Magical Dirt](./integrations.md).
 - Pour Witch Water out to transform mobs such as skeletons and spiders. Players who touch it get effects including blindness and slowness.
+- Flowing Witch Water turns to dirt on contact with water. Lava in contact with Witch Water turns to netherrack if flowing or obsidian if it is a source.

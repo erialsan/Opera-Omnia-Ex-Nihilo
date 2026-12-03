@@ -12,15 +12,13 @@ import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
 import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
-import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import ooen.collectBlockOutput
-import ooen.exchangeBucket
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
-import ooen.isEmptyBucket
+import ooen.useFluidContainer
 
 private const val WOOD_CRUCIBLE_HARDNESS = 1.5f
 private const val PLANT_WATER_YIELD = BUCKET_VOLUME / 4
@@ -79,18 +77,8 @@ internal class Crucible(private val wood: VanillaWood?) :
             return true
         }
         if (held.stackSize <= 0) return false
-        if (held.isEmptyBucket()) {
-            if (!world.isRemote && contents.fluidAmount >= BUCKET_VOLUME) {
-                val direction = ForgeDirection.getOrientation(side)
-                val liquid = contents.drain(direction, BUCKET_VOLUME, false) ?: return true
-                val filled = FluidContainerRegistry.fillFluidContainer(liquid, held) ?: return true
-                val amount =
-                    FluidContainerRegistry.getFluidForFilledItem(filled)?.amount ?: return true
-                contents.drain(direction, amount, true)
-                player.exchangeBucket(held, filled)
-            }
+        if (player.useFluidContainer(held, contents, ForgeDirection.getOrientation(side)))
             return true
-        }
         if (!accepts(held)) return false
         if (!world.isRemote && contents.addInput(held) && !player.capabilities.isCreativeMode) {
             held.stackSize--

@@ -20,6 +20,7 @@ import net.minecraftforge.fluids.FluidTankInfo
 import net.minecraftforge.fluids.IFluidBlock
 import net.minecraftforge.fluids.IFluidHandler
 import ooen.ProcessingInventory
+import ooen.collectRainWater
 
 internal const val WITCH_WATER_TICKS = 12_000
 internal const val WITCH_WATER_SECONDS = WITCH_WATER_TICKS / 20
@@ -194,6 +195,9 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
                 tickSummon(pendingDoll)
             }
             return
+        }
+        if (getStackInSlot(BARREL_INPUT) == null) {
+            collectRainWater(this, worldObj, xCoord, yCoord, zCoord)
         }
         val current = storedLiquid ?: return
         if (current.amount < BUCKET_VOLUME) return

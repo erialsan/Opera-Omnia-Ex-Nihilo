@@ -14,11 +14,8 @@ import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
 import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
-import net.minecraftforge.fluids.FluidContainerRegistry
-import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import ooen.collectBlockOutput
-import ooen.exchangeBucket
-import ooen.isEmptyBucket
+import ooen.useFluidContainer
 
 internal const val COMPOST_CAPACITY = 8
 internal const val COMPOST_TICKS = 200
@@ -96,25 +93,7 @@ internal class CompostBarrel(
         }
         if (held.stackSize <= 0) return false
         val direction = ForgeDirection.getOrientation(side)
-        val filled = FluidContainerRegistry.getFluidForFilledItem(held)
-        val empty = FluidContainerRegistry.drainFluidContainer(held)
-        if (filled?.amount == BUCKET_VOLUME && empty != null && empty.isEmptyBucket()) {
-            if (contents.fill(direction, filled, false) == filled.amount && !world.isRemote) {
-                contents.fill(direction, filled, true)
-                if (!player.capabilities.isCreativeMode) player.exchangeBucket(held, empty)
-            }
-            return true
-        }
-        if (held.isEmptyBucket()) {
-            val fluid = contents.drain(direction, BUCKET_VOLUME, false) ?: return true
-            if (fluid.amount != BUCKET_VOLUME) return true
-            val bucket = FluidContainerRegistry.fillFluidContainer(fluid, held) ?: return true
-            if (!world.isRemote) {
-                contents.drain(direction, fluid, true)
-                player.exchangeBucket(held, bucket)
-            }
-            return true
-        }
+        if (player.useFluidContainer(held, contents, direction)) return true
         if (!contents.accepts(held)) return false
         if (!world.isRemote && contents.process(held) && !player.capabilities.isCreativeMode) {
             held.stackSize--
