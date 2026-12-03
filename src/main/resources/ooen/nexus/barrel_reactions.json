@@ -3,6 +3,7 @@
   { "fluid": "milk", "fallbackFluid": "witch_water", "ingredient": "minecraft:red_mushroom", "output": "etfuturum:slime", "spawn": "Slime", "optional": true },
   { "fluid": "water", "ingredient": "etfuturum:concrete_powder", "output": "etfuturum:concrete", "copyMetadata": true, "optional": true },
   { "fluid": "witch_water", "ingredient": "minecraft:dirt", "output": "ooen_nexus:magical_dirt", "optional": true },
+  { "fluid": "witch_water", "ingredient": "arsmagica2:vinteumOre", "inputMetadata": 6, "outputFluid": "liquidessence", "optional": true },
   { "fluid": "witch_water", "ingredient": "minecraft:obsidian", "output": "Thaumcraft:blockCosmeticSolid", "optional": true },
   { "fluid": "witch_water", "ingredient": "minecraft:sapling", "inputMetadata": 3, "output": "Thaumcraft:blockCustomPlant", "optional": true },
   { "fluid": "witch_water", "ingredient": "ooen_nexus:bee_trap", "output": "ooen_nexus:infused_bee_trap", "optional": true },
