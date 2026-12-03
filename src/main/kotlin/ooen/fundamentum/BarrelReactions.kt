@@ -5,6 +5,7 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidRegistry
+import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
 import ooen.BundledJson
 
@@ -62,6 +63,10 @@ internal object BarrelReactions {
 
     var entries: List<Reaction> = emptyList()
         private set
+
+    fun find(fluid: FluidStack, ingredient: ItemStack): Reaction? = entries.firstOrNull {
+        it.fluid == fluid.getFluid() && it.matches(ingredient)
+    }
 
     fun addRecipeResource(path: String) {
         recipeResources.add(path)

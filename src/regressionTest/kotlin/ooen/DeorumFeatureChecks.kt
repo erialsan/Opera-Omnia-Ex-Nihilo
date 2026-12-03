@@ -296,6 +296,8 @@ private fun checkInterruptedBrewing(world: World) {
     reloaded.updateEntity()
     check(reloaded.witchWaterProgress == null && reloaded.canDrain(side, water))
     check(reloaded.drain(side, 1000, true)?.amount == 1000 && reloaded.liquid == null)
+    reloaded.writeToNBT(saved)
+    check(!saved.hasKey("Liquid") && saved.getInteger("WitchWaterTicks") == 0)
 }
 
 private fun checkEndCakeRefill(world: FeatureTestWorld) {
