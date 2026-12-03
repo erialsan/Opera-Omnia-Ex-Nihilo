@@ -110,29 +110,51 @@ internal class Sieve(
         val data = meshData(world, x, y, z) ?: return false
         val held = player.currentEquippedItem
         val tier = data.tier
-        when {
-            tier == null -> {
-                if (held == null || held.item != mesh || held.stackSize <= 0) return false
-                if (MeshTier.fromMetadata(held.itemDamage)?.isAvailable() != true) return false
-                if (!world.isRemote) {
-                    data.installMesh(held)
-                    if (!player.capabilities.isCreativeMode) held.stackSize--
-                }
-            }
+        return when {
+            tier == null -> installHeldMesh(data, held, player)
             player.isSneaking && held == null -> {
                 if (!world.isRemote) {
                     val contents = data.contents()
                     data.installMesh(null)
                     for (stack in contents) player.collectBlockOutput(world, x, y, z, stack)
                 }
+                true
             }
-            data.input == null -> {
-                if (held == null || SieveRecipes.inputFor(held, tier, compressed) == null)
-                    return false
-                if (!world.isRemote) loadArea(data, held, player, side)
+            data.input == null -> loadHeldInput(data, tier, held, player, side)
+            else -> {
+                if (!world.isRemote) siftArea(data, tier, player, side)
+                true
             }
-            !world.isRemote -> siftArea(data, tier, player, side)
         }
+    }
+
+    private fun installHeldMesh(
+        data: SieveMeshData,
+        held: ItemStack?,
+        player: EntityPlayer,
+    ): Boolean {
+        val stack =
+            held?.takeIf {
+                it.item == mesh &&
+                    it.stackSize > 0 &&
+                    MeshTier.fromMetadata(it.itemDamage)?.isAvailable() == true
+            } ?: return false
+        if (!data.worldObj.isRemote) {
+            data.installMesh(stack)
+            if (!player.capabilities.isCreativeMode) stack.stackSize--
+        }
+        return true
+    }
+
+    private fun loadHeldInput(
+        data: SieveMeshData,
+        tier: MeshTier,
+        held: ItemStack?,
+        player: EntityPlayer,
+        side: Int,
+    ): Boolean {
+        if (held == null || SieveRecipes.inputFor(held, tier, compressed) == null) return false
+        if (!data.worldObj.isRemote) loadArea(data, held, player, side)
         return true
     }
 
@@ -221,13 +243,15 @@ internal class Sieve(
                 if (offsetX == 0 && offsetZ == 0) continue
                 val sieveX = center.xCoord + offsetX
                 val sieveZ = center.zCoord + offsetZ
-                if (!world.blockExists(sieveX, y, sieveZ)) continue
-                val neighbor = world.getBlock(sieveX, y, sieveZ) as? Sieve ?: continue
-                if (neighbor.compressed) continue
-                val data = meshData(world, sieveX, y, sieveZ) ?: continue
-                visit(data)
+                neighborData(world, sieveX, y, sieveZ)?.let(visit)
             }
         }
+    }
+
+    private fun neighborData(world: World, x: Int, y: Int, z: Int): SieveMeshData? {
+        if (!world.blockExists(x, y, z)) return null
+        val neighbor = world.getBlock(x, y, z) as? Sieve
+        return if (neighbor != null && !neighbor.compressed) meshData(world, x, y, z) else null
     }
 
     private fun canUseNeighbor(

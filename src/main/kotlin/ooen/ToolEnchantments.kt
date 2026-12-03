@@ -33,18 +33,7 @@ internal fun AnvilUpdateEvent.applyBookEnchantments(vararg supported: Enchantmen
 
     val bookEnchantments = EnchantmentHelper.getEnchantments(book)
     val enchantments = EnchantmentHelper.getEnchantments(stack)
-    var levelsCost = 0
-    for (enchantment in supported) {
-        val id = enchantment.effectId
-        val bookLevel = bookEnchantments[id] ?: continue
-        if (bookLevel <= 0) continue
-        val oldLevel = enchantments[id] ?: 0
-        val combined = if (bookLevel == oldLevel) oldLevel + 1 else maxOf(bookLevel, oldLevel)
-        val level = combined.coerceAtMost(enchantment.maxLevel)
-        if (level <= oldLevel) continue
-        enchantments[id] = level
-        levelsCost += 2 * level
-    }
+    val levelsCost = upgradeEnchantments(bookEnchantments, enchantments, supported)
     if (levelsCost == 0) return
 
     val result = stack.copy()
@@ -64,4 +53,24 @@ internal fun AnvilUpdateEvent.applyBookEnchantments(vararg supported: Enchantmen
     output = result
     cost += levelsCost + if (renamed) ANVIL_RENAME_LEVEL_COST else 0
     materialCost = 1
+}
+
+private fun upgradeEnchantments(
+    book: Map<Int, Int>,
+    applied: MutableMap<Int, Int>,
+    supported: Array<out Enchantment>,
+): Int {
+    var cost = 0
+    for (enchantment in supported) {
+        val id = enchantment.effectId
+        val bookLevel = book[id]?.takeIf { it > 0 } ?: continue
+        val oldLevel = applied[id] ?: 0
+        val combined = if (bookLevel == oldLevel) oldLevel + 1 else maxOf(bookLevel, oldLevel)
+        val level = combined.coerceAtMost(enchantment.maxLevel)
+        if (level > oldLevel) {
+            applied[id] = level
+            cost += 2 * level
+        }
+    }
+    return cost
 }

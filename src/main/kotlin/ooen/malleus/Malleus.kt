@@ -170,33 +170,9 @@ object Malleus {
     @SubscribeEvent
     fun crushHarvest(event: HarvestDropsEvent) {
         val player = event.harvester ?: return
-        if (event.world.isRemote || player.capabilities.isCreativeMode) return
-        val tool = player.currentEquippedItem ?: return
-        val hammer = tool.item as? Hammer
-        val powered = tool.item as? PoweredHammer
-        val oreOnly = tool.item is OreSmasher
-        if (hammer == null && powered == null && !oreOnly) return
-        if (oreOnly && !canCrushOre(event.block, event.blockMetadata)) return
-        val recipe =
-            crushingRecipe(event.block, event.blockMetadata, hammer?.compressed == true) ?: return
-        if (
-            hammer != null &&
-                event.block.getBlockHardness(event.world, event.x, event.y, event.z) != 0f
-        ) {
-            tool.damageItem(1, player)
-            if (tool.stackSize <= 0) player.destroyCurrentEquippedItem()
+        if (!event.world.isRemote && !player.capabilities.isCreativeMode) {
+            player.currentEquippedItem?.let { applyCrushing(event, player, it) }
         }
-        if (event.isSilkTouching || (powered != null && !powered.consumeHarvestEnergy(tool))) return
-        if (recipe.kind == CrushingRecipe.Kind.COMPRESSED) {
-            event.drops.clear()
-        } else {
-            val original = Item.getItemFromBlock(event.block)
-            event.drops.removeAll { stack ->
-                stack.item == original ||
-                    (event.block == Blocks.gravel && stack.item == Items.flint)
-            }
-        }
-        event.drops.addAll(recipe.roll(event.world.rand, event.fortuneLevel))
     }
 
     internal fun crushingRecipe(
@@ -268,6 +244,42 @@ internal class CrushingRecipe(
             }
         return buildList { addStackCopies(output, quantity) }
     }
+}
+
+private fun applyCrushing(event: HarvestDropsEvent, player: EntityPlayer, tool: ItemStack) {
+    val recipe = harvestCrushingRecipe(event, tool) ?: return
+    val powered = tool.item as? PoweredHammer
+    if (
+        tool.item is Hammer &&
+            event.block.getBlockHardness(event.world, event.x, event.y, event.z) != 0f
+    ) {
+        tool.damageItem(1, player)
+        if (tool.stackSize <= 0) player.destroyCurrentEquippedItem()
+    }
+    if (!event.isSilkTouching && (powered == null || powered.consumeHarvestEnergy(tool))) {
+        replaceHarvestDrops(event, recipe)
+    }
+}
+
+private fun harvestCrushingRecipe(event: HarvestDropsEvent, tool: ItemStack): CrushingRecipe? {
+    val hammer = tool.item as? Hammer
+    val oreOnly = tool.item is OreSmasher
+    if (hammer == null && tool.item !is PoweredHammer && !oreOnly) return null
+    return if (!oreOnly || Malleus.canCrushOre(event.block, event.blockMetadata)) {
+        Malleus.crushingRecipe(event.block, event.blockMetadata, hammer?.compressed == true)
+    } else null
+}
+
+private fun replaceHarvestDrops(event: HarvestDropsEvent, recipe: CrushingRecipe) {
+    if (recipe.kind == CrushingRecipe.Kind.COMPRESSED) {
+        event.drops.clear()
+    } else {
+        val original = Item.getItemFromBlock(event.block)
+        event.drops.removeAll { stack ->
+            stack.item == original || (event.block == Blocks.gravel && stack.item == Items.flint)
+        }
+    }
+    event.drops.addAll(recipe.roll(event.world.rand, event.fortuneLevel))
 }
 
 internal open class Hammer(

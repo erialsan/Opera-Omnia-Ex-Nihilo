@@ -5,6 +5,7 @@ import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
+import net.minecraft.util.ChunkCoordinates
 import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
 import net.minecraftforge.common.EnumPlantType
@@ -65,23 +66,22 @@ internal class CropSeed(private val crop: Crop) : Item(), IPlantable {
     ): Boolean {
         val up = ForgeDirection.UP
         val plantY = y + 1
-        if (
-            side != up.ordinal ||
-                stack.stackSize <= 0 ||
-                plantY !in 1 until world.height ||
-                !world.isAirBlock(x, plantY, z) ||
-                !world.canMineBlock(player, x, y, z) ||
-                !world.canMineBlock(player, x, plantY, z) ||
-                !player.canPlayerEdit(x, y, z, side, stack) ||
-                !player.canPlayerEdit(x, plantY, z, side, stack) ||
-                !world.getBlock(x, y, z).canSustainPlant(world, x, y, z, up, this)
-        ) {
-            return false
-        }
+        val validPlacement =
+            side == up.ordinal && stack.stackSize > 0 && plantY in 1 until world.height
+        if (!validPlacement || !world.isAirBlock(x, plantY, z)) return false
 
-        if (world.isRemote) return true
-        if (!world.setBlock(x, plantY, z, crop.plant, 0, 3)) return false
-        if (!player.capabilities.isCreativeMode) stack.stackSize--
-        return true
+        val soil = ChunkCoordinates(x, y, z)
+        val canPlant =
+            canEditPlantingColumn(world, soil, player, stack) &&
+                world.getBlock(x, y, z).canSustainPlant(world, x, y, z, up, this)
+        return when {
+            !canPlant -> false
+            world.isRemote -> true
+            else -> {
+                val planted = world.setBlock(x, plantY, z, crop.plant, 0, 3)
+                if (planted && !player.capabilities.isCreativeMode) stack.stackSize--
+                planted
+            }
+        }
     }
 }

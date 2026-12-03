@@ -20,6 +20,7 @@ import ooen.useFluidContainer
 internal const val COMPOST_CAPACITY = 8
 internal const val COMPOST_TICKS = 200
 private const val WOOD_BARREL_HARDNESS = 1.5f
+private const val GLASS_BARREL_HARDNESS = 0.7f
 
 internal enum class BarrelMaterial(val blockMaterial: Material) {
     WOOD(Material.wood),
@@ -48,7 +49,7 @@ internal class CompostBarrel(
                 setHardness(2f).setStepSound(soundTypeStone)
                 setHarvestLevel("pickaxe", 0)
             }
-            BarrelMaterial.GLASS -> setHardness(0.7f).setStepSound(soundTypeGlass)
+            BarrelMaterial.GLASS -> setHardness(GLASS_BARREL_HARDNESS).setStepSound(soundTypeGlass)
         }
     }
 

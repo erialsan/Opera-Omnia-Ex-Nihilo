@@ -134,10 +134,11 @@ internal abstract class AutoMachineTile<Recipe : Any>(
 
     override fun updateEntity() {
         if (worldObj.isRemote) return
-        if (outputBlocked) {
-            flushOutput()
-            if (outputBlocked) return
-        }
+        if (outputBlocked) flushOutput()
+        if (!outputBlocked) workOnBatch()
+    }
+
+    private fun workOnBatch() {
         val input = slots.getStackInSlot(INPUT_SLOT)?.takeIf { it.stackSize > 0 }
         val tool = slots.getStackInSlot(TOOL_SLOT)?.takeIf { it.stackSize > 0 }
         val speed = upgradeLevel(SieveUpgrade.SPEED)
@@ -146,17 +147,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(
             ENERGY_PER_TICK +
                 SPEED_UPGRADE_ENERGY_PER_TICK * speed +
                 FORTUNE_UPGRADE_ENERGY_PER_TICK * fortune
-        val previous = batch
-        if (
-            previous != null &&
-                (!matches(previous.input, input) ||
-                    !matches(previous.tool, tool) ||
-                    previous.speed != speed ||
-                    previous.fortune != fortune)
-        ) {
-            batch = null
-            markDirty()
-        }
+        resetIfBatchChanged(input, tool, speed, fortune)
         if (input == null || tool == null || energy.energyStored < energyCost) return
         val recipe = findRecipe(input, tool) ?: return
 
@@ -179,6 +170,15 @@ internal abstract class AutoMachineTile<Recipe : Any>(
             flushOutput()
         }
         markDirty()
+    }
+
+    private fun resetIfBatchChanged(input: ItemStack?, tool: ItemStack?, speed: Int, fortune: Int) {
+        val previous = batch ?: return
+        val sameStacks = matches(previous.input, input) && matches(previous.tool, tool)
+        if (!sameStacks || previous.speed != speed || previous.fortune != fortune) {
+            batch = null
+            markDirty()
+        }
     }
 
     private fun matches(

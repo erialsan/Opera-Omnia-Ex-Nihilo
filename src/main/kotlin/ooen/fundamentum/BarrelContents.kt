@@ -90,16 +90,14 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
     ): Boolean = slot == BARREL_OUTPUT && side == ForgeDirection.DOWN.ordinal
 
     fun accepts(stack: ItemStack): Boolean {
-        if (stack.stackSize <= 0 || product != null || doll != null || brewTicks > 0) return false
+        val occupied = product != null || doll != null || brewTicks > 0
+        if (stack.stackSize <= 0 || occupied) return false
         val fluid = liquid
-        if (fluid == null) {
-            return compostFill < COMPOST_CAPACITY && PlantInputs.accepts(stack)
-        }
         val summoningDoll = stack.item as? SummoningDoll
-        return if (summoningDoll != null) {
-            summoningDoll.fluidName == fluid.getFluid().name
-        } else {
-            reaction(fluid, stack) != null
+        return when {
+            fluid == null -> compostFill < COMPOST_CAPACITY && PlantInputs.accepts(stack)
+            summoningDoll != null -> summoningDoll.fluidName == fluid.getFluid().name
+            else -> reaction(fluid, stack) != null
         }
     }
 
@@ -188,8 +186,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
             if (--compostTicks <= 0) finishCompost() else markDirty()
         }
         getStackInSlot(BARREL_INPUT)?.let { if (process(it)) decrStackSize(BARREL_INPUT, 1) }
-        val pendingDoll = doll?.item as? SummoningDoll
-        if (pendingDoll != null) {
+        (doll?.item as? SummoningDoll)?.let { pendingDoll ->
             if (--ticksUntilCheck <= 0) {
                 ticksUntilCheck = 20
                 tickSummon(pendingDoll)
@@ -199,8 +196,11 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         if (getStackInSlot(BARREL_INPUT) == null) {
             collectRainWater(this, worldObj, xCoord, yCoord, zCoord)
         }
-        val current = storedLiquid ?: return
-        if (current.amount < BUCKET_VOLUME) return
+        tickLiquid()
+    }
+
+    private fun tickLiquid() {
+        val current = storedLiquid?.takeIf { it.amount >= BUCKET_VOLUME } ?: return
         val fluid = current.getFluid()
         if (brewTicks == 0) {
             val above = fluidAt(worldObj.getBlock(xCoord, yCoord + 1, zCoord))

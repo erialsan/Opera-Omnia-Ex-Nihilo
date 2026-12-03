@@ -1,5 +1,6 @@
 package ooen.nexus
 
+import com.google.gson.JsonObject
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -48,43 +49,48 @@ private fun registerBeeDrops() {
     for (element in BundledJson.readArray("/ooen/nexus/forestry_sieve.json")) {
         val row = element.asJsonObject
         val template = root.getTemplate(row.get("species").asString) ?: continue
-        val inputs =
-            row.get("inputOre")?.asString?.let { name ->
-                OreDictionary.getOres(name, false)
-                    .flatMap { stack ->
-                        val block = Block.getBlockFromItem(stack.item)
-                        if (block === Blocks.air) return@flatMap emptyList()
-                        val metadata =
-                            when {
-                                stack.itemDamage != OreDictionary.WILDCARD_VALUE ->
-                                    listOf(stack.itemDamage)
-                                block === Blocks.leaves -> (0..3).toList()
-                                block === Blocks.leaves2 -> (0..1).toList()
-                                else -> listOf(OreDictionary.WILDCARD_VALUE)
-                            }
-                        metadata.map { SieveRecipes.Input(block, it) }
+        val inputs = beeSieveInputs(row)
+        if (inputs != null) {
+            val drops =
+                listOf(
+                        Triple(EnumBeeType.DRONE, false, "drone"),
+                        Triple(EnumBeeType.PRINCESS, false, "ignoble"),
+                        Triple(EnumBeeType.PRINCESS, true, "pristine"),
+                    )
+                    .mapNotNull { (type, natural, key) ->
+                        val bee =
+                            root.templateAsIndividual(template).apply { setIsNatural(natural) }
+                        val stack = root.getMemberStack(bee, type.ordinal) ?: return@mapNotNull null
+                        val chance = row.getAsJsonObject(key)
+                        val minimum = MeshTier.valueOf(chance.get("minimumMesh").asString)
+                        SieveRecipes.Drop(listOf(stack), minimum, chance.get("percent").asDouble)
                     }
-                    .distinct()
-            }
-                ?: run {
-                    val block = Block.getBlockFromName(row.get("input").asString) ?: continue
-                    listOf(SieveRecipes.Input(block, row.get("inputMetadata")?.asInt ?: 0))
-                }
-        val drops =
-            listOf(
-                    Triple(EnumBeeType.DRONE, false, "drone"),
-                    Triple(EnumBeeType.PRINCESS, false, "ignoble"),
-                    Triple(EnumBeeType.PRINCESS, true, "pristine"),
-                )
-                .mapNotNull { (type, natural, key) ->
-                    val bee = root.templateAsIndividual(template).apply { setIsNatural(natural) }
-                    val stack = root.getMemberStack(bee, type.ordinal) ?: return@mapNotNull null
-                    val chance = row.getAsJsonObject(key)
-                    val minimum = MeshTier.valueOf(chance.get("minimumMesh").asString)
-                    SieveRecipes.Drop(listOf(stack), minimum, chance.get("percent").asDouble)
-                }
-        for (input in inputs) SieveRecipes.addDrops(input, drops)
+            for (input in inputs) SieveRecipes.addDrops(input, drops)
+        }
     }
+}
+
+private fun beeSieveInputs(row: JsonObject): List<SieveRecipes.Input>? {
+    val ore = row.get("inputOre")?.asString
+    return if (ore != null) {
+        OreDictionary.getOres(ore, false).flatMap(::beeSieveOreInputs).distinct()
+    } else {
+        val block = Block.getBlockFromName(row.get("input").asString) ?: return null
+        listOf(SieveRecipes.Input(block, row.get("inputMetadata")?.asInt ?: 0))
+    }
+}
+
+private fun beeSieveOreInputs(stack: ItemStack): List<SieveRecipes.Input> {
+    val block = Block.getBlockFromItem(stack.item)
+    if (block === Blocks.air) return emptyList()
+    val variants =
+        when {
+            stack.itemDamage != OreDictionary.WILDCARD_VALUE -> listOf(stack.itemDamage)
+            block === Blocks.leaves -> (0..3).toList()
+            block === Blocks.leaves2 -> (0..1).toList()
+            else -> listOf(OreDictionary.WILDCARD_VALUE)
+        }
+    return variants.map { SieveRecipes.Input(block, it) }
 }
 
 private open class Hive(private val id: String) : Block(Material.grass) {

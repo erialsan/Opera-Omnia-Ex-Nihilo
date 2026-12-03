@@ -9,6 +9,7 @@ import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.util.EnumChatFormatting
+import net.minecraft.util.MovingObjectPosition
 import net.minecraft.util.MovingObjectPosition.MovingObjectType.BLOCK
 import net.minecraft.util.StatCollector
 import net.minecraft.world.World
@@ -41,49 +42,68 @@ internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME
             0
         }
 
-    override fun onItemRightClick(
-        stack: ItemStack,
-        world: World,
-        player: EntityPlayer,
-    ): ItemStack {
-        if (world !is WorldServer) return stack
-        val hit = getMovingObjectPositionFromPlayer(world, player, true) ?: return stack
-        if (hit.typeOfHit != BLOCK) return stack
+    override fun onItemRightClick(stack: ItemStack, world: World, player: EntityPlayer): ItemStack {
+        if (world is WorldServer) {
+            getMovingObjectPositionFromPlayer(world, player, true)
+                ?.takeIf { it.typeOfHit == BLOCK }
+                ?.let { useAt(WateringAction(world, player, stack), it) }
+        }
+        return stack
+    }
+
+    private fun useAt(action: WateringAction, hit: MovingObjectPosition) {
+        val world = action.world
         val x = hit.blockX
         val y = hit.blockY
         val z = hit.blockZ
         val block = world.getBlock(x, y, z)
-        if (
-            (block == Blocks.water || block == Blocks.flowing_water) &&
-                world.getBlockMetadata(x, y, z) == 0
-        ) {
-            val water = FluidStack(FluidRegistry.WATER, BUCKET_VOLUME)
-            if (
-                canWater(world, player, stack, x, y, z) &&
-                    fill(stack, water, false) > 0 &&
-                    (player.capabilities.isCreativeMode || world.setBlockToAir(x, y, z))
-            ) {
-                fill(stack, water, true)
-            }
-            return stack
+        val isWater = block == Blocks.water || block == Blocks.flowing_water
+        if (isWater && world.getBlockMetadata(x, y, z) == 0) {
+            fillFromSource(action, x, y, z)
+        } else {
+            waterPlants(action, hit, block == Blocks.farmland)
         }
+    }
 
+    private fun fillFromSource(action: WateringAction, x: Int, y: Int, z: Int) {
+        val water = FluidStack(FluidRegistry.WATER, BUCKET_VOLUME)
+        val canFill = action.canEdit(x, y, z) && fill(action.stack, water, false) > 0
+        if (
+            canFill &&
+                (action.player.capabilities.isCreativeMode || action.world.setBlockToAir(x, y, z))
+        ) {
+            fill(action.stack, water, true)
+        }
+    }
+
+    private fun waterPlants(
+        action: WateringAction,
+        hit: MovingObjectPosition,
+        hitFarmland: Boolean,
+    ) {
+        val player = action.player
         val lastTick = lastWateringTick[player]
         val tick = player.ticksExisted
-        if (waterAmount(stack) == 0 || (lastTick != null && tick - lastTick < WATERING_INTERVAL)) {
-            return stack
+        if (
+            waterAmount(action.stack) == 0 ||
+                (lastTick != null && tick - lastTick < WATERING_INTERVAL)
+        ) {
+            return
         }
-        val plantY = if (block == Blocks.farmland) y + 1 else y
+        val x = hit.blockX
+        val y = hit.blockY
+        val z = hit.blockZ
+        val plantY = if (hitFarmland) y + 1 else y
         var watered = false
         for (targetX in x - radius..x + radius) {
             for (targetZ in z - radius..z + radius) {
-                if (waterColumn(world, player, stack, targetX, plantY, targetZ)) watered = true
+                if (action.waterColumn(targetX, plantY, targetZ)) watered = true
             }
         }
         if (watered) {
             lastWateringTick[player] = tick
-            if (!player.capabilities.isCreativeMode) drain(stack, WATER_PER_USE, true)
-            world.func_147487_a(
+            if (!player.capabilities.isCreativeMode) drain(action.stack, WATER_PER_USE, true)
+            action.world.func_147487_a(
                 "splash",
                 x + 0.5,
                 y + 1.0,
@@ -95,46 +115,38 @@ internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME
                 0.0,
             )
         }
-        return stack
     }
 
-    private fun waterColumn(
-        world: World,
-        player: EntityPlayer,
-        stack: ItemStack,
-        x: Int,
-        y: Int,
-        z: Int,
-    ): Boolean {
-        if (!world.blockExists(x, y, z)) return false
+    private class WateringAction(
+        val world: WorldServer,
+        val player: EntityPlayer,
+        val stack: ItemStack,
+    ) {
+        fun canEdit(x: Int, y: Int, z: Int): Boolean =
+            world.canMineBlock(player, x, y, z) && player.canPlayerEdit(x, y, z, 1, stack)
 
-        val soilY = y - 1
-        val farmland =
-            world.getBlock(x, soilY, z) == Blocks.farmland &&
-                canWater(world, player, stack, x, soilY, z)
-        if (farmland && world.getBlockMetadata(x, soilY, z) < MAX_FARMLAND_MOISTURE) {
-            world.setBlockMetadataWithNotify(x, soilY, z, MAX_FARMLAND_MOISTURE, 2)
+        fun waterColumn(x: Int, y: Int, z: Int): Boolean {
+            if (!world.blockExists(x, y, z)) return false
+            val soilY = y - 1
+            val farmland = world.getBlock(x, soilY, z) == Blocks.farmland && canEdit(x, soilY, z)
+            if (farmland && world.getBlockMetadata(x, soilY, z) < MAX_FARMLAND_MOISTURE) {
+                world.setBlockMetadataWithNotify(x, soilY, z, MAX_FARMLAND_MOISTURE, 2)
+            }
+            return waterPlant(x, y, z) || farmland
         }
 
-        val plant = world.getBlock(x, y, z)
-        if (!plant.tickRandomly || (plant !is IPlantable && plant != Blocks.cocoa)) return farmland
-        var growthY = y
-        if (plant == Blocks.reeds || plant == Blocks.cactus) {
-            while (world.getBlock(x, growthY + 1, z) == plant) growthY++
+        private fun waterPlant(x: Int, y: Int, z: Int): Boolean {
+            val plant = world.getBlock(x, y, z)
+            if (!plant.tickRandomly || (plant !is IPlantable && plant != Blocks.cocoa)) return false
+            var growthY = y
+            if (plant == Blocks.reeds || plant == Blocks.cactus) {
+                while (world.getBlock(x, growthY + 1, z) == plant) growthY++
+            }
+            val canGrow = canEdit(x, growthY, z)
+            if (canGrow) plant.updateTick(world, x, growthY, z, world.rand)
+            return canGrow
         }
-        if (!canWater(world, player, stack, x, growthY, z)) return farmland
-        plant.updateTick(world, x, growthY, z, world.rand)
-        return true
     }
-
-    private fun canWater(
-        world: World,
-        player: EntityPlayer,
-        stack: ItemStack,
-        x: Int,
-        y: Int,
-        z: Int,
-    ): Boolean = world.canMineBlock(player, x, y, z) && player.canPlayerEdit(x, y, z, 1, stack)
 
     private fun waterAmount(stack: ItemStack): Int = getFluid(stack)?.amount ?: 0
 
