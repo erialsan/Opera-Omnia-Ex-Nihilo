@@ -14,6 +14,7 @@ import ooen.fundamentum.Fundamentum
 private const val ENDER_IO = "EnderIO"
 private const val ELECTRICAL_STEEL = "ingotElectricalSteel"
 private const val ELECTRICAL_NUGGET = "nuggetElectricalSteel"
+private const val ELECTRUM_GEAR_METADATA = 135
 
 internal fun registerElectricalSteelNugget() {
     if (concreteOreStacks(ELECTRICAL_NUGGET).any()) return
@@ -34,7 +35,14 @@ internal fun registerElectricalSteelNugget() {
 internal fun registerMachineIntegrationRecipes(sieve: Block, hammer: Block) {
     val mesh = GameRegistry.findItem("ooen_cribrum", "string_mesh") ?: return
     if (Loader.isModLoaded("ThermalFoundation")) {
-        addSieveRecipe(sieve, ItemStack(mesh), "ingotInvar", "gearElectrum", "nuggetInvar")
+        // Thermal Foundation can provide the gear without an OreDictionary entry.
+        val gear =
+            if (available("gearElectrum")) "gearElectrum"
+            else
+                GameRegistry.findItem("ThermalFoundation", "material")?.let {
+                    ItemStack(it, 1, ELECTRUM_GEAR_METADATA)
+                }
+        if (gear != null) addSieveRecipe(sieve, ItemStack(mesh), "ingotInvar", gear, "nuggetInvar")
         addHammerRecipe(hammer, "ingotInvar")
         addUpgradeRecipe(SieveUpgrade.SPEED, "nuggetElectrum", "ingotInvar", "dustPyrotheum")
         addUpgradeRecipe(SieveUpgrade.FORTUNE, "nuggetElectrum", "ingotInvar", "gemDiamond")
