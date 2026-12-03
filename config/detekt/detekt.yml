@@ -34,3 +34,5 @@ style:
       - '0xFFFFFF'
       # Degrees in a full rotation
       - '360'
+  ReturnCount:
+    excludeGuardClauses: true
