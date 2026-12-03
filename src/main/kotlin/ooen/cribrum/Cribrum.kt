@@ -66,30 +66,7 @@ object Cribrum {
                 .setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerItem(pebble, "stone_pebble")
         GameRegistry.addShapedRecipe(ItemStack(Blocks.cobblestone), "PP", "PP", 'P', pebble)
-        GameRegistry.registerItem(
-            DirtConversionItem(Blocks.grass, "grass_seeds", "ooen_cribrum:grass_seeds"),
-            "grass_seeds",
-        )
-        GameRegistry.registerItem(
-            DirtConversionItem(
-                Blocks.mycelium,
-                "mycelium_spores",
-                "ooen_cribrum:mycelium_spores",
-            ),
-            "mycelium_spores",
-        )
-        for (crop in CropSeed.Crop.entries) {
-            val seed = CropSeed(crop)
-            GameRegistry.registerItem(seed, crop.id)
-            OreDictionary.registerOre("listAllseed", seed)
-        }
-        for (wood in VanillaWood.entries) {
-            val id = "${wood.name.lowercase()}_seeds"
-            GameRegistry.registerItem(
-                TreeSeed(id, "ooen_cribrum:$id", listOf(Blocks.sapling), wood.metadata),
-                id,
-            )
-        }
+        registerSeeds()
         MinecraftForge.EVENT_BUS.register(this)
         RecipeSorter.register(
             "ooen_cribrum:mesh_upgrade",
@@ -115,6 +92,37 @@ object Cribrum {
         registerUpgrade(MeshTier.GOLD, ItemStack(Items.gold_ingot))
         registerUpgrade(MeshTier.DIAMOND, ItemStack(Items.diamond))
         registerUpgrade(MeshTier.EMERALD, ItemStack(Items.emerald))
+        registerSieves()
+    }
+
+    private fun registerSeeds() {
+        GameRegistry.registerItem(
+            DirtConversionItem(Blocks.grass, "grass_seeds", "ooen_cribrum:grass_seeds"),
+            "grass_seeds",
+        )
+        GameRegistry.registerItem(
+            DirtConversionItem(
+                Blocks.mycelium,
+                "mycelium_spores",
+                "ooen_cribrum:mycelium_spores",
+            ),
+            "mycelium_spores",
+        )
+        for (crop in CropSeed.Crop.entries) {
+            val seed = CropSeed(crop)
+            GameRegistry.registerItem(seed, crop.id)
+            OreDictionary.registerOre("listAllseed", seed)
+        }
+        for (wood in VanillaWood.entries) {
+            val id = "${wood.name.lowercase()}_seeds"
+            GameRegistry.registerItem(
+                TreeSeed(id, "ooen_cribrum:$id", listOf(Blocks.sapling), wood.metadata),
+                id,
+            )
+        }
+    }
+
+    private fun registerSieves() {
         for (wood in VanillaWood.entries) {
             val sieve = Sieve(mesh, wood).setCreativeTab(Fundamentum.creativeTab)
             GameRegistry.registerBlock(sieve, "sieve${wood.suffix}")

@@ -24,6 +24,7 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.IFluidBlock
 import ooen.exchangeBucket
 import ooen.fundamentum.Fundamentum
+import ooen.placeBucketLiquid
 
 private const val PORCELAIN_LAVA_BUCKET_BURN_TICKS = 20_000
 internal const val PORCELAIN_SMELTING_XP = 0.1f
@@ -144,13 +145,11 @@ internal class PorcelainBucket(
             return super.tryPlaceContainedLiquid(world, x, y, z)
         }
         val target = world.getBlock(x, y, z)
-        if (target.material.isSolid) return false
-        if (target.material === liquid.material && world.getBlockMetadata(x, y, z) == 0)
-            return false
-        if (!world.isRemote && !target.material.isLiquid && !world.isAirBlock(x, y, z)) {
-            world.func_147480_a(x, y, z, true)
+        return when {
+            target.material.isSolid -> false
+            target.material === liquid.material && world.getBlockMetadata(x, y, z) == 0 -> false
+            else -> world.placeBucketLiquid(x, y, z, target, liquid)
         }
-        return world.setBlock(x, y, z, liquid, 0, 3)
     }
 
     override fun itemInteractionForEntity(

@@ -13,9 +13,7 @@ import net.minecraft.item.ItemStack
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
 import net.minecraft.world.World
-import net.minecraftforge.common.util.ForgeDirection
-import ooen.collectBlockOutput
-import ooen.useFluidContainer
+import ooen.useProcessingInput
 
 internal const val COMPOST_CAPACITY = 8
 internal const val COMPOST_TICKS = 200
@@ -82,24 +80,12 @@ internal class CompostBarrel(
     ): Boolean {
         val contents = world.getTileEntity(x, y, z) as? BarrelContents ?: return false
         val held = player.currentEquippedItem
-        if (held == null) {
+        return if (held == null) {
             val slot = if (player.isSneaking) BARREL_INPUT else BARREL_OUTPUT
-            if (contents.getStackInSlot(slot) == null) return false
-            if (!world.isRemote) {
-                contents.decrStackSize(slot, contents.inventoryStackLimit)?.let {
-                    player.collectBlockOutput(world, x, y, z, it)
-                }
-            }
-            return true
+            contents.collectSlot(slot, player)
+        } else {
+            contents.useProcessingInput(player, held, side, contents::accepts, contents::process)
         }
-        if (held.stackSize <= 0) return false
-        val direction = ForgeDirection.getOrientation(side)
-        if (player.useFluidContainer(held, contents, direction)) return true
-        if (!contents.accepts(held)) return false
-        if (!world.isRemote && contents.process(held) && !player.capabilities.isCreativeMode) {
-            held.stackSize--
-        }
-        return true
     }
 
     @SideOnly(Side.CLIENT)
@@ -131,12 +117,10 @@ internal class CompostBarrel(
         block: Block,
         metadata: Int,
     ) {
-        if (!world.isRemote) {
-            val contents = world.getTileEntity(x, y, z) as? BarrelContents
-            if (contents != null) {
-                for (slot in 0 until contents.sizeInventory) {
-                    contents.getStackInSlot(slot)?.let { dropBlockAsItem(world, x, y, z, it) }
-                }
+        val contents = if (world.isRemote) null else world.getTileEntity(x, y, z) as? BarrelContents
+        if (contents != null) {
+            for (slot in 0 until contents.sizeInventory) {
+                contents.getStackInSlot(slot)?.let { dropBlockAsItem(world, x, y, z, it) }
             }
         }
         super.breakBlock(world, x, y, z, block, metadata)

@@ -16,6 +16,7 @@ import net.minecraft.world.WorldServer
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.BlockFluidClassic
 import net.minecraftforge.fluids.Fluid
+import ooen.placeBucketLiquid
 
 private const val WITCH_WATER_HARDNESS = 100f
 private const val MIX_SOUND_PITCH = 2.6f
@@ -157,11 +158,10 @@ internal class WitchWaterBucket(private val liquid: WitchWaterBlock) : ItemBucke
     ): Boolean {
         if (y !in 0 until world.height || !world.blockExists(x, y, z)) return false
         val target = world.getBlock(x, y, z)
-        if (target === liquid && world.getBlockMetadata(x, y, z) == 0) return false
-        if (!target.material.isLiquid && !target.isReplaceable(world, x, y, z)) return false
-        if (!world.isRemote && !target.material.isLiquid && !world.isAirBlock(x, y, z)) {
-            world.func_147480_a(x, y, z, true)
+        return when {
+            target === liquid && world.getBlockMetadata(x, y, z) == 0 -> false
+            !target.material.isLiquid && !target.isReplaceable(world, x, y, z) -> false
+            else -> world.placeBucketLiquid(x, y, z, target, liquid)
         }
-        return world.setBlock(x, y, z, liquid, 0, 3)
     }
 }

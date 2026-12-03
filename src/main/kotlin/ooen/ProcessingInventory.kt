@@ -5,6 +5,8 @@ import net.minecraft.inventory.ISidedInventory
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.tileentity.TileEntity
+import net.minecraftforge.common.util.ForgeDirection
+import net.minecraftforge.fluids.IFluidHandler
 
 internal abstract class ProcessingInventory(
     private val inventoryName: String,
@@ -60,6 +62,16 @@ internal abstract class ProcessingInventory(
     override fun getStackInSlotOnClosing(slot: Int): ItemStack? =
         decrStackSize(slot, inventoryStackLimit)
 
+    fun collectSlot(slot: Int, player: EntityPlayer): Boolean {
+        if (getStackInSlot(slot) == null) return false
+        if (!worldObj.isRemote) {
+            getStackInSlotOnClosing(slot)?.let {
+                player.collectBlockOutput(worldObj, xCoord, yCoord, zCoord, it)
+            }
+        }
+        return true
+    }
+
     override fun writeToNBT(tag: NBTTagCompound) {
         super.writeToNBT(tag)
         for (slot in stacks.indices) {
@@ -75,3 +87,22 @@ internal abstract class ProcessingInventory(
         }
     }
 }
+
+internal fun <Tank> Tank.useProcessingInput(
+    player: EntityPlayer,
+    held: ItemStack,
+    side: Int,
+    accepts: (ItemStack) -> Boolean,
+    insert: (ItemStack) -> Boolean,
+): Boolean where Tank : ProcessingInventory, Tank : IFluidHandler =
+    when {
+        held.stackSize <= 0 -> false
+        player.useFluidContainer(held, this, ForgeDirection.getOrientation(side)) -> true
+        !accepts(held) -> false
+        else -> {
+            if (!worldObj.isRemote && insert(held) && !player.capabilities.isCreativeMode) {
+                held.stackSize--
+            }
+            true
+        }
+    }

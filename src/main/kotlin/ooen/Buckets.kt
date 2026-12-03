@@ -1,13 +1,28 @@
 package ooen
 
+import net.minecraft.block.Block
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
+import net.minecraft.world.World
 import ooen.transmutatio.PorcelainBucket
 
 internal fun ItemStack.isEmptyBucket(): Boolean =
     item === Items.bucket || (item as? PorcelainBucket)?.isEmpty == true
+
+internal fun World.placeBucketLiquid(
+    x: Int,
+    y: Int,
+    z: Int,
+    target: Block,
+    liquid: Block,
+): Boolean {
+    if (!isRemote && !target.material.isLiquid && !isAirBlock(x, y, z)) {
+        func_147480_a(x, y, z, true)
+    }
+    return setBlock(x, y, z, liquid, 0, 3)
+}
 
 internal fun EntityPlayer.exchangeBucket(
     held: ItemStack,

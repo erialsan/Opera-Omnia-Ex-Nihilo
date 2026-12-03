@@ -55,6 +55,18 @@ object Transmutatio {
         GameRegistry.registerTileEntity(CrucibleContents::class.java, "ooen_transmutatio:crucible")
         registerHardStone()
 
+        val fluid = registerWitchWater()
+        MinecraftForge.EVENT_BUS.register(this)
+
+        endCake = EndCake().setCreativeTab(Fundamentum.creativeTab)
+        GameRegistry.registerBlock(endCake, "end_cake")
+
+        registerBarrels()
+        registerWoodenCrucibles()
+        registerPorcelainCrucible(fluid)
+    }
+
+    private fun registerWitchWater(): Fluid {
         val fluid = Fluid(WITCH_WATER_NAME).setUnlocalizedName("ooen.witch_water")
         FluidRegistry.registerFluid(fluid)
         witchWater = WitchWaterBlock(fluid)
@@ -71,11 +83,10 @@ object Transmutatio {
             ItemStack(witchWaterBucket),
             ItemStack(Items.bucket),
         )
-        MinecraftForge.EVENT_BUS.register(this)
+        return fluid
+    }
 
-        endCake = EndCake().setCreativeTab(Fundamentum.creativeTab)
-        GameRegistry.registerBlock(endCake, "end_cake")
-
+    private fun registerBarrels() {
         val barrel = CompostBarrel(null).setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerBlock(barrel, "stone_barrel")
         GameRegistry.addShapedRecipe(
@@ -89,7 +100,9 @@ object Transmutatio {
             ItemStack(Blocks.stone_slab),
         )
         registerGlassBarrels()
+    }
 
+    private fun registerWoodenCrucibles() {
         val oakCrucible = Crucible(VanillaWood.OAK).setCreativeTab(Fundamentum.creativeTab)
         for (wood in VanillaWood.entries) {
             val crucible =
@@ -128,7 +141,9 @@ object Transmutatio {
                 "stickWood",
             )
         )
+    }
 
+    private fun registerPorcelainCrucible(fluid: Fluid) {
         val porcelain = ingredient("porcelain_clay")
         val unfired = ingredient("unfired_crucible")
         val fired = Crucible(null).setCreativeTab(Fundamentum.creativeTab)
@@ -170,31 +185,30 @@ object Transmutatio {
         val porcelain = event.current.item as? PorcelainBucket
         if (porcelain?.isEmpty == true) {
             porcelain.fillBucket(event)
-            return
+        } else if (event.current.item == Items.bucket && event.getResult() == Result.DEFAULT) {
+            fillWitchWaterBucket(event)
         }
-        if (event.current.item != Items.bucket || event.getResult() != Result.DEFAULT) return
-        val hit = event.target ?: return
-        if (hit.typeOfHit != MovingObjectType.BLOCK) return
+    }
+
+    private fun fillWitchWaterBucket(event: FillBucketEvent) {
+        val hit = event.target?.takeIf { it.typeOfHit == MovingObjectType.BLOCK } ?: return
         val world = event.world
         val x = hit.blockX
         val y = hit.blockY
         val z = hit.blockZ
-        if (world.getBlock(x, y, z) !== witchWater || !witchWater.canDrain(world, x, y, z)) return
+        val canDrain = world.getBlock(x, y, z) === witchWater && witchWater.canDrain(world, x, y, z)
         val player = event.entityPlayer
-        if (
-            !world.canMineBlock(player, x, y, z) ||
-                !player.canPlayerEdit(x, y, z, hit.sideHit, event.current)
-        ) {
-            return
-        }
-        if (
-            !world.isRemote && !player.capabilities.isCreativeMode && !world.setBlockToAir(x, y, z)
-        ) {
+        val canEdit =
+            canDrain &&
+                world.canMineBlock(player, x, y, z) &&
+                player.canPlayerEdit(x, y, z, hit.sideHit, event.current)
+        if (!canEdit) return
+        if (world.isRemote || player.capabilities.isCreativeMode || world.setBlockToAir(x, y, z)) {
+            event.result = ItemStack(witchWaterBucket)
+            event.setResult(Result.ALLOW)
+        } else {
             event.isCanceled = true
-            return
         }
-        event.result = ItemStack(witchWaterBucket)
-        event.setResult(Result.ALLOW)
     }
 
     private fun ingredient(id: String): Item =

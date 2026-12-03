@@ -36,3 +36,9 @@ style:
       - '360'
   ReturnCount:
     excludeGuardClauses: true
+complexity:
+  TooManyFunctions:
+    ignoreOverridden: true
+empty-blocks:
+  EmptyFunctionBlock:
+    ignoreOverridden: true

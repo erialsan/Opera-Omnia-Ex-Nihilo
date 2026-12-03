@@ -11,14 +11,12 @@ import net.minecraft.item.ItemStack
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
 import net.minecraft.world.World
-import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
-import ooen.collectBlockOutput
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
-import ooen.useFluidContainer
+import ooen.useProcessingInput
 
 private const val WOOD_CRUCIBLE_HARDNESS = 1.5f
 private const val PLANT_WATER_YIELD = BUCKET_VOLUME / 4
@@ -67,23 +65,11 @@ internal class Crucible(private val wood: VanillaWood?) :
     ): Boolean {
         val contents = world.getTileEntity(x, y, z) as? CrucibleContents ?: return false
         val held = player.currentEquippedItem
-        if (held == null) {
-            if (!player.isSneaking || contents.getStackInSlot(CRUCIBLE_INPUT) == null) return false
-            if (!world.isRemote) {
-                contents.getStackInSlotOnClosing(CRUCIBLE_INPUT)?.let {
-                    player.collectBlockOutput(world, x, y, z, it)
-                }
-            }
-            return true
+        return if (held == null) {
+            player.isSneaking && contents.collectSlot(CRUCIBLE_INPUT, player)
+        } else {
+            contents.useProcessingInput(player, held, side, ::accepts, contents::addInput)
         }
-        if (held.stackSize <= 0) return false
-        if (player.useFluidContainer(held, contents, ForgeDirection.getOrientation(side)))
-            return true
-        if (!accepts(held)) return false
-        if (!world.isRemote && contents.addInput(held) && !player.capabilities.isCreativeMode) {
-            held.stackSize--
-        }
-        return true
     }
 
     fun inputOutput(stack: ItemStack): FluidStack? =

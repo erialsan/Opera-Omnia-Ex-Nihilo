@@ -1,5 +1,6 @@
 package ooen
 
+import com.google.gson.JsonParser
 import cpw.mods.fml.common.DummyModContainer
 import cpw.mods.fml.common.LoadController
 import cpw.mods.fml.common.Loader
@@ -35,6 +36,7 @@ import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveMeshData
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.StringMesh
+import ooen.cribrum.readSieveDrops
 import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.CompostBarrel
@@ -155,6 +157,7 @@ internal object RegressionTests {
     }
 
     private fun checkBundledRecipes(controller: LoadController) {
+        checkSieveRecipeParsing()
         setActiveMod(controller, "ooen_malleus")
         registerBlock("dust")
         val crushedNetherrack = registerBlock("crushed_netherrack")
@@ -229,6 +232,38 @@ internal object RegressionTests {
         OreDictionary.registerOre("mysticFlowerWhite", ItemStack(flower))
         PlantInputs.load()
         check(PlantInputs.accepts(ItemStack(flower)))
+    }
+
+    private fun checkSieveRecipeParsing() {
+        val path = "/regression/sieve_drops.json"
+        val valid =
+            """{"input":"minecraft:dirt","minimumMesh":"STRING","percent":5,"output":"minecraft:apple"}"""
+        val missingOptional = """{"input":"missing_mod:block","optional":true}"""
+        val parser = JsonParser()
+        val entries = parser.parse("[$missingOptional, $valid]").asJsonArray
+        val (input, drop) = readSieveDrops(path, entries, emptyMap()).single()
+        check(input.block === Blocks.dirt && drop.outputs.single().item === Items.apple)
+
+        val malformedRows =
+            listOf(
+                "{}" to IllegalArgumentException::class.java,
+                "false" to IllegalStateException::class.java,
+                valid.replace("\"minecraft:dirt\"", "null") to
+                    UnsupportedOperationException::class.java,
+                "${valid.dropLast(1)}, \"inputMetadata\":1.5}" to ArithmeticException::class.java,
+            )
+        for ((malformed, expectedCause) in malformedRows) {
+            val badEntries = parser.parse("[$valid, $malformed]").asJsonArray
+            val failure =
+                try {
+                    readSieveDrops(path, badEntries, emptyMap())
+                    error("Accepted malformed sieve recipe: $malformed")
+                } catch (exception: IllegalArgumentException) {
+                    exception
+                }
+            check(failure.message?.startsWith("$path, entry 2:") == true)
+            check(expectedCause.isInstance(failure.cause))
+        }
     }
 
     private fun checkBarrelSave() {
