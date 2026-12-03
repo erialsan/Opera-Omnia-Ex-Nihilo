@@ -58,7 +58,6 @@ object Nexus {
         registerMaterialOres()
         if (Loader.isModLoaded("chisel")) registerChiselVariations()
         if (Loader.isModLoaded("TConstruct")) registerTinkersHarvestModifiers()
-        if (Loader.isModLoaded("Forestry")) registerForestryHives()
         if (Loader.isModLoaded(REDSTONE_ARSENAL)) FluxTools.registerRecipes()
         if (Loader.isModLoaded("AWWayofTime")) registerBloodMagicFeatures()
     }
@@ -72,7 +71,7 @@ object Nexus {
         registerFoodPlusSeeds()
         registerOtherWoodBarrels()
         registerThaumcraftFeatures()
-        if (Loader.isModLoaded("Forestry")) registerBeeDrops()
+        if (Loader.isModLoaded("Forestry")) registerForestryRecipes()
         registerMagicBeeRecipes()
         if (Loader.isModLoaded("Thaumcraft")) registerThaumcraftResearch()
         registerWitcherySummoning()
@@ -89,6 +88,7 @@ object Nexus {
     fun loadRecipes(event: FMLLoadCompleteEvent) {
         if (Loader.isModLoaded("TConstruct")) registerSmelteryRecipes()
         if (Loader.isModLoaded("TSteelworks")) registerHighOvenRecipes()
+        if (Loader.isModLoaded("ThermalExpansion")) registerThermalHiveRecipes()
     }
 
     internal fun registerRecipeResources() {

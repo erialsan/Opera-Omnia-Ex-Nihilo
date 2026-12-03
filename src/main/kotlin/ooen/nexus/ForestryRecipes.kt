@@ -1,7 +1,6 @@
 package ooen.nexus
 
 import com.google.gson.JsonObject
-import cpw.mods.fml.common.Loader
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -26,7 +25,7 @@ import ooen.fundamentum.Fundamentum
 
 private const val FORESTRY = "Forestry"
 
-internal fun registerForestryHives() {
+internal fun registerForestryRecipes() {
     val naturalHive = GameRegistry.findBlock(FORESTRY, "beehives") ?: return
     val artificial = Hive("artificial_hive")
     val scented = ScentedHive(naturalHive)
@@ -42,10 +41,10 @@ internal fun registerForestryHives() {
         'H',
         Blocks.hay_block,
     )
-    if (Loader.isModLoaded("ThermalExpansion")) registerThermalHiveRecipes(scented, naturalHive)
+    registerBeeDrops()
 }
 
-internal fun registerBeeDrops() {
+private fun registerBeeDrops() {
     val root = BeeManager.beeRoot ?: return
     for (element in BundledJson.readArray("/ooen/nexus/forestry_sieve.json")) {
         val row = element.asJsonObject
