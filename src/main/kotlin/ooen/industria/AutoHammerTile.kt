@@ -6,8 +6,8 @@ import net.minecraft.enchantment.Enchantment
 import net.minecraft.enchantment.EnchantmentHelper
 import net.minecraft.item.ItemStack
 import ooen.malleus.CrushingRecipe
+import ooen.malleus.CrushingRecipes
 import ooen.malleus.Hammer
-import ooen.malleus.Malleus
 import ooen.malleus.PoweredHammer
 
 internal class AutoHammerTile :
@@ -40,5 +40,5 @@ internal class AutoHammerTile :
         stack: ItemStack,
         compressed: Boolean,
     ): CrushingRecipe? =
-        Malleus.crushingRecipe(Block.getBlockFromItem(stack.item), stack.itemDamage, compressed)
+        CrushingRecipes.find(Block.getBlockFromItem(stack.item), stack.itemDamage, compressed)
 }

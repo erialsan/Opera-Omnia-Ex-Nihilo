@@ -19,7 +19,8 @@ internal class AutoSieveTile :
         tool: ItemStack,
     ): Pair<SieveRecipes.Input, MeshTier>? {
         val tier = meshTier(tool) ?: return null
-        val recipeInput = SieveRecipes.inputFor(input, tier) ?: return null
+        val sample = SieveRecipes.Input.fromStack(input) ?: return null
+        val recipeInput = SieveRecipes.inputFor(sample, tier) ?: return null
         return recipeInput to tier
     }
 

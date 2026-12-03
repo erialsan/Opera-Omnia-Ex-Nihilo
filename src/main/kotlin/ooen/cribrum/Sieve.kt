@@ -231,9 +231,11 @@ internal class Sieve(
     }
 
     private fun recipeInput(stack: ItemStack, tier: MeshTier): SieveRecipes.Input? {
-        val baseFor = compressedBase ?: return SieveRecipes.inputFor(stack, tier)
         if (stack.stackSize <= 0) return null
-        return baseFor(stack)?.let { SieveRecipes.inputFor(SieveRecipes.Input(it), tier) }
+        val input =
+            if (compressedBase == null) SieveRecipes.Input.fromStack(stack)
+            else compressedBase.invoke(stack)?.let { SieveRecipes.Input(it) }
+        return input?.let { SieveRecipes.inputFor(it, tier) }
     }
 
     private fun sift(
@@ -276,31 +278,6 @@ internal class Sieve(
         if (!world.blockExists(x, y, z)) return null
         val neighbor = world.getBlock(x, y, z) as? Sieve
         return if (neighbor != null && !neighbor.compressed) meshData(world, x, y, z) else null
-    }
-
-    private fun canUseNeighbor(
-        data: SieveMeshData,
-        player: EntityPlayer,
-        side: Int,
-    ): Boolean {
-        val world = data.getWorldObj()
-        val x = data.xCoord
-        val y = data.yCoord
-        val z = data.zCoord
-        if (!world.canMineBlock(player, x, y, z)) return false
-        val event =
-            ForgeEventFactory.onPlayerInteract(
-                player,
-                Action.RIGHT_CLICK_BLOCK,
-                x,
-                y,
-                z,
-                side,
-                world,
-            )
-        return !event.isCanceled &&
-            event.useBlock != Result.DENY &&
-            world.getTileEntity(x, y, z) === data
     }
 
     override fun getDrops(
@@ -346,11 +323,36 @@ internal class Sieve(
                 ?: return Surface(installedMeshIcon(tier), height, doubleSided = true)
         return Surface(icon, height, block.getRenderColor(stack.itemDamage), doubleSided = true)
     }
-
-    private fun meshData(
-        world: IBlockAccess,
-        x: Int,
-        y: Int,
-        z: Int,
-    ): SieveMeshData? = world.getTileEntity(x, y, z) as? SieveMeshData
 }
+
+private fun canUseNeighbor(
+    data: SieveMeshData,
+    player: EntityPlayer,
+    side: Int,
+): Boolean {
+    val world = data.getWorldObj()
+    val x = data.xCoord
+    val y = data.yCoord
+    val z = data.zCoord
+    if (!world.canMineBlock(player, x, y, z)) return false
+    val event =
+        ForgeEventFactory.onPlayerInteract(
+            player,
+            Action.RIGHT_CLICK_BLOCK,
+            x,
+            y,
+            z,
+            side,
+            world,
+        )
+    return !event.isCanceled &&
+        event.useBlock != Result.DENY &&
+        world.getTileEntity(x, y, z) === data
+}
+
+private fun meshData(
+    world: IBlockAccess,
+    x: Int,
+    y: Int,
+    z: Int,
+): SieveMeshData? = world.getTileEntity(x, y, z) as? SieveMeshData

@@ -180,14 +180,6 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         }
     }
 
-    private fun matches(
-        previous: ItemStack,
-        current: ItemStack?,
-    ): Boolean =
-        current != null &&
-            previous.isItemEqual(current) &&
-            ItemStack.areItemStackTagsEqual(previous, current)
-
     private fun flushOutput() {
         // Try each reserved drop once so a blocked stack cannot hold up other outputs.
         repeat(pending.size) {
@@ -351,3 +343,11 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         }
     }
 }
+
+private fun matches(
+    previous: ItemStack,
+    current: ItemStack?,
+): Boolean =
+    current != null &&
+        previous.isItemEqual(current) &&
+        ItemStack.areItemStackTagsEqual(previous, current)

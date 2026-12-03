@@ -13,7 +13,7 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.world.World
 import ooen.fundamentum.Fundamentum
-import ooen.malleus.Malleus
+import ooen.malleus.CrushingRecipes
 import ooen.malleus.PoweredHammer
 
 private const val NETHER_STAR_ALTAR_TIER = 4
@@ -93,14 +93,15 @@ private class BoundHammer : Item(), IBindable, PoweredHammer {
     override fun canHarvestBlock(
         block: Block,
         stack: ItemStack,
-    ): Boolean = isActivated(stack) && Malleus.canCrush(block, compressed = false)
+    ): Boolean = isActivated(stack) && CrushingRecipes.canCrush(block, compressed = false)
 
     override fun getDigSpeed(
         stack: ItemStack,
         block: Block,
         metadata: Int,
     ): Float =
-        if (isActivated(stack) && Malleus.canCrush(block, false, metadata)) BOUND_HAMMER_DIG_SPEED
+        if (isActivated(stack) && CrushingRecipes.canCrush(block, false, metadata))
+            BOUND_HAMMER_DIG_SPEED
         else 1f
 
     override fun consumeHarvestEnergy(stack: ItemStack): Boolean =

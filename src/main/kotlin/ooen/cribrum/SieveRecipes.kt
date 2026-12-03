@@ -29,7 +29,16 @@ internal object SieveRecipes {
     data class Input(
         val block: Block,
         val metadata: Int = 0,
-    )
+    ) {
+        companion object {
+            fun fromStack(stack: ItemStack): Input? =
+                stack
+                    .takeIf { it.stackSize > 0 }
+                    ?.let {
+                        Input(Block.getBlockFromItem(it.item), it.itemDamage)
+                    }
+        }
+    }
 
     class Drop(
         val outputs: List<ItemStack>,
@@ -91,21 +100,13 @@ internal object SieveRecipes {
     }
 
     fun acceptsInput(stack: ItemStack): Boolean {
-        val input = resolveInput(stack) ?: return false
+        val input = Input.fromStack(stack) ?: return false
         return dropsFor(input).any { drop -> drop.chances.keys.any(MeshTier::isAvailable) }
     }
-
-    fun inputFor(stack: ItemStack, tier: MeshTier): Input? =
-        resolveInput(stack)?.let { inputFor(it, tier) }
 
     fun inputFor(input: Input, tier: MeshTier): Input? = input.takeIf {
         dropsFor(it).any { drop -> tier in drop.chances }
     }
-
-    private fun resolveInput(stack: ItemStack): Input? =
-        stack
-            .takeIf { it.stackSize > 0 }
-            ?.let { Input(Block.getBlockFromItem(it.item), it.itemDamage) }
 
     fun roll(
         input: Input,
