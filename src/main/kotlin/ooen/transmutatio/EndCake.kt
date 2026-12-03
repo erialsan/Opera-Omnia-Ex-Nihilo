@@ -6,6 +6,8 @@ import net.minecraft.block.BlockCake
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Items
 import net.minecraft.item.Item
+import net.minecraft.item.ItemStack
+import net.minecraft.util.ChunkCoordinates
 import net.minecraft.world.World
 
 private const val LAST_SLICE_METADATA = 6
@@ -48,33 +50,49 @@ internal class EndCake : BlockCake() {
         hitZ: Float,
     ): Boolean {
         val held = player.currentEquippedItem
+        val pos = ChunkCoordinates(x, y, z)
         val bites = world.getBlockMetadata(x, y, z)
-        if (held != null) {
-            if (held.item != Items.ender_eye || bites <= 0) return false
-            if (!world.isRemote && world.setBlockMetadataWithNotify(x, y, z, bites - 1, 3)) {
-                held.stackSize--
-            }
-            return true
-        }
+        return if (held != null) refill(world, pos, bites, held) else eat(world, pos, bites, player)
+    }
 
-        val canTravel = player.ridingEntity == null && player.dimension != 1
-        if (player.capabilities.isCreativeMode && canTravel) {
-            if (!world.isRemote) player.travelToDimension(1)
-            return true
-        }
-        if (player.dimension == 1 || !player.canEat(false)) return false
-        if (!world.isRemote) {
-            val eaten =
-                if (bites < LAST_SLICE_METADATA) {
-                    world.setBlockMetadataWithNotify(x, y, z, bites + 1, 3)
-                } else {
-                    world.setBlockToAir(x, y, z)
-                }
-            if (eaten) {
-                player.foodStats.addStats(2, SLICE_SATURATION)
-                if (canTravel) player.travelToDimension(1)
-            }
+    private fun refill(world: World, pos: ChunkCoordinates, bites: Int, held: ItemStack): Boolean {
+        if (held.item != Items.ender_eye || bites <= 0) return false
+        if (
+            !world.isRemote &&
+                world.setBlockMetadataWithNotify(pos.posX, pos.posY, pos.posZ, bites - 1, 3)
+        ) {
+            held.stackSize--
         }
         return true
     }
+
+    private fun eat(
+        world: World,
+        pos: ChunkCoordinates,
+        bites: Int,
+        player: EntityPlayer,
+    ): Boolean {
+        val canTravel = player.ridingEntity == null && player.dimension != 1
+        return when {
+            player.capabilities.isCreativeMode && canTravel -> {
+                if (!world.isRemote) player.travelToDimension(1)
+                true
+            }
+            player.dimension == 1 || !player.canEat(false) -> false
+            else -> {
+                if (!world.isRemote && consumeSlice(world, pos, bites)) {
+                    player.foodStats.addStats(2, SLICE_SATURATION)
+                    if (canTravel) player.travelToDimension(1)
+                }
+                true
+            }
+        }
+    }
+
+    private fun consumeSlice(world: World, pos: ChunkCoordinates, bites: Int): Boolean =
+        if (bites < LAST_SLICE_METADATA) {
+            world.setBlockMetadataWithNotify(pos.posX, pos.posY, pos.posZ, bites + 1, 3)
+        } else {
+            world.setBlockToAir(pos.posX, pos.posY, pos.posZ)
+        }
 }

@@ -95,69 +95,92 @@ internal object WitchWaterContact {
         rules = BundledJson.readArray(RESOURCE).map { Rule(it.asJsonObject, potions) }
     }
 
-    fun apply(
+    fun apply(world: World, entity: EntityLivingBase) {
+        val name = EntityList.getEntityString(entity)
+        val sourceTag = lazy { NBTTagCompound().also(entity::writeEntityToNBT) }
+        for (rule in rules) {
+            if (
+                matches(rule, entity, name, sourceTag) && applyRule(rule, world, entity, sourceTag)
+            ) {
+                break
+            }
+        }
+    }
+
+    private fun matches(
+        rule: Rule,
+        entity: EntityLivingBase,
+        name: String?,
+        sourceTag: Lazy<NBTTagCompound>,
+    ): Boolean {
+        if (rule.entity != null && rule.entity != name) return false
+        return rule.group?.isInstance(entity) != false &&
+            rule.match.all { (key, value) ->
+                if (value.asJsonPrimitive.isBoolean) {
+                    sourceTag.value.getBoolean(key) == value.asBoolean
+                } else {
+                    sourceTag.value.getInteger(key) == value.asInt
+                }
+            }
+    }
+
+    private fun applyRule(
+        rule: Rule,
         world: World,
         entity: EntityLivingBase,
-    ) {
-        val name = EntityList.getEntityString(entity)
-        val sourceTag by lazy { NBTTagCompound().also(entity::writeEntityToNBT) }
-        for (rule in rules) {
-            if (rule.entity != null && rule.entity != name) continue
-            if (rule.group?.isInstance(entity) == false) continue
-            if (
-                rule.match.any { (key, value) ->
-                    if (value.asJsonPrimitive.isBoolean) {
-                        sourceTag.getBoolean(key) != value.asBoolean
-                    } else {
-                        sourceTag.getInteger(key) != value.asInt
-                    }
-                }
-            ) {
-                continue
-            }
-
-            val damage = rule.damage
-            if (damage != null) {
+        sourceTag: Lazy<NBTTagCompound>,
+    ): Boolean {
+        val damage = rule.damage
+        return when {
+            damage != null -> {
                 entity.attackEntityFrom(DamageSource.magic, damage)
-                return
+                true
             }
-            if (rule.effects.isNotEmpty()) {
+            rule.effects.isNotEmpty() -> {
                 for (effect in rule.effects) refreshEffect(entity, effect)
-                return
+                true
             }
+            else -> transform(rule, world, entity, sourceTag)
+        }
+    }
 
-            val result =
-                if (rule.targets.isEmpty()) {
-                    entity
-                } else {
-                    val target =
-                        rule.targets.firstOrNull(EntityList.stringToClassMapping::containsKey)
-                            ?: continue
-                    EntityList.createEntityByName(target, world) as? EntityLivingBase ?: continue
-                }
-            if (rule.tags.isNotEmpty() || rule.copy.isNotEmpty()) {
-                val tag =
-                    if (result === entity) {
-                        sourceTag
-                    } else {
-                        NBTTagCompound().also(result::writeEntityToNBT)
-                    }
-                for (key in rule.copy) sourceTag.getTag(key)?.copy()?.let { tag.setTag(key, it) }
-                for ((key, value) in rule.tags) {
-                    if (value.asJsonPrimitive.isBoolean) {
-                        tag.setBoolean(key, value.asBoolean)
-                    } else {
-                        tag.setInteger(key, value.asInt)
-                    }
-                }
-                result.readEntityFromNBT(tag)
+    private fun transform(
+        rule: Rule,
+        world: World,
+        entity: EntityLivingBase,
+        sourceTag: Lazy<NBTTagCompound>,
+    ): Boolean {
+        val result =
+            if (rule.targets.isEmpty()) {
+                entity
+            } else {
+                rule.targets.firstOrNull(EntityList.stringToClassMapping::containsKey)?.let {
+                    EntityList.createEntityByName(it, world) as? EntityLivingBase
+                } ?: return false
             }
-            rule.heldItem?.let { result.setCurrentItemOrArmor(0, ItemStack(it)) }
-            rule.attackDamage?.let {
-                result.getEntityAttribute(SharedMonsterAttributes.attackDamage)?.baseValue = it
+        if (rule.tags.isNotEmpty() || rule.copy.isNotEmpty()) {
+            val tag =
+                if (result === entity) sourceTag.value
+                else NBTTagCompound().also(result::writeEntityToNBT)
+            applyTags(rule, sourceTag, tag)
+            result.readEntityFromNBT(tag)
+        }
+        rule.heldItem?.let { result.setCurrentItemOrArmor(0, ItemStack(it)) }
+        rule.attackDamage?.let {
+            result.getEntityAttribute(SharedMonsterAttributes.attackDamage)?.baseValue = it
+        }
+        if (result !== entity) replace(world, entity, result)
+        return true
+    }
+
+    private fun applyTags(rule: Rule, sourceTag: Lazy<NBTTagCompound>, target: NBTTagCompound) {
+        for (key in rule.copy) sourceTag.value.getTag(key)?.copy()?.let { target.setTag(key, it) }
+        for ((key, value) in rule.tags) {
+            if (value.asJsonPrimitive.isBoolean) {
+                target.setBoolean(key, value.asBoolean)
+            } else {
+                target.setInteger(key, value.asInt)
             }
-            if (result !== entity) replace(world, entity, result)
-            return
         }
     }
 

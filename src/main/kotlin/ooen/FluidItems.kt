@@ -47,12 +47,12 @@ internal fun moveContainerFluid(
             mutableTransfer(single, mutable, tank, side)
         } else {
             registeredTransfer(single, tank, side)
-        } ?: return null
-
-    val (fluid, result, intoTank) = transfer
-    val moved =
-        if (intoTank) tank.fill(side, fluid, true) else tank.drain(side, fluid, true)?.amount
-    return FluidItemResult(result, intoTank).takeIf { moved == fluid.amount }
+        }
+    return transfer?.let { (fluid, result, intoTank) ->
+        val moved =
+            if (intoTank) tank.fill(side, fluid, true) else tank.drain(side, fluid, true)?.amount
+        FluidItemResult(result, intoTank).takeIf { moved == fluid.amount }
+    }
 }
 
 private data class Transfer(val fluid: FluidStack, val result: ItemStack, val intoTank: Boolean)
@@ -63,20 +63,21 @@ private fun mutableTransfer(
     tank: IFluidHandler,
     side: ForgeDirection,
 ): Transfer? {
-    container.getFluid(single)?.let { fluid ->
-        val accepted = tank.fill(side, fluid, false)
-        if (accepted > 0) {
-            val drained = container.drain(single, accepted, true) ?: return null
-            if (drained.amount !in 1..accepted || !drained.isFluidEqual(fluid)) return null
-            return Transfer(drained, single, intoTank = true)
-        }
+    val fluid = container.getFluid(single)
+    val accepted = fluid?.let { tank.fill(side, it, false) } ?: 0
+    return if (fluid != null && accepted > 0) {
+        container
+            .drain(single, accepted, true)
+            ?.takeIf { it.amount in 1..accepted && it.isFluidEqual(fluid) }
+            ?.let { Transfer(it, single, intoTank = true) }
+    } else {
+        val available = tank.drain(side, Int.MAX_VALUE, false) ?: return null
+        val filled = container.fill(single, available.copy(), true)
+        if (filled in 1..available.amount) {
+            available.amount = filled
+            Transfer(available, single, intoTank = false)
+        } else null
     }
-
-    val available = tank.drain(side, Int.MAX_VALUE, false) ?: return null
-    val filled = container.fill(single, available.copy(), true)
-    if (filled !in 1..available.amount) return null
-    available.amount = filled
-    return Transfer(available, single, intoTank = false)
 }
 
 private fun registeredTransfer(
@@ -92,20 +93,32 @@ private fun registeredTransfer(
             side,
         )
     }
-    FluidContainerRegistry.getFluidForFilledItem(single)?.let { fluid ->
-        val empty = FluidContainerRegistry.drainFluidContainer(single) ?: return null
-        return deposit(fluid, empty, tank, side)
+    val fluid = FluidContainerRegistry.getFluidForFilledItem(single)
+    return if (fluid != null) {
+        FluidContainerRegistry.drainFluidContainer(single)?.let { deposit(fluid, it, tank, side) }
+    } else {
+        fillRegisteredContainer(single, tank, side)
     }
+}
 
+private fun fillRegisteredContainer(
+    single: ItemStack,
+    tank: IFluidHandler,
+    side: ForgeDirection,
+): Transfer? {
     val available = tank.drain(side, Int.MAX_VALUE, false) ?: return null
-    if (single.item === Items.glass_bottle && available.getFluid() === FluidRegistry.WATER) {
-        if (available.tag != null || available.amount < WATER_BOTTLE_VOLUME) return null
-        available.amount = WATER_BOTTLE_VOLUME
-        return Transfer(available, ItemStack(Items.potionitem), intoTank = false)
+    return if (single.item === Items.glass_bottle && available.getFluid() === FluidRegistry.WATER) {
+        if (available.tag == null && available.amount >= WATER_BOTTLE_VOLUME) {
+            available.amount = WATER_BOTTLE_VOLUME
+            Transfer(available, ItemStack(Items.potionitem), intoTank = false)
+        } else null
+    } else {
+        FluidContainerRegistry.fillFluidContainer(available, single)?.let { result ->
+            FluidContainerRegistry.getFluidForFilledItem(result)
+                ?.takeIf(available::containsFluid)
+                ?.let { Transfer(it, result, intoTank = false) }
+        }
     }
-    val result = FluidContainerRegistry.fillFluidContainer(available, single) ?: return null
-    val fluid = FluidContainerRegistry.getFluidForFilledItem(result) ?: return null
-    return Transfer(fluid, result, intoTank = false).takeIf { available.containsFluid(fluid) }
 }
 
 private fun deposit(

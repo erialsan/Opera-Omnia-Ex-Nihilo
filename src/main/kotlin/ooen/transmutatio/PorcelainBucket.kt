@@ -12,6 +12,7 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemBucket
 import net.minecraft.item.ItemBucketMilk
 import net.minecraft.item.ItemStack
+import net.minecraft.util.MovingObjectPosition
 import net.minecraft.util.MovingObjectPosition.MovingObjectType
 import net.minecraft.world.World
 import net.minecraftforge.event.entity.player.FillBucketEvent
@@ -90,15 +91,31 @@ internal class PorcelainBucket(
     }
 
     private fun pickUp(event: FillBucketEvent): ItemStack? {
-        val hit = event.target ?: return null
-        if (hit.typeOfHit != MovingObjectType.BLOCK) return null
+        val hit = event.target?.takeIf { it.typeOfHit == MovingObjectType.BLOCK } ?: return null
+        val filled =
+            liquidSource(event, hit)?.let { fluid ->
+                FluidContainerRegistry.fillFluidContainer(
+                    FluidStack(fluid, BUCKET_VOLUME),
+                    event.current,
+                )
+            }
+        return filled?.takeIf {
+            event.world.isRemote ||
+                event.entityPlayer.capabilities.isCreativeMode ||
+                event.world.setBlockToAir(hit.blockX, hit.blockY, hit.blockZ)
+        }
+    }
+
+    private fun liquidSource(event: FillBucketEvent, hit: MovingObjectPosition): Fluid? {
         val world = event.world
         val player = event.entityPlayer
         val x = hit.blockX
         val y = hit.blockY
         val z = hit.blockZ
-        if (!world.canMineBlock(player, x, y, z)) return null
-        if (!player.canPlayerEdit(x, y, z, hit.sideHit, event.current)) return null
+        val canEdit =
+            world.canMineBlock(player, x, y, z) &&
+                player.canPlayerEdit(x, y, z, hit.sideHit, event.current)
+        if (!canEdit) return null
         val block = world.getBlock(x, y, z)
         val fluid =
             when (block) {
@@ -107,21 +124,12 @@ internal class PorcelainBucket(
                 Blocks.lava,
                 Blocks.flowing_lava -> FluidRegistry.LAVA
                 is IFluidBlock -> block.fluid
-                else -> return null
+                else -> null
             }
-        if (world.getBlockMetadata(x, y, z) != 0) return null
-        if (block is IFluidBlock && !block.canDrain(world, x, y, z)) return null
-        val filled =
-            FluidContainerRegistry.fillFluidContainer(
-                FluidStack(fluid, BUCKET_VOLUME),
-                event.current,
-            ) ?: return null
-        if (
-            !world.isRemote && !player.capabilities.isCreativeMode && !world.setBlockToAir(x, y, z)
-        ) {
-            return null
+        return fluid?.takeIf {
+            world.getBlockMetadata(x, y, z) == 0 &&
+                (block !is IFluidBlock || block.canDrain(world, x, y, z))
         }
-        return filled
     }
 
     override fun onItemRightClick(stack: ItemStack, world: World, player: EntityPlayer): ItemStack {

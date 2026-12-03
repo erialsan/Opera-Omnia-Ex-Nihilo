@@ -78,11 +78,12 @@ internal class CrucibleContents :
         fluid: Fluid?,
     ): Boolean {
         val crucible = crucible ?: return false
-        if (fluid == null || total >= CRUCIBLE_CAPACITY || (total > 0 && fluid != this.fluid)) {
-            return false
+        return when {
+            fluid == null || total >= CRUCIBLE_CAPACITY -> false
+            total > 0 && fluid != this.fluid -> false
+            crucible.isWooden -> fluid === FluidRegistry.WATER
+            else -> CrucibleInputs.produces(fluid)
         }
-        return if (crucible.isWooden) fluid === FluidRegistry.WATER
-        else CrucibleInputs.produces(fluid)
     }
 
     override fun fill(

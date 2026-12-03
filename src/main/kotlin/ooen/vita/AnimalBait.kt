@@ -63,74 +63,32 @@ internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
         z: Int,
     ): String = habitatProblem(world, x, y, z) ?: "ready"
 
-    private fun habitatProblem(
-        world: World,
-        x: Int,
-        y: Int,
-        z: Int,
-    ): String? {
-        var nearbyBaits = 0
-        var habitatBlocks = 0
-        var hasWater = false
+    private fun habitatProblem(world: World, x: Int, y: Int, z: Int): String? {
+        val habitat = measureHabitat(world, x, y, z)
+        return when {
+            !habitat.hasWater -> "no_water"
+            habitat.baits > MAX_BAITS -> "too_many_baits"
+            habitat.matchingBlocks < MIN_HABITAT ->
+                when (type.habitat) {
+                    Habitat.GRASS -> "need_grass"
+                    Habitat.JUNGLE -> "need_jungle"
+                    Habitat.WATER -> "need_water"
+                }
+            type.habitat == Habitat.WATER &&
+                world.getBlock(x, y + 1, z).material != Material.water -> "submerge"
+            tooManyAnimals(world, x, y, z) -> "too_many_animals"
+            else -> null
+        }
+    }
+
+    private fun measureHabitat(world: World, x: Int, y: Int, z: Int): HabitatSurvey {
+        val survey = HabitatSurvey(type.habitat)
         for (scanX in x - HABITAT_RADIUS..x + HABITAT_RADIUS) {
             for (scanZ in z - HABITAT_RADIUS..z + HABITAT_RADIUS) {
-                if (!world.blockExists(scanX, y, scanZ)) continue
-                for (scanY in y - VERTICAL_RADIUS..y + VERTICAL_RADIUS) {
-                    val block = world.getBlock(scanX, scanY, scanZ)
-                    val isWater = block.material == Material.water
-                    if (block is AnimalBait) nearbyBaits++
-                    if (isWater) hasWater = true
-                    val matchesHabitat =
-                        when (type.habitat) {
-                            Habitat.GRASS -> {
-                                block == Blocks.grass
-                            }
-
-                            Habitat.JUNGLE -> {
-                                block == Blocks.log &&
-                                    world.getBlockMetadata(scanX, scanY, scanZ) ==
-                                        VanillaWood.JUNGLE.metadata
-                            }
-
-                            Habitat.WATER -> {
-                                isWater
-                            }
-                        }
-                    if (matchesHabitat) habitatBlocks++
-                }
+                survey.measureColumn(world, scanX, y, scanZ)
             }
         }
-        if (!hasWater) return "no_water"
-        if (nearbyBaits > MAX_BAITS) return "too_many_baits"
-        if (habitatBlocks < MIN_HABITAT) {
-            return when (type.habitat) {
-                Habitat.GRASS -> "need_grass"
-                Habitat.JUNGLE -> "need_jungle"
-                Habitat.WATER -> "need_water"
-            }
-        }
-        if (
-            type.habitat == Habitat.WATER && world.getBlock(x, y + 1, z).material != Material.water
-        ) {
-            return "submerge"
-        }
-        val animalArea =
-            AxisAlignedBB.getBoundingBox(
-                (x - ANIMAL_RADIUS).toDouble(),
-                (y - VERTICAL_RADIUS).toDouble(),
-                (z - ANIMAL_RADIUS).toDouble(),
-                (x + ANIMAL_RADIUS + 1).toDouble(),
-                (y + VERTICAL_RADIUS + 1).toDouble(),
-                (z + ANIMAL_RADIUS + 1).toDouble(),
-            )
-        val animals =
-            world.getEntitiesWithinAABB(EntityLiving::class.java, animalArea).count {
-                it is EntityAnimal || it is EntityWaterMob
-            }
-        if (animals > MAX_ANIMALS) {
-            return "too_many_animals"
-        }
-        return null
+        return survey
     }
 
     fun trySpawn(
@@ -164,6 +122,53 @@ internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
                 SPAWN_SMOKE_HORIZONTAL_SPREAD,
                 0.0,
             )
+        }
+    }
+}
+
+private fun tooManyAnimals(world: World, x: Int, y: Int, z: Int): Boolean {
+    val animalArea =
+        AxisAlignedBB.getBoundingBox(
+            (x - ANIMAL_RADIUS).toDouble(),
+            (y - VERTICAL_RADIUS).toDouble(),
+            (z - ANIMAL_RADIUS).toDouble(),
+            (x + ANIMAL_RADIUS + 1).toDouble(),
+            (y + VERTICAL_RADIUS + 1).toDouble(),
+            (z + ANIMAL_RADIUS + 1).toDouble(),
+        )
+    val animals =
+        world.getEntitiesWithinAABB(EntityLiving::class.java, animalArea).count {
+            it is EntityAnimal || it is EntityWaterMob
+        }
+    return animals > MAX_ANIMALS
+}
+
+private class HabitatSurvey(private val habitat: Habitat) {
+    var baits = 0
+        private set
+
+    var matchingBlocks = 0
+        private set
+
+    var hasWater = false
+        private set
+
+    fun measureColumn(world: World, x: Int, y: Int, z: Int) {
+        if (!world.blockExists(x, y, z)) return
+        for (scanY in y - VERTICAL_RADIUS..y + VERTICAL_RADIUS) {
+            val block = world.getBlock(x, scanY, z)
+            val isWater = block.material == Material.water
+            if (block is AnimalBait) baits++
+            if (isWater) hasWater = true
+            val matchesHabitat =
+                when (habitat) {
+                    Habitat.GRASS -> block == Blocks.grass
+                    Habitat.JUNGLE ->
+                        block == Blocks.log &&
+                            world.getBlockMetadata(x, scanY, z) == VanillaWood.JUNGLE.metadata
+                    Habitat.WATER -> isWater
+                }
+            if (matchesHabitat) matchingBlocks++
         }
     }
 }

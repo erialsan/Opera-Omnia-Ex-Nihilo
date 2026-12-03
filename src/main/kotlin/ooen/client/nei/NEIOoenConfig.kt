@@ -362,67 +362,74 @@ private fun sieveRows(compressed: Boolean): List<Row> = buildList {
     val tiers = MeshTier.progression.filter(MeshTier::isAvailable)
     val percent = NumberFormat.getPercentInstance().apply { maximumFractionDigits = 2 }
     val entries = SieveRecipes.entries()
+    val chanceKey = if (compressed) "ooen.nei.compressed_sieve.chance" else "ooen.nei.sieve.chance"
+    val details =
+        if (compressed) {
+            StatCollector.translateToLocalFormatted(
+                "ooen.nei.compressed_sieve.rolls",
+                COMPRESSED_SIEVE_ROLLS,
+            )
+        } else ""
     for ((input, recipes) in entries) {
         val base = SieveRecipes.Input(input.block)
         val inputs =
-            if (compressed) {
-                if (
-                    input != base &&
-                        (input.metadata != OreDictionary.WILDCARD_VALUE || base in entries)
-                )
-                    continue
-                CompressedBlocks.variants(input.block)
-            } else {
-                listOf(ItemStack(input.block, 1, input.metadata))
-            }
+            if (compressed) compressedSieveInputs(input, base, base in entries)
+            else listOf(ItemStack(input.block, 1, input.metadata))
         if (inputs.isEmpty()) continue
         val drops = if (compressed) SieveRecipes.dropsFor(base) else recipes
         for (tier in tiers) {
-            val rolls = drops.flatMap { drop ->
-                val chance = drop.chances[tier] ?: return@flatMap emptyList()
-                // A successful roll picks one entry, including repeated entries of the same item.
-                drop.outputs.groupBy(::stackKey).values.map { copies ->
-                    copies.first() to (chance / 100.0 * copies.size / drop.outputs.size)
-                }
+            val outputs = sieveOutputs(drops, tier, percent, chanceKey)
+            if (outputs.isNotEmpty()) {
+                add(
+                    Row(listOf(inputs, listOf(ItemStack(mesh, 1, tier.metadata))), outputs, details)
+                )
             }
-            val outputs =
-                rolls
-                    .groupBy { stackKey(it.first) }
-                    .values
-                    .map { itemRolls ->
-                        val chances =
-                            itemRolls
-                                .groupingBy { it.second }
-                                .eachCount()
-                                .entries
-                                .joinToString(" + ") { (chance, count) ->
-                                    val formatted = percent.format(chance)
-                                    if (count == 1) formatted else "$formatted × $count"
-                                }
-                        val key =
-                            if (compressed) {
-                                "ooen.nei.compressed_sieve.chance"
-                            } else {
-                                "ooen.nei.sieve.chance"
-                            }
-                        Output(
-                            itemRolls.first().first,
-                            StatCollector.translateToLocalFormatted(key, chances),
-                        )
-                    }
-            if (outputs.isEmpty()) continue
-            val details =
-                if (compressed) {
-                    StatCollector.translateToLocalFormatted(
-                        "ooen.nei.compressed_sieve.rolls",
-                        COMPRESSED_SIEVE_ROLLS,
-                    )
-                } else {
-                    ""
-                }
-            add(Row(listOf(inputs, listOf(ItemStack(mesh, 1, tier.metadata))), outputs, details))
         }
     }
+}
+
+private fun compressedSieveInputs(
+    input: SieveRecipes.Input,
+    base: SieveRecipes.Input,
+    hasBaseEntry: Boolean,
+): List<ItemStack> =
+    if (input != base && (input.metadata != OreDictionary.WILDCARD_VALUE || hasBaseEntry)) {
+        emptyList()
+    } else {
+        CompressedBlocks.variants(input.block)
+    }
+
+private fun sieveOutputs(
+    drops: List<SieveRecipes.Drop>,
+    tier: MeshTier,
+    percent: NumberFormat,
+    chanceKey: String,
+): List<Output> {
+    val rolls = drops.flatMap { drop ->
+        val chance = drop.chances[tier] ?: return@flatMap emptyList()
+        // A successful roll picks one entry, including repeated entries of the same item.
+        drop.outputs.groupBy(::stackKey).values.map { copies ->
+            copies.first() to (chance / 100.0 * copies.size / drop.outputs.size)
+        }
+    }
+    return rolls
+        .groupBy { stackKey(it.first) }
+        .values
+        .map { itemRolls ->
+            val chances =
+                itemRolls
+                    .groupingBy { it.second }
+                    .eachCount()
+                    .entries
+                    .joinToString(" + ") { (chance, count) ->
+                        val formatted = percent.format(chance)
+                        if (count == 1) formatted else "$formatted × $count"
+                    }
+            Output(
+                itemRolls.first().first,
+                StatCollector.translateToLocalFormatted(chanceKey, chances),
+            )
+        }
 }
 
 private fun stackKey(stack: ItemStack) =
