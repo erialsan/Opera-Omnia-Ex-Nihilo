@@ -32,7 +32,10 @@ internal fun EntityPlayer.collectBlockOutput(
     if (world.isRemote || world.restoringBlockSnapshots || stack.stackSize <= 0) return
     val automated = this is FakePlayer
     // Automation uses the world drop, and creative insertion can discard an unaccepted stack.
-    if (!automated && !capabilities.isCreativeMode) inventory.addItemStackToInventory(stack)
+    if (!automated && !capabilities.isCreativeMode && inventory.addItemStackToInventory(stack)) {
+        // Send changed slots before the block-use handler suppresses slot packets.
+        openContainer.detectAndSendChanges()
+    }
     if (stack.stackSize <= 0) return
 
     val drop = EntityItem(world, x + 0.5, y + DROP_HEIGHT_ABOVE_BLOCK, z + 0.5, stack)

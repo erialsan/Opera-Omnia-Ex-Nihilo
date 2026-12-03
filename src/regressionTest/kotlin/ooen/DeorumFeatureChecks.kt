@@ -91,7 +91,16 @@ private fun checkProcessingActivation(world: World) {
 
     barrelContents.setInventorySlotContents(BARREL_INPUT, ItemStack(Items.apple))
     player.inventory.setInventorySlotContents(heldSlot, null)
+    val outputSlot = heldSlot + 1
+    player.inventory.setInventorySlotContents(outputSlot, ItemStack(Blocks.netherrack, 2))
+    val container = player.openContainer
+    container.detectAndSendChanges()
+    val slot = container.getSlotFromInventory(player.inventory, outputSlot).slotNumber
     check(useBarrel())
+    check(player.inventory.getStackInSlot(outputSlot)?.stackSize == 3)
+    check(container.inventoryItemStacks[slot]?.stackSize == 3) {
+        "Barrel pickup must sync the changed slot before the right-click handler suppresses updates"
+    }
     check(barrelContents.getStackInSlot(BARREL_OUTPUT) == null)
     check(barrelContents.getStackInSlot(BARREL_INPUT) != null)
     player.inventory.setInventorySlotContents(heldSlot, null)
