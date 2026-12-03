@@ -6,8 +6,10 @@ import net.minecraft.block.Block
 import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
+import net.minecraft.item.ItemStack
 import net.minecraft.util.IIcon
 import net.minecraft.world.ColorizerFoliage
+import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import ooen.client.OpenBlockRenderer
 import ooen.client.OpenBlockRenderer.Part
@@ -23,64 +25,52 @@ internal object BarrelRenderer {
 
     fun register(): Int =
         OpenBlockRenderer.register(parts, INNER_MIN, INNER_MAX, FLOOR_TOP) { _, world, x, y, z, _ ->
-            val barrel = world.getTileEntity(x, y, z) as? BarrelContents
-            barrel ?: return@register null
-            val product = barrel.product
-            val liquid = barrel.liquid
-            val fluid = liquid?.getFluid()
-            val brewing = barrel.witchWaterProgress
-            val fraction =
-                when {
-                    liquid != null -> liquid.amount / BUCKET_VOLUME.toDouble()
-                    product != null -> 1.0
-                    else -> barrel.compostFill / COMPOST_CAPACITY.toDouble()
-                }
-            val height = FLOOR_TOP + (FILL_TOP - FLOOR_TOP) * fraction
+            (world.getTileEntity(x, y, z) as? BarrelContents)?.let(::contentsSurface)
+        }
+
+    private fun contentsSurface(barrel: BarrelContents): Surface? {
+        val product = barrel.product
+        val liquid = barrel.liquid
+        val fluid = liquid?.getFluid()
+        val fraction =
             when {
-                product != null -> {
-                    val block =
-                        if (product.item == Items.quartz) {
-                            Blocks.quartz_block
-                        } else {
-                            Block.getBlockFromItem(product.item)
-                        }
-                    Surface(
-                        block.getIcon(1, product.itemDamage) ?: Blocks.stone.getIcon(1, 0),
-                        height,
-                        block.getRenderColor(product.itemDamage),
-                    )
-                }
-
-                brewing != null && fluid?.name == "water" -> brewingSurface(brewing, height)
-
-                fluid?.name == WITCH_WATER_NAME -> {
-                    Surface(witchWater, height)
-                }
-
-                fluid?.name == "water" -> {
-                    Surface(Blocks.water.getIcon(1, 0), height)
-                }
-
-                fluid?.name == "lava" -> {
-                    Surface(Blocks.lava.getIcon(1, 0), height)
-                }
-
-                fluid != null -> {
-                    fluid.stillIcon?.let { Surface(it, height, fluid.color) }
-                }
-
-                barrel.compostFill > 0 -> {
-                    Surface(
-                        Blocks.leaves.getIcon(1, 0),
-                        height,
-                        ColorizerFoliage.getFoliageColorBasic(),
-                    )
-                }
-
-                else -> {
-                    null
-                }
+                liquid != null -> liquid.amount / BUCKET_VOLUME.toDouble()
+                product != null -> 1.0
+                else -> barrel.compostFill / COMPOST_CAPACITY.toDouble()
             }
+        val height = FLOOR_TOP + (FILL_TOP - FLOOR_TOP) * fraction
+        return when {
+            product != null -> productSurface(product, height)
+            fluid != null -> liquidSurface(fluid, barrel.witchWaterProgress, height)
+            barrel.compostFill > 0 ->
+                Surface(
+                    Blocks.leaves.getIcon(1, 0),
+                    height,
+                    ColorizerFoliage.getFoliageColorBasic(),
+                )
+            else -> null
+        }
+    }
+
+    private fun productSurface(product: ItemStack, height: Double): Surface {
+        val block =
+            if (product.item == Items.quartz) Blocks.quartz_block
+            else Block.getBlockFromItem(product.item)
+        return Surface(
+            block.getIcon(1, product.itemDamage) ?: Blocks.stone.getIcon(1, 0),
+            height,
+            block.getRenderColor(product.itemDamage),
+        )
+    }
+
+    private fun liquidSurface(fluid: Fluid, brewing: Int?, height: Double): Surface? =
+        when (fluid.name) {
+            WITCH_WATER_NAME -> Surface(witchWater, height)
+            "water" ->
+                brewing?.let { brewingSurface(it, height) }
+                    ?: Surface(Blocks.water.getIcon(1, 0), height)
+            "lava" -> Surface(Blocks.lava.getIcon(1, 0), height)
+            else -> fluid.stillIcon?.let { Surface(it, height, fluid.color) }
         }
 
     private fun brewingSurface(progress: Int, height: Double): Surface {

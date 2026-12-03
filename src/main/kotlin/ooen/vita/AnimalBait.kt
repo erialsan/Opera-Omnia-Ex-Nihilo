@@ -106,10 +106,11 @@ internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
         }
         val spawnY = if (type.habitat == Habitat.WATER) y + 1.0 else y.toDouble()
         animal.setLocationAndAngles(x + 0.5, spawnY, z + 0.5, world.rand.nextFloat() * 360f, 0f)
-        if (!world.getCollidingBoundingBoxes(animal, animal.boundingBox).isEmpty()) return
-        if (!world.checkNoEntityCollision(animal.boundingBox)) return
-        if (type.habitat != Habitat.WATER && world.isAnyLiquid(animal.boundingBox)) return
-        if (world.spawnEntityInWorld(animal) && world.getBlock(x, y, z) === this) {
+        if (
+            canSpawnAnimal(world, animal) &&
+                world.spawnEntityInWorld(animal) &&
+                world.getBlock(x, y, z) === this
+        ) {
             world.setBlockToAir(x, y, z)
             world.func_147487_a(
                 "smoke",
@@ -123,6 +124,15 @@ internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
                 0.0,
             )
         }
+    }
+
+    private fun canSpawnAnimal(world: World, animal: EntityLiving): Boolean {
+        if (
+            world.getCollidingBoundingBoxes(animal, animal.boundingBox).isNotEmpty() ||
+                !world.checkNoEntityCollision(animal.boundingBox)
+        )
+            return false
+        return type.habitat == Habitat.WATER || !world.isAnyLiquid(animal.boundingBox)
     }
 }
 

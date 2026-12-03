@@ -27,7 +27,7 @@ import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.event.world.WorldEvent
 import ooen.COMMON_DEPENDENCIES
-import ooen.materia.Tags
+import ooen.Tags
 import ooen.vita.Vita
 
 private const val START_XZ = 8

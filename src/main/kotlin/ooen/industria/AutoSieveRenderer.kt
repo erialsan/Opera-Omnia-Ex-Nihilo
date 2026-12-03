@@ -29,12 +29,12 @@ internal object AutoSieveRenderer : AutoMachineRenderer() {
     @Suppress("MagicNumber")
     private val frame = buildList {
         for (x in listOf(-7f, 6f)) {
-            for (z in listOf(-7f, 6f)) add(part(0, 0, x, 13f, z, 1, 11, 1))
+            for (z in listOf(-7f, 6f)) add(part(0, 0, Pivot(x, 13f, z), Box(1, 11, 1)))
         }
-        add(part(6, 0, -8f, 8f, -8f, 16, 6, 1))
-        add(part(6, 8, -8f, 8f, 7f, 16, 6, 1))
-        add(part(6, 16, 7f, 8f, -7f, 1, 6, 14))
-        add(part(6, 37, -8f, 8f, -7f, 1, 6, 14))
+        add(part(6, 0, Pivot(-8f, 8f, -8f), Box(16, 6, 1)))
+        add(part(6, 8, Pivot(-8f, 8f, 7f), Box(16, 6, 1)))
+        add(part(6, 16, Pivot(7f, 8f, -7f), Box(1, 6, 14)))
+        add(part(6, 37, Pivot(-8f, 8f, -7f), Box(1, 6, 14)))
     }
     @Suppress("MagicNumber") // The mesh is a quad in model pixels with normalized UVs.
     private val screenVertices =
@@ -59,18 +59,13 @@ internal object AutoSieveRenderer : AutoMachineRenderer() {
         screenBack.draw(tessellator, 1f / 16)
     }
 
-    private fun part(
-        u: Int,
-        v: Int,
-        x: Float,
-        y: Float,
-        z: Float,
-        width: Int,
-        height: Int,
-        depth: Int,
-    ): ModelRenderer =
+    private data class Pivot(val x: Float, val y: Float, val z: Float)
+
+    private data class Box(val width: Int, val height: Int, val depth: Int)
+
+    private fun part(u: Int, v: Int, pivot: Pivot, box: Box): ModelRenderer =
         ModelRenderer(model, u, v).apply {
-            addBox(0f, 0f, 0f, width, height, depth)
-            setRotationPoint(x, y, z)
+            addBox(0f, 0f, 0f, box.width, box.height, box.depth)
+            setRotationPoint(pivot.x, pivot.y, pivot.z)
         }
 }

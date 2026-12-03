@@ -3,6 +3,7 @@ package ooen.nexus
 import net.minecraft.block.Block
 import net.minecraft.init.Blocks
 import net.minecraft.item.ItemStack
+import net.minecraftforge.fluids.FluidStack
 import ooen.concreteOreStacks
 import ooen.materia.FRAGMENTS_PER_ORE_BLOCK
 import ooen.materia.MateriaOreItems
@@ -25,30 +26,28 @@ internal fun registerSmelteryRecipes() {
                 ores.firstOrNull { Block.getBlockFromItem(it.item) != Blocks.air }
                     ?: storage
                     ?: ItemStack(Blocks.stone)
-            val surfaceBlock = Block.getBlockFromItem(surface.item)
-            for (stack in ores) {
-                if (Smeltery.getSmelteryResult(stack) == null) {
-                    Smeltery.addMelting(
-                        stack,
-                        surfaceBlock,
-                        surface.itemDamage,
-                        temperature,
-                        liquid.copy(),
-                    )
-                }
-            }
+            for (stack in ores) registerMelting(stack, surface, temperature, liquid)
             val portion = liquid.copy().apply { amount /= FRAGMENTS_PER_ORE_BLOCK }
             for (stack in concreteOreStacks(fragment.oreKey(metal))) {
-                if (Smeltery.getSmelteryResult(stack) == null) {
-                    Smeltery.addMelting(
-                        stack,
-                        surfaceBlock,
-                        surface.itemDamage,
-                        temperature,
-                        portion.copy(),
-                    )
-                }
+                registerMelting(stack, surface, temperature, portion)
             }
         }
+    }
+}
+
+private fun registerMelting(
+    stack: ItemStack,
+    surface: ItemStack,
+    temperature: Int,
+    output: FluidStack,
+) {
+    if (Smeltery.getSmelteryResult(stack) == null) {
+        Smeltery.addMelting(
+            stack,
+            Block.getBlockFromItem(surface.item),
+            surface.itemDamage,
+            temperature,
+            output.copy(),
+        )
     }
 }

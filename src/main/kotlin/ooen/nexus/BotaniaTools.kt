@@ -27,19 +27,28 @@ internal fun registerBotaniaTools() {
             val crook = BotaniaCrook(id, durability, mana)
             GameRegistry.registerItem(crook, id)
             GameRegistry.addRecipe(ShapedOreRecipe(ItemStack(crook), "RR", " R", " R", 'R', rod))
-            continue
+        } else if (OreDictionary.getOres(head, false).isNotEmpty()) {
+            registerBotaniaHammers(id, durability, mana, head, rod)
         }
-        if (OreDictionary.getOres(head, false).isEmpty()) continue
-        val hammer = BotaniaHammer(id, durability, mana, compressed = false)
-        val compressed = BotaniaHammer(id, durability, mana + 20, compressed = true)
-        GameRegistry.registerItem(hammer, hammer.registryId)
-        GameRegistry.registerItem(compressed, compressed.registryId)
-        GameRegistry.addRecipe(
-            ShapedOreRecipe(ItemStack(hammer), " M ", " RM", "R  ", 'M', head, 'R', rod)
-                .setMirrored(false)
-        )
-        GameRegistry.addShapedRecipe(ItemStack(compressed), "HHH", "HHH", "HHH", 'H', hammer)
     }
+}
+
+private fun registerBotaniaHammers(
+    id: String,
+    durability: Int,
+    mana: Int,
+    head: String,
+    rod: String,
+) {
+    val hammer = BotaniaHammer(id, durability, mana, compressed = false)
+    val compressed = BotaniaHammer(id, durability, mana + 20, compressed = true)
+    GameRegistry.registerItem(hammer, hammer.registryId)
+    GameRegistry.registerItem(compressed, compressed.registryId)
+    GameRegistry.addRecipe(
+        ShapedOreRecipe(ItemStack(hammer), " M ", " RM", "R  ", 'M', head, 'R', rod)
+            .setMirrored(false)
+    )
+    GameRegistry.addShapedRecipe(ItemStack(compressed), "HHH", "HHH", "HHH", 'H', hammer)
 }
 
 private class BotaniaHammer(

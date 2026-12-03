@@ -19,7 +19,6 @@ import net.minecraft.world.World
 import net.minecraftforge.event.ForgeEventFactory
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.Action
 import ooen.client.OpenBlockRenderer.Surface
-import ooen.collectBlockOutput
 import ooen.fundamentum.VanillaWood
 import ooen.processingWork
 
@@ -48,9 +47,10 @@ internal object SieveStage : BlockProperty<String> {
 internal class Sieve(
     private val mesh: Item,
     private val wood: VanillaWood,
-    private val compressed: Boolean = false,
+    private val compressedBase: ((ItemStack) -> Block?)? = null,
 ) : Block(Material.wood) {
     private lateinit var meshIcons: List<IIcon>
+    private val compressed = compressedBase != null
 
     init {
         val id = if (compressed) "compressed_sieve" else "sieve"
@@ -81,7 +81,21 @@ internal class Sieve(
         y: Int,
         z: Int,
         willHarvest: Boolean,
-    ): Boolean = willHarvest || super.removedByPlayer(world, player, x, y, z, false)
+    ): Boolean {
+        if (!world.isRemote) {
+            val data = meshData(world, x, y, z)
+            if (data != null && (willHarvest || data.hasPendingOutput)) {
+                // A rejected drop must remain in the tile for the next collection attempt.
+                data.collectOutput(player)
+                if (!data.hasPendingOutput) {
+                    data.removeMesh()
+                    data.collectOutput(player)
+                }
+                if (data.hasPendingOutput) return false
+            }
+        }
+        return willHarvest || super.removedByPlayer(world, player, x, y, z, false)
+    }
 
     override fun harvestBlock(
         world: World,
@@ -91,7 +105,7 @@ internal class Sieve(
         z: Int,
         metadata: Int,
     ) {
-        // Keep the tile available until Forge has collected the installed mesh.
+        // Forge gathers the frame drop before the tile is removed.
         super.harvestBlock(world, player, x, y, z, metadata)
         world.setBlockToAir(x, y, z)
     }
@@ -111,12 +125,15 @@ internal class Sieve(
         val held = player.currentEquippedItem
         val tier = data.tier
         return when {
+            data.hasPendingOutput -> {
+                if (!world.isRemote) data.collectOutput(player)
+                true
+            }
             tier == null -> installHeldMesh(data, held, player)
             player.isSneaking && held == null -> {
                 if (!world.isRemote) {
-                    val contents = data.contents()
-                    data.installMesh(null)
-                    for (stack in contents) player.collectBlockOutput(world, x, y, z, stack)
+                    data.removeMesh()
+                    data.collectOutput(player)
                 }
                 true
             }
@@ -153,7 +170,7 @@ internal class Sieve(
         player: EntityPlayer,
         side: Int,
     ): Boolean {
-        if (held == null || SieveRecipes.inputFor(held, tier, compressed) == null) return false
+        if (held == null || recipeInput(held, tier) == null) return false
         if (!data.worldObj.isRemote) loadArea(data, held, player, side)
         return true
     }
@@ -172,7 +189,11 @@ internal class Sieve(
 
         load(center)
         forEachNeighbor(center) { data ->
-            fun canLoad() = held.stackSize > 0 && data.tier == tier && data.input == null
+            fun canLoad() =
+                !data.hasPendingOutput &&
+                    held.stackSize > 0 &&
+                    data.tier == tier &&
+                    data.input == null
             if (canLoad() && canUseNeighbor(data, player, side) && canLoad()) load(data)
         }
     }
@@ -184,7 +205,7 @@ internal class Sieve(
         side: Int,
     ) {
         val input = center.input ?: return
-        val recipe = SieveRecipes.inputFor(input, tier, compressed) ?: return
+        val recipe = recipeInput(input, tier) ?: return
         val progress = center.progress
         if (sift(center, recipe, tier, player)) {
             val world = center.getWorldObj()
@@ -200,12 +221,21 @@ internal class Sieve(
         }
         forEachNeighbor(center) { data ->
             fun matches() =
-                data.tier == tier &&
+                !data.hasPendingOutput &&
+                    data.tier == tier &&
                     data.progress == progress &&
                     ItemStack.areItemStacksEqual(data.input, input)
             if (matches() && canUseNeighbor(data, player, side) && matches())
                 sift(data, recipe, tier, player)
         }
+    }
+
+    private fun recipeInput(stack: ItemStack, tier: MeshTier): SieveRecipes.Input? {
+        if (stack.stackSize <= 0) return null
+        val input =
+            if (compressedBase == null) SieveRecipes.Input.fromStack(stack)
+            else compressedBase.invoke(stack)?.let { SieveRecipes.Input(it) }
+        return input?.let { SieveRecipes.inputFor(it, tier) }
     }
 
     private fun sift(
@@ -215,18 +245,14 @@ internal class Sieve(
         player: EntityPlayer,
     ): Boolean {
         val world = data.getWorldObj()
-        val x = data.xCoord
-        val y = data.yCoord
-        val z = data.zCoord
         val installedMesh = data.mesh ?: return false
         val haste = player.getActivePotionEffect(Potion.digSpeed)?.let { it.amplifier + 1 } ?: 0
         val advanced = data.advance(processingWork(installedMesh) * (1 + haste))
         if (advanced && data.progress == SIFT_COMPLETE_PROGRESS) {
-            data.updateInput(null)
             val batches = if (compressed) COMPRESSED_SIEVE_ROLLS else 1
-            SieveRecipes.roll(input, tier, world.rand, installedMesh, batches) { stack ->
-                player.collectBlockOutput(world, x, y, z, stack)
-            }
+            val drops = SieveRecipes.roll(input, tier, world.rand, installedMesh, batches)
+            data.finishSifting(drops)
+            data.collectOutput(player)
         }
         return advanced
     }
@@ -252,30 +278,6 @@ internal class Sieve(
         if (!world.blockExists(x, y, z)) return null
         val neighbor = world.getBlock(x, y, z) as? Sieve
         return if (neighbor != null && !neighbor.compressed) meshData(world, x, y, z) else null
-    }
-
-    private fun canUseNeighbor(
-        data: SieveMeshData,
-        player: EntityPlayer,
-        side: Int,
-    ): Boolean {
-        val world = data.getWorldObj()
-        val x = data.xCoord
-        val y = data.yCoord
-        val z = data.zCoord
-        if (!world.canMineBlock(player, x, y, z)) return false
-        val event =
-            ForgeEventFactory.onPlayerInteract(
-                player,
-                Action.RIGHT_CLICK_BLOCK,
-                x,
-                y,
-                z,
-                side,
-                world,
-            )
-        if (event.isCanceled || event.useBlock == Result.DENY) return false
-        return world.getTileEntity(x, y, z) === data
     }
 
     override fun getDrops(
@@ -321,11 +323,36 @@ internal class Sieve(
                 ?: return Surface(installedMeshIcon(tier), height, doubleSided = true)
         return Surface(icon, height, block.getRenderColor(stack.itemDamage), doubleSided = true)
     }
-
-    private fun meshData(
-        world: IBlockAccess,
-        x: Int,
-        y: Int,
-        z: Int,
-    ): SieveMeshData? = world.getTileEntity(x, y, z) as? SieveMeshData
 }
+
+private fun canUseNeighbor(
+    data: SieveMeshData,
+    player: EntityPlayer,
+    side: Int,
+): Boolean {
+    val world = data.getWorldObj()
+    val x = data.xCoord
+    val y = data.yCoord
+    val z = data.zCoord
+    if (!world.canMineBlock(player, x, y, z)) return false
+    val event =
+        ForgeEventFactory.onPlayerInteract(
+            player,
+            Action.RIGHT_CLICK_BLOCK,
+            x,
+            y,
+            z,
+            side,
+            world,
+        )
+    return !event.isCanceled &&
+        event.useBlock != Result.DENY &&
+        world.getTileEntity(x, y, z) === data
+}
+
+private fun meshData(
+    world: IBlockAccess,
+    x: Int,
+    y: Int,
+    z: Int,
+): SieveMeshData? = world.getTileEntity(x, y, z) as? SieveMeshData

@@ -18,7 +18,7 @@ import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.PoweredHarvestTool
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.PoweredCrook
-import ooen.malleus.Malleus
+import ooen.malleus.CrushingRecipes
 import ooen.malleus.PoweredHammer
 
 internal const val REDSTONE_ARSENAL = "RedstoneArsenal"
@@ -199,12 +199,13 @@ private class FluxHammer :
     override fun canHarvestBlock(
         block: Block,
         stack: ItemStack,
-    ): Boolean = Malleus.canCrush(block, compressed = false)
+    ): Boolean = CrushingRecipes.canCrush(block, compressed = false)
 
     override fun getDigSpeed(
         stack: ItemStack,
         block: Block,
         metadata: Int,
     ): Float =
-        if (Malleus.canCrush(block, compressed = false, metadata)) poweredSpeed(stack) else 1f
+        if (CrushingRecipes.canCrush(block, compressed = false, metadata)) poweredSpeed(stack)
+        else 1f
 }

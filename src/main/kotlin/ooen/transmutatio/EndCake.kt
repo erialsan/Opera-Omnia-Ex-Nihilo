@@ -24,10 +24,16 @@ internal class EndCake(private val allowEatingWhileFull: Boolean) : BlockCake() 
         setBlockTextureName("ooen_transmutatio:end_cake")
         setHardness(0.5f)
         setStepSound(soundTypeCloth)
+        // BlockCake enables random ticks, but refills must use the scheduled interval.
+        setTickRandomly(false)
     }
 
     override fun onBlockAdded(world: World, x: Int, y: Int, z: Int) {
-        if (!world.isRemote && world.provider.dimensionId == 1) {
+        if (
+            !world.isRemote &&
+                world.provider.dimensionId == 1 &&
+                world.getBlockMetadata(x, y, z) > 0
+        ) {
             world.scheduleBlockUpdate(x, y, z, this, END_REFILL_TICKS)
         }
     }
@@ -101,26 +107,29 @@ internal class EndCake(private val allowEatingWhileFull: Boolean) : BlockCake() 
             !player.canEat(allowEatingWhileFull) -> false
             else -> {
                 if (!world.isRemote && consumeSlice(world, pos, bites)) {
-                    player.foodStats.addStats(2, SLICE_SATURATION)
-                    if (canTravel) {
-                        if (!BlockEndPortal.field_149948_a) {
-                            player.addPotionEffect(
-                                PotionEffect(Potion.resistance.id, ARRIVAL_RESISTANCE_TICKS, 1)
-                            )
-                        }
-                        player.travelToDimension(1)
-                    } else if (player.dimension == 1) {
-                        world.scheduleBlockUpdate(
-                            pos.posX,
-                            pos.posY,
-                            pos.posZ,
-                            this,
-                            END_REFILL_TICKS,
-                        )
-                    }
+                    finishEating(world, pos, player, canTravel)
                 }
                 true
             }
+        }
+    }
+
+    private fun finishEating(
+        world: World,
+        pos: ChunkCoordinates,
+        player: EntityPlayer,
+        canTravel: Boolean,
+    ) {
+        player.foodStats.addStats(2, SLICE_SATURATION)
+        if (canTravel) {
+            if (!BlockEndPortal.field_149948_a) {
+                player.addPotionEffect(
+                    PotionEffect(Potion.resistance.id, ARRIVAL_RESISTANCE_TICKS, 1)
+                )
+            }
+            player.travelToDimension(1)
+        } else if (player.dimension == 1 && world.getBlock(pos.posX, pos.posY, pos.posZ) === this) {
+            world.scheduleBlockUpdate(pos.posX, pos.posY, pos.posZ, this, END_REFILL_TICKS)
         }
     }
 

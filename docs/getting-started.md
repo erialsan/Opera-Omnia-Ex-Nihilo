@@ -26,7 +26,7 @@ Kotlin 移行後の実測（2026-11-26）：`build` と `runClient25` が成功�
 
 ## Kotlin の静的解析
 
-リポジトリのルートで次を実行すると、Nix 開発シェルの Detekt が `src/main/kotlin` を解析する。指摘がある場合の終了コードは `2`。
+CI は Nix 開発シェルの Detekt で `src/main/kotlin` を解析する。リポジトリのルートで次を実行すると、同じチェックを再現できる。指摘がある場合の終了コードは `2`。
 
 ```sh
 nix develop .#lint --command detekt --input src/main/kotlin \

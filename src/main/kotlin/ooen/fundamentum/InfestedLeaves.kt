@@ -71,18 +71,23 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable {
         z: Int,
     ) {
         for (nz in z - 1..z + 1) {
-            for (ny in y - 1..y + 1) {
-                for (nx in x - 1..x + 1) {
-                    if (
-                        canInfest(world, nx, ny, nz) &&
-                            world.rand.nextFloat() <= 0.5f &&
-                            infest(world, nx, ny, nz)
-                    ) {
-                        return
-                    }
+            if (spreadInPlane(world, x, y, nz)) return
+        }
+    }
+
+    private fun spreadInPlane(world: World, x: Int, y: Int, z: Int): Boolean {
+        for (ny in y - 1..y + 1) {
+            for (nx in x - 1..x + 1) {
+                if (
+                    canInfest(world, nx, ny, z) &&
+                        world.rand.nextFloat() <= 0.5f &&
+                        infest(world, nx, ny, z)
+                ) {
+                    return true
                 }
             }
         }
+        return false
     }
 
     fun canInfest(
@@ -93,12 +98,17 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable {
     ): Boolean {
         if (y !in 0 until world.height || !world.blockExists(x, y, z)) return false
         val block = world.getBlock(x, y, z)
-        if (block === this || block === Blocks.air) return false
-        if (block.isLeaves(world, x, y, z)) return true
-        val item = Item.getItemFromBlock(block) ?: return false
-        val stack = ItemStack(item, 1, block.damageDropped(world.getBlockMetadata(x, y, z)))
-        return OreDictionary.getOres("treeLeaves", false).any {
-            OreDictionary.itemMatches(it, stack, false)
+        return when {
+            block === this || block === Blocks.air -> false
+            block.isLeaves(world, x, y, z) -> true
+            else ->
+                Item.getItemFromBlock(block)?.let { item ->
+                    val stack =
+                        ItemStack(item, 1, block.damageDropped(world.getBlockMetadata(x, y, z)))
+                    OreDictionary.getOres("treeLeaves", false).any {
+                        OreDictionary.itemMatches(it, stack, false)
+                    }
+                } == true
         }
     }
 
@@ -241,13 +251,14 @@ internal class InfestedLeafData : TileEntity() {
         val ticks = (elapsed ?: elapsedFor(getBlockMetadata())) + 1
         elapsed = ticks
         markDirty()
-        if (ticks % TICKS_PER_PERCENT != 0) return
-        if (progress >= 100) {
-            world.setBlockMetadataWithNotify(xCoord, yCoord, zCoord, MATURE, 3)
-        } else {
-            world.markBlockForUpdate(xCoord, yCoord, zCoord)
-            if (progress > 15 && progress % SPREAD_INTERVAL_PERCENT == 0) {
-                block.spread(world, xCoord, yCoord, zCoord)
+        if (ticks % TICKS_PER_PERCENT == 0) {
+            if (progress >= 100) {
+                world.setBlockMetadataWithNotify(xCoord, yCoord, zCoord, MATURE, 3)
+            } else {
+                world.markBlockForUpdate(xCoord, yCoord, zCoord)
+                if (progress > 15 && progress % SPREAD_INTERVAL_PERCENT == 0) {
+                    block.spread(world, xCoord, yCoord, zCoord)
+                }
             }
         }
     }

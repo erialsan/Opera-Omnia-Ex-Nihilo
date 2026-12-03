@@ -67,17 +67,18 @@ internal object CrucibleHeat {
     fun rate(
         block: Block,
         metadata: Int,
-    ): Int {
-        blockVariants[block to metadata]?.let {
-            return it
-        }
-        blocks[block]?.let {
-            return it
-        }
+    ): Int =
+        blockVariants[block to metadata]
+            ?: blocks[block]
+            ?: fluidRate(block)
+            ?: oreRate(block, metadata)
+
+    private fun fluidRate(block: Block): Int? {
         val fluid = (block as? IFluidBlock)?.fluid ?: FluidRegistry.lookupFluidForBlock(block)
-        fluids[fluid?.name]?.let {
-            return it
-        }
+        return fluids[fluid?.name]
+    }
+
+    private fun oreRate(block: Block, metadata: Int): Int {
         val item = Item.getItemFromBlock(block) ?: return 0
         return OreDictionary.getOreIDs(ItemStack(item, 1, metadata)).maxOfOrNull { id ->
             ores[OreDictionary.getOreName(id)] ?: 0

@@ -183,9 +183,8 @@ private fun registerMagicalDoll(
         EntityList.classToStringMapping.entries.firstOrNull { it.key.name == entityClass }?.value
             ?: return
     Dolls.registerSummoning(
-        "ooen_nexus",
         id,
-        WITCH_WATER_NAME,
+        setOf(WITCH_WATER_NAME),
         entity,
         corner,
         "ooen_vita:porcelain_doll",

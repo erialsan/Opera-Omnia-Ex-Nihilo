@@ -1,12 +1,21 @@
 package ooen.malleus
 
+import java.util.Random
 import net.minecraft.block.Block
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
 import ooen.BundledJson
+import ooen.addStackCopies
+import ooen.compressio.COMPRESSION_AMOUNT
 import ooen.compressio.CompressedBlocks
 import ooen.concreteOreStacks
+import ooen.fortuneMultiplier
+import ooen.materia.MetalCatalog
+import ooen.materia.MetalForm
+import ooen.materia.OreBlock
+
+private const val BASE_ORE_FRAGMENTS = 4
 
 internal object CrushingRecipes {
     private const val RESOURCE = "/ooen/malleus/crushing_recipes.json"
@@ -100,4 +109,60 @@ internal object CrushingRecipes {
         } else {
             null
         }
+
+    fun find(block: Block, metadata: Int, compressed: Boolean): CrushingRecipe? {
+        val compressedDrop = if (compressed) compressedOutput(block, metadata) else null
+        return when {
+            compressedDrop != null -> CrushingRecipe(compressedDrop, CrushingRecipe.Kind.COMPRESSED)
+            block is OreBlock ->
+                crushedOreForm(block.form(metadata))
+                    ?.let { MetalCatalog.candidates(block.metal, it).firstOrNull() }
+                    ?.let { CrushingRecipe(it, CrushingRecipe.Kind.ORE) }
+            else -> output(block, metadata)?.let { CrushingRecipe(it, CrushingRecipe.Kind.NORMAL) }
+        }
+    }
+
+    fun canCrush(
+        block: Block,
+        compressed: Boolean,
+        metadata: Int? = null,
+    ): Boolean =
+        canCrushOre(block, metadata) ||
+            output(block, metadata) != null ||
+            (compressed && compressedOutput(block, metadata) != null)
+
+    fun canCrushOre(block: Block, metadata: Int? = null): Boolean =
+        block is OreBlock && (metadata == null || crushedOreForm(block.form(metadata)) != null)
+
+    private fun crushedOreForm(form: MetalForm?): MetalForm? =
+        when (form) {
+            MetalForm.GRAVEL -> MetalForm.SMALL_SAND
+            MetalForm.SAND -> MetalForm.SMALL_POWDER
+            else -> null
+        }
+}
+
+internal class CrushingRecipe(
+    private val output: ItemStack,
+    val kind: Kind,
+) {
+    enum class Kind {
+        NORMAL,
+        COMPRESSED,
+        ORE,
+    }
+
+    fun roll(
+        random: Random,
+        fortune: Int,
+    ): List<ItemStack> {
+        val quantity =
+            when (kind) {
+                Kind.NORMAL -> 1
+                Kind.COMPRESSED -> COMPRESSION_AMOUNT
+                Kind.ORE ->
+                    (BASE_ORE_FRAGMENTS + random.nextInt(2)) * fortuneMultiplier(random, fortune)
+            }
+        return buildList { addStackCopies(output, quantity) }
+    }
 }

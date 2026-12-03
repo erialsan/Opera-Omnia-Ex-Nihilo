@@ -54,7 +54,6 @@ import ooen.industria.AutoSieveTile
 import ooen.industria.SieveUpgrade
 import ooen.industria.registerElectricalSteelNugget
 import ooen.malleus.CrushingRecipes
-import ooen.malleus.Malleus
 import ooen.materia.MATERIALS_CATEGORY
 import ooen.materia.MateriaOreItems
 import ooen.materia.MetalCatalog
@@ -473,7 +472,7 @@ internal object RegressionTests {
                     ore.damageDropped(metadata) == metadata
             )
             check(FurnaceRecipes.smelting().getSmeltingResult(stack)?.item == copper)
-            val recipe = Malleus.crushingRecipe(ore, metadata, false)
+            val recipe = CrushingRecipes.find(ore, metadata, false)
             val expected =
                 listOf("small_copper_ore_sand", "small_copper_ore_dust").getOrNull(metadata)
             if (expected == null) check(recipe == null)

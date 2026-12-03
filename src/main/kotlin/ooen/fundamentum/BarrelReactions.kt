@@ -5,6 +5,7 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidRegistry
+import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
 import ooen.BundledJson
 
@@ -12,15 +13,26 @@ internal object BarrelReactions {
     private const val RESOURCE = "/ooen/transmutatio/barrel_reactions.json"
     private val recipeResources = mutableListOf(RESOURCE)
 
+    sealed interface Result {
+        data class Solid(val stack: ItemStack) : Result
+
+        data class Liquid(val fluid: Fluid) : Result
+    }
+
     class Reaction(
         val fluid: Fluid,
         val ingredient: ItemStack,
         private val ore: String?,
-        val product: ItemStack?,
-        val liquid: Fluid?,
+        private val result: Result,
         val spawn: String?,
         val copyMetadata: Boolean,
     ) {
+        val product: ItemStack?
+            get() = (result as? Result.Solid)?.stack
+
+        val liquid: Fluid?
+            get() = (result as? Result.Liquid)?.fluid
+
         fun matches(stack: ItemStack): Boolean =
             OreDictionary.itemMatches(ingredient, stack, false) ||
                 (ore != null &&
@@ -52,6 +64,10 @@ internal object BarrelReactions {
     var entries: List<Reaction> = emptyList()
         private set
 
+    fun find(fluid: FluidStack, ingredient: ItemStack): Reaction? = entries.firstOrNull {
+        it.fluid == fluid.getFluid() && it.matches(ingredient)
+    }
+
     fun addRecipeResource(path: String) {
         recipeResources.add(path)
     }
@@ -74,9 +90,8 @@ internal object BarrelReactions {
             require((outputId == null) != (outputFluidName == null)) {
                 "$path: specify one item or fluid output for $inputId"
             }
-            val output = outputId?.let { Item.itemRegistry.getObject(it) as? Item }
-            val liquid = outputFluidName?.let(FluidRegistry::getFluid)
-            if (fluid == null || input == null || (output == null && liquid == null)) {
+            val result = resolveResult(outputId, outputFluidName)
+            if (fluid == null || input == null || result == null) {
                 require(row.get("optional")?.asBoolean == true) {
                     "$path: unavailable ingredient or result for $fluidName + $inputId"
                 }
@@ -103,10 +118,16 @@ internal object BarrelReactions {
                 fluid,
                 ItemStack(input, 1, metadata),
                 row.get("ore")?.asString,
-                output?.let(::ItemStack),
-                liquid,
+                result,
                 row.get("spawn")?.asString,
                 copyMetadata,
             )
+        }
+
+    private fun resolveResult(item: String?, fluid: String?): Result? =
+        if (item != null) {
+            (Item.itemRegistry.getObject(item) as? Item)?.let { Result.Solid(ItemStack(it)) }
+        } else {
+            fluid?.let(FluidRegistry::getFluid)?.let { Result.Liquid(it) }
         }
 }

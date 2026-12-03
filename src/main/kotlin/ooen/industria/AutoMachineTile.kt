@@ -70,12 +70,11 @@ internal abstract class AutoMachineTile<Recipe : Any>(
     protected fun upgradeLevel(upgrade: SieveUpgrade): Int {
         val index = upgrades.indexOf(upgrade)
         if (index < 0) return 0
-        val stack = slots.getStackInSlot(upgradeSlot(index)) ?: return 0
-        return if (stack.item == upgrade.item) {
-            stack.stackSize.coerceIn(0, MAX_SIEVE_UPGRADES)
-        } else {
-            0
-        }
+        return slots
+            .getStackInSlot(upgradeSlot(index))
+            ?.takeIf { it.item == upgrade.item }
+            ?.stackSize
+            ?.coerceIn(0, MAX_SIEVE_UPGRADES) ?: 0
     }
 
     private val inventory =
@@ -180,14 +179,6 @@ internal abstract class AutoMachineTile<Recipe : Any>(
             markDirty()
         }
     }
-
-    private fun matches(
-        previous: ItemStack,
-        current: ItemStack?,
-    ): Boolean =
-        current != null &&
-            previous.isItemEqual(current) &&
-            ItemStack.areItemStackTagsEqual(previous, current)
 
     private fun flushOutput() {
         // Try each reserved drop once so a blocked stack cannot hold up other outputs.
@@ -352,3 +343,11 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         }
     }
 }
+
+private fun matches(
+    previous: ItemStack,
+    current: ItemStack?,
+): Boolean =
+    current != null &&
+        previous.isItemEqual(current) &&
+        ItemStack.areItemStackTagsEqual(previous, current)

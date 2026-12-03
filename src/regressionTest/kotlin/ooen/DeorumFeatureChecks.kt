@@ -4,14 +4,17 @@ import com.mojang.authlib.GameProfile
 import cpw.mods.fml.common.registry.GameRegistry
 import java.nio.file.Files
 import java.util.UUID
+import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.entity.Entity
 import net.minecraft.entity.boss.EntityDragon
+import net.minecraft.entity.item.EntityItem
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
+import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.profiler.Profiler
 import net.minecraft.util.ChunkCoordinates
 import net.minecraft.util.IChatComponent
@@ -32,6 +35,8 @@ import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import ooen.cribrum.Sieve
+import ooen.cribrum.SieveMeshData
 import ooen.fundamentum.BARREL_INPUT
 import ooen.fundamentum.BARREL_OUTPUT
 import ooen.fundamentum.BarrelContents
@@ -42,6 +47,7 @@ import ooen.genesis.VoidDimensionSettings
 import ooen.transmutatio.CRUCIBLE_INPUT
 import ooen.transmutatio.Crucible
 import ooen.transmutatio.CrucibleContents
+import ooen.transmutatio.EndCake
 import ooen.transmutatio.PorcelainBucket
 import ooen.transmutatio.WitchWaterBlock
 import ooen.transmutatio.WitchWaterBucket
@@ -51,10 +57,39 @@ internal fun checkDeorumFeatures() {
     val world = FeatureTestWorld()
     checkRainAndContainers(world)
     checkWitchWaterGenerators(world)
+    checkInterruptedBrewing(FeatureTestWorld())
+    checkEndCakeRefill(FeatureTestWorld(WorldProviderEnd()))
     checkProcessingActivation(FeatureTestWorld())
+    checkRejectedOutput(FeatureTestWorld())
+    checkRejectedRemoval()
     checkBucketPlacement(FeatureTestWorld())
     checkVoidDimensionSettings()
     checkVoidDimensions()
+}
+
+private fun checkRejectedRemoval() {
+    val barrel = requireNotNull(GameRegistry.findBlock("ooen_transmutatio", "glass_barrel"))
+    val crucible = Crucible(VanillaWood.BIRCH)
+    GameRegistry.registerBlock(crucible, "regression_recovery_crucible")
+    for ((block, slot) in listOf(barrel to BARREL_OUTPUT, crucible to CRUCIBLE_INPUT)) {
+        val world = FeatureTestWorld()
+        val player = processingTestPlayer(world)
+        player.capabilities.isCreativeMode = true
+        check(world.setBlock(0, 64, 0, block))
+        val contents = world.getTileEntity(0, 64, 0) as ProcessingInventory
+        contents.setInventorySlotContents(slot, ItemStack(Items.apple, 2))
+
+        world.rejectDrops = true
+        check(!block.removedByPlayer(world, player, 0, 64, 0, false))
+        check(world.getBlock(0, 64, 0) === block && world.spawned.isEmpty())
+        check(contents.getStackInSlot(slot)?.stackSize == 2)
+
+        world.rejectDrops = false
+        check(block.removedByPlayer(world, player, 0, 64, 0, false))
+        check(world.getBlock(0, 64, 0) === Blocks.air)
+        val recovered = world.spawned.filterIsInstance<EntityItem>().single().entityItem
+        check(recovered.item === Items.apple && recovered.stackSize == 2)
+    }
 }
 
 private fun checkProcessingActivation(world: World) {
@@ -65,14 +100,7 @@ private fun checkProcessingActivation(world: World) {
     check(world.setBlock(1, 64, 0, crucible))
     val barrelContents = world.getTileEntity(0, 64, 0) as BarrelContents
     val crucibleContents = world.getTileEntity(1, 64, 0) as CrucibleContents
-    val player =
-        object : EntityPlayer(world, GameProfile(UUID(0, 1), "ProcessingTest")) {
-            override fun addChatMessage(message: IChatComponent) = Unit
-
-            override fun canCommandSenderUseCommand(permissionLevel: Int, command: String) = false
-
-            override fun getPlayerCoordinates() = ChunkCoordinates(0, 64, 0)
-        }
+    val player = processingTestPlayer(world)
     val side = ForgeDirection.UP.ordinal
     fun useBarrel() = barrel.onBlockActivated(world, 0, 64, 0, player, side, 0.5f, 0.5f, 0.5f)
     fun useCrucible() = crucible.onBlockActivated(world, 1, 64, 0, player, side, 0.5f, 0.5f, 0.5f)
@@ -120,6 +148,69 @@ private fun checkProcessingActivation(world: World) {
     check(useBarrel() && barrelContents.compostFill == 1 && apple.stackSize == 1)
     check(useCrucible() && crucibleContents.pending == 250 && apple.stackSize == 1)
 }
+
+private fun checkRejectedOutput(world: FeatureTestWorld) {
+    val barrel = requireNotNull(GameRegistry.findBlock("ooen_transmutatio", "glass_barrel"))
+    val mesh = requireNotNull(GameRegistry.findItem("ooen_cribrum", "string_mesh"))
+    val sieve = Sieve(mesh, VanillaWood.OAK)
+    GameRegistry.registerBlock(sieve, "regression_recovery_sieve")
+    check(world.setBlock(0, 64, 0, barrel))
+    check(world.setBlock(1, 64, 0, sieve))
+    val barrelContents = world.getTileEntity(0, 64, 0) as BarrelContents
+    val sieveContents = world.getTileEntity(1, 64, 0) as SieveMeshData
+    val player = processingTestPlayer(world)
+    val side = ForgeDirection.UP.ordinal
+    fun useBarrel() = barrel.onBlockActivated(world, 0, 64, 0, player, side, 0.5f, 0.5f, 0.5f)
+    fun useSieve() = sieve.onBlockActivated(world, 1, 64, 0, player, side, 0.5f, 0.5f, 0.5f)
+
+    world.rejectDrops = true
+    for (slot in player.inventory.mainInventory.indices) {
+        player.inventory.setInventorySlotContents(slot, ItemStack(Blocks.stone, 64))
+    }
+    player.inventory.setInventorySlotContents(1, ItemStack(Items.redstone, 63))
+    player.capabilities.isCreativeMode = true
+    player.inventory.setInventorySlotContents(0, null)
+    barrelContents.setInventorySlotContents(BARREL_OUTPUT, ItemStack(Items.redstone, 3))
+    check(useBarrel() && barrelContents.product?.stackSize == 3)
+    player.capabilities.isCreativeMode = false
+    // With the hotbar filled, just one item fits in the redstone stack.
+    player.inventory.setInventorySlotContents(0, ItemStack(Blocks.stone, 64))
+    check(barrelContents.collectSlot(BARREL_OUTPUT, player))
+    check(player.inventory.getStackInSlot(1)?.stackSize == 64)
+    check(barrelContents.product?.stackSize == 2 && world.spawned.isEmpty())
+
+    sieveContents.installMesh(ItemStack(mesh))
+    sieveContents.updateInput(ItemStack(Blocks.dirt))
+    sieveContents.finishSifting(listOf(ItemStack(Items.apple, 2)))
+    check(useSieve() && sieveContents.hasPendingOutput && sieveContents.input == null)
+    val saved = NBTTagCompound().also(sieveContents::writeToNBT)
+    val reloaded = SieveMeshData().apply { readFromNBT(saved) }
+    world.setTileEntity(1, 64, 0, reloaded)
+    check(reloaded.hasPendingOutput && reloaded.contents().sumOf { it.stackSize } == 3)
+    check(!sieve.removedByPlayer(world, player, 1, 64, 0, true))
+
+    world.rejectDrops = false
+    check(useSieve() && !reloaded.hasPendingOutput && reloaded.mesh != null)
+    check(world.spawned.filterIsInstance<EntityItem>().single().entityItem.stackSize == 2)
+    player.inventory.setInventorySlotContents(0, null)
+    player.isSneaking = true
+    player.capabilities.isCreativeMode = true
+    world.rejectDrops = true
+    reloaded.updateInput(ItemStack(Blocks.dirt))
+    check(useSieve() && reloaded.hasPendingOutput && reloaded.mesh == null)
+    world.rejectDrops = false
+    check(useSieve() && reloaded.contents().isEmpty())
+    check(world.spawned.filterIsInstance<EntityItem>().size == 3)
+}
+
+private fun processingTestPlayer(world: World): EntityPlayer =
+    object : EntityPlayer(world, GameProfile(UUID(0, 1), "ProcessingTest")) {
+        override fun addChatMessage(message: IChatComponent) = Unit
+
+        override fun canCommandSenderUseCommand(permissionLevel: Int, command: String) = false
+
+        override fun getPlayerCoordinates() = ChunkCoordinates(0, 64, 0)
+    }
 
 private fun checkBucketPlacement(world: World) {
     val witch = GameRegistry.findBlock("ooen_transmutatio", "witch_water") as WitchWaterBlock
@@ -212,6 +303,52 @@ private fun checkWitchWaterGenerators(world: World) {
     )
 }
 
+private fun checkInterruptedBrewing(world: World) {
+    val barrel = requireNotNull(GameRegistry.findBlock("ooen_transmutatio", "glass_barrel"))
+    check(world.setBlock(0, 64, 0, barrel))
+    check(world.setBlock(1, 64, 0, Blocks.mycelium))
+    val contents = world.getTileEntity(0, 64, 0) as BarrelContents
+    val side = ForgeDirection.UP
+    val water = FluidRegistry.WATER
+    check(contents.fill(side, FluidStack(water, 1000), true) == 1000)
+    contents.updateEntity()
+    check(contents.witchWaterProgress != null && !contents.canDrain(side, water))
+
+    val saved = NBTTagCompound().also(contents::writeToNBT)
+    val reloaded = BarrelContents().apply { readFromNBT(saved) }
+    world.setTileEntity(0, 64, 0, reloaded)
+    check(reloaded.witchWaterProgress != null)
+    check(world.setBlockToAir(1, 64, 0))
+    reloaded.updateEntity()
+    check(reloaded.witchWaterProgress == null && reloaded.canDrain(side, water))
+    check(reloaded.drain(side, 1000, true)?.amount == 1000 && reloaded.liquid == null)
+    reloaded.writeToNBT(saved)
+    check(!saved.hasKey("Liquid") && saved.getInteger("WitchWaterTicks") == 0)
+}
+
+private fun checkEndCakeRefill(world: FeatureTestWorld) {
+    val cake = EndCake(allowEatingWhileFull = true)
+    GameRegistry.registerBlock(cake, "regression_end_cake")
+    check(!cake.tickRandomly)
+    check(world.setBlock(0, 63, 0, Blocks.stone))
+    check(world.setBlock(0, 64, 0, cake))
+    check(world.scheduledUpdates.none { it.first === cake })
+    val player = processingTestPlayer(world)
+    player.dimension = 1
+    check(cake.onBlockActivated(world, 0, 64, 0, player, 1, 0.5f, 0.5f, 0.5f))
+    check(world.getBlockMetadata(0, 64, 0) == 1)
+    check(world.scheduledUpdates.last() == (cake to 12_000))
+
+    check(world.setBlockMetadataWithNotify(0, 64, 0, 2, 3))
+    world.scheduledUpdates.clear()
+    cake.updateTick(world, 0, 64, 0, world.rand)
+    check(world.getBlockMetadata(0, 64, 0) == 1)
+    check(world.scheduledUpdates.single() == (cake to 12_000))
+    world.scheduledUpdates.clear()
+    cake.updateTick(world, 0, 64, 0, world.rand)
+    check(world.getBlockMetadata(0, 64, 0) == 0 && world.scheduledUpdates.isEmpty())
+}
+
 private fun checkVoidDimensionSettings() {
     val directory = Files.createTempDirectory("ooen-genesis-regression").toFile()
     try {
@@ -254,6 +391,8 @@ private class FeatureTestWorld(provider: WorldProvider = WorldProviderSurface())
         Profiler(),
     ) {
     val spawned = mutableListOf<Entity>()
+    val scheduledUpdates = mutableListOf<Pair<Block, Int>>()
+    var rejectDrops = false
 
     override fun createChunkProvider(): IChunkProvider =
         object : ChunkProviderFlat(this, seed, false, "2;0x0;1;") {
@@ -267,5 +406,10 @@ private class FeatureTestWorld(provider: WorldProvider = WorldProviderSurface())
 
     override fun func_152379_p(): Int = 0
 
-    override fun spawnEntityInWorld(entity: Entity): Boolean = spawned.add(entity)
+    override fun spawnEntityInWorld(entity: Entity): Boolean =
+        (!rejectDrops || entity !is EntityItem) && spawned.add(entity)
+
+    override fun scheduleBlockUpdate(x: Int, y: Int, z: Int, block: Block, delay: Int) {
+        scheduledUpdates.add(block to delay)
+    }
 }

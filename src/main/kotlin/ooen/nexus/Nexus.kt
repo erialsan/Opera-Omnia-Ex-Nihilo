@@ -3,6 +3,7 @@ package ooen.nexus
 import cpw.mods.fml.common.Loader
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLInitializationEvent
+import cpw.mods.fml.common.event.FMLInterModComms
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPostInitializationEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
@@ -11,12 +12,12 @@ import net.minecraft.entity.EntityList
 import net.minecraft.init.Items
 import net.minecraftforge.fluids.FluidRegistry
 import ooen.COMMON_DEPENDENCIES
+import ooen.Tags
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.TreeSeed
 import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.PlantInputs
 import ooen.malleus.CrushingRecipes
-import ooen.materia.Tags
 import ooen.transmutatio.CrucibleHeat
 import ooen.transmutatio.CrucibleInputs
 import ooen.vita.Dolls
@@ -44,15 +45,15 @@ object Nexus {
     @Mod.InstanceFactory
     private fun modInstance(): Nexus = this
 
-    // Forge selects each lifecycle handler by its event parameter type.
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         registerRecipeResources()
+        FMLInterModComms.sendMessage("Waila", "register", "ooen.nexus.WailaTooltips.register")
         if (Loader.isModLoaded(REDSTONE_ARSENAL)) FluxTools.register()
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun init(event: FMLInitializationEvent) {
         registerMaterialOres()
@@ -62,7 +63,7 @@ object Nexus {
         if (Loader.isModLoaded("AWWayofTime")) registerBloodMagicFeatures()
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun postInit(event: FMLPostInitializationEvent) {
         if (Loader.isModLoaded(AE2_MOD_ID)) registerAe2Recipes()
@@ -83,7 +84,7 @@ object Nexus {
         }
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
         if (Loader.isModLoaded("TConstruct")) registerSmelteryRecipes()
@@ -131,12 +132,11 @@ object Nexus {
             if (supportsWater && FluidRegistry.isFluidRegistered(PYROTHEUM)) setOf(PYROTHEUM)
             else emptySet()
         Dolls.registerSummoning(
-            "ooen_nexus",
             id,
-            fluid,
+            additional + fluid,
             entity,
             corner,
-            additionalFluids = additional,
+            "ooen_nexus:$id",
         )
     }
 }

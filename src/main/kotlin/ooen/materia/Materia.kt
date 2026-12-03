@@ -11,6 +11,7 @@ import cpw.mods.fml.relauncher.SideOnly
 import net.minecraftforge.common.config.Configuration
 import ooen.BundledJson
 import ooen.COMMON_DEPENDENCIES
+import ooen.Tags
 import org.apache.logging.log4j.LogManager
 
 internal const val MOD_ID = "ooen_materia"
@@ -52,7 +53,7 @@ object Materia {
         if (event.modID == MOD_ID) config.save()
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun onLoadComplete(event: FMLLoadCompleteEvent) {
         // JAOPCA sorts after all mods and discovers its materials before load completion.

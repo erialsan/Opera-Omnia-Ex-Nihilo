@@ -190,12 +190,13 @@ internal object WitchWaterContact {
     ) {
         val potion = Potion.potionTypes[effect.potionID]
         val active = entity.getActivePotionEffect(potion)
-        if (
-            active == null ||
-                active.amplifier < effect.amplifier ||
-                (active.amplifier == effect.amplifier &&
-                    active.duration <= effect.duration - REFRESH_INTERVAL)
-        ) {
+        val refresh =
+            when {
+                active == null -> true
+                active.amplifier != effect.amplifier -> active.amplifier < effect.amplifier
+                else -> active.duration <= effect.duration - REFRESH_INTERVAL
+            }
+        if (refresh) {
             entity.addPotionEffect(PotionEffect(effect))
         }
     }

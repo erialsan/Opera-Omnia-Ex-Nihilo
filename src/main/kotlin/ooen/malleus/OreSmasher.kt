@@ -28,14 +28,14 @@ internal class OreSmasher : Item() {
     override fun canHarvestBlock(
         block: Block,
         stack: ItemStack,
-    ): Boolean = Malleus.canCrushOre(block)
+    ): Boolean = CrushingRecipes.canCrushOre(block)
 
     override fun getDigSpeed(
         stack: ItemStack,
         block: Block,
         metadata: Int,
     ): Float =
-        if (Malleus.canCrushOre(block, metadata)) ORE_SMASHER_DIG_SPEED
+        if (CrushingRecipes.canCrushOre(block, metadata)) ORE_SMASHER_DIG_SPEED
         else super.getDigSpeed(stack, block, metadata)
 
     @SideOnly(Side.CLIENT)
@@ -65,7 +65,7 @@ internal class OreSmasher : Item() {
 
         val ore = carried.firstOrNull {
             val stack = it.value
-            Malleus.canCrushOre(Block.getBlockFromItem(stack.item), stack.itemDamage)
+            CrushingRecipes.canCrushOre(Block.getBlockFromItem(stack.item), stack.itemDamage)
         }
         val placement =
             if (ore != null) {

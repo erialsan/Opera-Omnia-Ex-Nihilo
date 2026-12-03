@@ -10,9 +10,9 @@ import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import ooen.COMMON_DEPENDENCIES
+import ooen.Tags
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
-import ooen.materia.Tags
 
 @Mod(
     modid = "ooen_industria",
@@ -53,7 +53,7 @@ object Industria {
         registerRecipe(hammer, Blocks.piston)
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
         if (Loader.isModLoaded("EnderIO")) registerElectricalSteelNugget()

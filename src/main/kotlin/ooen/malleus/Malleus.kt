@@ -7,7 +7,6 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
-import java.util.Random
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.creativetab.CreativeTabs
@@ -25,24 +24,17 @@ import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
 import ooen.PoweredHarvestTool
+import ooen.Tags
 import ooen.TinkersHarvestModifier
 import ooen.ToolTier
-import ooen.addStackCopies
 import ooen.applyBookEnchantments
-import ooen.compressio.COMPRESSION_AMOUNT
-import ooen.fortuneMultiplier
 import ooen.fundamentum.Fundamentum
-import ooen.materia.MetalCatalog
-import ooen.materia.MetalForm
-import ooen.materia.OreBlock
-import ooen.materia.Tags
 import ooen.netheriteIngots
 
 private const val STONE_HAMMER_DURABILITY = 128
 private const val IRON_HAMMER_DURABILITY = 512
 private const val HIGH_TIER_HAMMER_DURABILITY = 4096
 private const val CRUSHING_DIG_SPEED = 4f
-private const val BASE_ORE_FRAGMENTS = 4
 private const val NETHERRACK_TINT = 0xB84E55
 private const val END_STONE_TINT = 0xFFF5B8
 private const val COMPRESSED_HAMMER_TINT = 0xB0B0B0
@@ -85,7 +77,7 @@ object Malleus {
             .setHardness(0.5f)
             .setStepSound(Block.soundTypeSand)
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         GameRegistry.registerBlock(dust.setCreativeTab(Fundamentum.creativeTab), "dust")
@@ -146,7 +138,7 @@ object Malleus {
         GameRegistry.registerBlock(crushed, id)
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
         CrushingRecipes.load()
@@ -175,76 +167,11 @@ object Malleus {
             player.currentEquippedItem?.let { applyCrushing(event, player, it) }
         }
     }
-
-    internal fun crushingRecipe(
-        block: Block,
-        metadata: Int,
-        compressed: Boolean,
-    ): CrushingRecipe? {
-        if (compressed) {
-            val output = CrushingRecipes.compressedOutput(block, metadata)
-            if (output != null) {
-                return CrushingRecipe(output, CrushingRecipe.Kind.COMPRESSED)
-            }
-        }
-        val ore = block as? OreBlock
-        if (ore != null) {
-            val oreForm = crushedOreForm(ore.form(metadata)) ?: return null
-            val output = MetalCatalog.candidates(ore.metal, oreForm).firstOrNull()
-            return output?.let { CrushingRecipe(it, CrushingRecipe.Kind.ORE) }
-        }
-        val output = CrushingRecipes.output(block, metadata) ?: return null
-        return CrushingRecipe(output, CrushingRecipe.Kind.NORMAL)
-    }
-
-    internal fun canCrush(
-        block: Block,
-        compressed: Boolean,
-        metadata: Int? = null,
-    ): Boolean =
-        canCrushOre(block, metadata) ||
-            CrushingRecipes.output(block, metadata) != null ||
-            (compressed && CrushingRecipes.compressedOutput(block, metadata) != null)
-
-    internal fun canCrushOre(block: Block, metadata: Int? = null): Boolean =
-        block is OreBlock && (metadata == null || crushedOreForm(block.form(metadata)) != null)
-
-    private fun crushedOreForm(form: MetalForm?): MetalForm? =
-        when (form) {
-            MetalForm.GRAVEL -> MetalForm.SMALL_SAND
-            MetalForm.SAND -> MetalForm.SMALL_POWDER
-            else -> null
-        }
 }
 
 internal interface PoweredHammer : PoweredHarvestTool {
     val usableInMachines: Boolean
         get() = true
-}
-
-internal class CrushingRecipe(
-    private val output: ItemStack,
-    val kind: Kind,
-) {
-    enum class Kind {
-        NORMAL,
-        COMPRESSED,
-        ORE,
-    }
-
-    fun roll(
-        random: Random,
-        fortune: Int,
-    ): List<ItemStack> {
-        val quantity =
-            when (kind) {
-                Kind.NORMAL -> 1
-                Kind.COMPRESSED -> COMPRESSION_AMOUNT
-                Kind.ORE ->
-                    (BASE_ORE_FRAGMENTS + random.nextInt(2)) * fortuneMultiplier(random, fortune)
-            }
-        return buildList { addStackCopies(output, quantity) }
-    }
 }
 
 private fun applyCrushing(event: HarvestDropsEvent, player: EntityPlayer, tool: ItemStack) {
@@ -265,15 +192,10 @@ private fun applyCrushing(event: HarvestDropsEvent, player: EntityPlayer, tool: 
 private fun harvestCrushingRecipe(event: HarvestDropsEvent, tool: ItemStack): CrushingRecipe? {
     val hammer = tool.item as? Hammer
     val oreOnly = tool.item is OreSmasher
-    if (
-        hammer == null &&
-            tool.item !is PoweredHammer &&
-            !oreOnly &&
-            !TinkersHarvestModifier.SMASHING.isOn(tool)
-    )
-        return null
-    return if (!oreOnly || Malleus.canCrushOre(event.block, event.blockMetadata)) {
-        Malleus.crushingRecipe(event.block, event.blockMetadata, hammer?.compressed == true)
+    val supportedTool = hammer != null || tool.item is PoweredHammer || oreOnly
+    if (!supportedTool && !TinkersHarvestModifier.SMASHING.isOn(tool)) return null
+    return if (!oreOnly || CrushingRecipes.canCrushOre(event.block, event.blockMetadata)) {
+        CrushingRecipes.find(event.block, event.blockMetadata, hammer?.compressed == true)
     } else null
 }
 
@@ -307,14 +229,14 @@ internal open class Hammer(
     override fun canHarvestBlock(
         block: Block,
         stack: ItemStack,
-    ): Boolean = Malleus.canCrush(block, compressed)
+    ): Boolean = CrushingRecipes.canCrush(block, compressed)
 
     override fun getDigSpeed(
         stack: ItemStack,
         block: Block,
         metadata: Int,
     ): Float =
-        if (Malleus.canCrush(block, compressed, metadata)) {
+        if (CrushingRecipes.canCrush(block, compressed, metadata)) {
             CRUSHING_DIG_SPEED
         } else {
             super.getDigSpeed(stack, block, metadata)
@@ -343,7 +265,7 @@ internal open class Hammer(
         val handledOnHarvest =
             user is EntityPlayer &&
                 block.canHarvestBlock(user, metadata) &&
-                Malleus.crushingRecipe(block, metadata, compressed) != null
+                CrushingRecipes.find(block, metadata, compressed) != null
         if (!world.isRemote && !handledOnHarvest && block.getBlockHardness(world, x, y, z) != 0f) {
             stack.damageItem(1, user)
         }

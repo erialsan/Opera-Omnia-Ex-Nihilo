@@ -21,6 +21,7 @@ import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
+import ooen.Tags
 import ooen.compressio.CompressedBlocks
 import ooen.cribrum.COMPRESSED_SIEVE_ROLLS
 import ooen.cribrum.MeshTier
@@ -36,7 +37,6 @@ import ooen.fundamentum.WITCH_WATER_NAME
 import ooen.fundamentum.WITCH_WATER_SECONDS
 import ooen.materia.MateriaOreBlockItem
 import ooen.materia.OreFragment
-import ooen.materia.Tags
 
 class NEIOoenConfig : IConfigureNEI {
     override fun getName(): String = "Opera Omnia Ex Nihilo"
