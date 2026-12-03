@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile
 import cpw.mods.fml.common.registry.GameRegistry
 import java.nio.file.Files
 import java.util.UUID
+import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.entity.Entity
 import net.minecraft.entity.boss.EntityDragon
@@ -46,6 +47,7 @@ import ooen.genesis.VoidDimensionSettings
 import ooen.transmutatio.CRUCIBLE_INPUT
 import ooen.transmutatio.Crucible
 import ooen.transmutatio.CrucibleContents
+import ooen.transmutatio.EndCake
 import ooen.transmutatio.PorcelainBucket
 import ooen.transmutatio.WitchWaterBlock
 import ooen.transmutatio.WitchWaterBucket
@@ -55,6 +57,8 @@ internal fun checkDeorumFeatures() {
     val world = FeatureTestWorld()
     checkRainAndContainers(world)
     checkWitchWaterGenerators(world)
+    checkInterruptedBrewing(FeatureTestWorld())
+    checkEndCakeRefill(FeatureTestWorld(WorldProviderEnd()))
     checkProcessingActivation(FeatureTestWorld())
     checkRejectedOutput(FeatureTestWorld())
     checkBucketPlacement(FeatureTestWorld())
@@ -273,6 +277,50 @@ private fun checkWitchWaterGenerators(world: World) {
     )
 }
 
+private fun checkInterruptedBrewing(world: World) {
+    val barrel = requireNotNull(GameRegistry.findBlock("ooen_transmutatio", "glass_barrel"))
+    check(world.setBlock(0, 64, 0, barrel))
+    check(world.setBlock(1, 64, 0, Blocks.mycelium))
+    val contents = world.getTileEntity(0, 64, 0) as BarrelContents
+    val side = ForgeDirection.UP
+    val water = FluidRegistry.WATER
+    check(contents.fill(side, FluidStack(water, 1000), true) == 1000)
+    contents.updateEntity()
+    check(contents.witchWaterProgress != null && !contents.canDrain(side, water))
+
+    val saved = NBTTagCompound().also(contents::writeToNBT)
+    val reloaded = BarrelContents().apply { readFromNBT(saved) }
+    world.setTileEntity(0, 64, 0, reloaded)
+    check(reloaded.witchWaterProgress != null)
+    check(world.setBlockToAir(1, 64, 0))
+    reloaded.updateEntity()
+    check(reloaded.witchWaterProgress == null && reloaded.canDrain(side, water))
+    check(reloaded.drain(side, 1000, true)?.amount == 1000 && reloaded.liquid == null)
+}
+
+private fun checkEndCakeRefill(world: FeatureTestWorld) {
+    val cake = EndCake(allowEatingWhileFull = true)
+    GameRegistry.registerBlock(cake, "regression_end_cake")
+    check(!cake.tickRandomly)
+    check(world.setBlock(0, 63, 0, Blocks.stone))
+    check(world.setBlock(0, 64, 0, cake))
+    check(world.scheduledUpdates.none { it.first === cake })
+    val player = processingTestPlayer(world)
+    player.dimension = 1
+    check(cake.onBlockActivated(world, 0, 64, 0, player, 1, 0.5f, 0.5f, 0.5f))
+    check(world.getBlockMetadata(0, 64, 0) == 1)
+    check(world.scheduledUpdates.last() == (cake to 12_000))
+
+    check(world.setBlockMetadataWithNotify(0, 64, 0, 2, 3))
+    world.scheduledUpdates.clear()
+    cake.updateTick(world, 0, 64, 0, world.rand)
+    check(world.getBlockMetadata(0, 64, 0) == 1)
+    check(world.scheduledUpdates.single() == (cake to 12_000))
+    world.scheduledUpdates.clear()
+    cake.updateTick(world, 0, 64, 0, world.rand)
+    check(world.getBlockMetadata(0, 64, 0) == 0 && world.scheduledUpdates.isEmpty())
+}
+
 private fun checkVoidDimensionSettings() {
     val directory = Files.createTempDirectory("ooen-genesis-regression").toFile()
     try {
@@ -315,6 +363,7 @@ private class FeatureTestWorld(provider: WorldProvider = WorldProviderSurface())
         Profiler(),
     ) {
     val spawned = mutableListOf<Entity>()
+    val scheduledUpdates = mutableListOf<Pair<Block, Int>>()
     var rejectDrops = false
 
     override fun createChunkProvider(): IChunkProvider =
@@ -331,4 +380,8 @@ private class FeatureTestWorld(provider: WorldProvider = WorldProviderSurface())
 
     override fun spawnEntityInWorld(entity: Entity): Boolean =
         (!rejectDrops || entity !is EntityItem) && spawned.add(entity)
+
+    override fun scheduleBlockUpdate(x: Int, y: Int, z: Int, block: Block, delay: Int) {
+        scheduledUpdates.add(block to delay)
+    }
 }

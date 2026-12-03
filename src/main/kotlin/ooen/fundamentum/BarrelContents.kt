@@ -248,7 +248,13 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
                 if (world.getBlock(x, yCoord, z) == Blocks.mycelium) nearbyMycelium++
             }
         }
-        if (nearbyMycelium == 0) return
+        if (nearbyMycelium == 0) {
+            if (brewTicks > 0) {
+                brewTicks = 0
+                sync()
+            }
+            return
+        }
         val previous = witchWaterProgress
         brewTicks += nearbyMycelium
         if (brewTicks >= WITCH_WATER_TICKS) {
@@ -417,11 +423,15 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
     override fun readFromNBT(tag: NBTTagCompound) {
         super.readFromNBT(tag)
         compostFill = tag.getInteger("CompostFill").coerceIn(0, COMPOST_CAPACITY)
-        brewTicks = tag.getInteger("WitchWaterTicks").coerceIn(0, WITCH_WATER_TICKS - 1)
         storedLiquid =
             FluidStack.loadFluidStackFromNBT(tag.getCompoundTag("Liquid"))
                 ?.apply { amount = amount.coerceAtMost(BUCKET_VOLUME) }
                 ?.takeIf { it.amount > 0 }
+        val brewingWater = storedLiquid?.takeIf { it.amount == BUCKET_VOLUME }?.getFluid()
+        brewTicks =
+            if (brewingWater == FluidRegistry.WATER) {
+                tag.getInteger("WitchWaterTicks").coerceIn(0, WITCH_WATER_TICKS - 1)
+            } else 0
         doll =
             ItemStack.loadItemStackFromNBT(tag.getCompoundTag("SummoningDoll"))?.takeIf {
                 it.item is SummoningDoll
