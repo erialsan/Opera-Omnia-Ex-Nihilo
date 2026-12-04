@@ -5,7 +5,8 @@ Ex Nihilo 1.7.10 by Erasmus_Crowley and the LegacyModdingMC contributors
 Wooden crook, oak, spruce, birch, jungle and acacia seeds, cactus, carrot,
 potato, sugar cane and grass seeds, mycelium spores, gold hammer, porcelain,
 blaze and ender dolls, dust, and witch water block textures and animation data.
-Base and template layers for the gravel, sand and dust ore blocks.
+Base and template layers for the gravel, sand and dust ore blocks. Porcelain clay and textures derived from the fired
+and unfired crucible model sheets, including the porcelain bucket colors.
 https://github.com/LegacyModdingMC/ex-nihilo/tree/e470c46d20386d28e6934e90bc794cb4d872e876
 
 Ex Nihilo Omnia by jozufozu and contributors

@@ -80,6 +80,8 @@ Genesis の Void World は、Ex Deorum の初期スポーン時の植樹と、Le
 
 Materia の鉱石ブロックと小片は、Ex Nihilo 1.7.10 と Ex Nihilo Omnia と同様に、金属色をテンプレートに適用し、その透過度を保ってベース画像に重ねる。画像の合成はクライアントのテクスチャ読み込み時に行う。 [Ex Nihilo の合成処理](https://github.com/LegacyModdingMC/ex-nihilo/blob/e470c46d20386d28e6934e90bc794cb4d872e876/src/main/java/exnihilo/images/TextureDynamic.java) · [Omnia の合成処理](https://github.com/Jozufozu/ExNihiloOmnia/blob/de2c582686fcf3014201b208bb68b0f037a4542a/src/main/kotlin/com/jozufozu/exnihiloomnia/client/ores/textures/ExNihiloOreTextures.kt)
 
+- **磁器素材**。磁器粘土には Ex Nihilo 1.7.10 の `ItemPorcelainBall.png` をそのまま使用する。未焼成るつぼのアイコンは `ModelCrucibleUnfired.png` を本家の形状に貼って描画し、焼成るつぼの表面には `ModelCrucible.png` の側面を使う。 [磁器粘土](https://github.com/LegacyModdingMC/ex-nihilo/blob/e470c46d20386d28e6934e90bc794cb4d872e876/src/main/resources/assets/exnihilo/textures/items/ItemPorcelainBall.png) · [未焼成るつぼ](https://github.com/LegacyModdingMC/ex-nihilo/blob/e470c46d20386d28e6934e90bc794cb4d872e876/src/main/resources/assets/exnihilo/textures/blocks/ModelCrucibleUnfired.png) · [焼成るつぼ](https://github.com/LegacyModdingMC/ex-nihilo/blob/e470c46d20386d28e6934e90bc794cb4d872e876/src/main/resources/assets/exnihilo/textures/blocks/ModelCrucible.png)
+
 ### Ex Nihilo: Creatio（MIT）
 
 上流のライセンスに記載されたテクスチャのクレジットは **© 2019 Wolforce**。MIT ライセンスと著作権表示の全文を JAR に同梱する。 [ExNihiloCreatio-MIT.txt](../src/main/resources/META-INF/licenses/ExNihiloCreatio-MIT.txt)
@@ -91,7 +93,7 @@ Materia の鉱石ブロックと小片は、Ex Nihilo 1.7.10 と Ex Nihilo Omnia
 
 糸のメッシュはクライアントで白い羊毛のテクスチャから格子を生成する。生成した格子を、アイテムアイコンと篩に張った状態の上面に使う。
 
-磁器バケツには KnightMiner の **Ceramics** 1.12 の `unfired_bucket.png`、`clay_bucket_base.png`、`clay_bucket_cover.png` を収録した。中身入りのアイコンはベースと覆いの間に着色した液面を合成している。MIT ライセンスと著作権表示を [Ceramics-MIT.txt](../src/main/resources/META-INF/licenses/Ceramics-MIT.txt) として JAR に同梱する。 [Ceramics のテクスチャ](https://github.com/KnightMiner/Ceramics/tree/1d91a716a8144474973cf8c246cc06bc341f9372/src/main/resources/assets/ceramics/textures/items)
+磁器バケツには KnightMiner の **Ceramics** 1.12 の `unfired_bucket.png`、`clay_bucket_base.png`、`clay_bucket_cover.png` を収録した。バケツ本体は Ex Nihilo 1.7.10 の未焼成・焼成るつぼの色に合わせた。中身入りのアイコンはベースと覆いの間に着色した液面を合成している。MIT ライセンスと著作権表示を [Ceramics-MIT.txt](../src/main/resources/META-INF/licenses/Ceramics-MIT.txt) として JAR に同梱する。 [Ceramics のテクスチャ](https://github.com/KnightMiner/Ceramics/tree/1d91a716a8144474973cf8c246cc06bc341f9372/src/main/resources/assets/ceramics/textures/items)
 
 木製バレルは Creatio の木製バレルと同じく、木材に対応するバニラの板材テクスチャを使う。[Creatio の木製バレルモデル](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/models/block/block_barrel0.json)
 
