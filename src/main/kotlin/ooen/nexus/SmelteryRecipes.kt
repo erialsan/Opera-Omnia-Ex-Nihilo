@@ -16,6 +16,8 @@ private const val FALLBACK_METAL_MELT_TEMPERATURE = 650
 internal fun registerSmelteryRecipes() {
     for (metal in MetalCatalog.names()) {
         val liquid = CrucibleInputs.metalOutput(metal) ?: continue
+        val oreLiquid = FluidStack(liquid.getFluid(), CrucibleInputs.ORE_BLOCK_MELT_AMOUNT)
+        val portion = liquid.copy().apply { amount /= FRAGMENTS_PER_ORE_BLOCK }
         val storage = concreteOreStacks("block$metal").firstOrNull()
         val temperature =
             storage?.let(Smeltery::getLiquifyTemperature)?.takeIf { it > 0 }
@@ -26,8 +28,7 @@ internal fun registerSmelteryRecipes() {
                 ores.firstOrNull { Block.getBlockFromItem(it.item) != Blocks.air }
                     ?: storage
                     ?: ItemStack(Blocks.stone)
-            for (stack in ores) registerMelting(stack, surface, temperature, liquid)
-            val portion = liquid.copy().apply { amount /= FRAGMENTS_PER_ORE_BLOCK }
+            for (stack in ores) registerMelting(stack, surface, temperature, oreLiquid)
             for (stack in concreteOreStacks(fragment.oreKey(metal))) {
                 registerMelting(stack, surface, temperature, portion)
             }

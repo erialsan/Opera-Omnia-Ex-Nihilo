@@ -9,12 +9,13 @@ import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
 import ooen.BundledJson
+import ooen.materia.MateriaOreItems
 import ooen.materia.MetalCatalog
-import ooen.materia.MetalForm
 
 internal object CrucibleInputs {
     private const val RESOURCE = "/ooen/transmutatio/crucible_inputs.json"
     private const val MILLIBUCKETS_PER_INGOT = 144
+    const val ORE_BLOCK_MELT_AMOUNT = 2 * MILLIBUCKETS_PER_INGOT
     private val metalAliasResources = mutableListOf<String>()
 
     private data class Input(
@@ -78,8 +79,10 @@ internal object CrucibleInputs {
                     metal to fluid
                 }
                 .toMap()
-        val metals = metalFluids.map { (metal, fluid) ->
-            Input(null, 0, MetalForm.POWDER.oreKey(metal), fluid, MILLIBUCKETS_PER_INGOT)
+        val metals = metalFluids.flatMap { (metal, fluid) ->
+            MateriaOreItems.forms.map { (_, ore) ->
+                Input(null, 0, ore.oreKey(metal), fluid, ORE_BLOCK_MELT_AMOUNT)
+            }
         }
         inputs = liquids + metals
     }

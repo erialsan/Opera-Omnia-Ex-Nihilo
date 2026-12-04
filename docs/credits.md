@@ -54,7 +54,7 @@ Nexus の AE2 連携は、NovaMachina Mods の **Ex Nihilo: Sequentia - AE Addon
 
 自動篩のアップグレード、篩やるつぼのレシピ、硬化石などは **Ex Astris Rebirth** のレシピと挙動を参考に、OOEN のメッシュ、鉱石辞書、機械 GUI に合わせて Kotlin で実装した。鉱石辞書で表せるレシピは本体に置き、特定 MOD の登録 ID や API を使う連携は Nexus に置く。 [Ex Astris Rebirth のソース](https://github.com/Ex-Astris-Rebirth/Ex-Astris-Rebirth/tree/e3db7b9f957fe71855d51c8b255c73f7447c9f87)
 
-Tinkers’ Construct の精錬炉で鉱石の各段階を溶かせる挙動は **Ex Fusile** も参照した。OOEN の鉱石ブロックは 144 mB、小片は 36 mB を生成する。 [Ex Fusile の溶解レシピ登録](https://github.com/WanionCane/ExFusile/blob/master/src/main/java/wanion/exfusile/ExFusile.java)
+Tinkers’ Construct の精錬炉で鉱石の各段階を溶かせる挙動は **Ex Fusile** も参照した。OOEN の鉱石ブロックは 288 mB、小片は 36 mB を生成する。 [Ex Fusile の溶解レシピ登録](https://github.com/WanionCane/ExFusile/blob/master/src/main/java/wanion/exfusile/ExFusile.java)
 
 Botania の素材で作るハンマーとクローク、マナでの耐久回復は **Ex Naturae** を参考にした。 [Ex Naturae の道具](https://github.com/ChaoticTrials/ExNaturae/blob/1.19.x/src/main/java/de/melanx/exnaturae/item/ModItems.java)
 

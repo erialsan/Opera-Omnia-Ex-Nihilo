@@ -448,12 +448,15 @@ internal object RegressionTests {
             }
             check(MetalCatalog.candidates(name, MetalForm.POWDER).isEmpty())
             check(OreDictionary.getOres(MetalForm.POWDER.oreKey(name), false).isEmpty())
+            val disabledItem = Item.getItemFromBlock(disabled)
+            check(OreDictionary.getOres("ore$name", false).none { it.item === disabledItem })
             check(FurnaceRecipes.smelting().getSmeltingResult(ItemStack(disabled, 1, 2)) == null)
         }
         for ((metadata, form) in
             listOf(MetalForm.GRAVEL, MetalForm.SAND, MetalForm.POWDER).withIndex()) {
             val stack = MetalCatalog.candidates("Copper", form).single()
             check(stack.item == Item.getItemFromBlock(ore) && stack.itemDamage == metadata)
+            check(OreDictionary.getOres("oreCopper", false).any(stack::isItemEqual))
             val fragment =
                 requireNotNull(
                     GameRegistry.findItem("ooen_materia", "small_copper_${form.texture}")
@@ -608,9 +611,14 @@ internal object RegressionTests {
         check(FluidRegistry.registerFluid(copper))
         val ore = requireNotNull(GameRegistry.findBlock("ooen_materia", "copper_ore"))
         CrucibleInputs.load()
-        check(CrucibleInputs.output(ItemStack(ore, 1, 0)) == null)
-        val melted = CrucibleInputs.output(ItemStack(ore, 1, 2))
-        check(melted?.getFluid() == copper && melted.amount == 144)
+        val oreItem = Item.getItemFromBlock(ore)
+        val inputs = CrucibleInputs.stacks().filter { it.item === oreItem }.toList()
+        check(inputs.map { it.itemDamage } == listOf(0, 1, 2))
+        for (input in inputs) {
+            val melted = requireNotNull(CrucibleInputs.output(input))
+            check(melted.getFluid() == copper && melted.amount == 288)
+        }
+        check(CrucibleInputs.output(ItemStack(Blocks.iron_ore)) == null)
         check(
             CrucibleInputs.output(ItemStack(Blocks.cobblestone))?.getFluid() == FluidRegistry.LAVA
         )
@@ -621,7 +629,6 @@ internal object RegressionTests {
         check(CrucibleHeat.rate(airy, 0) == 0)
         check(CrucibleHeat.rate(airy, 1) == 4)
         check(CrucibleHeat.sources().contains(airy to 1))
-        check(CrucibleInputs.stacks().any { it.isItemEqual(ItemStack(ore, 1, 2)) })
         val cryotheum = Fluid("cryotheum")
         check(FluidRegistry.registerFluid(cryotheum))
         check(CrucibleHeat.rate(BlockFluidClassic(cryotheum, Material.water), 0) == 0)

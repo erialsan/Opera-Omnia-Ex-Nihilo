@@ -74,6 +74,7 @@ internal object MateriaOreItems {
         val (small, full) = forms
         val oreKey = small.oreKey(metal)
         OreDictionary.registerOre(full.oreKey(metal), output)
+        OreDictionary.registerOre("ore$metal", output)
         OreDictionary.registerOre(oreKey, ItemStack(fragment))
         val canonical = OreDictionary.getOres(oreKey, false)
         for (candidate in MetalCatalog.candidates(metal, small)) {
