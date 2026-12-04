@@ -21,6 +21,7 @@ import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
+import ooen.SIEVE_NEI_HEIGHT
 import ooen.Tags
 import ooen.concreteOreStacks
 import ooen.fundamentum.BarrelReactions
@@ -28,6 +29,7 @@ import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
 import ooen.fundamentum.WITCH_WATER_NAME
+import ooen.registerNeiMetadata
 
 @Mod(
     modid = "ooen_transmutatio",
@@ -52,7 +54,12 @@ object Transmutatio {
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
-        if (event.side.isClient) crucibleRenderType = CrucibleRenderer.register()
+        if (event.side.isClient) {
+            crucibleRenderType = CrucibleRenderer.register()
+            registerNeiMetadata("ooen_transmutatio", "wooden_crucible", SIEVE_NEI_HEIGHT)
+            registerNeiMetadata("ooen_transmutatio", "fired_crucible", SIEVE_NEI_HEIGHT)
+            registerNeiMetadata("ooen_transmutatio", "crucible_heat", itemName = "minecraft:torch")
+        }
         GameRegistry.registerTileEntity(CrucibleContents::class.java, "ooen_transmutatio:crucible")
         registerHardStone()
 

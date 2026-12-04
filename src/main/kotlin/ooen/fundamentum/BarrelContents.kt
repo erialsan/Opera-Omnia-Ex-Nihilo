@@ -13,7 +13,6 @@ import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.FluidTankInfo
-import net.minecraftforge.fluids.IFluidBlock
 import net.minecraftforge.fluids.IFluidHandler
 import ooen.ProcessingInventory
 import ooen.collectRainWater
@@ -22,7 +21,6 @@ internal const val WITCH_WATER_TICKS = 12_000
 internal const val WITCH_WATER_SECONDS = WITCH_WATER_TICKS / 20
 internal const val HOT_FLUID_TEMPERATURE = 301
 private const val SUMMON_SECONDS = 30
-private const val WITCH_WATER_MUSHROOM_CHANCE = 0.005
 
 internal const val BARREL_INPUT = 0
 internal const val BARREL_OUTPUT = 1
@@ -180,21 +178,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         val current = storedLiquid?.takeIf { it.amount >= BUCKET_VOLUME } ?: return
         val fluid = current.getFluid()
         if (brewTicks == 0) {
-            val above = fluidAt(worldObj.getBlock(xCoord, yCoord + 1, zCoord))
-            val output =
-                when {
-                    fluid == FluidRegistry.WATER && above == FluidRegistry.LAVA -> {
-                        Blocks.cobblestone
-                    }
-
-                    fluid == FluidRegistry.LAVA && above == FluidRegistry.WATER -> {
-                        Blocks.obsidian
-                    }
-
-                    else -> {
-                        null
-                    }
-                }
+            val output = mixWithFluidAbove(fluid, worldObj.getBlock(xCoord, yCoord + 1, zCoord))
             if (output != null) {
                 finishReaction(ItemStack(output))
                 return
@@ -205,15 +189,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
 
     private fun brewWitchWater() {
         val witchWater = FluidRegistry.getFluid(WITCH_WATER_NAME) ?: return
-        val world = worldObj
-        var nearbyMycelium = 0
-        for (x in xCoord - 2..xCoord + 2) {
-            for (z in zCoord - 2..zCoord + 2) {
-                if (!world.blockExists(x, yCoord, z)) continue
-                if (world.getBlock(x, yCoord - 1, z) == Blocks.mycelium) nearbyMycelium++
-                if (world.getBlock(x, yCoord, z) == Blocks.mycelium) nearbyMycelium++
-            }
-        }
+        val nearbyMycelium = worldObj.witchWaterBrewRate(xCoord, yCoord, zCoord)
         if (nearbyMycelium == 0) {
             if (brewTicks > 0) {
                 brewTicks = 0
@@ -229,9 +205,6 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
             sync()
         } else {
             markDirty()
-        }
-        if (world.rand.nextDouble() < WITCH_WATER_MUSHROOM_CHANCE) {
-            world.growBarrelMushroom(xCoord, yCoord, zCoord)
         }
     }
 
@@ -378,17 +351,6 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord)
     }
 }
-
-private fun fluidAt(block: Block): Fluid? =
-    when (block) {
-        Blocks.water,
-        Blocks.flowing_water -> FluidRegistry.WATER
-
-        Blocks.lava,
-        Blocks.flowing_lava -> FluidRegistry.LAVA
-
-        else -> (block as? IFluidBlock)?.fluid
-    }
 
 private fun Block?.allowsBarrelFluid(fluid: Fluid): Boolean =
     (this as? CompostBarrel)?.acceptsHotFluids == true || fluid.temperature < HOT_FLUID_TEMPERATURE

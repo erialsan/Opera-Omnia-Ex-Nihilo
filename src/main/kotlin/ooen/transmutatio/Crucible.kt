@@ -6,7 +6,6 @@ import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.entity.player.EntityPlayer
-import net.minecraft.init.Blocks
 import net.minecraft.item.ItemStack
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
@@ -19,12 +18,13 @@ import ooen.fundamentum.VanillaWood
 import ooen.useProcessingInput
 
 private const val WOOD_CRUCIBLE_HARDNESS = 1.5f
-private const val PLANT_WATER_YIELD = BUCKET_VOLUME / 4
+internal const val PLANT_WATER_YIELD = BUCKET_VOLUME / 4
 private const val WOOD_CRUCIBLE_RATE = 5
 
 internal class Crucible(private val wood: VanillaWood?) :
     Block(if (wood == null) Material.rock else Material.wood) {
     val isWooden = wood != null
+    val capacity = if (isWooden) BUCKET_VOLUME else PORCELAIN_CRUCIBLE_CAPACITY
 
     init {
         if (wood == null) {
@@ -66,9 +66,9 @@ internal class Crucible(private val wood: VanillaWood?) :
         val contents = world.getTileEntity(x, y, z) as? CrucibleContents ?: return false
         val held = player.currentEquippedItem
         return if (held == null) {
-            player.isSneaking && contents.collectSlot(CRUCIBLE_INPUT, player)
+            contents.collectSlot(if (player.isSneaking) CRUCIBLE_INPUT else CRUCIBLE_OUTPUT, player)
         } else {
-            contents.useProcessingInput(player, held, side, ::accepts, contents::addInput)
+            contents.useProcessingInput(player, held, side, contents::accepts, contents::addInput)
         }
     }
 
@@ -82,8 +82,6 @@ internal class Crucible(private val wood: VanillaWood?) :
         } else {
             CrucibleInputs.output(stack)
         }
-
-    fun accepts(stack: ItemStack): Boolean = inputOutput(stack) != null
 
     override fun removedByPlayer(
         world: World,
@@ -109,7 +107,9 @@ internal class Crucible(private val wood: VanillaWood?) :
     ) {
         if (!world.isRemote) {
             val contents = world.getTileEntity(x, y, z) as? CrucibleContents
-            contents?.getStackInSlot(CRUCIBLE_INPUT)?.let { dropBlockAsItem(world, x, y, z, it) }
+            for (slot in listOf(CRUCIBLE_INPUT, CRUCIBLE_OUTPUT)) {
+                contents?.getStackInSlot(slot)?.let { dropBlockAsItem(world, x, y, z, it) }
+            }
         }
         super.breakBlock(world, x, y, z, block, metadata)
     }
@@ -126,14 +126,17 @@ internal class Crucible(private val wood: VanillaWood?) :
             CrucibleHeat.rate(world.getBlock(x, y - 1, z), world.getBlockMetadata(x, y - 1, z))
         }
 
-    @SideOnly(Side.CLIENT) override fun registerBlockIcons(register: IIconRegister) {}
+    @SideOnly(Side.CLIENT)
+    override fun registerBlockIcons(register: IIconRegister) {
+        if (!isWooden) blockIcon = register.registerIcon("ooen_transmutatio:fired_crucible")
+    }
 
     @SideOnly(Side.CLIENT)
     override fun getIcon(
         side: Int,
         metadata: Int,
     ): IIcon {
-        val wood = wood ?: return Blocks.hardened_clay.getIcon(side, 0)
+        val wood = wood ?: return blockIcon
         return wood.log.getIcon(2, wood.logMetadata)
     }
 }

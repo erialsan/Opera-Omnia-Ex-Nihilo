@@ -47,9 +47,12 @@ import ooen.fundamentum.BarrelMilking
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.MILK_FLUID_NAME
 import ooen.fundamentum.VanillaWood
+import ooen.fundamentum.WITCH_WATER_NAME
+import ooen.fundamentum.WITCH_WATER_TICKS
 import ooen.genesis.VoidChunkProvider
 import ooen.genesis.VoidDimensionSettings
 import ooen.transmutatio.CRUCIBLE_INPUT
+import ooen.transmutatio.CRUCIBLE_OUTPUT
 import ooen.transmutatio.Crucible
 import ooen.transmutatio.CrucibleContents
 import ooen.transmutatio.EndCake
@@ -67,6 +70,7 @@ internal fun checkDeorumFeatures() {
     checkBarrelMilking(FeatureTestWorld())
     checkStrainer(FeatureTestWorld())
     checkProcessingActivation(FeatureTestWorld())
+    checkWoodenCrucibleRecipes(FeatureTestWorld())
     checkRejectedOutput(FeatureTestWorld())
     checkRejectedRemoval()
     checkBucketPlacement(FeatureTestWorld())
@@ -394,12 +398,76 @@ private fun checkRainAndContainers(world: World) {
     check(barrel.liquid?.amount == 1000)
     val filledCan = requireNotNull(moveContainerFluid(ItemStack(can), barrel, side)).stack
     check(can.getFluid(filledCan)?.amount == 1000 && barrel.liquid == null)
-    check(
-        moveContainerFluid(ItemStack(Items.water_bucket), crucible, side)?.stack?.item ===
-            Items.bucket
-    )
-    check(crucible.fluidAmount == 1020)
+    check(moveContainerFluid(ItemStack(Items.water_bucket), crucible, side) == null)
+    check(crucible.fluidAmount == 20)
     check(moveContainerFluid(ItemStack(Items.lava_bucket), crucible, side) == null)
+}
+
+private fun checkWoodenCrucibleRecipes(world: World) {
+    val block =
+        requireNotNull(GameRegistry.findBlock("ooen_transmutatio", "regression_wooden_crucible"))
+    check(world.setBlock(0, 64, 0, block))
+    var contents = world.getTileEntity(0, 64, 0) as CrucibleContents
+    val up = ForgeDirection.UP
+    val down = ForgeDirection.DOWN
+    val water = FluidRegistry.WATER
+    val dust = ItemStack(requireNotNull(GameRegistry.findBlock("ooen_malleus", "dust")), 2)
+    val spores = ItemStack(requireNotNull(GameRegistry.findItem("ooen_cribrum", "mycelium_spores")))
+    val clay = Item.getItemFromBlock(Blocks.clay)
+    val plant = ItemStack(Items.apple)
+
+    check(contents.getTankInfo(up).single().capacity == 1000)
+    check(Crucible(null).capacity == 4000)
+    check(!contents.addInput(dust) && !contents.addInput(ItemStack(Items.redstone)))
+    repeat(4) { check(contents.addInput(plant)) }
+    check(contents.pending == 1000 && !contents.addInput(plant))
+    check(contents.fill(up, FluidStack(water, 1000), true) == 0)
+    repeat(200) { contents.updateEntity() }
+    check(contents.fluidAmount == 1000 && !contents.addInput(ItemStack(Items.redstone)))
+    check(contents.canInsertItem(CRUCIBLE_INPUT, dust, up.ordinal))
+    contents.setInventorySlotContents(CRUCIBLE_INPUT, dust)
+    contents.updateEntity()
+    check(contents.fluidAmount == 0 && contents.getStackInSlot(CRUCIBLE_INPUT)?.stackSize == 1)
+    check(contents.fill(up, FluidStack(water, 1000), true) == 0)
+
+    fun reload(tag: NBTTagCompound) {
+        contents = CrucibleContents().apply { readFromNBT(tag) }
+        world.setTileEntity(0, 64, 0, contents)
+    }
+    reload(NBTTagCompound().also(contents::writeToNBT))
+    check(contents.product?.item === clay)
+    check(CRUCIBLE_OUTPUT in contents.getAccessibleSlotsFromSide(down.ordinal))
+    val product = requireNotNull(contents.product)
+    check(contents.canExtractItem(CRUCIBLE_OUTPUT, product, down.ordinal))
+    check(contents.decrStackSize(CRUCIBLE_OUTPUT, 1)?.item === clay)
+    contents.decrStackSize(CRUCIBLE_INPUT, 1)
+    check(contents.fill(up, FluidStack(water, 1250), true) == 1000)
+    check(contents.addInput(spores) && contents.fluid?.name == WITCH_WATER_NAME)
+    check(!contents.addInput(ItemStack(Blocks.sand)))
+    check(contents.drain(up, 1000, true)?.getFluid()?.name == WITCH_WATER_NAME)
+
+    check(contents.fill(up, FluidStack(water, 1000), true) == 1000)
+    check(world.setBlock(1, 64, 0, Blocks.mycelium))
+    contents.updateEntity()
+    check(!contents.canDrain(up, water))
+    val brewing = NBTTagCompound().also(contents::writeToNBT)
+    brewing.setInteger("WitchWaterTicks", WITCH_WATER_TICKS - 1)
+    reload(brewing)
+    contents.updateEntity()
+    check(contents.drain(up, 1000, true)?.getFluid()?.name == WITCH_WATER_NAME)
+    check(world.setBlockToAir(1, 64, 0))
+
+    val legacy =
+        NBTTagCompound().apply {
+            setString("FluidName", water.name)
+            setInteger("FluidAmount", 4000)
+        }
+    reload(legacy)
+    check(contents.drain(up, 3000, true)?.amount == 3000)
+    check(contents.fill(up, FluidStack(water, 1), true) == 0)
+    check(world.setBlock(0, 65, 0, Blocks.lava))
+    contents.updateEntity()
+    check(contents.product?.item === Item.getItemFromBlock(Blocks.cobblestone))
 }
 
 private fun checkWitchWaterGenerators(world: World) {

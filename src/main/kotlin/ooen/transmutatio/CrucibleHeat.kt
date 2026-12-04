@@ -73,6 +73,24 @@ internal object CrucibleHeat {
             ?: fluidRate(block)
             ?: oreRate(block, metadata)
 
+    fun sources(): Sequence<Pair<Block, Int>> =
+        (blockVariants.keys.asSequence() +
+                blocks.keys.asSequence().mapNotNull { block ->
+                    (0..15).firstOrNull { block to it !in blockVariants }?.let { block to it }
+                } +
+                fluids.keys.asSequence().mapNotNull { name ->
+                    FluidRegistry.getFluid(name)?.block?.let { it to 0 }
+                } +
+                ores.keys
+                    .asSequence()
+                    .flatMap { OreDictionary.getOres(it, false).asSequence() }
+                    .map {
+                        Block.getBlockFromItem(it.item) to
+                            (if (it.itemDamage == OreDictionary.WILDCARD_VALUE) 0
+                            else it.itemDamage)
+                    })
+            .distinct()
+
     private fun fluidRate(block: Block): Int? {
         val fluid = (block as? IFluidBlock)?.fluid ?: FluidRegistry.lookupFluidForBlock(block)
         return fluids[fluid?.name]

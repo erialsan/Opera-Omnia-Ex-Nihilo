@@ -27,7 +27,9 @@ Keep an adult cow standing on a barrel to collect 10 mB of milk per second. An e
 
 ## Hoppers and pipes
 
-Feed barrels and crucibles from above or from a side. Collect a barrel's solid products from below. Fluid pipes can transfer compatible fluids into and out of barrels and crucibles. A barrel needs 1,000 mB before it can use a reaction ingredient or a summoning doll.
+Feed barrels and crucibles from above or from a side. Collect solid products from the bottom of a barrel or wooden crucible. Wooden crucibles hold 1,000 mB, and porcelain crucibles hold 4,000 mB. A wooden crucible full of water can make clay, Witch Water, and other recipes that start with a barrel of water.
+
+Look up a crucible's uses in NEI to see what it accepts and how much liquid each item makes. The porcelain crucible also has a page for heat sources and their melting rates.
 
 Look at a vessel with Waila to see its contents and any queued input. Sneak and right-click with an empty hand to take back queued items.
 

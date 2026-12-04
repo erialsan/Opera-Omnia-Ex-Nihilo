@@ -104,6 +104,7 @@ internal object RegressionTests {
             .set(loader, emptyMap<String, DummyModContainer>())
 
         setActiveMod(controller, "ooen_cribrum")
+        GameRegistry.registerItem(Item(), "mycelium_spores")
         checkMeshMetadata()
         checkMeshChances()
         registerStrainers()
@@ -616,6 +617,8 @@ internal object RegressionTests {
         CrucibleHeat.load()
         check(CrucibleHeat.rate(airy, 0) == 0)
         check(CrucibleHeat.rate(airy, 1) == 4)
+        check(CrucibleHeat.sources().contains(airy to 1))
+        check(CrucibleInputs.stacks().any { it.isItemEqual(ItemStack(ore, 1, 2)) })
         val cryotheum = Fluid("cryotheum")
         check(FluidRegistry.registerFluid(cryotheum))
         check(CrucibleHeat.rate(BlockFluidClassic(cryotheum, Material.water), 0) == 0)

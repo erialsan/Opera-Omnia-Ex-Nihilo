@@ -1,5 +1,6 @@
 package ooen.fundamentum
 
+import net.minecraft.block.Block
 import net.minecraft.entity.EntityList
 import net.minecraft.entity.EntityLiving
 import net.minecraft.entity.monster.EntitySlime
@@ -8,10 +9,45 @@ import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.util.MathHelper
 import net.minecraft.world.EnumDifficulty
 import net.minecraft.world.World
+import net.minecraftforge.fluids.Fluid
+import net.minecraftforge.fluids.FluidRegistry
+import net.minecraftforge.fluids.IFluidBlock
 
 private const val REACTION_MOB_SPAWN_ATTEMPTS = 4
 private const val REACTION_MOB_SPAWN_RADIUS = 4
 private const val MOB_SPAWNER_PARTICLES_EVENT = 2004
+private const val WITCH_WATER_MUSHROOM_CHANCE = 0.005
+
+internal fun mixWithFluidAbove(fluid: Fluid, above: Block): Block? {
+    val aboveFluid =
+        when (above) {
+            Blocks.water,
+            Blocks.flowing_water -> FluidRegistry.WATER
+            Blocks.lava,
+            Blocks.flowing_lava -> FluidRegistry.LAVA
+            else -> (above as? IFluidBlock)?.fluid
+        }
+    return when {
+        fluid === FluidRegistry.WATER && aboveFluid === FluidRegistry.LAVA -> Blocks.cobblestone
+        fluid === FluidRegistry.LAVA && aboveFluid === FluidRegistry.WATER -> Blocks.obsidian
+        else -> null
+    }
+}
+
+internal fun World.witchWaterBrewRate(x: Int, y: Int, z: Int): Int {
+    var nearbyMycelium = 0
+    for (nearX in x - 2..x + 2) {
+        for (nearZ in z - 2..z + 2) {
+            if (!blockExists(nearX, y, nearZ)) continue
+            if (getBlock(nearX, y - 1, nearZ) == Blocks.mycelium) nearbyMycelium++
+            if (getBlock(nearX, y, nearZ) == Blocks.mycelium) nearbyMycelium++
+        }
+    }
+    if (nearbyMycelium > 0 && rand.nextDouble() < WITCH_WATER_MUSHROOM_CHANCE) {
+        growBarrelMushroom(x, y, z)
+    }
+    return nearbyMycelium
+}
 
 internal fun World.spawnBarrelReactionMobs(
     x: Int,

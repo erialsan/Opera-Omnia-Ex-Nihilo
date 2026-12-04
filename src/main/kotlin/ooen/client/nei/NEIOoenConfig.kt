@@ -4,7 +4,9 @@ import codechicken.nei.ItemStackMap
 import codechicken.nei.PositionedStack
 import codechicken.nei.api.API
 import codechicken.nei.api.IConfigureNEI
+import codechicken.nei.item.ItemFluidDisplay
 import codechicken.nei.recipe.IUsageHandler
+import codechicken.nei.recipe.StackInfo
 import codechicken.nei.recipe.TemplateRecipeHandler
 import com.gtnewhorizon.gtnhlib.util.data.ItemId
 import cpw.mods.fml.common.registry.GameRegistry
@@ -19,6 +21,7 @@ import net.minecraft.item.ItemStack
 import net.minecraft.util.StatCollector
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry
+import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
 import ooen.Tags
@@ -64,7 +67,7 @@ internal fun hideInactiveMateriaItems() {
 }
 
 private const val OUTPUT_COLUMNS = 7
-private const val OUTPUTS_PER_PAGE = OUTPUT_COLUMNS * 4
+internal const val OUTPUTS_PER_PAGE = OUTPUT_COLUMNS * 4
 private const val SLOT_EDGE = 17
 private const val LABEL_COLOR = 0x404040
 
@@ -73,12 +76,17 @@ private enum class Category(
     val modId: String,
 ) {
     BARREL("barrel", "ooen_fundamentum"),
+    WOODEN_CRUCIBLE("wooden_crucible", "ooen_transmutatio"),
+    FIRED_CRUCIBLE("fired_crucible", "ooen_transmutatio"),
+    CRUCIBLE_HEAT("crucible_heat", "ooen_transmutatio"),
     SIEVE("sieve", "ooen_cribrum"),
     COMPRESSED_SIEVE("compressed_sieve", "ooen_compressio");
 
     val machines: List<Item> by lazy {
         if (this == BARREL) {
             Block.blockRegistry.filterIsInstance<CompostBarrel>().mapNotNull(Item::getItemFromBlock)
+        } else if (this == FIRED_CRUCIBLE || this == CRUCIBLE_HEAT) {
+            listOfNotNull(GameRegistry.findItem(modId, FIRED_CRUCIBLE.id))
         } else {
             val wooden =
                 VanillaWood.entries.mapNotNull { GameRegistry.findItem(modId, id + it.suffix) }
@@ -98,11 +106,12 @@ private val hasHeatResistantBarrel: Boolean by lazy {
     Category.BARREL.machines.any(::isHeatResistantBarrel)
 }
 
-private class Row(
+internal class Row(
     val inputs: List<List<ItemStack>>,
     val outputs: List<Output>,
     val details: String = "",
     val heatResistantOnly: Boolean = false,
+    val inputGrid: Boolean = false,
 ) {
     constructor(
         inputs: List<List<ItemStack>>,
@@ -112,12 +121,19 @@ private class Row(
     ) : this(inputs, listOf(Output(output)), details, heatResistantOnly)
 }
 
-private class Output(
+internal class Output(
     val stack: ItemStack,
     val chance: String? = null,
 ) {
-    fun matches(other: ItemStack): Boolean = OreDictionary.itemMatches(stack, other, false)
+    fun matches(other: ItemStack): Boolean = stackMatches(stack, other)
 }
+
+private fun stackMatches(stack: ItemStack, other: ItemStack): Boolean =
+    if (stack.item is ItemFluidDisplay) {
+        StackInfo.getFluid(stack)?.getFluid() == StackInfo.getFluid(other)?.getFluid()
+    } else {
+        OreDictionary.itemMatches(stack, other, false)
+    }
 
 private class ProcessHandler(private val category: Category) : TemplateRecipeHandler() {
     override fun getRecipeName(): String = StatCollector.translateToLocal("ooen.nei.${category.id}")
@@ -129,6 +145,8 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
     override fun getGuiTexture(): String = "minecraft:textures/gui/container/furnace.png"
 
     override fun newInstance(): TemplateRecipeHandler = ProcessHandler(category)
+
+    override fun getRecipeHeight(recipe: Int): Int = (arecipes[recipe] as Display).height
 
     override fun loadCraftingRecipes(
         outputId: String,
@@ -142,6 +160,7 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
     }
 
     override fun loadCraftingRecipes(result: ItemStack) {
+        if (category == Category.CRUCIBLE_HEAT) return
         for (row in rows()) {
             if (row.outputs.any { it.matches(result) }) addPages(row, result = result)
         }
@@ -154,7 +173,7 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
                 addPages(row)
             } else if (
                 row.inputs.any { slot ->
-                    slot.any { OreDictionary.itemMatches(it, ingredient, false) }
+                    slot.any { stackMatches(it, ingredient) }
                 }
             ) {
                 addPages(row, ingredient = ingredient)
@@ -191,7 +210,12 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
     override fun drawExtras(recipe: Int) {
         val font = Minecraft.getMinecraft().fontRenderer
         val display = arecipes[recipe] as Display
-        if (category != Category.BARREL) {
+        if (display.inputGrid) {
+            font.drawString("→", 129, 10, LABEL_COLOR)
+            font.drawString(display.details, 6, display.gridLabelY, LABEL_COLOR)
+            return
+        }
+        if (!display.compact) {
             font.drawString("→", 26, 24, LABEL_COLOR)
             font.drawString(display.details, 6, 82, LABEL_COLOR)
             display.pageLabel?.let {
@@ -200,7 +224,7 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
             return
         }
 
-        font.drawString("→", 91, 16, LABEL_COLOR)
+        if (display.ingredients.isNotEmpty()) font.drawString("→", 91, 16, LABEL_COLOR)
         for ((line, text) in font.listFormattedStringToWidth(display.details, 144).withIndex()) {
             font.drawString(
                 text,
@@ -214,9 +238,16 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
     private fun rows(): List<Row> =
         when (category) {
             Category.BARREL -> barrelRows()
+            Category.WOODEN_CRUCIBLE -> crucibleRows(wooden = true) + barrelRows(waterOnly = true)
+            Category.FIRED_CRUCIBLE -> crucibleRows(wooden = false)
+            Category.CRUCIBLE_HEAT -> crucibleHeatRows(category.machines.firstOrNull())
             Category.SIEVE -> sieveRows(compressed = false)
             Category.COMPRESSED_SIEVE -> sieveRows(compressed = true)
         }
+
+    @Suppress("MagicNumber") // Recipe grid position in pixels.
+    private fun gridPosition(index: Int, left: Int): Pair<Int, Int> =
+        (left + (index % OUTPUT_COLUMNS) * 18) to (6 + (index / OUTPUT_COLUMNS) * 18)
 
     private fun addPages(
         row: Row,
@@ -244,20 +275,33 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
         val pageLabel: String?,
     ) : CachedRecipe() {
         val details = row.details
+        val inputGrid = row.inputGrid
+        val compact =
+            !inputGrid && category != Category.SIEVE && category != Category.COMPRESSED_SIEVE
+        @Suppress("MagicNumber") // Space for the label below the final material row.
+        val gridLabelY = 10 + ((row.inputs.size + OUTPUT_COLUMNS - 1) / OUTPUT_COLUMNS) * 18
+        @Suppress("MagicNumber") // Bottom padding and compact recipe height in pixels.
+        val height =
+            when {
+                inputGrid -> gridLabelY + 12
+                compact -> 54
+                else -> 0
+            }
 
         @Suppress("MagicNumber") // Recipe input slot positions in pixels.
         private val inputSlots =
             row.inputs.mapIndexed { index, stacks ->
                 val matching = selected?.let { stack ->
                     stacks
-                        .firstOrNull { OreDictionary.itemMatches(it, stack, false) }
+                        .firstOrNull { stackMatches(it, stack) }
+                        ?.takeUnless { it.item is ItemFluidDisplay }
                         ?.let { stack.copy().apply { stackSize = it.stackSize } }
                 }
                 val (x, y) =
-                    if (category == Category.BARREL) {
-                        (30 + index * 29) to 12
-                    } else {
-                        6 to (6 + index * 24)
+                    when {
+                        compact -> (30 + index * 29) to 12
+                        inputGrid -> gridPosition(index, 6)
+                        else -> 6 to (6 + index * 24)
                     }
                 PositionedStack(matching ?: stacks.map(ItemStack::copy), x, y)
             }
@@ -265,34 +309,42 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
         @Suppress("MagicNumber") // Recipe output slot positions in pixels.
         val outputSlots = outputs.mapIndexed { index, output ->
             val (x, y) =
-                if (category == Category.BARREL) {
-                    117 to 12
-                } else {
-                    (36 + (index % OUTPUT_COLUMNS) * 18) to (6 + (index / OUTPUT_COLUMNS) * 18)
+                when {
+                    compact -> 117 to 12
+                    inputGrid -> 144 to 6
+                    else -> gridPosition(index, 36)
                 }
             PositionedStack(output.stack.copy(), x, y).apply {
                 output.chance?.let { setTooltip(listOf(it)) }
             }
         }
         val highlighted =
-            if (category == Category.BARREL || result == null) {
-                emptySet()
-            } else {
-                outputSlots.filterIndexed { index, _ -> outputs[index].matches(result) }.toSet()
+            when {
+                inputGrid && selected != null ->
+                    inputSlots
+                        .filterIndexed { index, _ ->
+                            stackMatches(row.inputs[index].first(), selected)
+                        }
+                        .toSet()
+                !compact && !inputGrid && result != null ->
+                    outputSlots.filterIndexed { index, _ -> outputs[index].matches(result) }.toSet()
+                else -> emptySet()
             }
 
         override fun getIngredients(): List<PositionedStack> = inputSlots
 
         override fun getResult(): PositionedStack? =
-            if (category == Category.BARREL) outputSlots.first() else null
+            if (compact || inputGrid) outputSlots.first() else null
 
         override fun getOtherStacks(): List<PositionedStack> =
-            if (category == Category.BARREL) emptyList() else outputSlots
+            if (compact || inputGrid) emptyList() else outputSlots
     }
 }
 
-private fun barrelRows(): List<Row> = buildList {
-    val compost = PlantInputs.stacks().map { it.apply { stackSize = COMPOST_CAPACITY } }
+private fun barrelRows(waterOnly: Boolean = false): List<Row> = buildList {
+    val compost =
+        if (waterOnly) emptyList()
+        else PlantInputs.stacks().map { it.apply { stackSize = COMPOST_CAPACITY } }
     if (compost.isNotEmpty()) {
         add(
             Row(
@@ -319,22 +371,28 @@ private fun barrelRows(): List<Row> = buildList {
         )
     }
 
-    addAll(BarrelReactions.entries.flatMap(::barrelReactionRows))
-    if (hasHeatResistantBarrel) {
-        for ((first, above, output) in
-            listOf(
-                Triple(Items.water_bucket, Items.lava_bucket, Blocks.cobblestone),
-                Triple(Items.lava_bucket, Items.water_bucket, Blocks.obsidian),
-            )) {
-            add(
-                Row(
-                    listOf(listOf(ItemStack(first)), listOf(ItemStack(above))),
-                    ItemStack(output),
-                    StatCollector.translateToLocal("ooen.nei.barrel.fluid_above"),
-                    first == Items.lava_bucket,
-                )
+    addAll(
+        BarrelReactions.entries
+            .filter { !waterOnly || it.fluid === FluidRegistry.WATER }
+            .flatMap(::barrelReactionRows)
+    )
+    for ((first, above, output) in
+        listOf(
+            Triple(Items.water_bucket, Items.lava_bucket, Blocks.cobblestone),
+            Triple(Items.lava_bucket, Items.water_bucket, Blocks.obsidian),
+        )) {
+        if (first == Items.lava_bucket && (waterOnly || !hasHeatResistantBarrel)) continue
+        add(
+            Row(
+                listOf(listOf(ItemStack(first)), listOf(ItemStack(above))),
+                ItemStack(output),
+                StatCollector.translateToLocal(
+                    if (waterOnly) "ooen.nei.crucible.fluid_above"
+                    else "ooen.nei.barrel.fluid_above"
+                ),
+                first == Items.lava_bucket,
             )
-        }
+        )
     }
 }
 
@@ -361,7 +419,7 @@ private fun barrelReactionRows(reaction: BarrelReactions.Reaction): List<Row> {
     }
 }
 
-private fun bucket(fluid: Fluid): ItemStack? =
+internal fun bucket(fluid: Fluid): ItemStack? =
     when (fluid.name) {
         "water" -> Items.water_bucket
         "lava" -> Items.lava_bucket
@@ -453,5 +511,5 @@ private fun sieveOutputs(
         }
 }
 
-private fun stackKey(stack: ItemStack) =
+internal fun stackKey(stack: ItemStack) =
     ItemId.createNoCopy(stack.item, stack.itemDamage, stack.tagCompound) to stack.stackSize

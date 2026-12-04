@@ -63,7 +63,7 @@ internal object BarrelRenderer {
         }
     }
 
-    private fun productSurface(
+    fun productSurface(
         product: ItemStack,
         height: Double,
     ): Surface {
@@ -104,7 +104,7 @@ internal object BarrelRenderer {
             }
         }
 
-    private fun brewingSurface(
+    fun brewingSurface(
         progress: Int,
         height: Double,
     ): Surface {

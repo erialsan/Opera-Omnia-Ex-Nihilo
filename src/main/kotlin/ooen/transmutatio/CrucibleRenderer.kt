@@ -9,31 +9,35 @@ import net.minecraftforge.fluids.FluidStack
 import ooen.client.OpenBlockRenderer
 import ooen.client.OpenBlockRenderer.Part
 import ooen.client.OpenBlockRenderer.Surface
+import ooen.fundamentum.BarrelRenderer
 
 @SideOnly(Side.CLIENT)
 internal object CrucibleRenderer {
     fun register(): Int =
         OpenBlockRenderer.register(parts, INNER_MIN, INNER_MAX) { block, world, x, y, z, _ ->
-            val contents = world.getTileEntity(x, y, z) as? CrucibleContents
-            if (block !is Crucible || contents == null || contents.total == 0) {
-                null
+            val contents = world.getTileEntity(x, y, z) as? CrucibleContents ?: return@register null
+            if (block !is Crucible) return@register null
+            contents.product?.let {
+                return@register BarrelRenderer.productSurface(it, FULL_HEIGHT)
+            }
+            if (contents.total == 0) return@register null
+            val fraction = contents.total.coerceAtMost(block.capacity).toDouble() / block.capacity
+            val height = BASE + (FULL_HEIGHT - BASE) * fraction
+            val fluid = contents.fluid
+            val brewing = contents.witchWaterProgress
+            if (brewing != null) {
+                BarrelRenderer.brewingSurface(brewing, height)
+            } else if (fluid == null || contents.fluidAmount == 0) {
+                val surface = if (block.isWooden) Blocks.leaves else Blocks.cobblestone
+                val color =
+                    if (block.isWooden) ColorizerFoliage.getFoliageColorBasic() else 0xFFFFFF
+                Surface(surface.getIcon(1, 0), height, color)
             } else {
-                val height = BASE + (FULL_HEIGHT - BASE) * contents.total / CRUCIBLE_CAPACITY
-                val fluid = contents.fluid
-                if (fluid == null || contents.fluidAmount == 0) {
-                    val surface = if (block.isWooden) Blocks.leaves else Blocks.cobblestone
-                    val color =
-                        if (block.isWooden) ColorizerFoliage.getFoliageColorBasic() else 0xFFFFFF
-                    Surface(surface.getIcon(1, 0), height, color)
-                } else {
-                    val liquid = FluidStack(fluid, contents.fluidAmount)
-                    val fallback = if (fluid == FluidRegistry.WATER) Blocks.water else Blocks.lava
-                    val icon =
-                        fluid.getIcon(liquid)
-                            ?: fluid.block?.getIcon(1, 0)
-                            ?: fallback.getIcon(1, 0)
-                    Surface(icon, height, fluid.getColor(liquid))
-                }
+                val liquid = FluidStack(fluid, contents.fluidAmount)
+                val fallback = if (fluid == FluidRegistry.WATER) Blocks.water else Blocks.lava
+                val icon =
+                    fluid.getIcon(liquid) ?: fluid.block?.getIcon(1, 0) ?: fallback.getIcon(1, 0)
+                Surface(icon, height, fluid.getColor(liquid))
             }
         }
 

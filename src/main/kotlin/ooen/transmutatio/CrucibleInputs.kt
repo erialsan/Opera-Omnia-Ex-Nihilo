@@ -1,5 +1,7 @@
 package ooen.transmutatio
 
+import com.gtnewhorizon.gtnhlib.util.ItemUtil
+import com.gtnewhorizon.gtnhlib.util.data.ItemId
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.fluids.Fluid
@@ -35,7 +37,7 @@ internal object CrucibleInputs {
             BundledJson.readArray(RESOURCE).mapNotNull { element ->
                 val row = element.asJsonObject
                 val amount = row.get("millibuckets").asBigDecimal.intValueExact()
-                require(amount in 1..CRUCIBLE_CAPACITY) {
+                require(amount in 1..PORCELAIN_CRUCIBLE_CAPACITY) {
                     "$RESOURCE: invalid millibuckets $amount"
                 }
                 val id = row.get("item")?.asString
@@ -87,6 +89,16 @@ internal object CrucibleInputs {
 
     fun produces(fluid: Fluid): Boolean =
         fluid === FluidRegistry.LAVA || inputs.any { it.fluid === fluid }
+
+    fun stacks(): Sequence<ItemStack> =
+        inputs
+            .asSequence()
+            .flatMap { input ->
+                listOfNotNull(input.item?.let { ItemStack(it, 1, input.metadata) }).asSequence() +
+                    input.ore?.let { OreDictionary.getOres(it, false).asSequence() }.orEmpty()
+            }
+            .filterNot(ItemUtil::isStackInvalid)
+            .distinctBy { ItemId.createNoCopy(it.item, it.itemDamage, it.tagCompound) }
 
     fun output(stack: ItemStack): FluidStack? {
         inputs

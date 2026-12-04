@@ -26,7 +26,6 @@ import ooen.fundamentum.WITCH_WATER_NAME
 import ooen.fundamentum.extraSummoningFluids
 import ooen.industria.AutoMachineBlock
 import ooen.industria.AutoMachineTile
-import ooen.transmutatio.CRUCIBLE_CAPACITY
 import ooen.transmutatio.CRUCIBLE_INPUT
 import ooen.transmutatio.Crucible
 import ooen.transmutatio.CrucibleContents
@@ -204,10 +203,16 @@ private fun appendCrucibleTooltip(
     tooltip: MutableList<String>,
 ) {
     val contents = accessor.tileEntity as? CrucibleContents ?: return
-    contents.fluid?.let {
-        val name = it.getLocalizedName(FluidStack(it, 1))
-        tooltip.add(text("ooen.crucible.liquid", name, contents.fluidAmount, CRUCIBLE_CAPACITY))
+    val product = contents.product
+    if (product != null) {
+        tooltip.add(text("ooen.tooltip.output", product.displayName))
+    } else {
+        contents.fluid?.let {
+            val name = it.getLocalizedName(FluidStack(it, 1))
+            tooltip.add(text("ooen.crucible.liquid", name, contents.fluidAmount, block.capacity))
+        }
     }
+    contents.witchWaterProgress?.let { tooltip.add(text("ooen.barrel.brewing", it)) }
     if (contents.pending > 0) {
         val pos = accessor.position
         val rate = block.rate(accessor.world, pos.blockX, pos.blockY, pos.blockZ)
