@@ -66,3 +66,35 @@ jobs:
             flags+=(--prerelease)
           fi
           gh release create "$VERSION" --title "$VERSION" --verify-tag "${notes[@]}" "${flags[@]}" dist/*.jar
+
+  publish-curseforge:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish to CurseForge
+        shell: bash
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version || github.ref_name }}
+        run: |
+          : "${CF_API_TOKEN:?Set the CF_API_TOKEN Actions secret}"
+          jar="opera-omnia-ex-nihilo-$VERSION.jar"
+          gh release download "$VERSION" --pattern "$jar"
+
+          metadata=$(gh release view "$VERSION" --json body,isPrerelease |
+            jq -c '{
+              changelog: (.body // ""),
+              changelogType: "markdown",
+              gameVersionNames: ["1.7.10", "Forge", "Client", "Server"],
+              releaseType: (if .isPrerelease then "beta" else "release" end)
+            }')
+
+          file_id=$(curl --fail-with-body --silent --show-error --max-time 180 \
+            --header @- \
+            --form-string "metadata=$metadata" \
+            --form "file=@$jar" \
+            'https://minecraft.curseforge.com/api/projects/1839752/upload-file' \
+            <<< "X-Api-Token: $CF_API_TOKEN" | jq -er '.id | numbers')
+          printf 'CurseForge file ID: %s\n' "$file_id"

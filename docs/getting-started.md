@@ -61,6 +61,8 @@ nix develop --command scripts/check-reproducible-build.sh
 
 GitHub の **Actions → Release → Run workflow** で対象ブランチを選び、`version` に `0.1.0` などを入力する。同じ形式のタグを push しても実行できる。CI の通過後、ワークフローを実行したコミットに対応するタグで、JAR 付きの GitHub Release を公開する。`0.1.0-rc.1` のように接尾辞が付く版はプレリリースになる。
 
+GitHub Release の公開後、同じ配布用 JAR と変更履歴を [CurseForge のプロジェクト](https://www.curseforge.com/minecraft/mc-mods/opera-omnia-ex-nihilo) にアップロードする。認証には GitHub Actions のシークレット `CF_API_TOKEN` を使う。通常版は Release、プレリリースは Beta として登録する。アップロードに失敗した場合は、CurseForge の Files に対象版が登録済みかを確認してから `publish-curseforge` ジョブを再実行する。
+
 **Update Gradle** は毎週月曜 9:23（日本時間）に既定ブランチで実行する。**Actions → Update Gradle → Run workflow** から手動でも実行できる。`updateBuildScript` と `updateDependencies` を順に実行し、差分がありビルドが通ったら、レビュー用 PR を作成または更新する。依存関係の更新対象は GTNHGradle が対応する GTNH Maven の依存に限る。
 
 更新 PR の作成には、リポジトリの **Settings → Actions → General → Workflow permissions** で **Allow GitHub Actions to create and approve pull requests** を有効にする必要がある。更新 PR の CI は、GitHub 上で実行の承認が必要になることがある。
