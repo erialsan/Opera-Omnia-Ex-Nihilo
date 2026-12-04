@@ -34,7 +34,7 @@ Place four logs of the same wood in the corners of a crafting table and fill the
 
 ## Finding drops
 
-In NEI, hover over the input and press `U` to see the outputs grouped by input block and mesh. Press `R` over the item you want to find ways to obtain it. Hover over an output to see its chances before Fortune. Each mesh tier above the minimum multiplies the base chance cumulatively by 1.15, up to 100%.
+In NEI, hover over the input and press `U` to see the outputs grouped by input block and mesh. Press `R` over the item you want to find ways to obtain it. Hover over an output to see its chances before Fortune. Each mesh tier above the minimum multiplies the base chance cumulatively by 1.20, up to 100%.
 
 | Input | Common or notable drops |
 | --- | --- |

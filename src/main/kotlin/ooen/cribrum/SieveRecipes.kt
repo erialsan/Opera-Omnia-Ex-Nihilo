@@ -22,7 +22,7 @@ import ooen.materia.MetalForm
 internal object SieveRecipes {
     private const val RESOURCE = "/ooen/cribrum/sieve_drops.json"
     private const val METAL_TIERS = "/ooen/cribrum/metal_tiers.json"
-    private const val TIER_MULTIPLIER = 1.15
+    private const val TIER_MULTIPLIER = 1.20
 
     // Vanilla fish metadata, repeated in proportion to each catch's weight.
     private val fishByRoll = intArrayOf(0, 0, 0, 1, 1, 2, 3)

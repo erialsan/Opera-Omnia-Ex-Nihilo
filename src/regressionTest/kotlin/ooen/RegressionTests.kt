@@ -173,8 +173,8 @@ internal object RegressionTests {
         val outputs = listOf(ItemStack(Items.apple))
         val chances = SieveRecipes.Drop(outputs, diamond, 20.0).chances
         check(chances.keys == setOf(diamond, emerald, netherite))
-        check(chances[diamond] == 20.0 && chances[emerald] == 23.0)
-        check(kotlin.math.abs(chances.getValue(netherite) - 26.45) < 0.000001)
+        check(chances[diamond] == 20.0 && chances[emerald] == 24.0)
+        check(kotlin.math.abs(chances.getValue(netherite) - 28.8) < 0.000001)
         check(SieveRecipes.Drop(outputs, diamond, 95.0).chances[netherite] == 100.0)
     }
 
