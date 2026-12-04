@@ -110,7 +110,7 @@ internal class CompostBarrel(
     @SideOnly(Side.CLIENT)
     override fun getSubBlocks(
         item: Item,
-        tab: CreativeTabs,
+        tab: CreativeTabs?,
         stacks: MutableList<ItemStack>,
     ) {
         if (stained) {

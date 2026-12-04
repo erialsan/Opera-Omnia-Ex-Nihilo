@@ -152,7 +152,7 @@ internal class OreBlock(
     @SideOnly(Side.CLIENT)
     override fun getSubBlocks(
         item: Item,
-        tab: CreativeTabs,
+        tab: CreativeTabs?,
         stacks: MutableList<ItemStack>,
     ) {
         for (metadata in MateriaOreItems.forms.indices) stacks.add(ItemStack(item, 1, metadata))

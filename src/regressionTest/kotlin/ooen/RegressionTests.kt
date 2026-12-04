@@ -389,13 +389,15 @@ internal object RegressionTests {
         val recipes = CraftingManager.getInstance().recipeList.filterIsInstance<ShapedRecipes>()
         val lava = FluidStack(FluidRegistry.LAVA, BUCKET_VOLUME)
         for (barrel in listOf(clear, stained)) {
+            val colors = if (barrel === clear) 0..0 else 0..15
+            checkSubItemsWithoutTab(barrel, colors)
             check(barrel.material == Material.glass && barrel.renderBlockPass == 1)
             val contents = BarrelContents().apply { blockType = barrel }
             check(contents.fill(null, lava, false) == BUCKET_VOLUME)
             val blockItem = Item.getItemFromBlock(barrel)
             val glass = if (barrel === clear) Blocks.glass else Blocks.stained_glass
             val pane = if (barrel === clear) Blocks.glass_pane else Blocks.stained_glass_pane
-            for (color in if (barrel === clear) 0..0 else 0..15) {
+            for (color in colors) {
                 for (slot in listOf(0, 2, 3, 5, 6, 8)) {
                     grid.setInventorySlotContents(slot, ItemStack(glass, 1, color))
                 }
@@ -429,6 +431,7 @@ internal object RegressionTests {
         hideInactiveMateriaItems()
 
         val ore = requireNotNull(GameRegistry.findBlock("ooen_materia", "copper_ore"))
+        checkSubItemsWithoutTab(ore, 0..2)
         // Iron was disabled, Thorium has no ingot, and the custom metal was removed.
         for (name in listOf("Iron", "Thorium", "CustomMetal")) {
             val id = name.lowercase()
@@ -646,12 +649,25 @@ internal object RegressionTests {
         setActiveMod(controller, "ooen_transmutatio")
         registerHardStone()
         val stone = requireNotNull(GameRegistry.findBlock("ooen_transmutatio", "hard_stone"))
+        checkSubItemsWithoutTab(stone, 0..3)
         check((0..2).none(stone::hasTileEntity) && stone.hasTileEntity(3))
         val curing =
             HardStoneCuring().apply {
                 readFromNBT(NBTTagCompound().apply { setInteger("CuringTicks", 1400) })
             }
         check(NBTTagCompound().also(curing::writeToNBT).getInteger("CuringTicks") == 1400)
+    }
+
+    private fun checkSubItemsWithoutTab(block: Block, metadata: IntRange) {
+        val item = Item.getItemFromBlock(block)
+        val stacks = mutableListOf<ItemStack>()
+        // NEI enumerates ItemBlock variants without a creative tab.
+        item.getSubItems(item, null, stacks)
+        check(
+            stacks.all { it.item === item } && stacks.map { it.itemDamage } == metadata.toList()
+        ) {
+            "Wrong sub-items for ${block.unlocalizedName} without a creative tab: $stacks"
+        }
     }
 
     private fun checkPorcelainBuckets(controller: LoadController) {

@@ -60,7 +60,7 @@ internal class HardStone : Block(Material.rock) {
     @SideOnly(Side.CLIENT)
     override fun getSubBlocks(
         item: Item,
-        tab: CreativeTabs,
+        tab: CreativeTabs?,
         stacks: MutableList<ItemStack>,
     ) {
         for (tier in 0..FINAL_TIER) stacks.add(ItemStack(item, 1, tier))
