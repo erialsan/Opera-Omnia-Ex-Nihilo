@@ -16,6 +16,7 @@ import net.minecraft.client.resources.data.IMetadataSerializer
 import net.minecraft.item.ItemStack
 import net.minecraft.util.IIcon
 import net.minecraft.util.ResourceLocation
+import ooen.client.OpenBlockRenderer.Surface
 import ooen.cribrum.MeshTier
 import ooen.cribrum.registerMeshIcon
 import ooen.materia.MateriaOreBlockItem
@@ -25,6 +26,7 @@ import ooen.materia.OreFragment
 import ooen.transmutatio.registerWitchWaterBucketIcon
 
 internal fun checkTextureSprites() {
+    checkSurfaceTransition()
     val atlas = TextureMap(1, "textures/items")
     val name = "ooen_transmutatio:witch_water_bucket"
     val location = ResourceLocation(name)
@@ -64,6 +66,21 @@ internal fun checkTextureSprites() {
     )
     check(mesh.iconWidth == 16 && mesh.iconHeight == 16 && mesh.frameCount == 1)
     checkOreSprites()
+}
+
+private fun checkSurfaceTransition() {
+    val atlas = TextureMap(1, "textures/items")
+    val leaves = Surface(atlas.registerIcon("minecraft:leaves_oak"), 0.5, 0x406080)
+    val dirt = Surface(atlas.registerIcon("minecraft:dirt"), 0.5)
+
+    val early = Surface.transition(leaves, dirt, 25)
+    val midpoint = Surface.transition(leaves, dirt, 50)
+    val late = Surface.transition(leaves, dirt, 75)
+    check(early.icon === leaves.icon && early.color == 0x203040)
+    check(midpoint.icon === dirt.icon && midpoint.color == 0)
+    check(late.icon === dirt.icon && late.color == 0x7f7f7f)
+    check(Surface.transition(leaves, dirt, 0).color == leaves.color)
+    check(Surface.transition(leaves, dirt, 100).color == dirt.color)
 }
 
 private fun checkOreSprites() {

@@ -28,6 +28,8 @@ Beta 0.2 から OOEN 本体には GNU GPL v3（GPL-3.0-only）を適用する。
 
 ## 雨水とウィッチウォーター
 
+堆肥化、ウィッチウォーターの醸造、るつぼでの溶解では、進捗の前半で元の表面を暗くし、後半で生成物の表面を明るくする。色の補間と中間でのテクスチャ切り替えは Creatio のバレルを参考にした。 [堆肥化](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/java/exnihilocreatio/barrel/modes/compost/BarrelModeCompost.java) · [液体変換](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/java/exnihilocreatio/barrel/modes/transform/BarrelModeFluidTransform.java)
+
 樽と木のるつぼの雨水収集、ガラス瓶の水量、ウィッチウォーターの土・ネザーラック生成は **Ex Deorum** の挙動を参考にした。 [Deorum の樽](https://github.com/thedarkcolour/ExDeorum/blob/9b7b15d52d4be942335aac333e8cd402e28cc92d/src/main/java/thedarkcolour/exdeorum/blockentity/BarrelBlockEntity.java) · [流体の接触反応](https://github.com/thedarkcolour/ExDeorum/blob/9b7b15d52d4be942335aac333e8cd402e28cc92d/src/main/java/thedarkcolour/exdeorum/event/EventHandler.java)
 
 ## 動物のエサ

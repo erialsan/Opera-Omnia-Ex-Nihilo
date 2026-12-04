@@ -21,6 +21,7 @@ internal const val WITCH_WATER_TICKS = 12_000
 internal const val WITCH_WATER_SECONDS = WITCH_WATER_TICKS / 20
 internal const val HOT_FLUID_TEMPERATURE = 301
 private const val SUMMON_SECONDS = 30
+private const val COMPOST_SYNC_TICKS = 10
 
 internal const val BARREL_INPUT = 0
 internal const val BARREL_OUTPUT = 1
@@ -30,6 +31,12 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         private set
 
     private var compostTicks = COMPOST_TICKS
+    val compostProgress: Int
+        get() =
+            if (compostFill == COMPOST_CAPACITY)
+                (COMPOST_TICKS - compostTicks) * 100 / COMPOST_TICKS
+            else 0
+
     private var brewTicks = 0
     private var ticksUntilCheck = 20
     private var storedLiquid: FluidStack? = null
@@ -156,6 +163,8 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
             if (--compostTicks <= 0) {
                 compostFill = 0
                 setInventorySlotContents(BARREL_OUTPUT, ItemStack(Blocks.dirt))
+            } else if (compostTicks % COMPOST_SYNC_TICKS == 0) {
+                sync()
             } else {
                 markDirty()
             }

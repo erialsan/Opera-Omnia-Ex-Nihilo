@@ -13,6 +13,7 @@ import net.minecraft.world.IBlockAccess
 
 private const val INNER_FACE_BRIGHTNESS = 0.6f
 private const val CONTENTS_INSET = 0.001
+private const val TRANSITION_MIDPOINT = 50
 
 @SideOnly(Side.CLIENT)
 internal class OpenBlockRenderer
@@ -142,7 +143,24 @@ private constructor(
         val height: Double,
         val color: Int = 0xFFFFFF,
         val doubleSided: Boolean = false,
-    )
+    ) {
+        companion object {
+            fun transition(from: Surface, to: Surface, progress: Int): Surface {
+                val percent = progress.coerceIn(0, 100)
+                val surface = if (percent < TRANSITION_MIDPOINT) from else to
+                val shade = kotlin.math.abs(percent - TRANSITION_MIDPOINT)
+                val red = ColorARGB.unpackRed(surface.color) * shade / TRANSITION_MIDPOINT
+                val green = ColorARGB.unpackGreen(surface.color) * shade / TRANSITION_MIDPOINT
+                val blue = ColorARGB.unpackBlue(surface.color) * shade / TRANSITION_MIDPOINT
+                return Surface(
+                    surface.icon,
+                    surface.height,
+                    (red shl 16) or (green shl 8) or blue,
+                    surface.doubleSided,
+                )
+            }
+        }
+    }
 
     class Part(
         private val minX: Double,

@@ -50,11 +50,18 @@ internal object BarrelRenderer {
             }
 
             barrel.compostFill > 0 -> {
-                Surface(
-                    Blocks.leaves.getIcon(1, 0),
-                    height,
-                    ColorizerFoliage.getFoliageColorBasic(),
-                )
+                val leaves =
+                    Surface(
+                        Blocks.leaves.getIcon(1, 0),
+                        height,
+                        ColorizerFoliage.getFoliageColorBasic(),
+                    )
+                val progress = barrel.compostProgress
+                if (progress > 0) {
+                    Surface.transition(leaves, Surface(Blocks.dirt.getIcon(1, 0), height), progress)
+                } else {
+                    leaves
+                }
             }
 
             else -> {
@@ -107,11 +114,12 @@ internal object BarrelRenderer {
     fun brewingSurface(
         progress: Int,
         height: Double,
-    ): Surface {
-        val icon = if (progress < BREW_COLOR_MIDPOINT) Blocks.water.getIcon(1, 0) else witchWater
-        val shade = 255 * kotlin.math.abs(BREW_COLOR_MIDPOINT - progress) / BREW_COLOR_MIDPOINT
-        return Surface(icon, height, (shade shl 16) or (shade shl 8) or shade)
-    }
+    ): Surface =
+        Surface.transition(
+            Surface(Blocks.water.getIcon(1, 0), height),
+            Surface(witchWater, height),
+            progress,
+        )
 
     private const val OUTER_MIN = 2.0 / 16
     private const val OUTER_MAX = 14.0 / 16
@@ -119,7 +127,6 @@ internal object BarrelRenderer {
     private const val INNER_MAX = 13.0 / 16
     private const val FLOOR_TOP = 2.0 / 16
     private const val FILL_TOP = 15.0 / 16
-    private const val BREW_COLOR_MIDPOINT = 50
 
     private val parts =
         listOf(

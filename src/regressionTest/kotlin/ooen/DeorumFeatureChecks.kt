@@ -44,6 +44,8 @@ import ooen.fundamentum.BARREL_INPUT
 import ooen.fundamentum.BARREL_OUTPUT
 import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.BarrelMilking
+import ooen.fundamentum.COMPOST_CAPACITY
+import ooen.fundamentum.COMPOST_TICKS
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.MILK_FLUID_NAME
 import ooen.fundamentum.VanillaWood
@@ -65,6 +67,7 @@ internal fun checkDeorumFeatures() {
     val world = FeatureTestWorld()
     checkRainAndContainers(world)
     checkWitchWaterGenerators(world)
+    checkCompostProgress(FeatureTestWorld())
     checkInterruptedBrewing(FeatureTestWorld())
     checkEndCakeRefill(FeatureTestWorld(WorldProviderEnd()))
     checkBarrelMilking(FeatureTestWorld())
@@ -487,6 +490,28 @@ private fun checkWitchWaterGenerators(world: World) {
     )
 }
 
+private fun checkCompostProgress(world: FeatureTestWorld) {
+    val barrel = requireNotNull(GameRegistry.findBlock("ooen_transmutatio", "glass_barrel"))
+    check(world.setBlock(0, 64, 0, barrel))
+    val contents = world.getTileEntity(0, 64, 0) as BarrelContents
+    repeat(COMPOST_CAPACITY - 1) { check(contents.process(ItemStack(Blocks.leaves))) }
+    contents.updateEntity()
+    check(contents.compostProgress == 0)
+    check(contents.process(ItemStack(Blocks.leaves)))
+    val updatesAtStart = world.blockUpdates
+    repeat(COMPOST_TICKS / 2) { contents.updateEntity() }
+    check(contents.compostProgress == 50 && contents.product == null)
+    check(world.blockUpdates > updatesAtStart)
+
+    val tag = contents.descriptionPacket.func_148857_g()
+    val restored = BarrelContents().apply { readFromNBT(tag) }
+    world.setTileEntity(0, 64, 0, restored)
+    check(restored.compostProgress == 50)
+    repeat(COMPOST_TICKS / 2) { restored.updateEntity() }
+    check(restored.product?.item === Item.getItemFromBlock(Blocks.dirt))
+    check(restored.compostProgress == 0)
+}
+
 private fun checkInterruptedBrewing(world: World) {
     val barrel = requireNotNull(GameRegistry.findBlock("ooen_transmutatio", "glass_barrel"))
     check(world.setBlock(0, 64, 0, barrel))
@@ -577,6 +602,13 @@ private class FeatureTestWorld(provider: WorldProvider = WorldProviderSurface())
     val spawned = mutableListOf<Entity>()
     val scheduledUpdates = mutableListOf<Pair<Block, Int>>()
     var rejectDrops = false
+    var blockUpdates = 0
+        private set
+
+    override fun markBlockForUpdate(x: Int, y: Int, z: Int) {
+        blockUpdates++
+        super.markBlockForUpdate(x, y, z)
+    }
 
     override fun createChunkProvider(): IChunkProvider =
         object : ChunkProviderFlat(this, seed, false, "2;0x0;1;") {

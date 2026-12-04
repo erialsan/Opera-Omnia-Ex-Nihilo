@@ -25,19 +25,21 @@ internal object CrucibleRenderer {
             val height = BASE + (FULL_HEIGHT - BASE) * fraction
             val fluid = contents.fluid
             val brewing = contents.witchWaterProgress
-            if (brewing != null) {
-                BarrelRenderer.brewingSurface(brewing, height)
-            } else if (fluid == null || contents.fluidAmount == 0) {
-                val surface = if (block.isWooden) Blocks.leaves else Blocks.cobblestone
-                val color =
-                    if (block.isWooden) ColorizerFoliage.getFoliageColorBasic() else 0xFFFFFF
-                Surface(surface.getIcon(1, 0), height, color)
+            if (brewing != null) return@register BarrelRenderer.brewingSurface(brewing, height)
+
+            val solidBlock = if (block.isWooden) Blocks.leaves else Blocks.cobblestone
+            val solidColor =
+                if (block.isWooden) ColorizerFoliage.getFoliageColorBasic() else 0xFFFFFF
+            val solid = Surface(solidBlock.getIcon(1, 0), height, solidColor)
+            if (fluid == null || contents.fluidAmount == 0) return@register solid
+            val liquid = FluidStack(fluid, contents.fluidAmount)
+            val fallback = if (fluid == FluidRegistry.WATER) Blocks.water else Blocks.lava
+            val icon = fluid.getIcon(liquid) ?: fluid.block?.getIcon(1, 0) ?: fallback.getIcon(1, 0)
+            val melted = Surface(icon, height, fluid.getColor(liquid))
+            if (contents.pending == 0) {
+                melted
             } else {
-                val liquid = FluidStack(fluid, contents.fluidAmount)
-                val fallback = if (fluid == FluidRegistry.WATER) Blocks.water else Blocks.lava
-                val icon =
-                    fluid.getIcon(liquid) ?: fluid.block?.getIcon(1, 0) ?: fallback.getIcon(1, 0)
-                Surface(icon, height, fluid.getColor(liquid))
+                Surface.transition(solid, melted, contents.fluidAmount * 100 / contents.total)
             }
         }
 
