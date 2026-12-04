@@ -12,6 +12,9 @@ description: Installation, gameplay, and modules for a Minecraft 1.7.10 SkyBlock
 
 ## Install and play
 
+# Now Available CurseForge!!!
+https://www.curseforge.com/minecraft/mc-mods/opera-omnia-ex-nihilo
+
 1. Set up Minecraft **1.7.10** with Forge **10.13.4.1614**. Download the JAR from [GitHub Releases](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/latest).
 2. For OOEN **0.1.4 or later**, place OOEN, Forgelin, GTNHLib, ModularUI2, and their required dependencies in `mods/`. For multiplayer, install them on both the client and server. [Required versions and downloads](docs/getting-started.md#必須依存)
 3. Choose **Void World** to start from a single tree, or play in a regular world. Use a crook on leaves to find silkworms, make a string mesh, compost dirt, and run it through your first sieve. [Play guide (Japanese)](docs/playtest.md)
