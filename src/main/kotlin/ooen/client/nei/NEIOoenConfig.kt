@@ -211,7 +211,7 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
         val font = Minecraft.getMinecraft().fontRenderer
         val display = arecipes[recipe] as Display
         if (display.inputGrid) {
-            font.drawString("→", 129, 10, LABEL_COLOR)
+            font.drawString("→", 134, 10, LABEL_COLOR)
             font.drawString(display.details, 6, display.gridLabelY, LABEL_COLOR)
             return
         }
