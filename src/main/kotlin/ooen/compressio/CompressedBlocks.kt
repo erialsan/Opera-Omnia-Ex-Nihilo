@@ -1,15 +1,11 @@
 package ooen.compressio
 
 import cpw.mods.fml.common.registry.GameRegistry
-import cpw.mods.fml.relauncher.Side
-import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
-import net.minecraft.util.IIcon
-import net.minecraft.world.IBlockAccess
 import net.minecraftforge.oredict.OreDictionary
 import ooen.BundledJson
 import ooen.concreteOreStacks
@@ -113,29 +109,14 @@ internal object CompressedBlocks {
 
 private class CompressedBlock(
     id: String,
-    private val base: Block,
+    base: Block,
 ) : Block(base.material) {
     init {
         setBlockName("ooen.$id")
+        setBlockTextureName("ooen_compressio:$id")
         setHardness(2f)
         setStepSound(base.stepSound)
         setHarvestLevel(if (base.material == Material.rock) "pickaxe" else "shovel", 0)
         setCreativeTab(Fundamentum.creativeTab)
     }
-
-    @SideOnly(Side.CLIENT)
-    override fun getIcon(
-        side: Int,
-        metadata: Int,
-    ): IIcon = base.getIcon(side, 0)
-
-    @SideOnly(Side.CLIENT) override fun getRenderColor(metadata: Int): Int = 0xB0B0B0
-
-    @SideOnly(Side.CLIENT)
-    override fun colorMultiplier(
-        world: IBlockAccess,
-        x: Int,
-        y: Int,
-        z: Int,
-    ): Int = getRenderColor(0)
 }

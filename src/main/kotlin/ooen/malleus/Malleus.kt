@@ -68,7 +68,17 @@ object Malleus {
                     ToolTier.EMERALD,
                     ToolTier.NETHERITE -> HIGH_TIER_HAMMER_DURABILITY
                 }
-            hammerVariants("${tier.idPrefix}_hammer", durability)
+            val id = "${tier.idPrefix}_hammer"
+            val compressedTexture =
+                when (tier) {
+                    ToolTier.EMERALD,
+                    ToolTier.NETHERITE -> null
+                    else -> "compressed_$id"
+                }
+            listOf(
+                Hammer(id, durability),
+                Hammer(id, durability, compressed = true, compressedTexture = compressedTexture),
+            )
         }
     private val dust =
         (object : Block(Material.sand) {})
@@ -93,11 +103,6 @@ object Malleus {
             Blocks.crafting_table,
         )
     }
-
-    private fun hammerVariants(
-        id: String,
-        durability: Int,
-    ) = listOf(Hammer(id, durability), Hammer(id, durability, compressed = true))
 
     private fun registerHammers(
         variants: List<Hammer>,
@@ -227,12 +232,13 @@ internal open class Hammer(
     id: String,
     durability: Int,
     val compressed: Boolean = false,
+    private val compressedTexture: String? = null,
 ) : Item() {
     val registryId = if (compressed) "compressed_$id" else id
 
     init {
         setUnlocalizedName("ooen.$registryId")
-        setTextureName("ooen_malleus:$id")
+        setTextureName("ooen_malleus:${compressedTexture ?: id}")
         setMaxStackSize(1)
         setMaxDamage(durability)
         setFull3D()
@@ -288,7 +294,12 @@ internal open class Hammer(
     override fun getColorFromItemStack(
         stack: ItemStack,
         pass: Int,
-    ): Int = if (compressed) COMPRESSED_HAMMER_TINT else super.getColorFromItemStack(stack, pass)
+    ): Int =
+        if (compressed && compressedTexture == null) {
+            COMPRESSED_HAMMER_TINT
+        } else {
+            super.getColorFromItemStack(stack, pass)
+        }
 
     @SideOnly(Side.CLIENT)
     override fun getSubItems(
