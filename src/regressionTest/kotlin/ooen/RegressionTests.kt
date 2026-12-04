@@ -44,8 +44,10 @@ import ooen.cribrum.SieveRecipes
 import ooen.cribrum.StringMesh
 import ooen.cribrum.readSieveDrops
 import ooen.fundamentum.BarrelContents
+import ooen.fundamentum.BarrelMilking
 import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.CompostBarrel
+import ooen.fundamentum.MILK_FLUID_NAME
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
 import ooen.fundamentum.WITCH_WATER_NAME
@@ -111,6 +113,9 @@ internal object RegressionTests {
         checkElectricalSteelNugget(controller)
         checkCrucibleCompatibility(controller)
         checkHardStone(controller)
+        setActiveMod(controller, "ooen_fundamentum")
+        BarrelMilking.registerFluid()
+        BarrelMilking.registerBucket()
         checkPorcelainBuckets(controller)
         checkDeorumFeatures()
         checkTextureSprites()
@@ -666,7 +671,8 @@ internal object RegressionTests {
         val empty = FurnaceRecipes.smelting().getSmeltingResult(ItemStack(unfired))
         check(empty.item === bucket && empty.isEmptyBucket())
 
-        for (fluid in listOf(FluidRegistry.WATER, FluidRegistry.LAVA, witchWater)) {
+        val milk = requireNotNull(FluidRegistry.getFluid(MILK_FLUID_NAME))
+        for (fluid in listOf(FluidRegistry.WATER, FluidRegistry.LAVA, witchWater, milk)) {
             val volume = FluidStack(fluid, BUCKET_VOLUME)
             check(
                 FluidContainerRegistry.fillFluidContainer(

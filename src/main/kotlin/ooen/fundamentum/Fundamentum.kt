@@ -64,6 +64,7 @@ object Fundamentum {
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         if (event.side.isClient) barrelRenderType = BarrelRenderer.register()
+        BarrelMilking.registerFluid()
         GameRegistry.registerItem(crook, "crook")
         GameRegistry.registerItem(larva, "silkworm")
         val cookedSilkworm =
@@ -100,11 +101,15 @@ object Fundamentum {
         }
         if (event.side.isClient) registerNeiMetadata("ooen_fundamentum", "barrel")
         MinecraftForge.EVENT_BUS.register(this)
+        MinecraftForge.EVENT_BUS.register(BarrelMilking)
     }
 
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
-    fun loadPlantInputs(event: FMLLoadCompleteEvent) = PlantInputs.load()
+    fun loadData(event: FMLLoadCompleteEvent) {
+        PlantInputs.load()
+        BarrelMilking.registerBucket()
+    }
 
     @SubscribeEvent
     fun harvestLeaves(event: HarvestDropsEvent) {

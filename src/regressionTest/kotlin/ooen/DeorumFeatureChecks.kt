@@ -9,6 +9,7 @@ import net.minecraft.block.material.Material
 import net.minecraft.entity.Entity
 import net.minecraft.entity.boss.EntityDragon
 import net.minecraft.entity.item.EntityItem
+import net.minecraft.entity.passive.EntityCow
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
@@ -32,6 +33,7 @@ import net.minecraft.world.storage.MapStorage
 import net.minecraft.world.storage.SaveHandler
 import net.minecraft.world.storage.SaveHandlerMP
 import net.minecraftforge.common.util.ForgeDirection
+import net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent
 import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
@@ -40,7 +42,9 @@ import ooen.cribrum.SieveMeshData
 import ooen.fundamentum.BARREL_INPUT
 import ooen.fundamentum.BARREL_OUTPUT
 import ooen.fundamentum.BarrelContents
+import ooen.fundamentum.BarrelMilking
 import ooen.fundamentum.CompostBarrel
+import ooen.fundamentum.MILK_FLUID_NAME
 import ooen.fundamentum.VanillaWood
 import ooen.genesis.VoidChunkProvider
 import ooen.genesis.VoidDimensionSettings
@@ -59,6 +63,7 @@ internal fun checkDeorumFeatures() {
     checkWitchWaterGenerators(world)
     checkInterruptedBrewing(FeatureTestWorld())
     checkEndCakeRefill(FeatureTestWorld(WorldProviderEnd()))
+    checkBarrelMilking(FeatureTestWorld())
     checkProcessingActivation(FeatureTestWorld())
     checkRejectedOutput(FeatureTestWorld())
     checkRejectedRemoval()
@@ -90,6 +95,45 @@ private fun checkRejectedRemoval() {
         val recovered = world.spawned.filterIsInstance<EntityItem>().single().entityItem
         check(recovered.item === Items.apple && recovered.stackSize == 2)
     }
+}
+
+private fun checkBarrelMilking(world: World) {
+    val barrel = requireNotNull(GameRegistry.findBlock("ooen_transmutatio", "glass_barrel"))
+    check(world.setBlock(0, 64, 0, barrel))
+    val contents = world.getTileEntity(0, 64, 0) as BarrelContents
+    val cow = EntityCow(world)
+    val event = LivingUpdateEvent(cow)
+    cow.setPosition(0.5, 66.0, 0.5)
+    cow.onGround = true
+    cow.ticksExisted = 20
+    BarrelMilking.collect(event)
+    check(contents.liquid == null)
+
+    cow.setPosition(0.5, 65.0, 0.5)
+    cow.onGround = false
+    BarrelMilking.collect(event)
+    check(contents.liquid == null)
+
+    cow.onGround = true
+    val water = FluidStack(FluidRegistry.WATER, 500)
+    check(contents.fill(ForgeDirection.UP, water, true) == 500)
+    BarrelMilking.collect(event)
+    check(contents.liquid?.isFluidStackIdentical(water) == true)
+    contents.drain(ForgeDirection.UP, 500, true)
+
+    BarrelMilking.collect(event)
+    check(contents.liquid?.amount == 10)
+    cow.ticksExisted++
+    BarrelMilking.collect(event)
+    check(contents.liquid?.amount == 10)
+    for (tick in 40..2020 step 20) {
+        cow.ticksExisted = tick
+        BarrelMilking.collect(event)
+    }
+    val milk = requireNotNull(contents.liquid)
+    check(milk.getFluid().name == MILK_FLUID_NAME && milk.amount == 1000)
+    val bucket = moveContainerFluid(ItemStack(Items.bucket), contents, ForgeDirection.UP)
+    check(bucket?.stack?.item === Items.milk_bucket && contents.liquid == null)
 }
 
 private fun checkProcessingActivation(world: World) {

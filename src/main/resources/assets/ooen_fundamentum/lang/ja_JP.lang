@@ -23,3 +23,4 @@ ooen.tooltip.output=生成物：%s
 ooen.tooltip.buffer=投入待ち：%s × %s
 ooen.barrel.brewing=ウィッチウォーターに変換中：%s%%
 ooen.nei.barrel.fluid_above=2つ目の液体を樽の真上に置く
+fluid.ooen.milk=牛乳

@@ -23,6 +23,8 @@ Add redstone to a lava-filled stone barrel for Nether quartz, or glowstone dust 
 
 Barrels and wooden crucibles collect rainwater under an open sky. Right-click with a bucket, cell, or other Forge fluid container to transfer a compatible fluid. Each glass bottle holds 250 mB of water.
 
+Keep an adult cow standing on a barrel to collect 10 mB of milk per second. An empty bucket or porcelain bucket picks up 1,000 mB at once. A fluid pipe can draw smaller amounts.
+
 ## Hoppers and pipes
 
 Feed barrels and crucibles from above or from a side. Collect a barrel's solid products from below. Fluid pipes can transfer compatible fluids into and out of barrels and crucibles. A barrel needs 1,000 mB before it can use a reaction ingredient or a summoning doll.

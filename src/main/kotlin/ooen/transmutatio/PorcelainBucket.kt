@@ -24,6 +24,7 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.IFluidBlock
 import ooen.exchangeBucket
 import ooen.fundamentum.Fundamentum
+import ooen.fundamentum.MILK_FLUID_NAME
 import ooen.placeBucketLiquid
 
 private const val PORCELAIN_LAVA_BUCKET_BURN_TICKS = 20_000
@@ -37,6 +38,15 @@ internal fun registerPorcelainBuckets(
     val bucket = PorcelainBucket(Blocks.air)
     registerBucket(bucket.setMaxStackSize(16), "porcelain_bucket", "clay_bucket_base")
     bucket.milk = registerBucket(PorcelainMilkBucket(bucket), "porcelain_milk_bucket")
+    FluidRegistry.getFluid(MILK_FLUID_NAME)?.let { milk ->
+        check(
+            FluidContainerRegistry.registerFluidContainer(
+                milk,
+                ItemStack(bucket.milk),
+                ItemStack(bucket),
+            )
+        )
+    }
 
     fun filled(id: String, block: Block, fluid: Fluid) {
         val breaks = fluid === FluidRegistry.LAVA

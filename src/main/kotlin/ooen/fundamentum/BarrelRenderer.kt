@@ -21,6 +21,7 @@ internal object BarrelRenderer {
 
     fun registerIcons(register: IIconRegister) {
         witchWater = register.registerIcon("ooen_transmutatio:witch_water_still")
+        BarrelMilking.registerIcons(register)
     }
 
     fun register(): Int =
