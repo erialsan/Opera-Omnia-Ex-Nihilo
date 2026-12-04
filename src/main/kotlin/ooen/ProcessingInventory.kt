@@ -63,7 +63,10 @@ internal abstract class ProcessingInventory(
     override fun getStackInSlotOnClosing(slot: Int): ItemStack? =
         decrStackSize(slot, inventoryStackLimit)
 
-    fun collectSlot(slot: Int, player: EntityPlayer): Boolean {
+    fun collectSlot(
+        slot: Int,
+        player: EntityPlayer,
+    ): Boolean {
         val stack = getStackInSlot(slot) ?: return false
         if (!worldObj.isRemote && !collecting) {
             collecting = true
@@ -107,9 +110,18 @@ internal fun <Tank> Tank.useProcessingInput(
     insert: (ItemStack) -> Boolean,
 ): Boolean where Tank : ProcessingInventory, Tank : IFluidHandler =
     when {
-        held.stackSize <= 0 -> false
-        player.useFluidContainer(held, this, ForgeDirection.getOrientation(side)) -> true
-        !accepts(held) -> false
+        held.stackSize <= 0 -> {
+            false
+        }
+
+        player.useFluidContainer(held, this, ForgeDirection.getOrientation(side)) -> {
+            true
+        }
+
+        !accepts(held) -> {
+            false
+        }
+
         else -> {
             if (!worldObj.isRemote && insert(held) && !player.capabilities.isCreativeMode) {
                 held.stackSize--

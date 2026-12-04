@@ -64,7 +64,10 @@ internal object BarrelReactions {
     var entries: List<Reaction> = emptyList()
         private set
 
-    fun find(fluid: FluidStack, ingredient: ItemStack): Reaction? = entries.firstOrNull {
+    fun find(
+        fluid: FluidStack,
+        ingredient: ItemStack,
+    ): Reaction? = entries.firstOrNull {
         it.fluid == fluid.getFluid() && it.matches(ingredient)
     }
 
@@ -124,7 +127,10 @@ internal object BarrelReactions {
             )
         }
 
-    private fun resolveResult(item: String?, fluid: String?): Result? =
+    private fun resolveResult(
+        item: String?,
+        fluid: String?,
+    ): Result? =
         if (item != null) {
             (Item.itemRegistry.getObject(item) as? Item)?.let { Result.Solid(ItemStack(it)) }
         } else {

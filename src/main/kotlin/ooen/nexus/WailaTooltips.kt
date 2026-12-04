@@ -138,7 +138,10 @@ private fun appendLeavesTooltip(
     )
 }
 
-private fun appendBarrelTooltip(accessor: IWailaDataAccessor, tooltip: MutableList<String>) {
+private fun appendBarrelTooltip(
+    accessor: IWailaDataAccessor,
+    tooltip: MutableList<String>,
+) {
     val contents = accessor.tileEntity as? BarrelContents ?: return
     val liquid = contents.liquid
     val product = contents.product
@@ -157,7 +160,9 @@ private fun appendBarrelTooltip(accessor: IWailaDataAccessor, tooltip: MutableLi
             tooltip.add(text("ooen.tooltip.output", product.displayName))
         }
 
-        liquid != null -> appendBarrelLiquid(accessor, tooltip, liquid)
+        liquid != null -> {
+            appendBarrelLiquid(accessor, tooltip, liquid)
+        }
 
         contents.compostFill == COMPOST_CAPACITY -> {
             tooltip.add(text("ooen.barrel.working"))
@@ -211,7 +216,10 @@ private fun appendCrucibleTooltip(
     bufferedInput(accessor, tooltip)
 }
 
-private fun appendSieveTooltip(accessor: IWailaDataAccessor, tooltip: MutableList<String>) {
+private fun appendSieveTooltip(
+    accessor: IWailaDataAccessor,
+    tooltip: MutableList<String>,
+) {
     val data = accessor.tileEntity as? SieveMeshData
     val mesh = data?.mesh
     if (mesh == null) {
@@ -226,12 +234,18 @@ private fun appendSieveTooltip(accessor: IWailaDataAccessor, tooltip: MutableLis
     }
 }
 
-private fun appendBaitTooltip(accessor: IWailaDataAccessor, tooltip: MutableList<String>) {
+private fun appendBaitTooltip(
+    accessor: IWailaDataAccessor,
+    tooltip: MutableList<String>,
+) {
     val status = accessor.nbtData?.getString("OoenHabitat").orEmpty()
     if (status.isNotEmpty()) tooltip.add(text("ooen.bait.$status"))
 }
 
-private fun appendMachineTooltip(accessor: IWailaDataAccessor, tooltip: MutableList<String>) {
+private fun appendMachineTooltip(
+    accessor: IWailaDataAccessor,
+    tooltip: MutableList<String>,
+) {
     val tag = accessor.nbtData ?: return
     if (tag.hasKey("OoenEnergy")) {
         tooltip.add(

@@ -79,16 +79,26 @@ private class EldritchAltarKit(
             return false
         }
         return when {
-            world.isRemote -> true
+            world.isRemote -> {
+                true
+            }
+
             world.placeWithNode(x, y + 1, z) -> {
                 if (!player.capabilities.isCreativeMode) stack.stackSize--
                 true
             }
-            else -> false
+
+            else -> {
+                false
+            }
         }
     }
 
-    private fun World.placeWithNode(x: Int, altarY: Int, z: Int): Boolean {
+    private fun World.placeWithNode(
+        x: Int,
+        altarY: Int,
+        z: Int,
+    ): Boolean {
         if (!setBlock(x, altarY, z, altar, 0, 3)) return false
         val nodeY = altarY + 1
         val placed = setBlock(x, nodeY, z, airy, 0, 3)

@@ -151,14 +151,23 @@ object Fundamentum {
         val tool = player.currentEquippedItem ?: return false
         val powered = tool.item as? PoweredCrook
         return when {
-            powered != null -> powered.consumeHarvestEnergy(tool)
-            TinkersHarvestModifier.CROOKING.isOn(tool) -> true
+            powered != null -> {
+                powered.consumeHarvestEnergy(tool)
+            }
+
+            TinkersHarvestModifier.CROOKING.isOn(tool) -> {
+                true
+            }
+
             tool.item is Crook -> {
                 tool.damageItem(1, player)
                 if (tool.stackSize <= 0) player.destroyCurrentEquippedItem()
                 true
             }
-            else -> false
+
+            else -> {
+                false
+            }
         }
     }
 }

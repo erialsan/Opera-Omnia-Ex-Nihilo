@@ -79,7 +79,9 @@ tasks.withType<AbstractArchiveTask>().configureEach {
 }
 
 val projectLicense = layout.projectDirectory.file("LICENSE")
+
 tasks.processResources { from(projectLicense) }
+
 tasks.named<Jar>("sourcesJar") { from(projectLicense) }
 
 configure<com.diffplug.gradle.spotless.SpotlessExtension> {

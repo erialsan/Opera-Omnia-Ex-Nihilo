@@ -23,6 +23,7 @@ internal object SieveRecipes {
     private const val RESOURCE = "/ooen/cribrum/sieve_drops.json"
     private const val METAL_TIERS = "/ooen/cribrum/metal_tiers.json"
     private const val TIER_MULTIPLIER = 1.15
+
     // Vanilla fish metadata, repeated in proportion to each catch's weight.
     private val fishByRoll = intArrayOf(0, 0, 0, 1, 1, 2, 3)
 
@@ -68,7 +69,10 @@ internal object SieveRecipes {
         recipeResources.add(path)
     }
 
-    fun addDrops(input: Input, recipes: List<Drop>) {
+    fun addDrops(
+        input: Input,
+        recipes: List<Drop>,
+    ) {
         additionalDrops.getOrPut(input, ::mutableListOf).addAll(recipes)
     }
 
@@ -104,7 +108,10 @@ internal object SieveRecipes {
         return dropsFor(input).any { drop -> drop.chances.keys.any(MeshTier::isAvailable) }
     }
 
-    fun inputFor(input: Input, tier: MeshTier): Input? = input.takeIf {
+    fun inputFor(
+        input: Input,
+        tier: MeshTier,
+    ): Input? = input.takeIf {
         dropsFor(it).any { drop -> tier in drop.chances }
     }
 
@@ -215,7 +222,9 @@ private fun resolveOutputs(
             stacks.ifEmpty { fallback?.let(::oreOutput).orEmpty() }
         }
 
-        row.has("ore") -> oreOutput(row.get("ore").asString)
+        row.has("ore") -> {
+            oreOutput(row.get("ore").asString)
+        }
 
         else -> {
             val preferred =

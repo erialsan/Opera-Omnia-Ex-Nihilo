@@ -28,7 +28,11 @@ internal class VoidDimensionSettings(name: String) : WorldSavedData(name) {
         fun load(storage: MapStorage): VoidDimensionSettings? =
             storage.loadData(VoidDimensionSettings::class.java, NAME) as? VoidDimensionSettings
 
-        fun saveNew(storage: MapStorage, voidNether: Boolean, voidEnd: Boolean) {
+        fun saveNew(
+            storage: MapStorage,
+            voidNether: Boolean,
+            voidEnd: Boolean,
+        ) {
             val settings = VoidDimensionSettings(NAME)
             settings.voidNether = voidNether
             settings.voidEnd = voidEnd

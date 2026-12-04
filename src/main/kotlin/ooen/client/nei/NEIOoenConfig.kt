@@ -343,8 +343,11 @@ private fun barrelReactionRows(reaction: BarrelReactions.Reaction): List<Row> {
     val heatResistantOnly = reaction.fluid.temperature >= HOT_FLUID_TEMPERATURE
     if (heatResistantOnly && !hasHeatResistantBarrel) return emptyList()
     val details =
-        if (heatResistantOnly) StatCollector.translateToLocal("ooen.nei.barrel.heat_resistant")
-        else ""
+        if (heatResistantOnly) {
+            StatCollector.translateToLocal("ooen.nei.barrel.heat_resistant")
+        } else {
+            ""
+        }
     val variants = if (reaction.copyMetadata) 0..15 else 0..0
     return variants.mapNotNull { meta ->
         val output =
@@ -382,12 +385,17 @@ private fun sieveRows(compressed: Boolean): List<Row> = buildList {
                 "ooen.nei.compressed_sieve.rolls",
                 COMPRESSED_SIEVE_ROLLS,
             )
-        } else ""
+        } else {
+            ""
+        }
     for ((input, recipes) in entries) {
         val base = SieveRecipes.Input(input.block)
         val inputs =
-            if (compressed) compressedSieveInputs(input, base, base in entries)
-            else listOf(ItemStack(input.block, 1, input.metadata))
+            if (compressed) {
+                compressedSieveInputs(input, base, base in entries)
+            } else {
+                listOf(ItemStack(input.block, 1, input.metadata))
+            }
         if (inputs.isEmpty()) continue
         val drops = if (compressed) SieveRecipes.dropsFor(base) else recipes
         for (tier in tiers) {

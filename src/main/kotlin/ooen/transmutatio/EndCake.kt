@@ -28,7 +28,12 @@ internal class EndCake(private val allowEatingWhileFull: Boolean) : BlockCake() 
         setTickRandomly(false)
     }
 
-    override fun onBlockAdded(world: World, x: Int, y: Int, z: Int) {
+    override fun onBlockAdded(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ) {
         if (
             !world.isRemote &&
                 world.provider.dimensionId == 1 &&
@@ -38,7 +43,13 @@ internal class EndCake(private val allowEatingWhileFull: Boolean) : BlockCake() 
         }
     }
 
-    override fun updateTick(world: World, x: Int, y: Int, z: Int, random: java.util.Random) {
+    override fun updateTick(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        random: java.util.Random,
+    ) {
         if (world.isRemote || world.provider.dimensionId != 1) return
         val bites = world.getBlockMetadata(x, y, z)
         if (bites > 0) {
@@ -81,7 +92,12 @@ internal class EndCake(private val allowEatingWhileFull: Boolean) : BlockCake() 
         return if (held != null) refill(world, pos, bites, held) else eat(world, pos, bites, player)
     }
 
-    private fun refill(world: World, pos: ChunkCoordinates, bites: Int, held: ItemStack): Boolean {
+    private fun refill(
+        world: World,
+        pos: ChunkCoordinates,
+        bites: Int,
+        held: ItemStack,
+    ): Boolean {
         if (held.item != Items.ender_eye || bites <= 0) return false
         if (
             !world.isRemote &&
@@ -104,7 +120,11 @@ internal class EndCake(private val allowEatingWhileFull: Boolean) : BlockCake() 
                 if (!world.isRemote) player.travelToDimension(1)
                 true
             }
-            !player.canEat(allowEatingWhileFull) -> false
+
+            !player.canEat(allowEatingWhileFull) -> {
+                false
+            }
+
             else -> {
                 if (!world.isRemote && consumeSlice(world, pos, bites)) {
                     finishEating(world, pos, player, canTravel)
@@ -133,7 +153,11 @@ internal class EndCake(private val allowEatingWhileFull: Boolean) : BlockCake() 
         }
     }
 
-    private fun consumeSlice(world: World, pos: ChunkCoordinates, bites: Int): Boolean =
+    private fun consumeSlice(
+        world: World,
+        pos: ChunkCoordinates,
+        bites: Int,
+    ): Boolean =
         if (bites < LAST_SLICE_METADATA) {
             world.setBlockMetadataWithNotify(pos.posX, pos.posY, pos.posZ, bites + 1, 3)
         } else {

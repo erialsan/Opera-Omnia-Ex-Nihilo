@@ -171,7 +171,12 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         markDirty()
     }
 
-    private fun resetIfBatchChanged(input: ItemStack?, tool: ItemStack?, speed: Int, fortune: Int) {
+    private fun resetIfBatchChanged(
+        input: ItemStack?,
+        tool: ItemStack?,
+        speed: Int,
+        fortune: Int,
+    ) {
         val previous = batch ?: return
         val sameStacks = matches(previous.input, input) && matches(previous.tool, tool)
         if (!sameStacks || previous.speed != speed || previous.fortune != fortune) {

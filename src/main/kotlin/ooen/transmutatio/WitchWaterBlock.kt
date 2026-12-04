@@ -89,11 +89,12 @@ internal class WitchWaterBlock(private val liquid: Fluid) :
             val neighbor = world.getBlock(nx, ny, nz)
             when (neighbor) {
                 Blocks.water,
-                Blocks.flowing_water ->
+                Blocks.flowing_water -> {
                     if (flowing) {
                         world.replaceFluid(x, y, z, Blocks.dirt, world.rand.nextInt(3))
                         return
                     }
+                }
 
                 Blocks.lava,
                 Blocks.flowing_lava -> {
@@ -107,7 +108,13 @@ internal class WitchWaterBlock(private val liquid: Fluid) :
         }
     }
 
-    private fun World.replaceFluid(x: Int, y: Int, z: Int, block: Block, metadata: Int) {
+    private fun World.replaceFluid(
+        x: Int,
+        y: Int,
+        z: Int,
+        block: Block,
+        metadata: Int,
+    ) {
         if (!setBlock(x, y, z, block, metadata, 3)) return
         val pitch =
             MIX_SOUND_PITCH + (rand.nextFloat() - rand.nextFloat()) * MIX_SOUND_PITCH_VARIATION

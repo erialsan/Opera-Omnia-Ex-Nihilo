@@ -25,7 +25,11 @@ internal fun registerChiselVariations() {
     }
 }
 
-private fun addVariation(group: String, module: String, block: String) {
+private fun addVariation(
+    group: String,
+    module: String,
+    block: String,
+) {
     if (GameRegistry.findBlock(module, block) != null) {
         FMLInterModComms.sendMessage("chisel", "variation:add", "$group|$module:$block|0")
     }

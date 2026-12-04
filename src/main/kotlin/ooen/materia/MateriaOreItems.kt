@@ -41,8 +41,11 @@ internal object MateriaOreItems {
         val active = MetalCatalog.names().toSet()
         for (metal in registeredMetals) {
             val ingot =
-                if (metal in active) MetalCatalog.candidates(metal, MetalForm.INGOT).firstOrNull()
-                else null
+                if (metal in active) {
+                    MetalCatalog.candidates(metal, MetalForm.INGOT).firstOrNull()
+                } else {
+                    null
+                }
             val color = MetalCatalog.color(metal) ?: colors[metal] ?: DEFAULT_ORE_TINT
             val name = metal.lowercase()
             val block = OreBlock(metal, color)
@@ -117,9 +120,17 @@ internal class OreBlock(
 
     fun form(metadata: Int): MetalForm? = MateriaOreItems.forms.getOrNull(metadata)?.second
 
-    override fun getBlockHardness(world: World, x: Int, y: Int, z: Int): Float =
-        if (form(world.getBlockMetadata(x, y, z)) == MetalForm.GRAVEL) GRAVEL_HARDNESS
-        else blockHardness
+    override fun getBlockHardness(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): Float =
+        if (form(world.getBlockMetadata(x, y, z)) == MetalForm.GRAVEL) {
+            GRAVEL_HARDNESS
+        } else {
+            blockHardness
+        }
 
     override fun damageDropped(metadata: Int): Int = metadata
 
@@ -133,11 +144,17 @@ internal class OreBlock(
     }
 
     @SideOnly(Side.CLIENT)
-    override fun getIcon(side: Int, metadata: Int): IIcon =
-        oreIcons.getOrNull(metadata) ?: blockIcon
+    override fun getIcon(
+        side: Int,
+        metadata: Int,
+    ): IIcon = oreIcons.getOrNull(metadata) ?: blockIcon
 
     @SideOnly(Side.CLIENT)
-    override fun getSubBlocks(item: Item, tab: CreativeTabs, stacks: MutableList<ItemStack>) {
+    override fun getSubBlocks(
+        item: Item,
+        tab: CreativeTabs,
+        stacks: MutableList<ItemStack>,
+    ) {
         for (metadata in MateriaOreItems.forms.indices) stacks.add(ItemStack(item, 1, metadata))
     }
 

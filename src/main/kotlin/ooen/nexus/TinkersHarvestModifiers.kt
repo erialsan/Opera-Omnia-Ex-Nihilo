@@ -51,7 +51,10 @@ private class HarvestModifier(
     label: String,
     private val toolNames: Set<String>,
 ) : ModBoolean(arrayOf(ingredient), -1, modifier.tag, color, label) {
-    override fun canModify(tool: ItemStack, input: Array<out ItemStack?>): Boolean {
+    override fun canModify(
+        tool: ItemStack,
+        input: Array<out ItemStack?>,
+    ): Boolean {
         val item = tool.item as? ToolCore ?: return false
         if (item.toolName.replace(" ", "") !in toolNames) return false
         val tags = tool.tagCompound?.getCompoundTag("InfiTool") ?: return false

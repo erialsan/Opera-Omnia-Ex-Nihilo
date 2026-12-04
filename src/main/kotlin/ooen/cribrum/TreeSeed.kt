@@ -65,8 +65,14 @@ internal class TreeSeed(
         val z = soil.posZ
         val candidates = saplings.filter { it.canPlaceBlockAt(world, x, plantY, z) }
         return when {
-            candidates.isEmpty() -> false
-            world.isRemote -> true
+            candidates.isEmpty() -> {
+                false
+            }
+
+            world.isRemote -> {
+                true
+            }
+
             else -> {
                 val sapling =
                     candidates.singleOrNull() ?: candidates[world.rand.nextInt(candidates.size)]

@@ -106,9 +106,18 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
                 sync()
                 true
             }
-            fluid.amount < BUCKET_VOLUME -> false
-            stack.item is SummoningDoll -> startSummoning(stack)
-            else -> processReaction(fluid, stack)
+
+            fluid.amount < BUCKET_VOLUME -> {
+                false
+            }
+
+            stack.item is SummoningDoll -> {
+                startSummoning(stack)
+            }
+
+            else -> {
+                processReaction(fluid, stack)
+            }
         }
     }
 
@@ -121,7 +130,10 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         return true
     }
 
-    private fun processReaction(fluid: FluidStack, stack: ItemStack): Boolean {
+    private fun processReaction(
+        fluid: FluidStack,
+        stack: ItemStack,
+    ): Boolean {
         val reaction = BarrelReactions.find(fluid, stack) ?: return false
         val outputFluid = reaction.liquid
         if (outputFluid != null) {
@@ -336,7 +348,9 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         brewTicks =
             if (brewingWater == FluidRegistry.WATER) {
                 tag.getInteger("WitchWaterTicks").coerceIn(0, WITCH_WATER_TICKS - 1)
-            } else 0
+            } else {
+                0
+            }
         doll =
             ItemStack.loadItemStackFromNBT(tag.getCompoundTag("SummoningDoll"))?.takeIf {
                 it.item is SummoningDoll

@@ -22,8 +22,9 @@ internal fun EntityPlayer.useFluidContainer(
         held.item !is IFluidContainerItem &&
             held.item !== Items.glass_bottle &&
             !FluidContainerRegistry.isContainer(held)
-    )
+    ) {
         return false
+    }
     if (!worldObj.isRemote) {
         moveContainerFluid(held, tank, side)?.let { (result, intoTank) ->
             if (!intoTank || !capabilities.isCreativeMode) exchangeBucket(held, result)
@@ -32,7 +33,10 @@ internal fun EntityPlayer.useFluidContainer(
     return true
 }
 
-internal data class FluidItemResult(val stack: ItemStack, val intoTank: Boolean)
+internal data class FluidItemResult(
+    val stack: ItemStack,
+    val intoTank: Boolean,
+)
 
 internal fun moveContainerFluid(
     held: ItemStack,
@@ -55,7 +59,11 @@ internal fun moveContainerFluid(
     }
 }
 
-private data class Transfer(val fluid: FluidStack, val result: ItemStack, val intoTank: Boolean)
+private data class Transfer(
+    val fluid: FluidStack,
+    val result: ItemStack,
+    val intoTank: Boolean,
+)
 
 private fun mutableTransfer(
     single: ItemStack,
@@ -76,7 +84,9 @@ private fun mutableTransfer(
         if (filled in 1..available.amount) {
             available.amount = filled
             Transfer(available, single, intoTank = false)
-        } else null
+        } else {
+            null
+        }
     }
 }
 
@@ -111,12 +121,16 @@ private fun fillRegisteredContainer(
         if (available.tag == null && available.amount >= WATER_BOTTLE_VOLUME) {
             available.amount = WATER_BOTTLE_VOLUME
             Transfer(available, ItemStack(Items.potionitem), intoTank = false)
-        } else null
+        } else {
+            null
+        }
     } else {
         FluidContainerRegistry.fillFluidContainer(available, single)?.let { result ->
             FluidContainerRegistry.getFluidForFilledItem(result)
                 ?.takeIf(available::containsFluid)
-                ?.let { Transfer(it, result, intoTank = false) }
+                ?.let {
+                    Transfer(it, result, intoTank = false)
+                }
         }
     }
 }

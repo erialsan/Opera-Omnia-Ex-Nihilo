@@ -42,7 +42,11 @@ internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME
             0
         }
 
-    override fun onItemRightClick(stack: ItemStack, world: World, player: EntityPlayer): ItemStack {
+    override fun onItemRightClick(
+        stack: ItemStack,
+        world: World,
+        player: EntityPlayer,
+    ): ItemStack {
         if (world is WorldServer) {
             getMovingObjectPositionFromPlayer(world, player, true)
                 ?.takeIf { it.typeOfHit == BLOCK }
@@ -51,7 +55,10 @@ internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME
         return stack
     }
 
-    private fun useAt(action: WateringAction, hit: MovingObjectPosition) {
+    private fun useAt(
+        action: WateringAction,
+        hit: MovingObjectPosition,
+    ) {
         val world = action.world
         val x = hit.blockX
         val y = hit.blockY
@@ -65,7 +72,12 @@ internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME
         }
     }
 
-    private fun fillFromSource(action: WateringAction, x: Int, y: Int, z: Int) {
+    private fun fillFromSource(
+        action: WateringAction,
+        x: Int,
+        y: Int,
+        z: Int,
+    ) {
         val water = FluidStack(FluidRegistry.WATER, BUCKET_VOLUME)
         val canFill = action.canEdit(x, y, z) && fill(action.stack, water, false) > 0
         if (
@@ -122,10 +134,17 @@ internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME
         val player: EntityPlayer,
         val stack: ItemStack,
     ) {
-        fun canEdit(x: Int, y: Int, z: Int): Boolean =
-            world.canMineBlock(player, x, y, z) && player.canPlayerEdit(x, y, z, 1, stack)
+        fun canEdit(
+            x: Int,
+            y: Int,
+            z: Int,
+        ): Boolean = world.canMineBlock(player, x, y, z) && player.canPlayerEdit(x, y, z, 1, stack)
 
-        fun waterColumn(x: Int, y: Int, z: Int): Boolean {
+        fun waterColumn(
+            x: Int,
+            y: Int,
+            z: Int,
+        ): Boolean {
             if (!world.blockExists(x, y, z)) return false
             val soilY = y - 1
             val farmland = world.getBlock(x, soilY, z) == Blocks.farmland && canEdit(x, soilY, z)
@@ -135,7 +154,11 @@ internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME
             return waterPlant(x, y, z) || farmland
         }
 
-        private fun waterPlant(x: Int, y: Int, z: Int): Boolean {
+        private fun waterPlant(
+            x: Int,
+            y: Int,
+            z: Int,
+        ): Boolean {
             val plant = world.getBlock(x, y, z)
             if (!plant.tickRandomly || (plant !is IPlantable && plant != Blocks.cocoa)) return false
             var growthY = y

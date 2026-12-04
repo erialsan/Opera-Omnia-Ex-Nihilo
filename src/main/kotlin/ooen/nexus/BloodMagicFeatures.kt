@@ -100,9 +100,11 @@ private class BoundHammer : Item(), IBindable, PoweredHammer {
         block: Block,
         metadata: Int,
     ): Float =
-        if (isActivated(stack) && CrushingRecipes.canCrush(block, false, metadata))
+        if (isActivated(stack) && CrushingRecipes.canCrush(block, false, metadata)) {
             BOUND_HAMMER_DIG_SPEED
-        else 1f
+        } else {
+            1f
+        }
 
     override fun consumeHarvestEnergy(stack: ItemStack): Boolean =
         isActivated(stack) &&

@@ -75,7 +75,12 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable {
         }
     }
 
-    private fun spreadInPlane(world: World, x: Int, y: Int, z: Int): Boolean {
+    private fun spreadInPlane(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): Boolean {
         for (ny in y - 1..y + 1) {
             for (nx in x - 1..x + 1) {
                 if (
@@ -99,9 +104,15 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable {
         if (y !in 0 until world.height || !world.blockExists(x, y, z)) return false
         val block = world.getBlock(x, y, z)
         return when {
-            block === this || block === Blocks.air -> false
-            block.isLeaves(world, x, y, z) -> true
-            else ->
+            block === this || block === Blocks.air -> {
+                false
+            }
+
+            block.isLeaves(world, x, y, z) -> {
+                true
+            }
+
+            else -> {
                 Item.getItemFromBlock(block)?.let { item ->
                     val stack =
                         ItemStack(item, 1, block.damageDropped(world.getBlockMetadata(x, y, z)))
@@ -109,6 +120,7 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable {
                         OreDictionary.itemMatches(it, stack, false)
                     }
                 } == true
+            }
         }
     }
 

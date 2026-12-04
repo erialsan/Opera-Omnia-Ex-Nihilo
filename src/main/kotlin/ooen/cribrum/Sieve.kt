@@ -34,7 +34,12 @@ internal object SieveStage : BlockProperty<String> {
     override fun hasTrait(trait: BlockPropertyTrait): Boolean =
         trait == BlockPropertyTrait.SupportsWorld
 
-    override fun getValue(world: IBlockAccess, x: Int, y: Int, z: Int): String {
+    override fun getValue(
+        world: IBlockAccess,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): String {
         val data = world.getTileEntity(x, y, z) as? SieveMeshData
         return when {
             data?.input != null -> "loaded"
@@ -129,7 +134,11 @@ internal class Sieve(
                 if (!world.isRemote) data.collectOutput(player)
                 true
             }
-            tier == null -> installHeldMesh(data, held, player)
+
+            tier == null -> {
+                installHeldMesh(data, held, player)
+            }
+
             player.isSneaking && held == null -> {
                 if (!world.isRemote) {
                     data.removeMesh()
@@ -137,7 +146,11 @@ internal class Sieve(
                 }
                 true
             }
-            data.input == null -> loadHeldInput(data, tier, held, player, side)
+
+            data.input == null -> {
+                loadHeldInput(data, tier, held, player, side)
+            }
+
             else -> {
                 if (!world.isRemote) siftArea(data, tier, player, side)
                 true
@@ -182,6 +195,7 @@ internal class Sieve(
         side: Int,
     ) {
         val tier = center.tier ?: return
+
         fun load(data: SieveMeshData) {
             data.updateInput(held)
             if (!player.capabilities.isCreativeMode) held.stackSize--
@@ -225,16 +239,23 @@ internal class Sieve(
                     data.tier == tier &&
                     data.progress == progress &&
                     ItemStack.areItemStacksEqual(data.input, input)
-            if (matches() && canUseNeighbor(data, player, side) && matches())
+            if (matches() && canUseNeighbor(data, player, side) && matches()) {
                 sift(data, recipe, tier, player)
+            }
         }
     }
 
-    private fun recipeInput(stack: ItemStack, tier: MeshTier): SieveRecipes.Input? {
+    private fun recipeInput(
+        stack: ItemStack,
+        tier: MeshTier,
+    ): SieveRecipes.Input? {
         if (stack.stackSize <= 0) return null
         val input =
-            if (compressedBase == null) SieveRecipes.Input.fromStack(stack)
-            else compressedBase.invoke(stack)?.let { SieveRecipes.Input(it) }
+            if (compressedBase == null) {
+                SieveRecipes.Input.fromStack(stack)
+            } else {
+                compressedBase.invoke(stack)?.let { SieveRecipes.Input(it) }
+            }
         return input?.let { SieveRecipes.inputFor(it, tier) }
     }
 
@@ -274,7 +295,12 @@ internal class Sieve(
         }
     }
 
-    private fun neighborData(world: World, x: Int, y: Int, z: Int): SieveMeshData? {
+    private fun neighborData(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): SieveMeshData? {
         if (!world.blockExists(x, y, z)) return null
         val neighbor = world.getBlock(x, y, z) as? Sieve
         return if (neighbor != null && !neighbor.compressed) meshData(world, x, y, z) else null

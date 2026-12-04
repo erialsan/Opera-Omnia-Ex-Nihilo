@@ -13,7 +13,12 @@ private const val REACTION_MOB_SPAWN_ATTEMPTS = 4
 private const val REACTION_MOB_SPAWN_RADIUS = 4
 private const val MOB_SPAWNER_PARTICLES_EVENT = 2004
 
-internal fun World.spawnBarrelReactionMobs(x: Int, y: Int, z: Int, name: String) {
+internal fun World.spawnBarrelReactionMobs(
+    x: Int,
+    y: Int,
+    z: Int,
+    name: String,
+) {
     if (difficultySetting == EnumDifficulty.PEACEFUL) return
     repeat(REACTION_MOB_SPAWN_ATTEMPTS) {
         val mob = EntityList.createEntityByName(name, this) as? EntityLiving ?: return
@@ -24,7 +29,10 @@ internal fun World.spawnBarrelReactionMobs(x: Int, y: Int, z: Int, name: String)
             mob.health = mob.maxHealth
         }
 
-        fun offset(base: Int, center: Double): Int =
+        fun offset(
+            base: Int,
+            center: Double,
+        ): Int =
             MathHelper.floor_double(
                 base + (rand.nextDouble() - rand.nextDouble()) * REACTION_MOB_SPAWN_RADIUS + center
             )
@@ -41,7 +49,12 @@ internal fun World.spawnBarrelReactionMobs(x: Int, y: Int, z: Int, name: String)
     }
 }
 
-internal fun World.spawnBarrelDoll(x: Int, y: Int, z: Int, doll: SummoningDoll): Boolean {
+internal fun World.spawnBarrelDoll(
+    x: Int,
+    y: Int,
+    z: Int,
+    doll: SummoningDoll,
+): Boolean {
     val mob = EntityList.createEntityByName(doll.entityName, this) as? EntityLiving ?: return false
     mob.setLocationAndAngles(x + 0.5, y + 1.0, z + 0.5, rand.nextFloat() * 360f, 0f)
     val collisionFree =
@@ -50,7 +63,11 @@ internal fun World.spawnBarrelDoll(x: Int, y: Int, z: Int, doll: SummoningDoll):
     return collisionFree && !isAnyLiquid(mob.boundingBox) && spawnEntityInWorld(mob)
 }
 
-internal fun World.growBarrelMushroom(x: Int, y: Int, z: Int) {
+internal fun World.growBarrelMushroom(
+    x: Int,
+    y: Int,
+    z: Int,
+) {
     for (targetX in x - 1..x + 1) {
         for (targetZ in z - 1..z + 1) {
             val canGrow =

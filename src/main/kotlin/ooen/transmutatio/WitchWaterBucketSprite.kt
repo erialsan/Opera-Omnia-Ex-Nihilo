@@ -86,7 +86,10 @@ private class WitchWaterBucketSprite(name: String) : TextureAtlasSprite(name) {
             true
         }
 
-    private fun readImage(resource: IResource, location: ResourceLocation): BufferedImage =
+    private fun readImage(
+        resource: IResource,
+        location: ResourceLocation,
+    ): BufferedImage =
         resource.inputStream.use { ImageIO.read(it) }
             ?: throw IOException("Unsupported image format for $location")
 

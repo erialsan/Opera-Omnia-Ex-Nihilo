@@ -110,15 +110,26 @@ internal object CrushingRecipes {
             null
         }
 
-    fun find(block: Block, metadata: Int, compressed: Boolean): CrushingRecipe? {
+    fun find(
+        block: Block,
+        metadata: Int,
+        compressed: Boolean,
+    ): CrushingRecipe? {
         val compressedDrop = if (compressed) compressedOutput(block, metadata) else null
         return when {
-            compressedDrop != null -> CrushingRecipe(compressedDrop, CrushingRecipe.Kind.COMPRESSED)
-            block is OreBlock ->
+            compressedDrop != null -> {
+                CrushingRecipe(compressedDrop, CrushingRecipe.Kind.COMPRESSED)
+            }
+
+            block is OreBlock -> {
                 crushedOreForm(block.form(metadata))
                     ?.let { MetalCatalog.candidates(block.metal, it).firstOrNull() }
                     ?.let { CrushingRecipe(it, CrushingRecipe.Kind.ORE) }
-            else -> output(block, metadata)?.let { CrushingRecipe(it, CrushingRecipe.Kind.NORMAL) }
+            }
+
+            else -> {
+                output(block, metadata)?.let { CrushingRecipe(it, CrushingRecipe.Kind.NORMAL) }
+            }
         }
     }
 
@@ -131,7 +142,10 @@ internal object CrushingRecipes {
             output(block, metadata) != null ||
             (compressed && compressedOutput(block, metadata) != null)
 
-    fun canCrushOre(block: Block, metadata: Int? = null): Boolean =
+    fun canCrushOre(
+        block: Block,
+        metadata: Int? = null,
+    ): Boolean =
         block is OreBlock && (metadata == null || crushedOreForm(block.form(metadata)) != null)
 
     private fun crushedOreForm(form: MetalForm?): MetalForm? =

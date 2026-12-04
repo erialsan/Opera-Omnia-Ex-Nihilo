@@ -35,8 +35,11 @@ internal class OreSmasher : Item() {
         block: Block,
         metadata: Int,
     ): Float =
-        if (CrushingRecipes.canCrushOre(block, metadata)) ORE_SMASHER_DIG_SPEED
-        else super.getDigSpeed(stack, block, metadata)
+        if (CrushingRecipes.canCrushOre(block, metadata)) {
+            ORE_SMASHER_DIG_SPEED
+        } else {
+            super.getDigSpeed(stack, block, metadata)
+        }
 
     @SideOnly(Side.CLIENT)
     override fun getColorFromItemStack(
@@ -124,7 +127,10 @@ internal class OreSmasher : Item() {
         return null
     }
 
-    private class Placement(val output: ItemStack, val ingredients: Map<Int, Int>)
+    private class Placement(
+        val output: ItemStack,
+        val ingredients: Map<Int, Int>,
+    )
 }
 
 private val PLACEABLE_FORMS =

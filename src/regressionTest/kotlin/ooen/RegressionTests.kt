@@ -464,15 +464,19 @@ internal object RegressionTests {
                     2,
                     2,
                 )
-            for (slot in 0 until grid.sizeInventory) grid.setInventorySlotContents(
-                slot,
-                ItemStack(fragment),
-            )
+            for (slot in 0 until grid.sizeInventory) {
+                grid.setInventorySlotContents(
+                    slot,
+                    ItemStack(fragment),
+                )
+            }
             val crafted =
                 CraftingManager.getInstance()
                     .recipeList
                     .filterIsInstance<ShapedOreRecipe>()
-                    .single { it.recipeOutput.item == stack.item && it.matches(grid, null) }
+                    .single {
+                        it.recipeOutput.item == stack.item && it.matches(grid, null)
+                    }
             check(ItemStack.areItemStacksEqual(crafted.recipeOutput, stack))
             check(
                 stack.item.getMetadata(metadata) == metadata &&
@@ -482,8 +486,9 @@ internal object RegressionTests {
             val recipe = CrushingRecipes.find(ore, metadata, false)
             val expected =
                 listOf("small_copper_ore_sand", "small_copper_ore_dust").getOrNull(metadata)
-            if (expected == null) check(recipe == null)
-            else {
+            if (expected == null) {
+                check(recipe == null)
+            } else {
                 val drops = requireNotNull(recipe).roll(java.util.Random(1), 0)
                 check(drops.single().item == GameRegistry.findItem("ooen_materia", expected))
             }

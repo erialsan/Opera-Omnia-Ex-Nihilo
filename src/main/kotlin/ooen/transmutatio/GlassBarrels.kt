@@ -21,11 +21,19 @@ internal fun registerGlassBarrels() {
     }
 }
 
-private fun glassBarrel(id: String, glass: Block): Block =
+private fun glassBarrel(
+    id: String,
+    glass: Block,
+): Block =
     CompostBarrel(null, id, glass to 0, kind = BarrelMaterial.GLASS)
         .setCreativeTab(Fundamentum.creativeTab)
 
-private fun addGlassBarrelRecipe(barrel: Block, glass: Block, pane: Block, metadata: Int) {
+private fun addGlassBarrelRecipe(
+    barrel: Block,
+    glass: Block,
+    pane: Block,
+    metadata: Int,
+) {
     GameRegistry.addShapedRecipe(
         ItemStack(barrel, 1, metadata),
         "G G",

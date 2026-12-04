@@ -52,10 +52,17 @@ internal abstract class AutoMachineRenderer : TileEntitySpecialRenderer(), IItem
         vararg data: Any,
     ) {
         when (type) {
-            ItemRenderType.EQUIPPED -> render(0.5, 0.0, 0.5)
-            ItemRenderType.EQUIPPED_FIRST_PERSON ->
+            ItemRenderType.EQUIPPED -> {
+                render(0.5, 0.0, 0.5)
+            }
+
+            ItemRenderType.EQUIPPED_FIRST_PERSON -> {
                 render(0.0, FIRST_PERSON_OFFSET_Y, FIRST_PERSON_OFFSET_Z)
-            else -> render(0.0, -0.5, 0.0)
+            }
+
+            else -> {
+                render(0.0, -0.5, 0.0)
+            }
         }
     }
 

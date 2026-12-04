@@ -48,7 +48,11 @@ internal fun registerPorcelainBuckets(
         )
     }
 
-    fun filled(id: String, block: Block, fluid: Fluid) {
+    fun filled(
+        id: String,
+        block: Block,
+        fluid: Fluid,
+    ) {
         val breaks = fluid === FluidRegistry.LAVA
         val item = PorcelainBucket(block, if (breaks) null else bucket)
         if (!breaks) item.setContainerItem(bucket)
@@ -117,7 +121,10 @@ internal class PorcelainBucket(
         }
     }
 
-    private fun liquidSource(event: FillBucketEvent, hit: MovingObjectPosition): Fluid? {
+    private fun liquidSource(
+        event: FillBucketEvent,
+        hit: MovingObjectPosition,
+    ): Fluid? {
         val world = event.world
         val player = event.entityPlayer
         val x = hit.blockX
@@ -132,9 +139,12 @@ internal class PorcelainBucket(
             when (block) {
                 Blocks.water,
                 Blocks.flowing_water -> FluidRegistry.WATER
+
                 Blocks.lava,
                 Blocks.flowing_lava -> FluidRegistry.LAVA
+
                 is IFluidBlock -> block.fluid
+
                 else -> null
             }
         return fluid?.takeIf {
@@ -143,13 +153,22 @@ internal class PorcelainBucket(
         }
     }
 
-    override fun onItemRightClick(stack: ItemStack, world: World, player: EntityPlayer): ItemStack {
+    override fun onItemRightClick(
+        stack: ItemStack,
+        world: World,
+        player: EntityPlayer,
+    ): ItemStack {
         val result = super.onItemRightClick(stack, world, player)
         if (isEmpty || result.item !== Items.bucket) return result
         return remainder?.let(::ItemStack) ?: stack.apply { stackSize-- }
     }
 
-    override fun tryPlaceContainedLiquid(world: World, x: Int, y: Int, z: Int): Boolean {
+    override fun tryPlaceContainedLiquid(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): Boolean {
         if (isEmpty || y !in 0 until world.height || !world.blockExists(x, y, z)) return false
         if (liquid === Blocks.flowing_water && world.provider.isHellWorld) {
             return super.tryPlaceContainedLiquid(world, x, y, z)
@@ -187,7 +206,11 @@ private class PorcelainMilkBucket(private val bucket: Item) : ItemBucketMilk() {
         setContainerItem(bucket)
     }
 
-    override fun onEaten(stack: ItemStack, world: World, player: EntityPlayer): ItemStack {
+    override fun onEaten(
+        stack: ItemStack,
+        world: World,
+        player: EntityPlayer,
+    ): ItemStack {
         if (!world.isRemote) player.curePotionEffects(ItemStack(Items.milk_bucket))
         if (!player.capabilities.isCreativeMode && --stack.stackSize <= 0) return ItemStack(bucket)
         return stack

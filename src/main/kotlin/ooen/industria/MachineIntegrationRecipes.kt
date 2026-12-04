@@ -35,16 +35,21 @@ internal fun registerElectricalSteelNugget() {
     )
 }
 
-internal fun registerMachineIntegrationRecipes(sieve: Block, hammer: Block) {
+internal fun registerMachineIntegrationRecipes(
+    sieve: Block,
+    hammer: Block,
+) {
     val mesh = GameRegistry.findItem("ooen_cribrum", "string_mesh") ?: return
     if (Loader.isModLoaded("ThermalFoundation")) {
         // Thermal Foundation can provide the gear without an OreDictionary entry.
         val gear =
-            if (available("gearElectrum")) "gearElectrum"
-            else
+            if (available("gearElectrum")) {
+                "gearElectrum"
+            } else {
                 GameRegistry.findItem("ThermalFoundation", "material")?.let {
                     ItemStack(it, 1, ELECTRUM_GEAR_METADATA)
                 }
+            }
         if (gear != null) addSieveRecipe(sieve, ItemStack(mesh), "ingotInvar", gear, "nuggetInvar")
         addHammerRecipe(hammer, "ingotInvar")
         addUpgradeRecipe(SieveUpgrade.SPEED, "nuggetElectrum", "ingotInvar", "dustPyrotheum")
@@ -81,7 +86,13 @@ internal fun registerMachineIntegrationRecipes(sieve: Block, hammer: Block) {
     }
 }
 
-private fun addSieveRecipe(sieve: Block, mesh: ItemStack, frame: String, core: Any, foot: String) {
+private fun addSieveRecipe(
+    sieve: Block,
+    mesh: ItemStack,
+    frame: String,
+    core: Any,
+    foot: String,
+) {
     if (!available(frame, core, foot)) return
     GameRegistry.addRecipe(
         ShapedOreRecipe(
@@ -101,7 +112,10 @@ private fun addSieveRecipe(sieve: Block, mesh: ItemStack, frame: String, core: A
     )
 }
 
-private fun addHammerRecipe(hammer: Block, frame: String) {
+private fun addHammerRecipe(
+    hammer: Block,
+    frame: String,
+) {
     if (!available(frame)) return
     GameRegistry.addRecipe(
         ShapedOreRecipe(
@@ -121,7 +135,12 @@ private fun addHammerRecipe(hammer: Block, frame: String) {
     )
 }
 
-private fun addUpgradeRecipe(upgrade: SieveUpgrade, corner: String, cross: String, center: Any) {
+private fun addUpgradeRecipe(
+    upgrade: SieveUpgrade,
+    corner: String,
+    cross: String,
+    center: Any,
+) {
     if (!available(corner, cross, center)) return
     GameRegistry.addRecipe(
         ShapedOreRecipe(

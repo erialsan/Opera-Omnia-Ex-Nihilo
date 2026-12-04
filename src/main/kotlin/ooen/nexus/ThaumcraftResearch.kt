@@ -25,7 +25,11 @@ private val plantResearch = ThaumcraftResearchNode(PLANTS, column = 2, row = 0, 
 private val toolResearch = ThaumcraftResearchNode(TOOLS, column = 0, row = -2, parent = START)
 private val dollResearch = ThaumcraftResearchNode(DOLLS, column = -2, row = -2, parent = TOOLS)
 
-private data class CruciblePlant(val metadata: Int, val catalyst: ItemStack, val aspect: Aspect)
+private data class CruciblePlant(
+    val metadata: Int,
+    val catalyst: ItemStack,
+    val aspect: Aspect,
+)
 
 internal fun registerThaumcraftResearch() {
     val shard = thaumcraftStack("ItemShard") ?: return
@@ -194,14 +198,18 @@ private fun registerDollResearch() {
     )
 }
 
-internal fun thaumcraftStack(id: String, metadata: Int = 0): ItemStack? =
-    GameRegistry.findItem("Thaumcraft", id)?.let { ItemStack(it, 1, metadata) }
+internal fun thaumcraftStack(
+    id: String,
+    metadata: Int = 0,
+): ItemStack? = GameRegistry.findItem("Thaumcraft", id)?.let { ItemStack(it, 1, metadata) }
 
 internal fun nexusStack(id: String): ItemStack? =
     GameRegistry.findItem("ooen_nexus", id)?.let(::ItemStack)
 
-internal fun aspects(amount: Int, vararg types: Aspect): AspectList =
-    AspectList().apply { for (type in types) add(type, amount) }
+internal fun aspects(
+    amount: Int,
+    vararg types: Aspect,
+): AspectList = AspectList().apply { for (type in types) add(type, amount) }
 
 internal fun primalAspects(amount: Int): AspectList =
     aspects(

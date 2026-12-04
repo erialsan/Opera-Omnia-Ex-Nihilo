@@ -63,25 +63,51 @@ internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
         z: Int,
     ): String = habitatProblem(world, x, y, z) ?: "ready"
 
-    private fun habitatProblem(world: World, x: Int, y: Int, z: Int): String? {
+    private fun habitatProblem(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): String? {
         val habitat = measureHabitat(world, x, y, z)
         return when {
-            !habitat.hasWater -> "no_water"
-            habitat.baits > MAX_BAITS -> "too_many_baits"
-            habitat.matchingBlocks < MIN_HABITAT ->
+            !habitat.hasWater -> {
+                "no_water"
+            }
+
+            habitat.baits > MAX_BAITS -> {
+                "too_many_baits"
+            }
+
+            habitat.matchingBlocks < MIN_HABITAT -> {
                 when (type.habitat) {
                     Habitat.GRASS -> "need_grass"
                     Habitat.JUNGLE -> "need_jungle"
                     Habitat.WATER -> "need_water"
                 }
+            }
+
             type.habitat == Habitat.WATER &&
-                world.getBlock(x, y + 1, z).material != Material.water -> "submerge"
-            tooManyAnimals(world, x, y, z) -> "too_many_animals"
-            else -> null
+                world.getBlock(x, y + 1, z).material != Material.water -> {
+                "submerge"
+            }
+
+            tooManyAnimals(world, x, y, z) -> {
+                "too_many_animals"
+            }
+
+            else -> {
+                null
+            }
         }
     }
 
-    private fun measureHabitat(world: World, x: Int, y: Int, z: Int): HabitatSurvey {
+    private fun measureHabitat(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): HabitatSurvey {
         val survey = HabitatSurvey(type.habitat)
         for (scanX in x - HABITAT_RADIUS..x + HABITAT_RADIUS) {
             for (scanZ in z - HABITAT_RADIUS..z + HABITAT_RADIUS) {
@@ -126,17 +152,26 @@ internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
         }
     }
 
-    private fun canSpawnAnimal(world: World, animal: EntityLiving): Boolean {
+    private fun canSpawnAnimal(
+        world: World,
+        animal: EntityLiving,
+    ): Boolean {
         if (
             world.getCollidingBoundingBoxes(animal, animal.boundingBox).isNotEmpty() ||
                 !world.checkNoEntityCollision(animal.boundingBox)
-        )
+        ) {
             return false
+        }
         return type.habitat == Habitat.WATER || !world.isAnyLiquid(animal.boundingBox)
     }
 }
 
-private fun tooManyAnimals(world: World, x: Int, y: Int, z: Int): Boolean {
+private fun tooManyAnimals(
+    world: World,
+    x: Int,
+    y: Int,
+    z: Int,
+): Boolean {
     val animalArea =
         AxisAlignedBB.getBoundingBox(
             (x - ANIMAL_RADIUS).toDouble(),
@@ -163,7 +198,12 @@ private class HabitatSurvey(private val habitat: Habitat) {
     var hasWater = false
         private set
 
-    fun measureColumn(world: World, x: Int, y: Int, z: Int) {
+    fun measureColumn(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ) {
         if (!world.blockExists(x, y, z)) return
         for (scanY in y - VERTICAL_RADIUS..y + VERTICAL_RADIUS) {
             val block = world.getBlock(x, scanY, z)
@@ -172,11 +212,18 @@ private class HabitatSurvey(private val habitat: Habitat) {
             if (isWater) hasWater = true
             val matchesHabitat =
                 when (habitat) {
-                    Habitat.GRASS -> block == Blocks.grass
-                    Habitat.JUNGLE ->
+                    Habitat.GRASS -> {
+                        block == Blocks.grass
+                    }
+
+                    Habitat.JUNGLE -> {
                         block == Blocks.log &&
                             world.getBlockMetadata(x, scanY, z) == VanillaWood.JUNGLE.metadata
-                    Habitat.WATER -> isWater
+                    }
+
+                    Habitat.WATER -> {
+                        isWater
+                    }
                 }
             if (matchesHabitat) matchingBlocks++
         }

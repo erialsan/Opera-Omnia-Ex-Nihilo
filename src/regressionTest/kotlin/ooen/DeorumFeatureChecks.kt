@@ -103,12 +103,14 @@ private fun checkStrainer(world: FeatureTestWorld) {
     val strainer = requireNotNull(GameRegistry.findBlock("ooen_cribrum", "strainer"))
     check(world.setBlock(0, 64, 0, strainer))
     var contents = world.getTileEntity(0, 64, 0) as StrainerContents
+
     fun tick(seconds: Int) {
         repeat(seconds) {
             world.worldInfo.incrementTotalWorldTime(world.totalWorldTime + 20)
             contents.updateEntity()
         }
     }
+
     fun catchCount(): Int =
         (0 until contents.sizeInventory).count { contents.getStackInSlot(it) != null }
 
@@ -137,10 +139,12 @@ private fun checkStrainer(world: FeatureTestWorld) {
     )
     check(!contents.canInsertItem(0, firstCatch, down))
 
-    for (slot in 1 until contents.sizeInventory) contents.setInventorySlotContents(
-        slot,
-        ItemStack(Items.stick),
-    )
+    for (slot in 1 until contents.sizeInventory) {
+        contents.setInventorySlotContents(
+            slot,
+            ItemStack(Items.stick),
+        )
+    }
     tick(300)
     check(ItemStack.areItemStacksEqual(firstCatch, contents.decrStackSize(0, firstCatch.stackSize)))
     tick(1)
@@ -207,7 +211,9 @@ private fun checkProcessingActivation(world: World) {
     val crucibleContents = world.getTileEntity(1, 64, 0) as CrucibleContents
     val player = processingTestPlayer(world)
     val side = ForgeDirection.UP.ordinal
+
     fun useBarrel() = barrel.onBlockActivated(world, 0, 64, 0, player, side, 0.5f, 0.5f, 0.5f)
+
     fun useCrucible() = crucible.onBlockActivated(world, 1, 64, 0, player, side, 0.5f, 0.5f, 0.5f)
 
     val heldSlot = player.inventory.currentItem
@@ -265,7 +271,9 @@ private fun checkRejectedOutput(world: FeatureTestWorld) {
     val sieveContents = world.getTileEntity(1, 64, 0) as SieveMeshData
     val player = processingTestPlayer(world)
     val side = ForgeDirection.UP.ordinal
+
     fun useBarrel() = barrel.onBlockActivated(world, 0, 64, 0, player, side, 0.5f, 0.5f, 0.5f)
+
     fun useSieve() = sieve.onBlockActivated(world, 1, 64, 0, player, side, 0.5f, 0.5f, 0.5f)
 
     world.rejectDrops = true
@@ -312,7 +320,10 @@ private fun processingTestPlayer(world: World): EntityPlayer =
     object : EntityPlayer(world, GameProfile(UUID(0, 1), "ProcessingTest")) {
         override fun addChatMessage(message: IChatComponent) = Unit
 
-        override fun canCommandSenderUseCommand(permissionLevel: Int, command: String) = false
+        override fun canCommandSenderUseCommand(
+            permissionLevel: Int,
+            command: String,
+        ) = false
 
         override fun getPlayerCoordinates() = ChunkCoordinates(0, 64, 0)
     }
@@ -503,8 +514,10 @@ private class FeatureTestWorld(provider: WorldProvider = WorldProviderSurface())
         object : ChunkProviderFlat(this, seed, false, "2;0x0;1;") {
             private val chunks = mutableMapOf<Pair<Int, Int>, Chunk>()
 
-            override fun provideChunk(x: Int, z: Int): Chunk =
-                chunks.getOrPut(x to z) { super.provideChunk(x, z) }
+            override fun provideChunk(
+                x: Int,
+                z: Int,
+            ): Chunk = chunks.getOrPut(x to z) { super.provideChunk(x, z) }
         }
 
     override fun getEntityByID(id: Int): Entity? = null
@@ -514,7 +527,13 @@ private class FeatureTestWorld(provider: WorldProvider = WorldProviderSurface())
     override fun spawnEntityInWorld(entity: Entity): Boolean =
         (!rejectDrops || entity !is EntityItem) && spawned.add(entity)
 
-    override fun scheduleBlockUpdate(x: Int, y: Int, z: Int, block: Block, delay: Int) {
+    override fun scheduleBlockUpdate(
+        x: Int,
+        y: Int,
+        z: Int,
+        block: Block,
+        delay: Int,
+    ) {
         scheduledUpdates.add(block to delay)
     }
 }

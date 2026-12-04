@@ -129,8 +129,11 @@ object Nexus {
                 ?: return
         val fluid = if (supportsWater) "water" else PYROTHEUM
         val additional =
-            if (supportsWater && FluidRegistry.isFluidRegistered(PYROTHEUM)) setOf(PYROTHEUM)
-            else emptySet()
+            if (supportsWater && FluidRegistry.isFluidRegistered(PYROTHEUM)) {
+                setOf(PYROTHEUM)
+            } else {
+                emptySet()
+            }
         Dolls.registerSummoning(
             id,
             additional + fluid,

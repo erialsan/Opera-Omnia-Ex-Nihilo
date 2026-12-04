@@ -95,7 +95,10 @@ internal object WitchWaterContact {
         rules = BundledJson.readArray(RESOURCE).map { Rule(it.asJsonObject, potions) }
     }
 
-    fun apply(world: World, entity: EntityLivingBase) {
+    fun apply(
+        world: World,
+        entity: EntityLivingBase,
+    ) {
         val name = EntityList.getEntityString(entity)
         val sourceTag = lazy { NBTTagCompound().also(entity::writeEntityToNBT) }
         for (rule in rules) {
@@ -136,11 +139,15 @@ internal object WitchWaterContact {
                 entity.attackEntityFrom(DamageSource.magic, damage)
                 true
             }
+
             rule.effects.isNotEmpty() -> {
                 for (effect in rule.effects) refreshEffect(entity, effect)
                 true
             }
-            else -> transform(rule, world, entity, sourceTag)
+
+            else -> {
+                transform(rule, world, entity, sourceTag)
+            }
         }
     }
 
@@ -160,8 +167,11 @@ internal object WitchWaterContact {
             }
         if (rule.tags.isNotEmpty() || rule.copy.isNotEmpty()) {
             val tag =
-                if (result === entity) sourceTag.value
-                else NBTTagCompound().also(result::writeEntityToNBT)
+                if (result === entity) {
+                    sourceTag.value
+                } else {
+                    NBTTagCompound().also(result::writeEntityToNBT)
+                }
             applyTags(rule, sourceTag, tag)
             result.readEntityFromNBT(tag)
         }
@@ -173,8 +183,14 @@ internal object WitchWaterContact {
         return true
     }
 
-    private fun applyTags(rule: Rule, sourceTag: Lazy<NBTTagCompound>, target: NBTTagCompound) {
-        for (key in rule.copy) sourceTag.value.getTag(key)?.copy()?.let { target.setTag(key, it) }
+    private fun applyTags(
+        rule: Rule,
+        sourceTag: Lazy<NBTTagCompound>,
+        target: NBTTagCompound,
+    ) {
+        for (key in rule.copy) {
+            sourceTag.value.getTag(key)?.copy()?.let { target.setTag(key, it) }
+        }
         for ((key, value) in rule.tags) {
             if (value.asJsonPrimitive.isBoolean) {
                 target.setBoolean(key, value.asBoolean)

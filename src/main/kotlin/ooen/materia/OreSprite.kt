@@ -44,7 +44,10 @@ private class OreSprite(
         location: ResourceLocation,
     ): Boolean = true
 
-    override fun load(manager: IResourceManager, location: ResourceLocation): Boolean =
+    override fun load(
+        manager: IResourceManager,
+        location: ResourceLocation,
+    ): Boolean =
         try {
             val base = readImage(manager, "$texturePath.png")
             val template = readImage(manager, "${texturePath}_template.png")
@@ -74,7 +77,10 @@ private class OreSprite(
             true
         }
 
-    private fun readImage(manager: IResourceManager, path: String): BufferedImage {
+    private fun readImage(
+        manager: IResourceManager,
+        path: String,
+    ): BufferedImage {
         val resource = ResourceLocation(MOD_ID, path)
         return manager.getResource(resource).inputStream.use { ImageIO.read(it) }
             ?: throw IOException("Unsupported image format for $resource")

@@ -36,6 +36,7 @@ internal object AutoSieveRenderer : AutoMachineRenderer() {
         add(part(6, 16, Pivot(7f, 8f, -7f), Box(1, 6, 14)))
         add(part(6, 37, Pivot(-8f, 8f, -7f), Box(1, 6, 14)))
     }
+
     @Suppress("MagicNumber") // The mesh is a quad in model pixels with normalized UVs.
     private val screenVertices =
         arrayOf(
@@ -59,11 +60,24 @@ internal object AutoSieveRenderer : AutoMachineRenderer() {
         screenBack.draw(tessellator, 1f / 16)
     }
 
-    private data class Pivot(val x: Float, val y: Float, val z: Float)
+    private data class Pivot(
+        val x: Float,
+        val y: Float,
+        val z: Float,
+    )
 
-    private data class Box(val width: Int, val height: Int, val depth: Int)
+    private data class Box(
+        val width: Int,
+        val height: Int,
+        val depth: Int,
+    )
 
-    private fun part(u: Int, v: Int, pivot: Pivot, box: Box): ModelRenderer =
+    private fun part(
+        u: Int,
+        v: Int,
+        pivot: Pivot,
+        box: Box,
+    ): ModelRenderer =
         ModelRenderer(model, u, v).apply {
             addBox(0f, 0f, 0f, box.width, box.height, box.depth)
             setRotationPoint(pivot.x, pivot.y, pivot.z)

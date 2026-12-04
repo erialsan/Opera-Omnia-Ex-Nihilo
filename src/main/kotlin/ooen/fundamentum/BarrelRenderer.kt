@@ -41,22 +41,38 @@ internal object BarrelRenderer {
             }
         val height = FLOOR_TOP + (FILL_TOP - FLOOR_TOP) * fraction
         return when {
-            product != null -> productSurface(product, height)
-            fluid != null -> liquidSurface(fluid, barrel.witchWaterProgress, height)
-            barrel.compostFill > 0 ->
+            product != null -> {
+                productSurface(product, height)
+            }
+
+            fluid != null -> {
+                liquidSurface(fluid, barrel.witchWaterProgress, height)
+            }
+
+            barrel.compostFill > 0 -> {
                 Surface(
                     Blocks.leaves.getIcon(1, 0),
                     height,
                     ColorizerFoliage.getFoliageColorBasic(),
                 )
-            else -> null
+            }
+
+            else -> {
+                null
+            }
         }
     }
 
-    private fun productSurface(product: ItemStack, height: Double): Surface {
+    private fun productSurface(
+        product: ItemStack,
+        height: Double,
+    ): Surface {
         val block =
-            if (product.item == Items.quartz) Blocks.quartz_block
-            else Block.getBlockFromItem(product.item)
+            if (product.item == Items.quartz) {
+                Blocks.quartz_block
+            } else {
+                Block.getBlockFromItem(product.item)
+            }
         return Surface(
             block.getIcon(1, product.itemDamage) ?: Blocks.stone.getIcon(1, 0),
             height,
@@ -64,17 +80,34 @@ internal object BarrelRenderer {
         )
     }
 
-    private fun liquidSurface(fluid: Fluid, brewing: Int?, height: Double): Surface? =
+    private fun liquidSurface(
+        fluid: Fluid,
+        brewing: Int?,
+        height: Double,
+    ): Surface? =
         when (fluid.name) {
-            WITCH_WATER_NAME -> Surface(witchWater, height)
-            "water" ->
+            WITCH_WATER_NAME -> {
+                Surface(witchWater, height)
+            }
+
+            "water" -> {
                 brewing?.let { brewingSurface(it, height) }
                     ?: Surface(Blocks.water.getIcon(1, 0), height)
-            "lava" -> Surface(Blocks.lava.getIcon(1, 0), height)
-            else -> fluid.stillIcon?.let { Surface(it, height, fluid.color) }
+            }
+
+            "lava" -> {
+                Surface(Blocks.lava.getIcon(1, 0), height)
+            }
+
+            else -> {
+                fluid.stillIcon?.let { Surface(it, height, fluid.color) }
+            }
         }
 
-    private fun brewingSurface(progress: Int, height: Double): Surface {
+    private fun brewingSurface(
+        progress: Int,
+        height: Double,
+    ): Surface {
         val icon = if (progress < BREW_COLOR_MIDPOINT) Blocks.water.getIcon(1, 0) else witchWater
         val shade = 255 * kotlin.math.abs(BREW_COLOR_MIDPOINT - progress) / BREW_COLOR_MIDPOINT
         return Surface(icon, height, (shade shl 16) or (shade shl 8) or shade)

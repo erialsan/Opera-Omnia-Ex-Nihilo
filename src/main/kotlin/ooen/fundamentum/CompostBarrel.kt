@@ -42,12 +42,18 @@ internal class CompostBarrel(
     init {
         setBlockName("ooen.$id")
         when (kind) {
-            BarrelMaterial.WOOD -> setHardness(WOOD_BARREL_HARDNESS).setStepSound(soundTypeWood)
+            BarrelMaterial.WOOD -> {
+                setHardness(WOOD_BARREL_HARDNESS).setStepSound(soundTypeWood)
+            }
+
             BarrelMaterial.STONE -> {
                 setHardness(2f).setStepSound(soundTypeStone)
                 setHarvestLevel("pickaxe", 0)
             }
-            BarrelMaterial.GLASS -> setHardness(GLASS_BARREL_HARDNESS).setStepSound(soundTypeGlass)
+
+            BarrelMaterial.GLASS -> {
+                setHardness(GLASS_BARREL_HARDNESS).setStepSound(soundTypeGlass)
+            }
         }
     }
 
@@ -102,9 +108,16 @@ internal class CompostBarrel(
             ?: Blocks.stone.getIcon(side, 0)
 
     @SideOnly(Side.CLIENT)
-    override fun getSubBlocks(item: Item, tab: CreativeTabs, stacks: MutableList<ItemStack>) {
-        if (stained) Blocks.stained_glass.getSubBlocks(item, tab, stacks)
-        else super.getSubBlocks(item, tab, stacks)
+    override fun getSubBlocks(
+        item: Item,
+        tab: CreativeTabs,
+        stacks: MutableList<ItemStack>,
+    ) {
+        if (stained) {
+            Blocks.stained_glass.getSubBlocks(item, tab, stacks)
+        } else {
+            super.getSubBlocks(item, tab, stacks)
+        }
     }
 
     override fun damageDropped(metadata: Int): Int = if (stained) metadata else 0

@@ -111,19 +111,33 @@ private open class Hive(private val id: String) : Block(Material.grass) {
     }
 
     @SideOnly(Side.CLIENT)
-    override fun getIcon(side: Int, metadata: Int): IIcon = if (side < 2) endIcon else blockIcon
+    override fun getIcon(
+        side: Int,
+        metadata: Int,
+    ): IIcon = if (side < 2) endIcon else blockIcon
 }
 
 private class ScentedHive(private val naturalHive: Block) : Hive("scented_hive") {
-    private class Neighbor(val blocks: Set<Block>, val metadata: Int?, val oreId: Int?) {
-        fun matches(block: Block, meta: Int): Boolean {
+    private class Neighbor(
+        val blocks: Set<Block>,
+        val metadata: Int?,
+        val oreId: Int?,
+    ) {
+        fun matches(
+            block: Block,
+            meta: Int,
+        ): Boolean {
             if (block in blocks && (metadata == null || meta == metadata)) return true
             if (oreId == null || Item.getItemFromBlock(block) == null) return false
             return oreId in OreDictionary.getOreIDs(ItemStack(block, 1, meta))
         }
     }
 
-    private class Outcome(val metadata: Int, val dimension: Int, val neighbors: List<Neighbor>)
+    private class Outcome(
+        val metadata: Int,
+        val dimension: Int,
+        val neighbors: List<Neighbor>,
+    )
 
     private val outcomes =
         BundledJson.readArray("/ooen/nexus/forestry_hives.json").map { element ->
@@ -148,7 +162,13 @@ private class ScentedHive(private val naturalHive: Block) : Hive("scented_hive")
         setTickRandomly(true)
     }
 
-    override fun updateTick(world: World, x: Int, y: Int, z: Int, random: Random) {
+    override fun updateTick(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        random: Random,
+    ) {
         if (world.isRemote) return
         val adjacent =
             ForgeDirection.VALID_DIRECTIONS.mapNotNull { side ->

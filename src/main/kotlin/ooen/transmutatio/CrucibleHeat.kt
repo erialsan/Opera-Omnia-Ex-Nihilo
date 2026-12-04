@@ -78,7 +78,10 @@ internal object CrucibleHeat {
         return fluids[fluid?.name]
     }
 
-    private fun oreRate(block: Block, metadata: Int): Int {
+    private fun oreRate(
+        block: Block,
+        metadata: Int,
+    ): Int {
         val item = Item.getItemFromBlock(block) ?: return 0
         return OreDictionary.getOreIDs(ItemStack(item, 1, metadata)).maxOfOrNull { id ->
             ores[OreDictionary.getOreName(id)] ?: 0

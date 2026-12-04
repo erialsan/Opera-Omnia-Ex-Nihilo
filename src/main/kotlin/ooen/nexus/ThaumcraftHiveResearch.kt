@@ -16,7 +16,10 @@ private const val ADVANCED_HIVE_SECONDARY_ASPECTS = 32
 private val advancedHiveResearch =
     ThaumcraftResearchNode(ADVANCED_HIVES, column = 4, row = -2, parent = HIVES)
 
-private data class HiveMaterials(val variant: Int, val thaumcraftMetadata: Int)
+private data class HiveMaterials(
+    val variant: Int,
+    val thaumcraftMetadata: Int,
+)
 
 internal fun registerThaumcraftHiveResearch(toolsResearch: String) {
     if (ResearchCategories.getResearch(toolsResearch) == null) return
@@ -56,7 +59,10 @@ internal fun registerThaumcraftHiveResearch(toolsResearch: String) {
     registerAdvancedHives(hive, trap)
 }
 
-private fun registerAdvancedHives(hive: Item, trap: ItemStack) {
+private fun registerAdvancedHives(
+    hive: Item,
+    trap: ItemStack,
+) {
     val advanced =
         listOf(
                 Blocks.stone to Aspect.EARTH,

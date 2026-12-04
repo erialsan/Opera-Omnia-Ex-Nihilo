@@ -90,7 +90,11 @@ private fun checkOreSprites() {
     check(ore.getIcon(0, -1) === ore.getIcon(0, 0))
 }
 
-private fun checkOreSprite(icon: IIcon, path: String, tint: Int) {
+private fun checkOreSprite(
+    icon: IIcon,
+    path: String,
+    tint: Int,
+) {
     val sprite = icon as TextureAtlasSprite
     val resources = textureResources { location ->
         val pathInJar = "/assets/${location.resourceDomain}/${location.resourcePath}"
@@ -103,6 +107,7 @@ private fun checkOreSprite(icon: IIcon, path: String, tint: Int) {
     check(!sprite.load(resources, ResourceLocation(sprite.iconName)))
     check(sprite.frameCount == 1)
     val pixels = sprite.getFrameTextureData(0).first()
+
     fun readLayer(suffix: String): IntArray {
         val location = ResourceLocation("ooen_materia", "textures/$path$suffix.png")
         return resources.getResource(location).inputStream.use { stream ->
@@ -132,7 +137,10 @@ private fun checkOreSprite(icon: IIcon, path: String, tint: Int) {
     }
 }
 
-private fun png(height: Int, color: Int): ByteArray {
+private fun png(
+    height: Int,
+    color: Int,
+): ByteArray {
     val image = BufferedImage(16, height, BufferedImage.TYPE_INT_ARGB)
     image.setRGB(0, height - 1, color)
     return ByteArrayOutputStream().apply { check(ImageIO.write(image, "png", this)) }.toByteArray()
@@ -152,11 +160,17 @@ private fun bucketResources(
         }
     return textureResources { location ->
         when (location.resourcePath) {
-            "textures/items/bucket_empty.png" ->
+            "textures/items/bucket_empty.png" -> {
                 SimpleResource(location, bucket.inputStream(), null, serializer)
-            "textures/items/witch_water_bucket_fill.png" ->
+            }
+
+            "textures/items/witch_water_bucket_fill.png" -> {
                 SimpleResource(location, fill.inputStream(), metadata.byteInputStream(), serializer)
-            else -> throw FileNotFoundException(location.toString())
+            }
+
+            else -> {
+                throw FileNotFoundException(location.toString())
+            }
         }
     }
 }

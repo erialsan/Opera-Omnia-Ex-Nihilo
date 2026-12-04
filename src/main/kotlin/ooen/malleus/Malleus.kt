@@ -174,7 +174,11 @@ internal interface PoweredHammer : PoweredHarvestTool {
         get() = true
 }
 
-private fun applyCrushing(event: HarvestDropsEvent, player: EntityPlayer, tool: ItemStack) {
+private fun applyCrushing(
+    event: HarvestDropsEvent,
+    player: EntityPlayer,
+    tool: ItemStack,
+) {
     val recipe = harvestCrushingRecipe(event, tool) ?: return
     val powered = tool.item as? PoweredHammer
     if (
@@ -189,17 +193,25 @@ private fun applyCrushing(event: HarvestDropsEvent, player: EntityPlayer, tool: 
     }
 }
 
-private fun harvestCrushingRecipe(event: HarvestDropsEvent, tool: ItemStack): CrushingRecipe? {
+private fun harvestCrushingRecipe(
+    event: HarvestDropsEvent,
+    tool: ItemStack,
+): CrushingRecipe? {
     val hammer = tool.item as? Hammer
     val oreOnly = tool.item is OreSmasher
     val supportedTool = hammer != null || tool.item is PoweredHammer || oreOnly
     if (!supportedTool && !TinkersHarvestModifier.SMASHING.isOn(tool)) return null
     return if (!oreOnly || CrushingRecipes.canCrushOre(event.block, event.blockMetadata)) {
         CrushingRecipes.find(event.block, event.blockMetadata, hammer?.compressed == true)
-    } else null
+    } else {
+        null
+    }
 }
 
-private fun replaceHarvestDrops(event: HarvestDropsEvent, recipe: CrushingRecipe) {
+private fun replaceHarvestDrops(
+    event: HarvestDropsEvent,
+    recipe: CrushingRecipe,
+) {
     if (recipe.kind == CrushingRecipe.Kind.COMPRESSED) {
         event.drops.clear()
     } else {

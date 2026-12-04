@@ -85,13 +85,16 @@ object Genesis {
         when {
             settings.voidNether &&
                 world.provider.dimensionId == -1 &&
-                generatorType == ChunkProviderHell::class.java ->
+                generatorType == ChunkProviderHell::class.java -> {
                 chunks.currentChunkProvider = VoidChunkProvider(world, BiomeGenBase.hell)
+            }
+
             settings.voidEnd &&
                 world.provider.dimensionId == 1 &&
-                generatorType == ChunkProviderEnd::class.java ->
+                generatorType == ChunkProviderEnd::class.java -> {
                 chunks.currentChunkProvider =
                     VoidChunkProvider(world, BiomeGenBase.sky, dragonArena = true)
+            }
         }
     }
 
@@ -172,7 +175,9 @@ internal class VoidChunkProvider(
                 false,
                 "2;${END_ARENA_Y}x0,$floor;${biome.biomeID};",
             )
-        } else null
+        } else {
+            null
+        }
 
     override fun provideChunk(
         x: Int,
@@ -189,7 +194,11 @@ internal class VoidChunkProvider(
         return chunk
     }
 
-    override fun populate(provider: IChunkProvider, x: Int, z: Int) {
+    override fun populate(
+        provider: IChunkProvider,
+        x: Int,
+        z: Int,
+    ) {
         if (arena == null || x != 0 || z != 0) return
         val dragon = EntityDragon(world)
         dragon.setLocationAndAngles(0.0, 128.0, 0.0, world.rand.nextFloat() * 360.0f, 0f)

@@ -62,14 +62,20 @@ internal class Strainer(private val wood: VanillaWood) : Block(Material.wood) {
 
     override fun hasTileEntity(metadata: Int): Boolean = true
 
-    override fun createTileEntity(world: World, metadata: Int) = StrainerContents()
+    override fun createTileEntity(
+        world: World,
+        metadata: Int,
+    ) = StrainerContents()
 
     @SideOnly(Side.CLIENT)
     override fun registerBlockIcons(register: IIconRegister) =
         StrainerRenderer.registerIcons(register)
 
     @SideOnly(Side.CLIENT)
-    override fun getIcon(side: Int, metadata: Int): IIcon = wood.log.getIcon(side, wood.logMetadata)
+    override fun getIcon(
+        side: Int,
+        metadata: Int,
+    ): IIcon = wood.log.getIcon(side, wood.logMetadata)
 
     override fun onBlockActivated(
         world: World,
@@ -105,7 +111,14 @@ internal class Strainer(private val wood: VanillaWood) : Block(Material.wood) {
         return super.removedByPlayer(world, player, x, y, z, willHarvest)
     }
 
-    override fun breakBlock(world: World, x: Int, y: Int, z: Int, block: Block, metadata: Int) {
+    override fun breakBlock(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        block: Block,
+        metadata: Int,
+    ) {
         val contents =
             if (world.isRemote) null else world.getTileEntity(x, y, z) as? StrainerContents
         if (contents != null) {
@@ -122,11 +135,22 @@ internal class StrainerContents : ProcessingInventory("tile.ooen.strainer.name",
 
     override fun getAccessibleSlotsFromSide(side: Int): IntArray = IntArray(sizeInventory) { it }
 
-    override fun isItemValidForSlot(slot: Int, stack: ItemStack): Boolean = false
+    override fun isItemValidForSlot(
+        slot: Int,
+        stack: ItemStack,
+    ): Boolean = false
 
-    override fun canInsertItem(slot: Int, stack: ItemStack, side: Int): Boolean = false
+    override fun canInsertItem(
+        slot: Int,
+        stack: ItemStack,
+        side: Int,
+    ): Boolean = false
 
-    override fun canExtractItem(slot: Int, stack: ItemStack, side: Int): Boolean = true
+    override fun canExtractItem(
+        slot: Int,
+        stack: ItemStack,
+        side: Int,
+    ): Boolean = true
 
     override fun updateEntity() {
         val world = worldObj

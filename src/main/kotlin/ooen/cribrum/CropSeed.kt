@@ -75,8 +75,14 @@ internal class CropSeed(private val crop: Crop) : Item(), IPlantable {
             canEditPlantingColumn(world, soil, player, stack) &&
                 world.getBlock(x, y, z).canSustainPlant(world, x, y, z, up, this)
         return when {
-            !canPlant -> false
-            world.isRemote -> true
+            !canPlant -> {
+                false
+            }
+
+            world.isRemote -> {
+                true
+            }
+
             else -> {
                 val planted = world.setBlock(x, plantY, z, crop.plant, 0, 3)
                 if (planted && !player.capabilities.isCreativeMode) stack.stackSize--

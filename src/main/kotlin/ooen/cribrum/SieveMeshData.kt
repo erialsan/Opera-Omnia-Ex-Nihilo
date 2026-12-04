@@ -112,6 +112,7 @@ internal class SieveMeshData : TileEntity() {
 
     override fun readFromNBT(tag: NBTTagCompound) {
         super.readFromNBT(tag)
+
         fun readStack(key: String) =
             ItemStack.loadItemStackFromNBT(tag.getCompoundTag(key))
                 ?.takeIf { it.stackSize > 0 }
@@ -138,7 +139,10 @@ internal class SieveMeshData : TileEntity() {
         return S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, tag)
     }
 
-    override fun onDataPacket(net: NetworkManager, packet: S35PacketUpdateTileEntity) {
+    override fun onDataPacket(
+        net: NetworkManager,
+        packet: S35PacketUpdateTileEntity,
+    ) {
         readFromNBT(packet.func_148857_g())
         worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord)
     }
