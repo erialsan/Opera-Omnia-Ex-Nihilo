@@ -14,24 +14,28 @@ import ooen.fundamentum.BarrelRenderer
 @SideOnly(Side.CLIENT)
 internal object CrucibleRenderer {
     fun register(): Int =
-        OpenBlockRenderer.register(parts, INNER_MIN, INNER_MAX) { block, world, x, y, z, _ ->
-            val contents = world.getTileEntity(x, y, z) as? CrucibleContents ?: return@register null
-            if (block !is Crucible) return@register null
+        OpenBlockRenderer.registerContents(
+            parts,
+            INNER_MIN..INNER_MAX,
+            CrucibleContents::class.java,
+        ) { contents ->
+            val block = contents.blockType as? Crucible ?: return@registerContents null
             contents.product?.let {
-                return@register BarrelRenderer.productSurface(it, FULL_HEIGHT)
+                return@registerContents BarrelRenderer.productSurface(it, FULL_HEIGHT)
             }
-            if (contents.total == 0) return@register null
+            if (contents.total == 0) return@registerContents null
             val fraction = contents.total.coerceAtMost(block.capacity).toDouble() / block.capacity
             val height = BASE + (FULL_HEIGHT - BASE) * fraction
             val fluid = contents.fluid
             val brewing = contents.witchWaterProgress
-            if (brewing != null) return@register BarrelRenderer.brewingSurface(brewing, height)
+            if (brewing != null)
+                return@registerContents BarrelRenderer.brewingSurface(brewing, height)
 
             val solidBlock = if (block.isWooden) Blocks.leaves else Blocks.cobblestone
             val solidColor =
                 if (block.isWooden) ColorizerFoliage.getFoliageColorBasic() else 0xFFFFFF
             val solid = Surface(solidBlock.getIcon(1, 0), height, solidColor)
-            if (fluid == null || contents.fluidAmount == 0) return@register solid
+            if (fluid == null || contents.fluidAmount == 0) return@registerContents solid
             val liquid = FluidStack(fluid, contents.fluidAmount)
             val fallback = if (fluid == FluidRegistry.WATER) Blocks.water else Blocks.lava
             val icon = fluid.getIcon(liquid) ?: fluid.block?.getIcon(1, 0) ?: fallback.getIcon(1, 0)

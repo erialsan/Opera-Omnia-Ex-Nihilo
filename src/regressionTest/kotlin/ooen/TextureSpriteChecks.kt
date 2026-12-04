@@ -73,14 +73,14 @@ private fun checkSurfaceTransition() {
     val leaves = Surface(atlas.registerIcon("minecraft:leaves_oak"), 0.5, 0x406080)
     val dirt = Surface(atlas.registerIcon("minecraft:dirt"), 0.5)
 
-    val early = Surface.transition(leaves, dirt, 25)
-    val midpoint = Surface.transition(leaves, dirt, 50)
-    val late = Surface.transition(leaves, dirt, 75)
-    check(early.icon === leaves.icon && early.color == 0x203040)
-    check(midpoint.icon === dirt.icon && midpoint.color == 0)
-    check(late.icon === dirt.icon && late.color == 0x7f7f7f)
-    check(Surface.transition(leaves, dirt, 0).color == leaves.color)
-    check(Surface.transition(leaves, dirt, 100).color == dirt.color)
+    for (percent in listOf(25, 50, 75)) {
+        val mixed = Surface.transition(leaves, dirt, percent)
+        val blend = requireNotNull(mixed.blend)
+        check(mixed.icon === leaves.icon && mixed.color == leaves.color)
+        check(blend.target === dirt && blend.opacity == percent / 100f)
+    }
+    check(Surface.transition(leaves, dirt, 0) === leaves)
+    check(Surface.transition(leaves, dirt, 100) === dirt)
 }
 
 private fun checkOreSprites() {
