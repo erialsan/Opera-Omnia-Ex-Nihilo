@@ -21,7 +21,8 @@ Stone pebble, silkworm, cooked silkworm, and four end cake block textures.
 https://github.com/thedarkcolour/ExDeorum/tree/9b7b15d52d4be942335aac333e8cd402e28cc92d
 
 Ex Compressum for Minecraft 1.12.2 by BlayTheNinth and contributors
-Compressed wood, stone, iron, gold, and diamond hammer textures.
+Compressed wood, stone, iron, gold, and diamond hammer textures and the
+Ore Smasher texture.
 Compressed cobblestone, dirt, gravel, sand, dust, soul sand, netherrack,
 end stone, and flint textures. The PNGs are distributed unmodified.
 https://github.com/TwelveIterations/ExCompressum/tree/44f65d2bbc44a1f2a004cd87702eadd8a5ec69ad

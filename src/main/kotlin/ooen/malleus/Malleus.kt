@@ -38,6 +38,9 @@ private const val CRUSHING_DIG_SPEED = 4f
 private const val NETHERRACK_TINT = 0xB84E55
 private const val END_STONE_TINT = 0xFFF5B8
 private const val COMPRESSED_HAMMER_TINT = 0xB0B0B0
+private const val EMERALD_HAMMER_TINT = 0x65DF88
+private const val NETHERITE_HAMMER_TINT = 0x918196
+private const val NO_HAMMER_TINT = 0xFFFFFF
 
 @Mod(
     modid = "ooen_malleus",
@@ -69,15 +72,22 @@ object Malleus {
                     ToolTier.NETHERITE -> HIGH_TIER_HAMMER_DURABILITY
                 }
             val id = "${tier.idPrefix}_hammer"
-            val compressedTexture =
+            val tint =
                 when (tier) {
-                    ToolTier.EMERALD,
-                    ToolTier.NETHERITE -> null
-                    else -> "compressed_$id"
+                    ToolTier.EMERALD -> EMERALD_HAMMER_TINT
+                    ToolTier.NETHERITE -> NETHERITE_HAMMER_TINT
+                    else -> NO_HAMMER_TINT
                 }
+            val texture = if (tint == NO_HAMMER_TINT) id else "iron_hammer"
             listOf(
-                Hammer(id, durability),
-                Hammer(id, durability, compressed = true, compressedTexture = compressedTexture),
+                Hammer(id, durability, texture = texture, tint = tint),
+                Hammer(
+                    id,
+                    durability,
+                    compressed = true,
+                    texture = "compressed_$texture",
+                    tint = tint,
+                ),
             )
         }
     private val dust =
@@ -232,13 +242,14 @@ internal open class Hammer(
     id: String,
     durability: Int,
     val compressed: Boolean = false,
-    private val compressedTexture: String? = null,
+    texture: String = id,
+    private val tint: Int = if (compressed) COMPRESSED_HAMMER_TINT else NO_HAMMER_TINT,
 ) : Item() {
     val registryId = if (compressed) "compressed_$id" else id
 
     init {
         setUnlocalizedName("ooen.$registryId")
-        setTextureName("ooen_malleus:${compressedTexture ?: id}")
+        setTextureName("ooen_malleus:$texture")
         setMaxStackSize(1)
         setMaxDamage(durability)
         setFull3D()
@@ -294,12 +305,7 @@ internal open class Hammer(
     override fun getColorFromItemStack(
         stack: ItemStack,
         pass: Int,
-    ): Int =
-        if (compressed && compressedTexture == null) {
-            COMPRESSED_HAMMER_TINT
-        } else {
-            super.getColorFromItemStack(stack, pass)
-        }
+    ): Int = tint
 
     @SideOnly(Side.CLIENT)
     override fun getSubItems(

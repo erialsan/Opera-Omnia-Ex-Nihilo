@@ -1,7 +1,5 @@
 package ooen.malleus
 
-import cpw.mods.fml.relauncher.Side
-import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.entity.player.InventoryPlayer
@@ -19,7 +17,7 @@ private const val ORE_SMASHER_DIG_SPEED = 4f
 internal class OreSmasher : Item() {
     init {
         setUnlocalizedName("ooen.ore_smasher")
-        setTextureName("ooen_malleus:stone_hammer")
+        setTextureName("ooen_malleus:ore_smasher")
         setCreativeTab(Fundamentum.creativeTab)
         setMaxStackSize(1)
         setFull3D()
@@ -40,12 +38,6 @@ internal class OreSmasher : Item() {
         } else {
             super.getDigSpeed(stack, block, metadata)
         }
-
-    @SideOnly(Side.CLIENT)
-    override fun getColorFromItemStack(
-        stack: ItemStack,
-        pass: Int,
-    ): Int = 0xFFBF58
 
     override fun onItemUseFirst(
         stack: ItemStack,
