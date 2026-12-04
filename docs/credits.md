@@ -22,6 +22,10 @@ Beta 0.2 から OOEN 本体には GNU GPL v3（GPL-3.0-only）を適用する。
 
 1 mB を4 tick ごとに消費する散水間隔は、thedarkcolour の **Ex Deorum** の挙動を参考にした。Vita の実装とテクスチャはこのプロジェクトで作成した。 [Ex Deorum のじょうろ](https://github.com/thedarkcolour/ExDeorum/blob/1.21.1/src/main/java/thedarkcolour/exdeorum/item/WateringCanItem.java)
 
+## ストレイナーと樽の牛乳
+
+ストレイナーのクラフトと漁獲、およびウシが乗った樽に牛乳がたまる仕組みは **Fabricae Ex Nihilo** の挙動を参考に、Minecraft 1.7.10 向けに実装した。 [ストレイナーの処理](https://github.com/LordDeatHunter/FabricaeExNihilo/blob/333b0fa8b7b5a08e7cd72dd79d1808e89b4edc35/src/main/java/wraith/fabricaeexnihilo/modules/strainer/StrainerBlockEntity.java) · [樽の処理](https://github.com/LordDeatHunter/FabricaeExNihilo/blob/333b0fa8b7b5a08e7cd72dd79d1808e89b4edc35/src/main/java/wraith/fabricaeexnihilo/modules/barrels/BarrelBlock.java)
+
 ## 雨水とウィッチウォーター
 
 樽と木のるつぼの雨水収集、ガラス瓶の水量、ウィッチウォーターの土・ネザーラック生成は **Ex Deorum** の挙動を参考にした。 [Deorum の樽](https://github.com/thedarkcolour/ExDeorum/blob/9b7b15d52d4be942335aac333e8cd402e28cc92d/src/main/java/thedarkcolour/exdeorum/blockentity/BarrelBlockEntity.java) · [流体の接触反応](https://github.com/thedarkcolour/ExDeorum/blob/9b7b15d52d4be942335aac333e8cd402e28cc92d/src/main/java/thedarkcolour/exdeorum/event/EventHandler.java)

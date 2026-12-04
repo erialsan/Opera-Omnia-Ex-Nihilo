@@ -43,6 +43,7 @@ import ooen.cribrum.SieveMeshData
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.StringMesh
 import ooen.cribrum.readSieveDrops
+import ooen.cribrum.registerStrainers
 import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.BarrelMilking
 import ooen.fundamentum.BarrelReactions
@@ -105,6 +106,7 @@ internal object RegressionTests {
         setActiveMod(controller, "ooen_cribrum")
         checkMeshMetadata()
         checkMeshChances()
+        registerStrainers()
         checkBundledRecipes(controller)
         checkMateriaRegistration(controller)
         checkBarrelSave()

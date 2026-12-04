@@ -11,6 +11,12 @@ item_ids:
   - ooen_cribrum:sieve_jungle
   - ooen_cribrum:sieve_acacia
   - ooen_cribrum:sieve_dark_oak
+  - ooen_cribrum:strainer
+  - ooen_cribrum:strainer_spruce
+  - ooen_cribrum:strainer_birch
+  - ooen_cribrum:strainer_jungle
+  - ooen_cribrum:strainer_acacia
+  - ooen_cribrum:strainer_dark_oak
   - "ooen_cribrum:string_mesh:*"
   - ooen_malleus:dust
   - ooen_malleus:ore_smasher
@@ -21,6 +27,10 @@ item_ids:
 篩を設置し、メッシュ、素材の順に右クリックで入れます。その場で右クリックを押し続けると処理が進みます。素手でスニークしながら右クリックするとメッシュと素材を回収できます。同じ高さに並べた通常の篩は、中央から縦横2マス先までまとめて振るえます。装着中のメッシュ・素材・進捗は Waila で確認できます。
 
 糸 → 火打ち石 → 鉄 → 金 → ダイヤモンド → エメラルドの順にメッシュを強化できます。作業台の中央に元のメッシュを置き、上下左右に次の素材4個を置きます。鉄と金はインゴットを使います。ネザライトインゴットが登録されている環境では、エメラルドからさらに強化できます。
+
+## ストレイナー
+
+作業台の四隅に同じ樹種の原木を置き、残り5マスを糸で埋めます。ストレイナーの真上に水源を置くと、最初の1個は約5分、その後は約1〜5分ごとに魚や釣りのゴミがたまります。最大8枠まで保存します。右クリックで1枠ずつ回収でき、ホッパーでも取り出せます。
 
 ## ドロップを調べる
 

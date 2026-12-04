@@ -11,6 +11,12 @@ item_ids:
   - ooen_cribrum:sieve_jungle
   - ooen_cribrum:sieve_acacia
   - ooen_cribrum:sieve_dark_oak
+  - ooen_cribrum:strainer
+  - ooen_cribrum:strainer_spruce
+  - ooen_cribrum:strainer_birch
+  - ooen_cribrum:strainer_jungle
+  - ooen_cribrum:strainer_acacia
+  - ooen_cribrum:strainer_dark_oak
   - "ooen_cribrum:string_mesh:*"
   - ooen_malleus:dust
   - ooen_malleus:ore_smasher
@@ -21,6 +27,10 @@ item_ids:
 Place a sieve, then right-click it with a mesh and an input block. Hold right-click to process the block. Sneak and right-click with an empty hand to take the mesh and input back out. Regular sieves placed at the same height can work together up to two blocks away on either axis from the sieve you use. Waila shows the installed mesh, input block, and progress.
 
 Meshes progress from string to flint, iron, gold, diamond, and emerald. To upgrade one, put the previous mesh in the center and four units of the next material on its sides. Iron and gold use ingots. A registered netherite ingot unlocks the upgrade after emerald.
+
+## Strainers
+
+Place four logs of the same wood in the corners of a crafting table and fill the other five slots with string. Put a water source directly above the strainer. The first catch takes about five minutes, then fish or fishing junk accumulate every one to five minutes. A strainer holds eight stacks. Right-click to collect one stack at a time, or extract catches with a hopper.
 
 ## Finding drops
 

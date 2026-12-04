@@ -50,11 +50,15 @@ object Cribrum {
     internal var sieveRenderType: Int = 0
         private set
 
+    internal var strainerRenderType: Int = 0
+        private set
+
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         BlockPropertyRegistry.registerProperty(Sieve::class.java, SieveStage)
         if (event.side.isClient) {
             sieveRenderType = SieveRenderer.register()
+            strainerRenderType = StrainerRenderer.register()
             registerNeiMetadata("ooen_cribrum", "sieve", SIEVE_NEI_HEIGHT)
         }
         mesh.setCreativeTab(Fundamentum.creativeTab)
@@ -93,6 +97,7 @@ object Cribrum {
         registerUpgrade(MeshTier.DIAMOND, ItemStack(Items.diamond))
         registerUpgrade(MeshTier.EMERALD, ItemStack(Items.emerald))
         registerSieves()
+        registerStrainers()
     }
 
     private fun registerSeeds() {

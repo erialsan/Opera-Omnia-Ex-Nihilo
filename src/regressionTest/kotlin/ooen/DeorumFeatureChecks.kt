@@ -39,6 +39,7 @@ import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import ooen.cribrum.Sieve
 import ooen.cribrum.SieveMeshData
+import ooen.cribrum.StrainerContents
 import ooen.fundamentum.BARREL_INPUT
 import ooen.fundamentum.BARREL_OUTPUT
 import ooen.fundamentum.BarrelContents
@@ -64,6 +65,7 @@ internal fun checkDeorumFeatures() {
     checkInterruptedBrewing(FeatureTestWorld())
     checkEndCakeRefill(FeatureTestWorld(WorldProviderEnd()))
     checkBarrelMilking(FeatureTestWorld())
+    checkStrainer(FeatureTestWorld())
     checkProcessingActivation(FeatureTestWorld())
     checkRejectedOutput(FeatureTestWorld())
     checkRejectedRemoval()
@@ -95,6 +97,65 @@ private fun checkRejectedRemoval() {
         val recovered = world.spawned.filterIsInstance<EntityItem>().single().entityItem
         check(recovered.item === Items.apple && recovered.stackSize == 2)
     }
+}
+
+private fun checkStrainer(world: FeatureTestWorld) {
+    val strainer = requireNotNull(GameRegistry.findBlock("ooen_cribrum", "strainer"))
+    check(world.setBlock(0, 64, 0, strainer))
+    var contents = world.getTileEntity(0, 64, 0) as StrainerContents
+    fun tick(seconds: Int) {
+        repeat(seconds) {
+            world.worldInfo.incrementTotalWorldTime(world.totalWorldTime + 20)
+            contents.updateEntity()
+        }
+    }
+    fun catchCount(): Int =
+        (0 until contents.sizeInventory).count { contents.getStackInSlot(it) != null }
+
+    tick(300)
+    check(catchCount() == 0)
+    check(world.setBlock(0, 65, 0, Blocks.flowing_water, 1, 2))
+    tick(300)
+    check(catchCount() == 0)
+    check(world.setBlock(0, 65, 0, Blocks.water))
+    tick(299)
+    check(catchCount() == 0)
+
+    val saved = NBTTagCompound().also(contents::writeToNBT)
+    contents = StrainerContents().apply { readFromNBT(saved) }
+    world.setTileEntity(0, 64, 0, contents)
+    tick(1)
+    check(catchCount() == 1)
+    val firstCatch = requireNotNull(contents.getStackInSlot(0))
+    val savedCatch =
+        StrainerContents().apply { readFromNBT(NBTTagCompound().also(contents::writeToNBT)) }
+    check(ItemStack.areItemStacksEqual(firstCatch, savedCatch.getStackInSlot(0)))
+    val down = ForgeDirection.DOWN.ordinal
+    check(
+        0 in contents.getAccessibleSlotsFromSide(down) &&
+            contents.canExtractItem(0, firstCatch, down)
+    )
+    check(!contents.canInsertItem(0, firstCatch, down))
+
+    for (slot in 1 until contents.sizeInventory) contents.setInventorySlotContents(
+        slot,
+        ItemStack(Items.stick),
+    )
+    tick(300)
+    check(ItemStack.areItemStacksEqual(firstCatch, contents.decrStackSize(0, firstCatch.stackSize)))
+    tick(1)
+    check(catchCount() == contents.sizeInventory - 1)
+    val player = processingTestPlayer(world)
+    player.capabilities.isCreativeMode = true
+    world.rejectDrops = true
+    check(!strainer.removedByPlayer(world, player, 0, 64, 0, false))
+    check(catchCount() == contents.sizeInventory - 1 && world.spawned.isEmpty())
+    world.rejectDrops = false
+    check(strainer.removedByPlayer(world, player, 0, 64, 0, false))
+    check(
+        world.spawned.filterIsInstance<EntityItem>().sumOf { it.entityItem.stackSize } ==
+            contents.sizeInventory - 1
+    )
 }
 
 private fun checkBarrelMilking(world: World) {
