@@ -90,7 +90,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(
             .getStackInSlot(upgradeSlot(index))
             ?.takeIf { it.item == upgrade.item }
             ?.stackSize
-            ?.coerceIn(0, MAX_SIEVE_UPGRADES) ?: 0
+            ?.coerceIn(0, upgrade.limit) ?: 0
     }
 
     private val inventory =
@@ -98,7 +98,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(
             override fun getSlotLimit(slot: Int): Int =
                 when {
                     slot == TOOL_SLOT -> 1
-                    slot >= upgradeSlot(0) -> MAX_SIEVE_UPGRADES
+                    slot >= upgradeSlot(0) -> upgrades[slot - upgradeSlot(0)].limit
                     else -> 64
                 }
 

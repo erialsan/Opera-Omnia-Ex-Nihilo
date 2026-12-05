@@ -72,7 +72,7 @@ internal fun autoMachinePanel(
             ItemSlot()
                 .slot(ModularSlot(tile.slots, tile.upgradeSlot(index)))
                 .background(slotBackground)
-                .pos(63 + index * 18, 60)
+                .pos(63 + index % 2 * 18, if (index < 2) 60 else 24)
                 .tooltipDynamic { it.addLine(IKey.lang("item.ooen.${upgrade.id}.name")) }
         )
     }

@@ -12,7 +12,7 @@ import ooen.malleus.PoweredHammer
 
 internal class AutoHammerTile :
     AutoMachineTile<CrushingRecipe>("auto_hammer", SieveUpgrade.entries) {
-    override fun acceptsInput(stack: ItemStack): Boolean = crushingRecipe(stack, true) != null
+    override fun acceptsInput(stack: ItemStack): Boolean = crushingRecipe(stack) != null
 
     override fun acceptsTool(stack: ItemStack): Boolean =
         stack.item is Hammer || (stack.item as? PoweredHammer)?.usableInMachines == true
@@ -22,7 +22,7 @@ internal class AutoHammerTile :
         tool: ItemStack?,
     ): CrushingRecipe? {
         if (tool == null || !acceptsTool(tool)) return null
-        return crushingRecipe(input, (tool.item as? Hammer)?.compressed == true)
+        return crushingRecipe(input)
     }
 
     override fun roll(
@@ -36,9 +36,10 @@ internal class AutoHammerTile :
         return recipe.roll(random, fortune)
     }
 
-    private fun crushingRecipe(
-        stack: ItemStack,
-        compressed: Boolean,
-    ): CrushingRecipe? =
-        CrushingRecipes.find(Block.getBlockFromItem(stack.item), stack.itemDamage, compressed)
+    private fun crushingRecipe(stack: ItemStack): CrushingRecipe? =
+        CrushingRecipes.find(
+            Block.getBlockFromItem(stack.item),
+            stack.itemDamage,
+            upgradeLevel(SieveUpgrade.COMPRESSION) > 0,
+        )
 }
