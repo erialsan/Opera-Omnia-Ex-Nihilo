@@ -8,3 +8,4 @@ ooen.machine.progress=進捗：%s%%
 ooen.machine.output_blocked=生成物の搬出待ち
 item.ooen.electrical_steel_nugget.name=電気鋼のナゲット
 tile.ooen.auto_compactor.name=自動コンパクター
+item.ooen.compression_upgrade.name=圧縮処理アップグレード

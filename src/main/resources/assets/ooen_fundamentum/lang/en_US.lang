@@ -24,3 +24,5 @@ ooen.tooltip.buffer=Waiting: %s × %s
 ooen.barrel.brewing=Transforming into witch water: %s%%
 ooen.nei.barrel.fluid_above=Place the second fluid above the barrel
 fluid.ooen.milk=Milk
+item.ooen.coal_piece.name=Coal Piece
+item.ooen.charcoal_piece.name=Charcoal Piece

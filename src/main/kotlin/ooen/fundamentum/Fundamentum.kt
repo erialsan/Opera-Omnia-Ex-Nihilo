@@ -65,6 +65,7 @@ object Fundamentum {
     fun preInit(event: FMLPreInitializationEvent) {
         if (event.side.isClient) barrelRenderType = BarrelRenderer.register()
         BarrelMilking.registerFluid()
+        registerFuelPieces()
         GameRegistry.registerItem(crook, "crook")
         GameRegistry.registerItem(larva, "silkworm")
         val cookedSilkworm =

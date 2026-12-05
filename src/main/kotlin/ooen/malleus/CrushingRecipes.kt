@@ -16,6 +16,8 @@ import ooen.materia.MetalForm
 import ooen.materia.OreBlock
 
 private const val BASE_ORE_FRAGMENTS = 4
+private const val BASE_SAWDUST = 2
+private const val SAWDUST_VARIATION = 3
 
 internal object CrushingRecipes {
     private const val RESOURCE = "/ooen/malleus/crushing_recipes.json"
@@ -129,6 +131,7 @@ internal object CrushingRecipes {
 
             else -> {
                 output(block, metadata)?.let { CrushingRecipe(it, CrushingRecipe.Kind.NORMAL) }
+                    ?: woodRecipe(block, metadata)
             }
         }
     }
@@ -137,10 +140,14 @@ internal object CrushingRecipes {
         block: Block,
         compressed: Boolean,
         metadata: Int? = null,
-    ): Boolean =
-        canCrushOre(block, metadata) ||
-            output(block, metadata) != null ||
-            (compressed && compressedOutput(block, metadata) != null)
+    ): Boolean {
+        val normal = output(block, metadata) != null || Sawdust.isLog(block, metadata)
+        return normal || canCrushOre(block, metadata) || (compressed && compressedOutput(block, metadata) != null)
+    }
+
+    private fun woodRecipe(block: Block, metadata: Int): CrushingRecipe? =
+        if (Sawdust.isLog(block, metadata)) CrushingRecipe(ItemStack(Sawdust), CrushingRecipe.Kind.SAWDUST)
+        else null
 
     fun canCrushOre(
         block: Block,
@@ -164,6 +171,7 @@ internal class CrushingRecipe(
         NORMAL,
         COMPRESSED,
         ORE,
+        SAWDUST,
     }
 
     fun roll(
@@ -176,6 +184,7 @@ internal class CrushingRecipe(
                 Kind.COMPRESSED -> COMPRESSION_AMOUNT
                 Kind.ORE ->
                     (BASE_ORE_FRAGMENTS + random.nextInt(2)) * fortuneMultiplier(random, fortune)
+                Kind.SAWDUST -> BASE_SAWDUST + random.nextInt(SAWDUST_VARIATION) + random.nextInt(fortune.coerceAtLeast(0) + 1)
             }
         return buildList { addStackCopies(output, quantity) }
     }

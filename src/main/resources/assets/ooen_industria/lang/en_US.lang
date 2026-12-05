@@ -8,3 +8,4 @@ ooen.machine.progress=Progress: %s%%
 ooen.machine.output_blocked=Waiting for output space
 item.ooen.electrical_steel_nugget.name=Electrical Steel Nugget
 tile.ooen.auto_compactor.name=Auto Compactor
+item.ooen.compression_upgrade.name=Compression Upgrade
