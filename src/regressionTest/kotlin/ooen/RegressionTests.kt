@@ -129,6 +129,7 @@ internal object RegressionTests {
 
     private fun checkNewCompression(controller: LoadController) {
         setActiveMod(controller, "ooen_fundamentum")
+        checkCompressedCrook()
         ooen.fundamentum.registerFuelPieces()
         GameRegistry.registerItem(Item(), "silkworm")
         setActiveMod(controller, "ooen_cribrum")

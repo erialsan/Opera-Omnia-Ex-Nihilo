@@ -26,7 +26,7 @@ Ore Smasher texture.
 Compressed cobblestone, dirt, gravel, sand, dust, soul sand, netherrack,
 end stone, and flint textures. Chicken Stick, Angry Chicken, and the top and
 side textures of the Auto Compressor. Also includes compressed Nether and Ender
-gravel, Bat Zapper, uncompressed coal, wood chippings, the rationing compressor
+gravel, compressed crook, Bat Zapper, uncompressed coal, wood chippings, the rationing compressor
 top, and the Mana Sieve GUI. The PNGs are distributed unmodified.
 https://github.com/TwelveIterations/ExCompressum/tree/44f65d2bbc44a1f2a004cd87702eadd8a5ec69ad
 https://github.com/TwelveIterations/ExCompressum/blob/44f65d2bbc44a1f2a004cd87702eadd8a5ec69ad/LICENSE
