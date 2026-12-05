@@ -30,7 +30,10 @@ internal object Sawdust : Item() {
         val logs = OreDictionary.getOres("logWood", false)
         val species = metadata?.let(block::damageDropped)
         return logs.any { log ->
-            val matchesSpecies = species == null || log.itemDamage == OreDictionary.WILDCARD_VALUE || log.itemDamage == species
+            val matchesSpecies =
+                species == null ||
+                    log.itemDamage == OreDictionary.WILDCARD_VALUE ||
+                    log.itemDamage == species
             log.item == item && matchesSpecies
         }
     }

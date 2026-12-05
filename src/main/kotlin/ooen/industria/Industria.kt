@@ -67,8 +67,14 @@ object Industria {
         val rationing = AutoCompactorBlock(rationing = true).setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerBlock(compactor, COMPACTOR_ID)
         GameRegistry.registerBlock(rationing, RATIONING_COMPACTOR_ID)
-        GameRegistry.registerTileEntity(AutoCompactorTile::class.java, "ooen_industria:$COMPACTOR_ID")
-        GameRegistry.registerTileEntity(RationingAutoCompactorTile::class.java, "ooen_industria:$RATIONING_COMPACTOR_ID")
+        GameRegistry.registerTileEntity(
+            AutoCompactorTile::class.java,
+            "ooen_industria:$COMPACTOR_ID",
+        )
+        GameRegistry.registerTileEntity(
+            RationingAutoCompactorTile::class.java,
+            "ooen_industria:$RATIONING_COMPACTOR_ID",
+        )
         GameRegistry.addRecipe(
             ShapedOreRecipe(
                 ItemStack(compactor),
@@ -84,7 +90,16 @@ object Industria {
             )
         )
         GameRegistry.addRecipe(
-            ShapedOreRecipe(ItemStack(rationing), " G ", "GCG", " G ", 'G', "ingotGold", 'C', compactor)
+            ShapedOreRecipe(
+                ItemStack(rationing),
+                " G ",
+                "GCG",
+                " G ",
+                'G',
+                "ingotGold",
+                'C',
+                compactor,
+            )
         )
     }
 

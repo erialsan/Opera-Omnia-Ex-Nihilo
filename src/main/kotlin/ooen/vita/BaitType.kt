@@ -1,8 +1,8 @@
 package ooen.vita
 
 import cpw.mods.fml.common.registry.GameRegistry
-import net.minecraft.entity.EntityLiving
 import net.minecraft.entity.EntityList
+import net.minecraft.entity.EntityLiving
 import net.minecraft.entity.passive.EntityChicken
 import net.minecraft.entity.passive.EntityCow
 import net.minecraft.entity.passive.EntityHorse
@@ -50,7 +50,14 @@ internal enum class BaitType(
             EntityHorse(world).apply { setHorseType(1) }
         },
     ),
-    MOOSHROOM("mooshroom_bait", Item.getItemFromBlock(Blocks.red_mushroom), Items.wheat, Habitat.MYCELIUM, ::EntityMooshroom, "cow_bait"),
+    MOOSHROOM(
+        "mooshroom_bait",
+        Item.getItemFromBlock(Blocks.red_mushroom),
+        Items.wheat,
+        Habitat.MYCELIUM,
+        ::EntityMooshroom,
+        "cow_bait",
+    ),
     RABBIT("rabbit_bait", Items.carrot, Items.melon_seeds, texture = "pig_bait"),
     POLAR_BEAR("polar_bear_bait", Items.snowball, Items.fish, Habitat.COLD, texture = "sheep_bait"),
     LLAMA("llama_bait", Items.wheat, Items.sugar, texture = "horse_bait"),
@@ -69,10 +76,14 @@ internal enum class BaitType(
 
     private val entityId: String? by lazy {
         val kind = name.replace("_", "").lowercase()
-        EntityList.stringToClassMapping.entries.asSequence()
+        EntityList.stringToClassMapping.entries
+            .asSequence()
             .filter { EntityLiving::class.java.isAssignableFrom(it.value) }
             .map { it.key }
-            .filter { it.substringAfterLast(':').substringAfterLast('.').replace("_", "").lowercase() == kind }
+            .filter {
+                it.substringAfterLast(':').substringAfterLast('.').replace("_", "").lowercase() ==
+                    kind
+            }
             .sorted()
             .firstOrNull()
     }
@@ -80,17 +91,23 @@ internal enum class BaitType(
     fun isAvailable(): Boolean = factory != null || entityId != null
 
     fun createAnimal(world: World): EntityLiving? =
-        factory?.invoke(world) ?: entityId?.let { EntityList.createEntityByName(it, world) as? EntityLiving }
+        factory?.invoke(world)
+            ?: entityId?.let { EntityList.createEntityByName(it, world) as? EntityLiving }
 
     fun registerRecipe(bait: AnimalBait) {
-        val ingredients = when (this) {
-            PARROT -> listOf(ItemStack(Items.dye, 1, DYE_RED), ItemStack(Items.dye, 1, DYE_GREEN))
-            FOX -> listOf(ingredient(GameRegistry.findItem("etfuturum", "rabbit") ?: first), ingredient(GameRegistry.findItem("etfuturum", "sweet_berries") ?: second))
-            else -> listOf(ingredient(first), ingredient(second))
-        }
-        GameRegistry.addRecipe(
-            ShapelessOreRecipe(ItemStack(bait), *ingredients.toTypedArray())
-        )
+        val ingredients =
+            when (this) {
+                PARROT ->
+                    listOf(ItemStack(Items.dye, 1, DYE_RED), ItemStack(Items.dye, 1, DYE_GREEN))
+                FOX ->
+                    listOf(
+                        ingredient(GameRegistry.findItem("etfuturum", "rabbit") ?: first),
+                        ingredient(GameRegistry.findItem("etfuturum", "sweet_berries") ?: second),
+                    )
+                else -> listOf(ingredient(first), ingredient(second))
+            }
+        val (first, second) = ingredients
+        GameRegistry.addRecipe(ShapelessOreRecipe(ItemStack(bait), first, second))
     }
 
     private fun ingredient(item: Item): ItemStack =

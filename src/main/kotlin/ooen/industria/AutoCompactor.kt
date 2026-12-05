@@ -20,9 +20,12 @@ private const val COMPACTOR_ENERGY_PER_TICK = 5
 private const val COMPACTOR_TICKS = 10
 
 internal class AutoCompactorBlock(private val rationing: Boolean = false) :
-    AutoMachineBlock(if (rationing) RATIONING_COMPACTOR_ID else COMPACTOR_ID, {
-        if (rationing) RationingAutoCompactorTile() else AutoCompactorTile()
-    }) {
+    AutoMachineBlock(
+        if (rationing) RATIONING_COMPACTOR_ID else COMPACTOR_ID,
+        {
+            if (rationing) RationingAutoCompactorTile() else AutoCompactorTile()
+        },
+    ) {
     private lateinit var topIcon: IIcon
 
     init {

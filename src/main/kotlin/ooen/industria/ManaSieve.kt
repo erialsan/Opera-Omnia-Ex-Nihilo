@@ -34,7 +34,8 @@ internal class ManaSieveTile :
 }
 
 internal fun registerManaSieve(side: Side) {
-    val sieve = AutoMachineBlock(MANA_SIEVE_ID, ::ManaSieveTile).setCreativeTab(Fundamentum.creativeTab)
+    val sieve =
+        AutoMachineBlock(MANA_SIEVE_ID, ::ManaSieveTile).setCreativeTab(Fundamentum.creativeTab)
     GameRegistry.registerBlock(sieve, MANA_SIEVE_ID)
     GameRegistry.registerTileEntity(ManaSieveTile::class.java, "ooen_industria:$MANA_SIEVE_ID")
     if (side.isClient) AutoSieveRenderer.register(sieve, ManaSieveTile::class.java)
@@ -42,8 +43,18 @@ internal fun registerManaSieve(side: Side) {
         val manual = GameRegistry.findBlock("ooen_cribrum", "sieve${wood.suffix}") ?: continue
         GameRegistry.addRecipe(
             ShapedOreRecipe(
-                ItemStack(sieve), "BGB", "GSG", "IGI",
-                'B', "blockManasteel", 'G', Blocks.glass_pane, 'S', manual, 'I', "ingotManasteel",
+                ItemStack(sieve),
+                "BGB",
+                "GSG",
+                "IGI",
+                'B',
+                "blockManasteel",
+                'G',
+                Blocks.glass_pane,
+                'S',
+                manual,
+                'I',
+                "ingotManasteel",
             )
         )
     }

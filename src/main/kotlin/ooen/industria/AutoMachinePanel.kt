@@ -35,7 +35,8 @@ internal fun autoMachinePanel(
             .subAreaXYWH(7, 34, 18, 18)
             .build()
 
-    val energyBar = machineEnergyBar(energy, tile.getMaxEnergyStored(ForgeDirection.UNKNOWN), tile.usesMana)
+    val energyBar =
+        machineEnergyBar(energy, tile.getMaxEnergyStored(ForgeDirection.UNKNOWN), tile.usesMana)
     val panel =
         ModularPanel.defaultPanel("ooen_${tile.id}", 176, 176)
             .child(IKey.lang(tile.inventoryName).asWidget().pos(8, 7))
@@ -85,8 +86,10 @@ private fun machineEnergyBar(energy: IntSyncValue, capacity: Int, mana: Boolean)
     val rf = UITexture.fullImage("cofh", "textures/gui/elements/Energy.png")
     val energyBarHeight = 42
     val energyBarTextureHeight = energyBarHeight / 64f
-    val empty = if (mana) manaBarArea(152, 8) else rf.getSubArea(0f, 0f, 0.5f, energyBarTextureHeight)
-    val full = if (mana) manaBarArea(191, 0) else rf.getSubArea(0.5f, 0f, 1f, energyBarTextureHeight)
+    val empty =
+        if (mana) manaBarArea(152, 8) else rf.getSubArea(0f, 0f, 0.5f, energyBarTextureHeight)
+    val full =
+        if (mana) manaBarArea(191, 0) else rf.getSubArea(0.5f, 0f, 1f, energyBarTextureHeight)
     val tooltipKey = if (mana) "ooen.industria.mana" else "ooen.industria.energy"
     return ProgressWidget()
         .texture(empty, full, energyBarHeight)
@@ -101,8 +104,11 @@ private fun machineEnergyBar(energy: IntSyncValue, capacity: Int, mana: Boolean)
 
 @Suppress("MagicNumber") // Regions from the upstream Mana Sieve GUI.
 private fun manaBarArea(x: Int, y: Int): UITexture =
-    UITexture.builder().location("ooen_industria", "gui/mana_sieve").imageSize(256, 256)
-        .subAreaXYWH(x, y, 16, 70).build()
+    UITexture.builder()
+        .location("ooen_industria", "gui/mana_sieve")
+        .imageSize(256, 256)
+        .subAreaXYWH(x, y, 16, 70)
+        .build()
 
 @Suppress("MagicNumber") // Widget positions and sizes are fixed pixel coordinates.
 private fun machineProgressBar(outputBlocked: BooleanSyncValue): ProgressWidget =

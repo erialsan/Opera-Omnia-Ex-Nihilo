@@ -1,7 +1,6 @@
 package ooen.industria
 
 import cofh.api.energy.IEnergyReceiver
-import cpw.mods.fml.common.Optional
 import com.cleanroommc.modularui.api.IGuiHolder
 import com.cleanroommc.modularui.factory.PosGuiData
 import com.cleanroommc.modularui.screen.ModularPanel
@@ -9,6 +8,7 @@ import com.cleanroommc.modularui.screen.ModularScreen
 import com.cleanroommc.modularui.screen.UISettings
 import com.cleanroommc.modularui.utils.item.ItemStackHandler
 import com.cleanroommc.modularui.value.sync.PanelSyncManager
+import cpw.mods.fml.common.Optional
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import java.util.Random

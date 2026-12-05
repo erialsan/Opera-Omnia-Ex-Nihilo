@@ -142,12 +142,10 @@ internal object CrushingRecipes {
         metadata: Int? = null,
     ): Boolean {
         val normal = output(block, metadata) != null || Sawdust.isLog(block, metadata)
-        return normal || canCrushOre(block, metadata) || (compressed && compressedOutput(block, metadata) != null)
+        return normal ||
+            canCrushOre(block, metadata) ||
+            (compressed && compressedOutput(block, metadata) != null)
     }
-
-    private fun woodRecipe(block: Block, metadata: Int): CrushingRecipe? =
-        if (Sawdust.isLog(block, metadata)) CrushingRecipe(ItemStack(Sawdust), CrushingRecipe.Kind.SAWDUST)
-        else null
 
     fun canCrushOre(
         block: Block,
@@ -162,6 +160,11 @@ internal object CrushingRecipes {
             else -> null
         }
 }
+
+private fun woodRecipe(block: Block, metadata: Int): CrushingRecipe? =
+    if (Sawdust.isLog(block, metadata))
+        CrushingRecipe(ItemStack(Sawdust), CrushingRecipe.Kind.SAWDUST)
+    else null
 
 internal class CrushingRecipe(
     private val output: ItemStack,
@@ -184,7 +187,10 @@ internal class CrushingRecipe(
                 Kind.COMPRESSED -> COMPRESSION_AMOUNT
                 Kind.ORE ->
                     (BASE_ORE_FRAGMENTS + random.nextInt(2)) * fortuneMultiplier(random, fortune)
-                Kind.SAWDUST -> BASE_SAWDUST + random.nextInt(SAWDUST_VARIATION) + random.nextInt(fortune.coerceAtLeast(0) + 1)
+                Kind.SAWDUST ->
+                    BASE_SAWDUST +
+                        random.nextInt(SAWDUST_VARIATION) +
+                        random.nextInt(fortune.coerceAtLeast(0) + 1)
             }
         return buildList { addStackCopies(output, quantity) }
     }

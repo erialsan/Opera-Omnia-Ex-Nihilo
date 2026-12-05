@@ -17,7 +17,8 @@ internal open class AutoSieveTile(
 ) : AutoMachineTile<AutoSieveTile.Recipe>(id, upgrades, energyCapacity = capacity) {
     class Recipe(val input: SieveRecipes.Input, val tier: MeshTier, val batches: Int)
 
-    override fun acceptsInput(stack: ItemStack): Boolean = SieveRecipes.acceptsInput(baseInput(stack))
+    override fun acceptsInput(stack: ItemStack): Boolean =
+        SieveRecipes.acceptsInput(baseInput(stack))
 
     override fun acceptsTool(stack: ItemStack): Boolean = meshTier(stack) != null
 
@@ -28,9 +29,8 @@ internal open class AutoSieveTile(
         val tier = tool?.let(::meshTier) ?: return null
         val base = baseInput(input)
         val sample = SieveRecipes.Input.fromStack(base) ?: return null
-        val recipeInput = SieveRecipes.inputFor(sample, tier) ?: return null
         val batches = if (base === input) 1 else COMPRESSED_SIEVE_ROLLS
-        return Recipe(recipeInput, tier, batches)
+        return SieveRecipes.inputFor(sample, tier)?.let { Recipe(it, tier, batches) }
     }
 
     override fun roll(
@@ -42,7 +42,13 @@ internal open class AutoSieveTile(
         repeat(upgradeLevel(SieveUpgrade.FORTUNE)) {
             if (random.nextInt(FORTUNE_EXTRA_BATCH_ODDS) == 0) batches++
         }
-        return SieveRecipes.roll(recipe.input, recipe.tier, random, requireNotNull(tool), batches * recipe.batches)
+        return SieveRecipes.roll(
+            recipe.input,
+            recipe.tier,
+            random,
+            requireNotNull(tool),
+            batches * recipe.batches,
+        )
     }
 
     private fun baseInput(stack: ItemStack): ItemStack {
