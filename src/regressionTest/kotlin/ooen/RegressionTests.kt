@@ -126,6 +126,7 @@ internal object RegressionTests {
         checkDeorumFeatures()
         checkTextureSprites()
         checkNewCompression(controller)
+        checkFabricaeFeatures()
         setActiveMod(controller, "ooen_fundamentum")
         checkOmniaFeatures()
         setActiveMod(controller, "IC2")
@@ -254,6 +255,8 @@ internal object RegressionTests {
         ooen.malleus.registerIceShard()
         val crushedNetherrack = registerBlock("crushed_netherrack")
         registerBlock("crushed_end_stone")
+        setActiveMod(controller, "ooen_transmutatio")
+        ooen.transmutatio.registerFabricaeFluids()
         BarrelReactions.load()
         CrushingRecipes.load()
         check(BarrelReactions.entries.none { it.ingredient.itemDamage == 45 }) {
@@ -298,7 +301,10 @@ internal object RegressionTests {
         check(reaction.ingredientOptions(0).single().itemDamage == 45)
         check(reaction.output(45)?.item == Item.getItemFromBlock(skyStone))
         check(CrushingRecipes.output(skyStone, 0)?.item == Item.getItemFromBlock(crushedSkyStone))
-        check(CrushingRecipes.output(Blocks.nether_brick, 0) == null)
+        check(
+            CrushingRecipes.output(Blocks.nether_brick, 0)?.item ===
+                Item.getItemFromBlock(crushedNetherrack)
+        )
         setActiveMod(controller, "Thaumcraft")
         val plants = registerBlock("blockCustomPlant")
         BarrelReactions.load()

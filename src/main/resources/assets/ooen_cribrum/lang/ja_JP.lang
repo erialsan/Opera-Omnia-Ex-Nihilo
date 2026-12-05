@@ -46,3 +46,5 @@ item.ooen.blackstone_pebble.name=ブラックストーンの小石
 item.ooen.basalt_pebble.name=玄武岩の小石
 item.ooen.crimson_nylium_spores.name=真紅のナイリウムの胞子
 item.ooen.warped_nylium_spores.name=歪んだナイリウムの胞子
+
+ooen.nei.sieve.requires_water=篩の上に水源が必要

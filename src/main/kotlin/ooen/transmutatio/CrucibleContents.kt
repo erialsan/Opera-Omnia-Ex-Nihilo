@@ -1,5 +1,6 @@
 package ooen.transmutatio
 
+import net.minecraft.enchantment.Enchantment
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.network.NetworkManager
@@ -11,7 +12,7 @@ import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.FluidTankInfo
 import net.minecraftforge.fluids.IFluidHandler
-import ooen.ProcessingInventory
+import ooen.ProcessingVessel
 import ooen.collectRainWater
 import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.WITCH_WATER_NAME
@@ -26,7 +27,7 @@ internal const val CRUCIBLE_INPUT = 0
 internal const val CRUCIBLE_OUTPUT = 1
 
 internal class CrucibleContents :
-    ProcessingInventory("tile.ooen.fired_crucible.name", 2), IFluidHandler {
+    ProcessingVessel("tile.ooen.fired_crucible.name", 2), IFluidHandler {
     private val crucible: Crucible?
         get() = if (worldObj == null) null else getBlockType() as? Crucible
 
@@ -222,7 +223,9 @@ internal class CrucibleContents :
             }
         }
         if (pending == 0) return
-        val amount = minOf(pending, crucible.rate(worldObj, xCoord, yCoord, zCoord))
+        val fireAspect = if (crucible.isWooden) 0 else level(Enchantment.fireAspect)
+        val rate = crucible.rate(worldObj, xCoord, yCoord, zCoord) + fireAspect
+        val amount = minOf(pending, rate * efficiencyMultiplier)
         if (amount == 0) return
         val wasEmpty = fluidAmount == 0
         pending -= amount
@@ -246,7 +249,7 @@ internal class CrucibleContents :
         val previous = witchWaterProgress
         val rate = worldObj.witchWaterBrewRate(xCoord, yCoord, zCoord)
         if (rate > 0 || brewTicks > 0) {
-            brewTicks = if (rate == 0) 0 else brewTicks + rate
+            brewTicks = if (rate == 0) 0 else brewTicks + rate * efficiencyMultiplier
             val complete = brewTicks >= WITCH_WATER_TICKS
             if (complete) {
                 moltenFluid = witchWater

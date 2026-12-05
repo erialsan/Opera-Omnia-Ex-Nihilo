@@ -5,6 +5,7 @@ import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.client.renderer.texture.IIconRegister
+import net.minecraft.enchantment.Enchantment
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.ItemStack
 import net.minecraft.tileentity.TileEntity
@@ -13,6 +14,7 @@ import net.minecraft.world.World
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import ooen.EnchantableVesselBlock
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
 import ooen.useProcessingInput
@@ -22,9 +24,11 @@ internal const val PLANT_WATER_YIELD = BUCKET_VOLUME / 4
 private const val WOOD_CRUCIBLE_RATE = 5
 
 internal class Crucible(private val wood: VanillaWood?) :
-    Block(if (wood == null) Material.rock else Material.wood) {
+    EnchantableVesselBlock(if (wood == null) Material.rock else Material.wood) {
     val isWooden = wood != null
     val capacity = if (isWooden) BUCKET_VOLUME else PORCELAIN_CRUCIBLE_CAPACITY
+
+    override val vesselEnchantments = listOf(Enchantment.efficiency, Enchantment.fireAspect)
 
     init {
         if (wood == null) {
@@ -94,7 +98,7 @@ internal class Crucible(private val wood: VanillaWood?) :
         val contents =
             if (world.isRemote) null else world.getTileEntity(x, y, z) as? CrucibleContents
         if (contents?.collectContents(player) == false) return false
-        return super.removedByPlayer(world, player, x, y, z, willHarvest)
+        return willHarvest || super.removedByPlayer(world, player, x, y, z, false)
     }
 
     override fun breakBlock(

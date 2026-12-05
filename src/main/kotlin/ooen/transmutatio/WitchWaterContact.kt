@@ -8,6 +8,7 @@ import net.minecraft.entity.EntityLivingBase
 import net.minecraft.entity.SharedMonsterAttributes
 import net.minecraft.entity.monster.EntityZombie
 import net.minecraft.entity.passive.EntityAnimal
+import net.minecraft.entity.passive.EntityHorse
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
@@ -117,6 +118,8 @@ internal object WitchWaterContact {
         sourceTag: Lazy<NBTTagCompound>,
     ): Boolean {
         if (rule.entity != null && rule.entity != name) return false
+        if (entity is EntityHorse && (entity.riddenByEntity != null || entity.ridingEntity != null))
+            return false
         return rule.group?.isInstance(entity) != false &&
             rule.match.all { (key, value) ->
                 if (value.asJsonPrimitive.isBoolean) {
@@ -241,6 +244,9 @@ internal object WitchWaterContact {
             result.growingAge = source.growingAge
         }
         if (result is EntityZombie) result.setChild(source.isChild)
-        if (world.spawnEntityInWorld(result)) source.setDead()
+        if (world.spawnEntityInWorld(result)) {
+            if (source is EntityHorse && result is EntityHorse) source.dropChestItems()
+            source.setDead()
+        }
     }
 }

@@ -19,6 +19,7 @@ import net.minecraft.item.ItemFood
 import net.minecraft.item.ItemStack
 import net.minecraft.world.World
 import net.minecraftforge.common.MinecraftForge
+import net.minecraftforge.event.AnvilUpdateEvent
 import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
@@ -26,6 +27,8 @@ import ooen.COMMON_DEPENDENCIES
 import ooen.PoweredHarvestTool
 import ooen.Tags
 import ooen.TinkersHarvestModifier
+import ooen.VesselItem
+import ooen.applyBookEnchantments
 import ooen.registerNeiMetadata
 import ooen.vita.groupAnimalBaits
 
@@ -100,7 +103,7 @@ object Fundamentum {
         Ash.register()
         for (wood in VanillaWood.entries) {
             val barrel = CompostBarrel(wood).setCreativeTab(creativeTab)
-            GameRegistry.registerBlock(barrel, "barrel${wood.suffix}")
+            GameRegistry.registerBlock(barrel, VesselItem::class.java, "barrel${wood.suffix}")
             GameRegistry.addRecipe(
                 ShapedOreRecipe(
                     ItemStack(barrel),
@@ -130,6 +133,12 @@ object Fundamentum {
     fun loadData(event: FMLLoadCompleteEvent) {
         PlantInputs.load()
         BarrelMilking.registerBucket()
+    }
+
+    @SubscribeEvent
+    fun enchantVessel(event: AnvilUpdateEvent) {
+        val vessel = event.left.item as? VesselItem ?: return
+        event.applyBookEnchantments(vessel.enchantments)
     }
 
     @SubscribeEvent

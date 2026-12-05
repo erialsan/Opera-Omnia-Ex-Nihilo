@@ -1,5 +1,6 @@
 package ooen.fundamentum
 
+import com.google.gson.JsonObject
 import com.gtnewhorizon.gtnhlib.util.data.ItemId
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
@@ -94,23 +95,14 @@ internal object BarrelReactions {
                     ?: row.get("fallbackFluid")?.asString?.let(FluidRegistry::getFluid)
             val inputId = row.get("ingredient").asString
             val input = Item.itemRegistry.getObject(inputId) as? Item
-            val outputId = row.get("output")?.asString
-            val outputFluidName = row.get("outputFluid")?.asString
-            require((outputId == null) != (outputFluidName == null)) {
-                "$path: specify one item or fluid output for $inputId"
-            }
-            val outputMetadata = row.get("outputMetadata")?.asBigDecimal?.intValueExact() ?: 0
-            require(outputMetadata in 0..<OreDictionary.WILDCARD_VALUE) {
-                "$path: invalid outputMetadata for $inputId"
-            }
-            val copyMetadata = row.get("copyMetadata")?.asBoolean == true
-            val result = resolveResult(outputId, outputFluidName, outputMetadata, copyMetadata)
+            val result = readResult(row, path, inputId)
             if (fluid == null || input == null || result == null) {
                 require(row.get("optional")?.asBoolean == true) {
                     "$path: unavailable ingredient or result for $fluidName + $inputId"
                 }
                 return@mapNotNull null
             }
+            val copyMetadata = row.get("copyMetadata")?.asBoolean == true
             val anyMetadata = row.get("anyMetadata")?.asBoolean == true
             val inputMetadata = row.get("inputMetadata")?.asBigDecimal?.intValueExact()
             require(
@@ -138,6 +130,29 @@ internal object BarrelReactions {
                 row.get("barrelOnly")?.asBoolean == true,
             )
         }
+
+    private fun readResult(row: JsonObject, path: String, inputId: String): Result? {
+        val outputId = row.get("output")?.asString
+        val outputFluidName = row.get("outputFluid")?.asString
+        require((outputId == null) != (outputFluidName == null)) {
+            "$path: specify one item or fluid output for $inputId"
+        }
+        val outputMetadata = row.get("outputMetadata")?.asBigDecimal?.intValueExact() ?: 0
+        require(outputMetadata in 0..<OreDictionary.WILDCARD_VALUE) {
+            "$path: invalid outputMetadata for $inputId"
+        }
+        val copyMetadata = row.get("copyMetadata")?.asBoolean == true
+        return resolveResult(outputId, outputFluidName, outputMetadata, copyMetadata)
+            ?: row.get("fallbackOutput")?.asString?.let { fallback ->
+                val count = row.get("fallbackOutputCount")?.asInt ?: 1
+                require(count in 1..64) {
+                    "$path: invalid fallback output count for $inputId"
+                }
+                (Item.itemRegistry.getObject(fallback) as? Item)?.let {
+                    Result.Solid(ItemStack(it, count), copyMetadata)
+                }
+            }
+    }
 
     private fun resolveResult(
         item: String?,

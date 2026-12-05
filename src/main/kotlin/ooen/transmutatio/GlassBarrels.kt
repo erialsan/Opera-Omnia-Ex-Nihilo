@@ -3,19 +3,19 @@ package ooen.transmutatio
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.block.Block
 import net.minecraft.init.Blocks
-import net.minecraft.item.ItemCloth
 import net.minecraft.item.ItemStack
+import ooen.VesselItem
 import ooen.fundamentum.BarrelMaterial
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
 
 internal fun registerGlassBarrels() {
     val glass = glassBarrel("glass_barrel", Blocks.glass)
-    GameRegistry.registerBlock(glass, "glass_barrel")
+    GameRegistry.registerBlock(glass, VesselItem::class.java, "glass_barrel")
     addGlassBarrelRecipe(glass, Blocks.glass, Blocks.glass_pane, 0)
 
     val stained = glassBarrel("stained_glass_barrel", Blocks.stained_glass)
-    GameRegistry.registerBlock(stained, ItemCloth::class.java, "stained_glass_barrel")
+    GameRegistry.registerBlock(stained, VesselItem::class.java, "stained_glass_barrel")
     for (metadata in 0..15) {
         addGlassBarrelRecipe(stained, Blocks.stained_glass, Blocks.stained_glass_pane, metadata)
     }

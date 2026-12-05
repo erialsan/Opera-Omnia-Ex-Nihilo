@@ -2,6 +2,7 @@ package ooen.materia.mixin
 
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.item.ItemStack
+import ooen.VesselItem
 import ooen.cribrum.MESH_ENCHANTMENTS
 import ooen.cribrum.StringMesh
 import org.spongepowered.asm.mixin.Mixin
@@ -19,9 +20,13 @@ abstract class EnchantmentMixin {
         remap = false,
     )
     private fun allowMeshEnchantments(stack: ItemStack, result: CallbackInfoReturnable<Boolean>) {
-        if (stack.item is StringMesh) {
-            val enchantment = Enchantment::class.java.cast(this)
-            result.returnValue = stack.isItemEnchantable && enchantment in MESH_ENCHANTMENTS
-        }
+        val supported =
+            when (val item = stack.item) {
+                is StringMesh -> MESH_ENCHANTMENTS
+                is VesselItem -> item.enchantments
+                else -> return
+            }
+        val enchantment = Enchantment::class.java.cast(this)
+        result.returnValue = stack.isItemEnchantable && enchantment in supported
     }
 }

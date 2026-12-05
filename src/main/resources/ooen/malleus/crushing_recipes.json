@@ -5,7 +5,7 @@
   { "input": "minecraft:netherrack", "inputMetadata": 0, "output": "ooen_malleus:crushed_netherrack", "compressed": true },
   { "input": "minecraft:end_stone", "inputMetadata": 0, "output": "ooen_malleus:crushed_end_stone", "compressed": true },
   { "input": "minecraft:double_stone_slab", "inputMetadata": 1, "ore": "shardAir" },
-  { "input": "minecraft:nether_brick", "inputMetadata": 0, "ore": "shardFire" },
+  { "input": "minecraft:nether_brick", "inputMetadata": 0, "ore": "shardFire", "additional": true },
   { "input": "minecraft:ice", "inputMetadata": 0, "ore": "shardWater" },
   { "input": "minecraft:ice", "inputMetadata": 0, "output": "ooen_malleus:ice_shard", "quantity": 3, "additional": true },
   { "input": "minecraft:grass", "inputMetadata": 0, "ore": "shardEarth" },
@@ -62,5 +62,9 @@
   {"input": "etfuturum:smooth_red_sandstone","output": "minecraft:sand","outputMetadata": 1,"optional": true},
   {"input": "minecraft:stone","inputMetadata": 1,"output": "minecraft:gravel","compressed": true},
   {"input": "minecraft:stone","inputMetadata": 3,"output": "minecraft:gravel","compressed": true},
-  {"input": "minecraft:stone","inputMetadata": 5,"output": "minecraft:gravel","compressed": true}
+  {"input": "minecraft:stone","inputMetadata": 5,"output": "minecraft:gravel","compressed": true},
+  {"input": "minecraft:glass","output": "minecraft:sand"},
+  {"input": "minecraft:stained_glass","output": "minecraft:sand"},
+  {"input": "minecraft:nether_brick","output": "ooen_malleus:crushed_netherrack"},
+  {"input": "etfuturum:end_bricks","output": "ooen_malleus:crushed_end_stone","optional": true}
 ]

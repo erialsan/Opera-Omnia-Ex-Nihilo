@@ -19,10 +19,12 @@ import net.minecraftforge.event.entity.player.FillBucketEvent
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidRegistry
+import net.minecraftforge.fluids.IFluidBlock
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
 import ooen.SIEVE_NEI_HEIGHT
 import ooen.Tags
+import ooen.VesselItem
 import ooen.concreteOreStacks
 import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.CompostBarrel
@@ -51,6 +53,10 @@ object Transmutatio {
     private lateinit var endCake: Block
     private lateinit var witchWater: WitchWaterBlock
     private lateinit var witchWaterBucket: Item
+    internal var fabricaeFluidGenerators = false
+        private set
+
+    private var fluidBuckets = emptyMap<Block, Item>()
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
@@ -64,6 +70,8 @@ object Transmutatio {
         registerHardStone()
 
         val fluid = registerWitchWater()
+        fluidBuckets = registerFabricaeFluids() + (witchWater to witchWaterBucket)
+        MinecraftForge.EVENT_BUS.register(SaltBottle)
         MinecraftForge.EVENT_BUS.register(this)
 
         val config = Configuration(event.suggestedConfigurationFile)
@@ -73,6 +81,13 @@ object Transmutatio {
                 "endCake",
                 false,
                 "Allow players to use the End Cake even when their hunger bar is full.",
+            )
+        fabricaeFluidGenerators =
+            config.getBoolean(
+                "fabricaeFluidGenerators",
+                "witchWater",
+                false,
+                "Use the Fabricae Ex Nihilo rock and soil tables when witch water meets lava or water.",
             )
         if (config.hasChanged()) config.save()
         endCake = EndCake(allowEatingWhileFull).setCreativeTab(Fundamentum.creativeTab)
@@ -105,7 +120,7 @@ object Transmutatio {
 
     private fun registerBarrels() {
         val barrel = CompostBarrel(null).setCreativeTab(Fundamentum.creativeTab)
-        GameRegistry.registerBlock(barrel, "stone_barrel")
+        GameRegistry.registerBlock(barrel, VesselItem::class.java, "stone_barrel")
         GameRegistry.addShapedRecipe(
             ItemStack(barrel),
             "S S",
@@ -128,7 +143,11 @@ object Transmutatio {
                 } else {
                     Crucible(wood).setCreativeTab(Fundamentum.creativeTab)
                 }
-            GameRegistry.registerBlock(crucible, "wooden_crucible${wood.suffix}")
+            GameRegistry.registerBlock(
+                crucible,
+                VesselItem::class.java,
+                "wooden_crucible${wood.suffix}",
+            )
             GameRegistry.addRecipe(
                 ShapedOreRecipe(
                     ItemStack(crucible),
@@ -164,7 +183,7 @@ object Transmutatio {
         val porcelain = ingredient("porcelain_clay")
         val unfired = ingredient("unfired_crucible")
         val fired = Crucible(null).setCreativeTab(Fundamentum.creativeTab)
-        GameRegistry.registerBlock(fired, "fired_crucible")
+        GameRegistry.registerBlock(fired, VesselItem::class.java, "fired_crucible")
         GameRegistry.addShapelessRecipe(
             ItemStack(porcelain),
             Items.clay_ball,
@@ -215,17 +234,19 @@ object Transmutatio {
         if (porcelain?.isEmpty == true) {
             porcelain.fillBucket(event)
         } else if (event.current.item == Items.bucket && event.getResult() == Result.DEFAULT) {
-            fillWitchWaterBucket(event)
+            fillVesselBucket(event)
         }
     }
 
-    private fun fillWitchWaterBucket(event: FillBucketEvent) {
+    private fun fillVesselBucket(event: FillBucketEvent) {
         val hit = event.target?.takeIf { it.typeOfHit == MovingObjectType.BLOCK } ?: return
         val world = event.world
         val x = hit.blockX
         val y = hit.blockY
         val z = hit.blockZ
-        val canDrain = world.getBlock(x, y, z) === witchWater && witchWater.canDrain(world, x, y, z)
+        val block = world.getBlock(x, y, z)
+        val bucket = fluidBuckets[block] ?: return
+        val canDrain = (block as? IFluidBlock)?.canDrain(world, x, y, z) == true
         val player = event.entityPlayer
         val canEdit =
             canDrain &&
@@ -233,7 +254,7 @@ object Transmutatio {
                 player.canPlayerEdit(x, y, z, hit.sideHit, event.current)
         if (!canEdit) return
         if (world.isRemote || player.capabilities.isCreativeMode || world.setBlockToAir(x, y, z)) {
-            event.result = ItemStack(witchWaterBucket)
+            event.result = ItemStack(bucket)
             event.setResult(Result.ALLOW)
         } else {
             event.isCanceled = true

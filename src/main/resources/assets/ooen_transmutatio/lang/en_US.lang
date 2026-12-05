@@ -51,3 +51,11 @@ tile.ooen.hard_stone.0.name=Hard Stone
 tile.ooen.hard_stone.1.name=Double-Compressed Hard Stone
 tile.ooen.hard_stone.2.name=Triple-Compressed Hard Stone
 tile.ooen.hard_stone.3.name=Curing Hard Stone
+
+item.ooen.salt_bottle.name=Salt Bottle
+item.ooen.blood_bucket.name=Blood Bucket
+item.ooen.brine_bucket.name=Brine Bucket
+fluid.ooen.blood=Blood
+fluid.ooen.brine=Brine
+tile.ooen.blood.name=Blood
+tile.ooen.brine.name=Brine

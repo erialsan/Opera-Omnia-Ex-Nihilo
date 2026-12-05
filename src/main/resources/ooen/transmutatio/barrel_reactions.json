@@ -14,5 +14,13 @@
   {"fluid": "water","ingredient": "minecraft:snowball","output": "minecraft:ice"},
   {"fluid": "lava","ingredient": "minecraft:slime_ball","output": "minecraft:magma_cream"},
   {"fluid": "lava","ingredient": "minecraft:soul_sand","output": "etfuturum:soul_soil","optional": true},
-  {"fluid": "water","ingredient": "ooen_transmutatio:porcelain_milk_bucket","output": "minecraft:slime_ball","spawn": "Slime","singleSpawn": true,"barrelOnly": true,"optional": true}
+  {"fluid": "water","ingredient": "ooen_transmutatio:porcelain_milk_bucket","output": "minecraft:slime_ball","spawn": "Slime","singleSpawn": true,"barrelOnly": true,"optional": true},
+  {"fluid": "water","ingredient": "ooen_transmutatio:salt_bottle","ore": "foodSalt","outputFluid": "ooen_brine","barrelOnly": true,"optional": true},
+  {"fluid": "ooen_blood","ingredient": "minecraft:sand","inputMetadata": 0,"output": "minecraft:sand","outputMetadata": 1,"optional": true},
+  {"fluid": "ooen_blood","ingredient": "minecraft:sandstone","inputMetadata": 0,"output": "etfuturum:red_sandstone","outputMetadata": 0,"optional": true},
+  {"fluid": "ooen_blood","ingredient": "minecraft:sandstone","inputMetadata": 1,"output": "etfuturum:red_sandstone","outputMetadata": 1,"optional": true},
+  {"fluid": "ooen_blood","ingredient": "minecraft:sandstone","inputMetadata": 2,"output": "etfuturum:red_sandstone","outputMetadata": 2,"optional": true},
+  {"fluid": "ooen_brine","ingredient": "minecraft:wool","anyMetadata": true,"output": "etfuturum:sponge","outputMetadata": 1,"fallbackOutput": "minecraft:sponge","optional": true},
+  {"fluid": "milk", "ingredient": "minecraft:brown_mushroom", "output": "etfuturum:slime", "fallbackOutput": "minecraft:slime_ball", "fallbackOutputCount": 9, "spawn": "Slime", "optional": true, "barrelOnly": true},
+  {"fluid": "milk", "ingredient": "minecraft:red_mushroom", "output": "etfuturum:slime", "fallbackOutput": "minecraft:slime_ball", "fallbackOutputCount": 9, "spawn": "Slime", "optional": true, "barrelOnly": true}
 ]

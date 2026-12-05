@@ -184,7 +184,7 @@ internal class Sieve(
         player: EntityPlayer,
         side: Int,
     ): Boolean {
-        if (held == null || recipeInput(held, tier) == null) return false
+        if (held == null || recipeInput(held, tier, data.hasWaterAbove()) == null) return false
         if (!data.worldObj.isRemote) loadArea(data, held, player, side)
         return true
     }
@@ -208,7 +208,8 @@ internal class Sieve(
                 !data.hasPendingOutput &&
                     held.stackSize > 0 &&
                     data.tier == tier &&
-                    data.input == null
+                    data.input == null &&
+                    recipeInput(held, tier, data.hasWaterAbove()) != null
             if (canLoad() && canUseNeighbor(data, player, side) && canLoad()) load(data)
         }
     }
@@ -220,7 +221,7 @@ internal class Sieve(
         side: Int,
     ) {
         val input = center.input ?: return
-        val recipe = recipeInput(input, tier) ?: return
+        val recipe = recipeInput(input, tier, center.hasWaterAbove()) ?: return
         val progress = center.progress
         if (sift(center, recipe, tier, player)) {
             val world = center.getWorldObj()
@@ -241,7 +242,7 @@ internal class Sieve(
                     data.progress == progress &&
                     ItemStack.areItemStacksEqual(data.input, input)
             if (matches() && canUseNeighbor(data, player, side) && matches()) {
-                sift(data, recipe, tier, player)
+                recipeInput(input, tier, data.hasWaterAbove())?.let { sift(data, it, tier, player) }
             }
         }
     }
@@ -249,6 +250,7 @@ internal class Sieve(
     fun recipeInput(
         stack: ItemStack,
         tier: MeshTier,
+        hasWater: Boolean = false,
     ): SieveRecipes.Input? {
         if (stack.stackSize <= 0) return null
         val input =
@@ -257,14 +259,14 @@ internal class Sieve(
             } else {
                 compressedBase.invoke(stack)?.let(SieveRecipes.Input::fromStack)
             }
-        return input?.let { SieveRecipes.inputFor(it, tier) }
+        return input?.let { SieveRecipes.inputFor(it, tier, hasWater) }
     }
 
     fun siftMechanically(data: SieveMeshData): Boolean {
         if (compressed || data.hasPendingOutput) return false
         val stack = data.input ?: return false
         val tier = data.tier ?: return false
-        val input = recipeInput(stack, tier) ?: return false
+        val input = recipeInput(stack, tier, data.hasWaterAbove()) ?: return false
         return sift(data, input, tier, player = null)
     }
 
@@ -280,7 +282,9 @@ internal class Sieve(
         val advanced = data.advance(processingWork(installedMesh) * (1 + haste))
         if (advanced && data.progress == SIFT_COMPLETE_PROGRESS) {
             val batches = if (compressed) COMPRESSED_SIEVE_ROLLS else 1
-            val drops = SieveRecipes.roll(input, tier, world.rand, installedMesh, batches)
+            val hasWater = data.hasWaterAbove()
+            val eligible = SieveRecipes.dropsFor(input).filter { hasWater || !it.requiresWater }
+            val drops = SieveRecipes.rollDrops(eligible, tier, world.rand, installedMesh, batches)
             data.finishSifting(drops)
             player?.let(data::collectOutput)
         }
@@ -397,3 +401,14 @@ private fun meshData(
     y: Int,
     z: Int,
 ): SieveMeshData? = world.getTileEntity(x, y, z) as? SieveMeshData
+
+// A source directly above the frame is the 1.7.10 equivalent of waterlogging.
+internal fun SieveMeshData.hasWaterAbove(): Boolean =
+    worldObj.hasWaterSource(xCoord, yCoord + 1, zCoord)
+
+internal fun World.hasWaterSource(x: Int, y: Int, z: Int): Boolean {
+    if (y >= height) return false
+    val water = getBlock(x, y, z)
+    return (water === Blocks.water || water === Blocks.flowing_water) &&
+        getBlockMetadata(x, y, z) == 0
+}

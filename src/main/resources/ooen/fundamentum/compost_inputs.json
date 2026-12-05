@@ -40,10 +40,12 @@
   {"item": "ooen_fundamentum:cooked_silkworm"},
   {"item": "etfuturum:moss_block","optional": true},
   {"item": "etfuturum:moss_carpet","optional": true},
-  {"item": "etfuturum:chorus_fruit","optional": true},
-  {"item": "etfuturum:chorus_flower","optional": true},
+  {"item": "etfuturum:chorus_fruit","optional": true,"output": "minecraft:end_stone"},
+  {"item": "etfuturum:chorus_flower","units": 2,"optional": true,"output": "minecraft:end_stone"},
   {"item": "etfuturum:chorus_plant","optional": true},
   {"item": "etfuturum:bamboo","optional": true},
   {"item": "etfuturum:sweet_berries","optional": true},
-  {"item": "etfuturum:glow_berries_item","optional": true}
+  {"item": "etfuturum:glow_berries_item","optional": true},
+  {"item": "minecraft:web", "units": 4, "output": "minecraft:wool"},
+  {"item": "etfuturum:chorus_fruit_popped", "units": 2, "output": "minecraft:end_stone", "optional": true}
 ]

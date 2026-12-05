@@ -16,6 +16,9 @@
   { "entity": "Villager", "match": { "Profession": 1 }, "transform": ["Evoker", "EvocationIllager"] },
   { "entity": "Villager", "match": { "Profession": 4 }, "transform": ["Vindicator", "VindicationIllager"] },
   { "entity": "Villager", "transform": ["Zombie"], "set": { "IsVillager": true } },
+  {"entity": "EntityHorse","match": {"Type": 0},"transform": ["EntityHorse"],"set": {"Type": 4},"copy": ["Tame","OwnerUUID","Temper","Attributes"]},
+  {"entity": "EntityHorse","match": {"Type": 1},"transform": ["EntityHorse"],"set": {"Type": 3},"copy": ["Tame","OwnerUUID","Temper","Attributes"]},
+  {"entity": "EntityHorse","match": {"Type": 2},"transform": ["EntityHorse"],"set": {"Type": 3},"copy": ["Tame","OwnerUUID","Temper","Attributes"]},
   { "group": "animal", "damage": 1 },
   { "entity": "Blaze", "damage": 1 },
   {

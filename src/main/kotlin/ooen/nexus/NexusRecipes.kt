@@ -8,6 +8,7 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.BundledJson
+import ooen.VesselItem
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.TreeSeed
 import ooen.fundamentum.BarrelMaterial
@@ -40,7 +41,7 @@ internal fun registerOtherWoodBarrels() {
         val barrel =
             CompostBarrel(null, id, planks to plank, kind = BarrelMaterial.WOOD)
                 .setCreativeTab(Fundamentum.creativeTab)
-        GameRegistry.registerBlock(barrel, id)
+        GameRegistry.registerBlock(barrel, VesselItem::class.java, id)
         GameRegistry.addShapedRecipe(
             ItemStack(barrel),
             "P P",
@@ -74,7 +75,7 @@ internal fun registerThaumcraftFeatures() {
         CompostBarrel(null, "barrel_thaumium", Blocks.iron_block to 0)
             .setHardness(THAUMIUM_BARREL_HARDNESS)
             .setCreativeTab(Fundamentum.creativeTab)
-    GameRegistry.registerBlock(barrel, "barrel_thaumium")
+    GameRegistry.registerBlock(barrel, VesselItem::class.java, "barrel_thaumium")
     GameRegistry.addShapedRecipe(
         ItemStack(barrel),
         " T ",
