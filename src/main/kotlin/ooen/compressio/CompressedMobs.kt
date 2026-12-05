@@ -1,0 +1,108 @@
+package ooen.compressio
+
+import cpw.mods.fml.common.eventhandler.EventPriority
+import cpw.mods.fml.common.eventhandler.SubscribeEvent
+import net.minecraft.enchantment.EnchantmentHelper
+import net.minecraft.entity.EntityAgeable
+import net.minecraft.entity.EntityList
+import net.minecraft.entity.EntityLiving
+import net.minecraft.entity.monster.EntityPigZombie
+import net.minecraft.entity.monster.EntitySkeleton
+import net.minecraft.entity.monster.EntityZombie
+import net.minecraft.entity.player.EntityPlayer
+import net.minecraft.init.Items
+import net.minecraft.item.ItemStack
+import net.minecraft.util.StatCollector
+import net.minecraftforge.common.config.Configuration
+import net.minecraftforge.common.util.FakePlayer
+import net.minecraftforge.event.entity.EntityJoinWorldEvent
+import net.minecraftforge.event.entity.living.LivingDeathEvent
+import ooen.BundledJson
+
+private const val STATE = "ooen_compressio:mob_compression"
+private const val ORDINARY: Byte = 1
+private const val COMPRESSED: Byte = 2
+private const val DECOMPRESSED: Byte = 3
+private const val MOB_CONFIG = "compressedMobs"
+
+internal class CompressedMobs(config: Configuration) {
+    private val chance =
+        config.getFloat(
+            "chance",
+            MOB_CONFIG,
+            0.01f,
+            0f,
+            1f,
+            "Chance per eligible mob. Set to 0 to disable new compressed mobs.",
+        )
+    private val count =
+        config.getInt("size", MOB_CONFIG, 9, 1, 9, "Number of mobs released on a player kill.")
+    private val allowed =
+        config
+            .getStringList(
+                "allowedMobs",
+                MOB_CONFIG,
+                BundledJson.readArray("/ooen/compressio/compressed_mobs.json")
+                    .map { it.asString }
+                    .toTypedArray(),
+                "Entity IDs from the Minecraft 1.7.10 registry, including capitalization.",
+            )
+            .toSet()
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    fun onJoin(event: EntityJoinWorldEvent) {
+        if (event.world.isRemote || chance <= 0f) return
+        val mob = event.entity as? EntityLiving ?: return
+        if (EntityList.getEntityString(mob) !in allowed || mob.entityData.hasKey(STATE)) return
+
+        if (mob.hasCustomNameTag() || event.world.rand.nextFloat() >= chance) {
+            mob.entityData.setByte(STATE, ORDINARY)
+            return
+        }
+        mob.customNameTag =
+            StatCollector.translateToLocalFormatted(
+                "ooen.compressio.compressed_mob",
+                mob.commandSenderName,
+            )
+        mob.alwaysRenderNameTag = true
+        mob.entityData.setByte(STATE, COMPRESSED)
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    fun onDeath(event: LivingDeathEvent) {
+        val mob = event.entityLiving as? EntityLiving ?: return
+        val world = mob.worldObj
+        if (world.isRemote || mob.entityData.getByte(STATE) != COMPRESSED) return
+        val killer = event.source.entity as? EntityPlayer ?: return
+        if (killer is FakePlayer || EnchantmentHelper.getSilkTouchModifier(killer)) return
+        val id = EntityList.getEntityString(mob) ?: return
+
+        mob.entityData.setByte(STATE, DECOMPRESSED)
+        repeat(count) {
+            val child = EntityList.createEntityByName(id, world) as? EntityLiving ?: return
+            if (child is EntityAgeable && mob is EntityAgeable)
+                child.growingAge = mob.growingAge.coerceAtMost(0)
+            if (child is EntityZombie && mob is EntityZombie) child.setChild(mob.isChild)
+            if (child is EntitySkeleton && mob is EntitySkeleton) {
+                child.skeletonType = mob.skeletonType
+                child.setCurrentItemOrArmor(
+                    0,
+                    ItemStack(if (child.skeletonType == 1) Items.stone_sword else Items.bow),
+                )
+            }
+            if (child is EntityPigZombie)
+                child.setCurrentItemOrArmor(0, ItemStack(Items.golden_sword))
+            child.entityData.setByte(STATE, ORDINARY)
+            child.setLocationAndAngles(
+                mob.posX,
+                mob.posY + 0.5,
+                mob.posZ,
+                world.rand.nextFloat() * 360f,
+                0f,
+            )
+            child.motionX = world.rand.nextGaussian() * 0.03
+            child.motionZ = world.rand.nextGaussian() * 0.03
+            world.spawnEntityInWorld(child)
+        }
+    }
+}

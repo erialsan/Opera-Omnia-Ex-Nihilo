@@ -4,6 +4,7 @@ import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.eventhandler.SubscribeEvent
+import cpw.mods.fml.common.registry.EntityRegistry
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -97,13 +98,24 @@ object Malleus {
             .setHardness(0.5f)
             .setStepSound(Block.soundTypeSand)
 
-    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         GameRegistry.registerBlock(dust.setCreativeTab(Fundamentum.creativeTab), "dust")
         registerCrushedRock("crushed_netherrack", NETHERRACK_TINT)
         registerCrushedRock("crushed_end_stone", END_STONE_TINT)
         MinecraftForge.EVENT_BUS.register(this)
+        GameRegistry.registerItem(ChickenStick, "chicken_stick")
+        EntityRegistry.registerModEntity(
+            AngryChicken::class.java,
+            "AngryChicken",
+            0,
+            this,
+            64,
+            3,
+            true,
+        )
+        MinecraftForge.EVENT_BUS.register(ChickenStickEvents)
+        if (event.side.isClient) AngryChickenRenderer.register()
         for ((tier, variants) in hammers) registerHammers(variants, tier.material)
         val smasher = OreSmasher()
         GameRegistry.registerItem(smasher, "ore_smasher")
@@ -179,7 +191,9 @@ object Malleus {
     fun crushHarvest(event: HarvestDropsEvent) {
         val player = event.harvester ?: return
         if (!event.world.isRemote && !player.capabilities.isCreativeMode) {
-            player.currentEquippedItem?.let { applyCrushing(event, player, it) }
+            val tool = player.currentEquippedItem ?: return
+            if (tool.item == ChickenStick) ChickenStick.harvest(event)
+            else applyCrushing(event, player, tool)
         }
     }
 }

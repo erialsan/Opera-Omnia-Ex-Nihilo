@@ -24,6 +24,7 @@ Ex Compressum for Minecraft 1.12.2 by BlayTheNinth and contributors
 Compressed wood, stone, iron, gold, and diamond hammer textures and the
 Ore Smasher texture.
 Compressed cobblestone, dirt, gravel, sand, dust, soul sand, netherrack,
-end stone, and flint textures. The PNGs are distributed unmodified.
+end stone, and flint textures. Chicken Stick, Angry Chicken, and the top and
+side textures of the Auto Compressor. The PNGs are distributed unmodified.
 https://github.com/TwelveIterations/ExCompressum/tree/44f65d2bbc44a1f2a004cd87702eadd8a5ec69ad
 https://github.com/TwelveIterations/ExCompressum/blob/44f65d2bbc44a1f2a004cd87702eadd8a5ec69ad/LICENSE

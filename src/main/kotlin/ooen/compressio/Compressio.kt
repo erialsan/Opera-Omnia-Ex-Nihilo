@@ -5,6 +5,8 @@ import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.item.ItemStack
+import net.minecraftforge.common.MinecraftForge
+import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
 import ooen.SIEVE_NEI_HEIGHT
@@ -29,6 +31,9 @@ object Compressio {
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
+        val config = Configuration(event.suggestedConfigurationFile)
+        MinecraftForge.EVENT_BUS.register(CompressedMobs(config))
+        if (config.hasChanged()) config.save()
         val mesh = requireNotNull(GameRegistry.findItem("ooen_cribrum", "string_mesh"))
         for (wood in VanillaWood.entries) {
             val sieve =
