@@ -24,14 +24,23 @@ import net.minecraft.util.MathHelper
 import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 
+private const val WIDTH = 0.4f
+private const val LEAP_SPEED = 0.4f
+private const val WANDER_PRIORITY = 7
+private const val MAX_HEALTH = 25.0
+private const val MOVEMENT_SPEED = 0.45
+private const val ATTACK_DAMAGE = 4.0
+private const val STEP_VOLUME = 0.15f
+private const val SHADOW_SIZE = 0.3f
+
 class AngryChicken(world: World) : EntityMob(world) {
     init {
-        setSize(0.4f, 1f)
+        setSize(WIDTH, 1f)
         health = maxHealth
         tasks.addTask(0, EntityAISwimming(this))
-        tasks.addTask(1, EntityAILeapAtTarget(this, 0.4f))
+        tasks.addTask(1, EntityAILeapAtTarget(this, LEAP_SPEED))
         tasks.addTask(2, EntityAIAttackOnCollide(this, 1.0, true))
-        tasks.addTask(7, EntityAIWander(this, 1.0))
+        tasks.addTask(WANDER_PRIORITY, EntityAIWander(this, 1.0))
         tasks.addTask(8, EntityAIWatchClosest(this, EntityPlayer::class.java, 8f))
         tasks.addTask(8, EntityAILookIdle(this))
         targetTasks.addTask(1, EntityAIHurtByTarget(this, false))
@@ -45,9 +54,9 @@ class AngryChicken(world: World) : EntityMob(world) {
 
     override fun applyEntityAttributes() {
         super.applyEntityAttributes()
-        getEntityAttribute(SharedMonsterAttributes.maxHealth).baseValue = 25.0
-        getEntityAttribute(SharedMonsterAttributes.movementSpeed).baseValue = 0.45
-        getEntityAttribute(SharedMonsterAttributes.attackDamage).baseValue = 4.0
+        getEntityAttribute(SharedMonsterAttributes.maxHealth).baseValue = MAX_HEALTH
+        getEntityAttribute(SharedMonsterAttributes.movementSpeed).baseValue = MOVEMENT_SPEED
+        getEntityAttribute(SharedMonsterAttributes.attackDamage).baseValue = ATTACK_DAMAGE
     }
 
     override fun getLivingSound(): String = "mob.chicken.say"
@@ -57,7 +66,7 @@ class AngryChicken(world: World) : EntityMob(world) {
     override fun getDeathSound(): String = "mob.chicken.hurt"
 
     override fun func_145780_a(x: Int, y: Int, z: Int, block: Block) {
-        playSound("mob.chicken.step", 0.15f, 1f)
+        playSound("mob.chicken.step", STEP_VOLUME, 1f)
     }
 
     override fun dropFewItems(recentlyHit: Boolean, looting: Int) {
@@ -68,7 +77,7 @@ class AngryChicken(world: World) : EntityMob(world) {
 }
 
 @SideOnly(Side.CLIENT)
-internal object AngryChickenRenderer : RenderLiving(ModelChicken(), 0.3f) {
+internal object AngryChickenRenderer : RenderLiving(ModelChicken(), SHADOW_SIZE) {
     private val texture = ResourceLocation("ooen_malleus", "textures/entity/angry_chicken.png")
 
     fun register() =

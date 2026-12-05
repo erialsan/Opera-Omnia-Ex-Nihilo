@@ -24,19 +24,29 @@ private const val ORDINARY: Byte = 1
 private const val COMPRESSED: Byte = 2
 private const val DECOMPRESSED: Byte = 3
 private const val MOB_CONFIG = "compressedMobs"
+private const val DEFAULT_COMPRESSION_CHANCE = 0.01f
+private const val MAX_RELEASED_MOBS = 9
+private const val RELEASE_SPREAD = 0.03
 
 internal class CompressedMobs(config: Configuration) {
     private val chance =
         config.getFloat(
             "chance",
             MOB_CONFIG,
-            0.01f,
+            DEFAULT_COMPRESSION_CHANCE,
             0f,
             1f,
             "Chance per eligible mob. Set to 0 to disable new compressed mobs.",
         )
     private val count =
-        config.getInt("size", MOB_CONFIG, 9, 1, 9, "Number of mobs released on a player kill.")
+        config.getInt(
+            "size",
+            MOB_CONFIG,
+            MAX_RELEASED_MOBS,
+            1,
+            MAX_RELEASED_MOBS,
+            "Number of mobs released on a player kill.",
+        )
     private val allowed =
         config
             .getStringList(
@@ -71,12 +81,15 @@ internal class CompressedMobs(config: Configuration) {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     fun onDeath(event: LivingDeathEvent) {
         val mob = event.entityLiving as? EntityLiving ?: return
-        val world = mob.worldObj
-        if (world.isRemote || mob.entityData.getByte(STATE) != COMPRESSED) return
         val killer = event.source.entity as? EntityPlayer ?: return
-        if (killer is FakePlayer || EnchantmentHelper.getSilkTouchModifier(killer)) return
         val id = EntityList.getEntityString(mob) ?: return
+        val compressed = !mob.worldObj.isRemote && mob.entityData.getByte(STATE) == COMPRESSED
+        val playerKill = killer !is FakePlayer && !EnchantmentHelper.getSilkTouchModifier(killer)
+        if (compressed && playerKill) releaseMobs(mob, id)
+    }
 
+    private fun releaseMobs(mob: EntityLiving, id: String) {
+        val world = mob.worldObj
         mob.entityData.setByte(STATE, DECOMPRESSED)
         repeat(count) {
             val child = EntityList.createEntityByName(id, world) as? EntityLiving ?: return
@@ -100,8 +113,8 @@ internal class CompressedMobs(config: Configuration) {
                 world.rand.nextFloat() * 360f,
                 0f,
             )
-            child.motionX = world.rand.nextGaussian() * 0.03
-            child.motionZ = world.rand.nextGaussian() * 0.03
+            child.motionX = world.rand.nextGaussian() * RELEASE_SPREAD
+            child.motionZ = world.rand.nextGaussian() * RELEASE_SPREAD
             world.spawnEntityInWorld(child)
         }
     }

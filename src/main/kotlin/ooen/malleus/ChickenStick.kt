@@ -22,6 +22,7 @@ import ooen.fundamentum.Fundamentum
 private const val ANGRY_STICK = "IsAngry"
 private const val CHICKEN_SOUND_CHANCE = 0.2f
 private const val CHICKEN_SPAWN_CHANCE = 0.008f
+private const val CHICKEN_STICK_DIG_SPEED = 4f
 private val chickenSounds =
     listOf("mob.chicken.say", "mob.chicken.hurt", "mob.chicken.plop", "mob.chicken.step")
 
@@ -34,20 +35,21 @@ internal object ChickenStick : Item() {
         setFull3D()
     }
 
-    private fun recipe(block: Block, metadata: Int): CrushingRecipe? =
-        if (
-            metadata == 0 &&
-                (block == Blocks.cobblestone || block == Blocks.gravel || block == Blocks.sand)
-        ) {
-            CrushingRecipes.find(block, metadata, false)
-        } else {
-            null
+    private fun recipe(block: Block, metadata: Int): CrushingRecipe? {
+        if (metadata != 0) return null
+        return when (block) {
+            Blocks.cobblestone,
+            Blocks.gravel,
+            Blocks.sand -> CrushingRecipes.find(block, metadata, false)
+            else -> null
         }
+    }
 
     override fun canHarvestBlock(block: Block, stack: ItemStack): Boolean = recipe(block, 0) != null
 
     override fun getDigSpeed(stack: ItemStack, block: Block, metadata: Int): Float =
-        if (recipe(block, metadata) != null) 4f else super.getDigSpeed(stack, block, metadata)
+        if (recipe(block, metadata) != null) CHICKEN_STICK_DIG_SPEED
+        else super.getDigSpeed(stack, block, metadata)
 
     override fun onItemRightClick(stack: ItemStack, world: World, player: EntityPlayer): ItemStack {
         cluck(player)
@@ -100,18 +102,24 @@ internal object ChickenStickEvents {
     fun angerChicken(event: AttackEntityEvent) {
         val chicken = event.target as? EntityChicken ?: return
         val player = event.entityPlayer
-        val stick = player.currentEquippedItem ?: return
+        val stick =
+            player.currentEquippedItem?.takeIf { it.item == Items.stick && it.stackSize > 0 }
+                ?: return
         val world = chicken.worldObj
-        if (
-            chicken.isChild ||
-                chicken.isDead ||
-                stick.item != Items.stick ||
-                stick.stackSize <= 0 ||
-                world.difficultySetting == EnumDifficulty.PEACEFUL
-        )
-            return
-        if (world.isRemote) return
+        val adult = !chicken.isChild && !chicken.isDead
+        val allowsHostiles = !world.isRemote && world.difficultySetting != EnumDifficulty.PEACEFUL
+        if (adult && allowsHostiles && replaceChicken(chicken, player)) {
+            event.isCanceled = true
+            if (!player.capabilities.isCreativeMode) {
+                stick.stackSize--
+                if (stick.stackSize == 0) player.destroyCurrentEquippedItem()
+                player.inventory.markDirty()
+            }
+        }
+    }
 
+    private fun replaceChicken(chicken: EntityChicken, player: EntityPlayer): Boolean {
+        val world = chicken.worldObj
         val angry = AngryChicken(world)
         angry.setLocationAndAngles(
             chicken.posX,
@@ -122,15 +130,9 @@ internal object ChickenStickEvents {
         )
         angry.attackTarget = player
         if (chicken.hasCustomNameTag()) angry.customNameTag = chicken.customNameTag
-        if (!world.spawnEntityInWorld(angry)) return
-
-        event.isCanceled = true
+        if (!world.spawnEntityInWorld(angry)) return false
         chicken.setDead()
-        if (!player.capabilities.isCreativeMode) {
-            stick.stackSize--
-            if (stick.stackSize == 0) player.destroyCurrentEquippedItem()
-            player.inventory.markDirty()
-        }
         angry.playSound("mob.chicken.hurt", 1f, 0.5f)
+        return true
     }
 }

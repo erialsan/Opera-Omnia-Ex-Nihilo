@@ -10,6 +10,7 @@ import net.minecraft.inventory.InventoryCrafting
 import net.minecraft.item.ItemStack
 import net.minecraft.item.crafting.CraftingManager
 import net.minecraft.util.IIcon
+import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
 
 internal const val COMPACTOR_ID = "auto_compactor"
@@ -46,6 +47,8 @@ internal class AutoCompactorTile :
         COMPACTOR_ID,
         usesTool = false,
         energyCapacity = COMPACTOR_CAPACITY,
+        pausesWhenPowered = true,
+        workPerTickWithoutTool = WORK_PER_BATCH / COMPACTOR_TICKS,
     ) {
     class Recipe(val count: Int, val output: ItemStack)
 
@@ -54,11 +57,6 @@ internal class AutoCompactorTile :
     private var lookup: Lookup? = null
 
     override val baseEnergyPerTick: Int = COMPACTOR_ENERGY_PER_TICK
-
-    override fun workPerTick(tool: ItemStack?): Int = WORK_PER_BATCH / COMPACTOR_TICKS
-
-    override fun canWork(): Boolean =
-        !worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord)
 
     override fun acceptsInput(stack: ItemStack): Boolean = findRecipe(stack, null) != null
 
@@ -73,26 +71,27 @@ internal class AutoCompactorTile :
         val cached = lookup
         if (cached != null && cached.input.isItemEqual(input)) return cached.recipe
 
-        val recipes = CraftingManager.getInstance().recipeList
         val sample = input.copy().apply { stackSize = 1 }
-        for (side in 3 downTo 2) {
-            val count = side * side
-            if (input.maxStackSize < count) continue
-            val grid = InventoryCrafting(RecipeContainer, side, side)
-            for (slot in 0 until count) grid.setInventorySlotContents(slot, sample.copy())
-            for (recipe in recipes) {
-                if (
-                    recipe.recipeSize != count ||
-                        recipe.recipeOutput == null ||
-                        !recipe.matches(grid, world)
-                )
-                    continue
-                val output = recipe.getCraftingResult(grid)?.takeIf { it.stackSize > 0 } ?: continue
-                return Recipe(count, output.copy()).also { lookup = Lookup(sample, it) }
-            }
-        }
-        lookup = Lookup(sample, null)
-        return null
+        val recipe = findGridRecipe(sample, 3, world) ?: findGridRecipe(sample, 2, world)
+        lookup = Lookup(sample, recipe)
+        return recipe
+    }
+
+    private fun findGridRecipe(sample: ItemStack, side: Int, world: World): Recipe? {
+        val count = side * side
+        if (sample.maxStackSize < count) return null
+        val grid = InventoryCrafting(RecipeContainer, side, side)
+        for (slot in 0 until count) grid.setInventorySlotContents(slot, sample.copy())
+        val output =
+            CraftingManager.getInstance()
+                .recipeList
+                .asSequence()
+                .filter {
+                    it.recipeSize == count && it.recipeOutput != null && it.matches(grid, world)
+                }
+                .mapNotNull { it.getCraftingResult(grid) }
+                .firstOrNull { it.stackSize > 0 }
+        return output?.let { Recipe(count, it.copy()) }
     }
 }
 

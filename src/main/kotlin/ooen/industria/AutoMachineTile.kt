@@ -38,14 +38,24 @@ internal abstract class AutoMachineTile<Recipe : Any>(
     internal val upgrades: List<SieveUpgrade> = emptyList(),
     internal val usesTool: Boolean = true,
     energyCapacity: Int = ENERGY_CAPACITY,
+    private val pausesWhenPowered: Boolean = false,
+    private val workPerTickWithoutTool: Int = 0,
 ) : TileEntity(), IEnergyReceiver, ISidedInventory, IGuiHolder<PosGuiData> {
     private class Batch(
-        val input: ItemStack,
-        val tool: ItemStack?,
+        input: ItemStack,
+        tool: ItemStack?,
         val speed: Int,
         val fortune: Int,
         var work: Int = 0,
-    )
+    ) {
+        val input = input.copy().apply { stackSize = 1 }
+        val tool = tool?.copy()?.apply { stackSize = 1 }
+
+        fun matches(input: ItemStack?, tool: ItemStack?, speed: Int, fortune: Int): Boolean {
+            val sameStacks = sameStack(this.input, input) && sameStack(this.tool, tool)
+            return sameStacks && this.speed == speed && this.fortune == fortune
+        }
+    }
 
     private val energy =
         EnergyStorage(energyCapacity, ENERGY_TRANSFER_PER_TICK, ENERGY_TRANSFER_PER_TICK)
@@ -70,10 +80,6 @@ internal abstract class AutoMachineTile<Recipe : Any>(
     protected open fun inputCount(recipe: Recipe): Int = 1
 
     protected open val baseEnergyPerTick: Int = ENERGY_PER_TICK
-
-    protected open fun workPerTick(tool: ItemStack?): Int = tool?.let(::processingWork) ?: 0
-
-    protected open fun canWork(): Boolean = true
 
     internal fun upgradeSlot(index: Int): Int = OUTPUT_SLOTS.last + 1 + index
 
@@ -144,7 +150,9 @@ internal abstract class AutoMachineTile<Recipe : Any>(
     override fun updateEntity() {
         if (worldObj.isRemote) return
         if (outputBlocked) flushOutput()
-        if (!outputBlocked && canWork()) workOnBatch()
+        val powered =
+            pausesWhenPowered && worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord)
+        if (!outputBlocked && !powered) workOnBatch()
     }
 
     private fun workOnBatch() {
@@ -157,43 +165,26 @@ internal abstract class AutoMachineTile<Recipe : Any>(
             baseEnergyPerTick +
                 SPEED_UPGRADE_ENERGY_PER_TICK * speed +
                 FORTUNE_UPGRADE_ENERGY_PER_TICK * fortune
-        resetIfBatchChanged(input, tool, speed, fortune)
-        if (input == null || (usesTool && tool == null) || energy.energyStored < energyCost) return
+        if (batch?.matches(input, tool, speed, fortune) == false) {
+            batch = null
+            markDirty()
+        }
+        val hasTool = !usesTool || tool != null
+        if (input == null || !hasTool || energy.energyStored < energyCost) return
         val recipe = findRecipe(input, tool) ?: return
         val count = inputCount(recipe)
-        if (input.stackSize < count) return
-
-        val active =
-            batch
-                ?: Batch(
-                        input.copy().apply { stackSize = 1 },
-                        tool?.copy()?.apply { stackSize = 1 },
-                        speed,
-                        fortune,
-                    )
-                    .also { batch = it }
-        energy.extractEnergy(energyCost, false)
-        active.work += workPerTick(tool) * (1 + speed)
-        if (active.work >= WORK_PER_BATCH) {
-            val drops = roll(recipe, worldObj.rand, tool)
-            slots.extractItem(INPUT_SLOT, count, false)
-            pending.addAll(drops)
-            batch = null
-            flushOutput()
-        }
-        markDirty()
-    }
-
-    private fun resetIfBatchChanged(
-        input: ItemStack?,
-        tool: ItemStack?,
-        speed: Int,
-        fortune: Int,
-    ) {
-        val previous = batch ?: return
-        val sameStacks = matches(previous.input, input) && matches(previous.tool, tool)
-        if (!sameStacks || previous.speed != speed || previous.fortune != fortune) {
-            batch = null
+        if (input.stackSize >= count) {
+            val active = batch ?: Batch(input, tool, speed, fortune).also { batch = it }
+            energy.extractEnergy(energyCost, false)
+            val workPerTick = tool?.let(::processingWork) ?: workPerTickWithoutTool
+            active.work += workPerTick * (1 + speed)
+            if (active.work >= WORK_PER_BATCH) {
+                val drops = roll(recipe, worldObj.rand, tool)
+                slots.extractItem(INPUT_SLOT, count, false)
+                pending.addAll(drops)
+                batch = null
+                flushOutput()
+            }
             markDirty()
         }
     }
@@ -342,8 +333,9 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         val tool =
             ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingTool"))
                 ?: ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingMesh"))
+        val hasTool = !usesTool || tool != null
         batch =
-            if (work > 0 && input != null && (!usesTool || tool != null)) {
+            if (work > 0 && input != null && hasTool) {
                 Batch(
                     input,
                     tool.takeIf { usesTool },
@@ -368,7 +360,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(
     }
 }
 
-private fun matches(
+private fun sameStack(
     previous: ItemStack?,
     current: ItemStack?,
 ): Boolean =
