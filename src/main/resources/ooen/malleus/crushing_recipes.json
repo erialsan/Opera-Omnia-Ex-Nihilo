@@ -1,7 +1,7 @@
 [
   { "input": "minecraft:cobblestone", "output": "minecraft:gravel", "compressed": true },
   { "input": "minecraft:gravel", "output": "minecraft:sand", "compressed": true },
-  { "input": "minecraft:sand", "output": "ooen_malleus:dust", "compressed": true },
+  { "input": "minecraft:sand", "inputMetadata": 0, "output": "ooen_malleus:dust", "compressed": true },
   { "input": "minecraft:netherrack", "inputMetadata": 0, "output": "ooen_malleus:crushed_netherrack", "compressed": true },
   { "input": "minecraft:end_stone", "inputMetadata": 0, "output": "ooen_malleus:crushed_end_stone", "compressed": true },
   { "input": "minecraft:double_stone_slab", "inputMetadata": 1, "ore": "shardAir" },
@@ -44,5 +44,23 @@
   { "input": "minecraft:wool", "inputMetadata": 14, "output": "minecraft:dye", "outputMetadata": 1, "additional": true, "chance": 0.125, "fortuneChance": 2 },
   { "input": "etfuturum:concrete", "inputMetadata": 14, "output": "etfuturum:concrete_powder", "outputMetadata": 14, "optional": true },
   { "input": "minecraft:wool", "inputMetadata": 15, "output": "minecraft:dye", "outputMetadata": 0, "additional": true, "chance": 0.125, "fortuneChance": 2 },
-  { "input": "etfuturum:concrete", "inputMetadata": 15, "output": "etfuturum:concrete_powder", "outputMetadata": 15, "optional": true }
+  { "input": "etfuturum:concrete", "inputMetadata": 15, "output": "etfuturum:concrete_powder", "outputMetadata": 15, "optional": true },
+  {"input": "minecraft:sandstone","output": "minecraft:sand"},
+  {"input": "minecraft:stonebrick","output": "minecraft:stonebrick","inputMetadata": 0,"outputMetadata": 2},
+  {"input": "minecraft:stonebrick","output": "ooen_cribrum:stone_pebble","inputMetadata": 0,"additional": true},
+  {"input": "minecraft:stonebrick","output": "ooen_cribrum:stone_pebble","inputMetadata": 2,"additional": false},
+  {"input": "minecraft:stonebrick","output": "ooen_cribrum:stone_pebble","inputMetadata": 3,"additional": false},
+  {"input": "minecraft:stone","output": "ooen_cribrum:stone_pebble","inputMetadata": 0},
+  {"input": "ooen_malleus:crushed_netherrack","output": "minecraft:sand","outputMetadata": 1,"compressed": true},
+  {"input": "etfuturum:red_sandstone","output": "minecraft:sand","outputMetadata": 1,"optional": true},
+  {"input": "etfuturum:deepslate","output": "ooen_malleus:crushed_deepslate","compressed": true,"optional": true},
+  {"input": "etfuturum:cobbled_deepslate","output": "ooen_malleus:crushed_deepslate","compressed": true,"optional": true},
+  {"input": "etfuturum:blackstone","output": "ooen_malleus:crushed_blackstone","inputMetadata": 0,"compressed": true,"optional": true},
+  {"input": "etfuturum:prismarine_block","output": "etfuturum:prismarine_shard","quantity": 2,"optional": true},
+  {"input": "etfuturum:dripstone_block","output": "etfuturum:pointed_dripstone","quantity": 3,"optional": true},
+  {"input": "minecraft:sand", "inputMetadata": 1, "output": "ooen_malleus:dust", "compressed": true},
+  {"input": "etfuturum:smooth_red_sandstone","output": "minecraft:sand","outputMetadata": 1,"optional": true},
+  {"input": "minecraft:stone","inputMetadata": 1,"output": "minecraft:gravel","compressed": true},
+  {"input": "minecraft:stone","inputMetadata": 3,"output": "minecraft:gravel","compressed": true},
+  {"input": "minecraft:stone","inputMetadata": 5,"output": "minecraft:gravel","compressed": true}
 ]

@@ -19,3 +19,14 @@ ooen.nei.compressed_sieve.rolls=素材1個につき%s回抽選
 ooen.compressio.compressed_mob=圧縮%s
 tile.ooen.compressed_nether_gravel.name=圧縮ネザー砂利
 tile.ooen.compressed_ender_gravel.name=圧縮エンド砂利
+
+tile.ooen.compressed_red_sand.name=圧縮赤い砂
+tile.ooen.compressed_deepslate.name=圧縮深層岩
+tile.ooen.compressed_cobbled_deepslate.name=圧縮深層岩の丸石
+tile.ooen.compressed_blackstone.name=圧縮ブラックストーン
+tile.ooen.compressed_crushed_deepslate.name=圧縮砕いた深層岩
+tile.ooen.compressed_crushed_blackstone.name=圧縮砕いたブラックストーン
+tile.ooen.compressed_moss_block.name=圧縮苔ブロック
+tile.ooen.compressed_andesite.name=圧縮安山岩
+tile.ooen.compressed_diorite.name=圧縮閃緑岩
+tile.ooen.compressed_granite.name=圧縮花崗岩

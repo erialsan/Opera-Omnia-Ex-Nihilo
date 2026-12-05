@@ -73,5 +73,15 @@
     "base": "ooen_malleus:crushed_end_stone",
     "ores": ["compressed1xEnderGravel", "compressedEnderGravel1x"],
     "legacy": [{ "block": "excompressum:compressed_block", "metadata": 7 }]
-  }
+  },
+  {"id": "compressed_red_sand","base": "minecraft:sand","ores": ["compressed1xRedSand"],"metadata": 1},
+  {"id": "compressed_deepslate","base": "etfuturum:deepslate","ores": ["compressed1xDeepslate"],"optional": true},
+  {"id": "compressed_cobbled_deepslate","base": "etfuturum:cobbled_deepslate","ores": ["compressed1xCobbledDeepslate"],"optional": true},
+  {"id": "compressed_blackstone","base": "etfuturum:blackstone","ores": ["compressed1xBlackstone"],"optional": true},
+  {"id": "compressed_crushed_deepslate","base": "ooen_malleus:crushed_deepslate","ores": ["compressed1xCrushedDeepslate"],"optional": true},
+  {"id": "compressed_crushed_blackstone","base": "ooen_malleus:crushed_blackstone","ores": ["compressed1xCrushedBlackstone"],"optional": true},
+  {"id": "compressed_moss_block","base": "etfuturum:moss_block","ores": ["compressed1xMossBlock"],"optional": true},
+  {"id": "compressed_andesite","baseOre": "stoneAndesite","ores": ["compressed1xAndesite"],"optional": true},
+  {"id": "compressed_diorite","baseOre": "stoneDiorite","ores": ["compressed1xDiorite"],"optional": true},
+  {"id": "compressed_granite","baseOre": "stoneGranite","ores": ["compressed1xGranite"],"optional": true}
 ]

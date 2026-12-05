@@ -105,6 +105,7 @@ internal object RegressionTests {
 
         setActiveMod(controller, "ooen_cribrum")
         GameRegistry.registerItem(Item(), "mycelium_spores")
+        GameRegistry.registerItem(Item(), "stone_pebble")
         checkMeshMetadata()
         checkMeshEnchantingTable()
         checkMeshChances()
@@ -143,6 +144,15 @@ internal object RegressionTests {
         registerBlock("magma")
         GameRegistry.registerItem(Item(), "prismarine_shard")
         GameRegistry.registerItem(Item(), "popped_chorus_fruit")
+        val crystals = Item().also { GameRegistry.registerItem(it, "prismarine_crystals") }
+        val moss = registerBlock("moss_block")
+        SieveRecipes.load()
+        check(
+            SieveRecipes.dropsFor(SieveRecipes.Input(Blocks.sand)).any { drop ->
+                drop.outputs.any { it.item === crystals }
+            }
+        )
+        check(SieveRecipes.acceptsInput(ItemStack(moss)))
         setActiveMod(controller, "ooen_fundamentum")
         checkCreatioOptionalRecipes()
         setActiveMod(controller, "ooen_industria")
@@ -154,7 +164,6 @@ internal object RegressionTests {
         setActiveMod(controller, "ooen_fundamentum")
         checkCompressedCrook()
         ooen.fundamentum.registerFuelPieces()
-        GameRegistry.registerItem(Item(), "silkworm")
         setActiveMod(controller, "ooen_cribrum")
         for (row in BundledJson.readArray("/ooen/cribrum/sieve_drops.json")) {
             val output = row.asJsonObject.get("output")?.asString ?: continue
@@ -163,10 +172,20 @@ internal object RegressionTests {
             if (GameRegistry.findItem("ooen_cribrum", id) == null)
                 GameRegistry.registerItem(Item(), id)
         }
-        setActiveMod(controller, "ooen_malleus")
-        ooen.malleus.Sawdust.register()
         setActiveMod(controller, "ooen_compressio")
         ooen.compressio.CompressedBlocks.register()
+        val redSand =
+            requireNotNull(GameRegistry.findBlock("ooen_compressio", "compressed_red_sand"))
+        check(
+            ooen.compressio.CompressedBlocks.baseFor(ItemStack(redSand))
+                ?.isItemEqual(ItemStack(Blocks.sand, 1, 1)) == true
+        )
+        check(
+            ooen.compressio.CompressedBlocks.variants(Blocks.sand, 0).none {
+                it.item === Item.getItemFromBlock(redSand)
+            }
+        )
+        check(GameRegistry.findBlock("ooen_compressio", "compressed_moss_block") == null)
         setActiveMod(controller, "ooen_industria")
         checkExpandedCompressio()
     }
@@ -226,7 +245,11 @@ internal object RegressionTests {
 
     private fun checkBundledRecipes(controller: LoadController) {
         checkSieveRecipeParsing()
+        setActiveMod(controller, "ooen_fundamentum")
+        GameRegistry.registerItem(Item(), "silkworm")
+        GameRegistry.registerItem(Item(), "cooked_silkworm")
         setActiveMod(controller, "ooen_malleus")
+        ooen.malleus.Sawdust.register()
         registerBlock("dust")
         ooen.malleus.registerIceShard()
         val crushedNetherrack = registerBlock("crushed_netherrack")
@@ -241,6 +264,20 @@ internal object RegressionTests {
                 Item.getItemFromBlock(crushedNetherrack)
         )
         check(CrushingRecipes.output(Blocks.netherrack, 1) == null)
+        check(
+            CrushingRecipes.output(crushedNetherrack, 0)
+                ?.isItemEqual(ItemStack(Blocks.sand, 1, 1)) == true
+        )
+        check(
+            BarrelReactions.find(FluidStack(FluidRegistry.WATER, 1000), ItemStack(Items.snowball))
+                ?.product
+                ?.item === Item.getItemFromBlock(Blocks.ice)
+        )
+        check(
+            BarrelReactions.entries.none {
+                it.product?.item == Items.magma_cream && it.ingredient.item != Items.slime_ball
+            }
+        )
 
         setActiveMod(controller, "appliedenergistics2")
         val materials = Item()
@@ -606,6 +643,8 @@ internal object RegressionTests {
                 )
             }
         )
+        check(machine.redstoneMode == ooen.industria.RedstoneMode.IGNORE)
+        machine.redstoneMode = ooen.industria.RedstoneMode.HIGH
         val saved = NBTTagCompound().also(machine::writeToNBT)
         check(saved.getInteger("Work") == 170)
         check(saved.getCompoundTag("ProcessingInput").getShort("Damage").toInt() == 1)
@@ -614,6 +653,7 @@ internal object RegressionTests {
                 Items.string
         )
         val restored = AutoSieveTile().apply { readFromNBT(saved) }
+        check(restored.redstoneMode == ooen.industria.RedstoneMode.HIGH)
         check(restored.outputBlocked)
         check(restored.removeContents().single().stackSize == 3) { "Pending output was lost" }
         GameRegistry.registerTileEntity(AutoHammerTile::class.java, "ooen_industria:auto_hammer")

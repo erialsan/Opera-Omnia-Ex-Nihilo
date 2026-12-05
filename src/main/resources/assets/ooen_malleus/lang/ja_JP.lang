@@ -21,3 +21,6 @@ entity.ooen_malleus.AngryChicken.name=怒ったニワトリ
 item.ooen.bat_zapper.name=バットザッパー
 item.ooen.sawdust.name=おがくず
 item.ooen.ice_shard.name=氷の破片
+
+tile.ooen.crushed_blackstone.name=砕いたブラックストーン
+tile.ooen.crushed_deepslate.name=砕いた深層岩

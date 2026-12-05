@@ -36,5 +36,15 @@
   { "ore": "mysticFlowerBrown" },
   { "ore": "mysticFlowerGreen" },
   { "ore": "mysticFlowerRed" },
-  { "ore": "mysticFlowerBlack" }
+  { "ore": "mysticFlowerBlack" },
+  {"item": "etfuturum:moss_block", "optional": true},
+  {"item": "etfuturum:moss_carpet", "optional": true},
+  {"item": "minecraft:yellow_flower"},
+  {"item": "minecraft:red_flower"},
+  {"item": "minecraft:double_plant"},
+  {"item": "minecraft:waterlily"},
+  {"item": "minecraft:tallgrass"},
+  {"item": "minecraft:grass"},
+  {"item": "minecraft:potato"},
+  {"item": "minecraft:carrot"}
 ]

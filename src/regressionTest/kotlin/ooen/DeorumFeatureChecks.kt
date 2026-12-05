@@ -67,6 +67,7 @@ internal fun checkDeorumFeatures() {
     val world = FeatureTestWorld()
     checkRainAndContainers(world)
     checkWitchWaterGenerators(world)
+    checkDeorumBarrelMixing(FeatureTestWorld())
     checkCompostProgress(FeatureTestWorld())
     checkInterruptedBrewing(FeatureTestWorld())
     checkEndCakeRefill(FeatureTestWorld(WorldProviderEnd()))
@@ -471,6 +472,16 @@ private fun checkWoodenCrucibleRecipes(world: World) {
     check(world.setBlock(0, 65, 0, Blocks.lava))
     contents.updateEntity()
     check(contents.product?.item === Item.getItemFromBlock(Blocks.cobblestone))
+}
+
+private fun checkDeorumBarrelMixing(world: World) {
+    val barrel = requireNotNull(GameRegistry.findBlock("ooen_transmutatio", "glass_barrel"))
+    check(world.setBlock(0, 64, 0, barrel))
+    val contents = world.getTileEntity(0, 64, 0) as BarrelContents
+    check(contents.fill(ForgeDirection.UP, FluidStack(FluidRegistry.WATER, 1000), true) == 1000)
+    check(world.setBlock(0, 65, 0, Blocks.lava))
+    contents.updateEntity()
+    check(contents.product?.item === Item.getItemFromBlock(Blocks.stone))
 }
 
 private fun checkWitchWaterGenerators(world: World) {

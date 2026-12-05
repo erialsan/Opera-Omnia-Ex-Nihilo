@@ -450,15 +450,14 @@ private fun sieveRows(compressed: Boolean): List<Row> = buildList {
             ""
         }
     for ((input, recipes) in entries) {
-        val base = SieveRecipes.Input(input.block)
         val inputs =
             if (compressed) {
-                compressedSieveInputs(input, base, base in entries)
+                CompressedBlocks.variants(input.block, input.metadata)
             } else {
                 listOf(ItemStack(input.block, 1, input.metadata))
             }
         if (inputs.isEmpty()) continue
-        val drops = if (compressed) SieveRecipes.dropsFor(base) else recipes
+        val drops = if (compressed) SieveRecipes.dropsFor(input) else recipes
         for (tier in tiers) {
             val outputs = sieveOutputs(drops, tier, percent, chanceKey)
             if (outputs.isNotEmpty()) {
@@ -469,17 +468,6 @@ private fun sieveRows(compressed: Boolean): List<Row> = buildList {
         }
     }
 }
-
-private fun compressedSieveInputs(
-    input: SieveRecipes.Input,
-    base: SieveRecipes.Input,
-    hasBaseEntry: Boolean,
-): List<ItemStack> =
-    if (input != base && (input.metadata != OreDictionary.WILDCARD_VALUE || hasBaseEntry)) {
-        emptyList()
-    } else {
-        CompressedBlocks.variants(input.block)
-    }
 
 private fun sieveOutputs(
     drops: List<SieveRecipes.Drop>,

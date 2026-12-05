@@ -21,3 +21,6 @@ entity.ooen_malleus.AngryChicken.name=Angry Chicken
 item.ooen.bat_zapper.name=Bat Zapper
 item.ooen.sawdust.name=Sawdust
 item.ooen.ice_shard.name=Ice Shard
+
+tile.ooen.crushed_blackstone.name=Crushed Blackstone
+tile.ooen.crushed_deepslate.name=Crushed Deepslate

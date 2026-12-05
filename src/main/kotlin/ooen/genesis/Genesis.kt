@@ -11,6 +11,7 @@ import net.minecraft.entity.boss.EntityDragon
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.entity.player.EntityPlayerMP
 import net.minecraft.init.Blocks
+import net.minecraft.item.ItemStack
 import net.minecraft.world.World
 import net.minecraft.world.WorldServer
 import net.minecraft.world.WorldType
@@ -22,6 +23,8 @@ import net.minecraft.world.chunk.IChunkProvider
 import net.minecraft.world.gen.ChunkProviderEnd
 import net.minecraft.world.gen.ChunkProviderFlat
 import net.minecraft.world.gen.ChunkProviderHell
+import net.minecraft.world.gen.feature.WorldGenForest
+import net.minecraft.world.gen.feature.WorldGenTaiga2
 import net.minecraft.world.gen.feature.WorldGenTrees
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.common.config.Configuration
@@ -34,6 +37,7 @@ private const val START_XZ = 8
 private const val DIRT_Y = 64
 private const val END_ARENA_Y = 63
 private const val CHUNK_COORDINATE_SHIFT = 4
+private const val STARTER_TORCH_RECEIVED = "ooen_genesis:starter_torch_received"
 private const val STARTER_CAN_RECEIVED = "ooen_genesis:starter_can_received"
 
 @Mod(
@@ -48,6 +52,9 @@ object Genesis {
     private var newWorldVoidNether = true
     private var newWorldVoidEnd = true
     private var newWorldNetherFortresses = false
+    private var startingTorch = true
+    private var startingWateringCan = true
+    private var spawnTree = "oak"
 
     @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
     @JvmStatic
@@ -77,6 +84,27 @@ object Genesis {
                 "world",
                 false,
                 "Generate Nether fortresses in the empty Nether of a new Void World.",
+            )
+        startingTorch =
+            config.getBoolean(
+                "startingTorch",
+                "world",
+                true,
+                "Give a torch when first joining a Void World.",
+            )
+        startingWateringCan =
+            config.getBoolean(
+                "startingWateringCan",
+                "world",
+                true,
+                "Give a filled watering can when first joining a Void World.",
+            )
+        spawnTree =
+            config.getString(
+                "spawnTree",
+                "world",
+                "oak",
+                "Tree at the Void World spawn: oak, birch or spruce.",
             )
         if (config.hasChanged()) config.save()
         MinecraftForge.EVENT_BUS.register(this)
@@ -109,21 +137,32 @@ object Genesis {
     }
 
     @SubscribeEvent
-    fun giveStarterCan(event: PlayerLoggedInEvent) {
+    fun giveStarterItems(event: PlayerLoggedInEvent) {
         val player = event.player as? EntityPlayerMP ?: return
         if (player.serverForPlayer.worldInfo.terrainType !== skyblock) return
 
         val data = player.entityData
         val persisted = data.getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG)
-        if (persisted.getBoolean(STARTER_CAN_RECEIVED)) return
-
-        val can = Vita.starterWateringCan()
-        if (!player.inventory.addItemStackToInventory(can)) {
-            val dropped = player.dropPlayerItemWithRandomChoice(can, false) ?: return
-            dropped.delayBeforeCanPickup = 0
+        if (startingWateringCan && !persisted.getBoolean(STARTER_CAN_RECEIVED)) {
+            persisted.setBoolean(
+                STARTER_CAN_RECEIVED,
+                giveStarterItem(player, Vita.starterWateringCan()),
+            )
         }
-        persisted.setBoolean(STARTER_CAN_RECEIVED, true)
+        if (startingTorch && !persisted.getBoolean(STARTER_TORCH_RECEIVED)) {
+            persisted.setBoolean(
+                STARTER_TORCH_RECEIVED,
+                giveStarterItem(player, ItemStack(Blocks.torch)),
+            )
+        }
         data.setTag(EntityPlayer.PERSISTED_NBT_TAG, persisted)
+    }
+
+    private fun giveStarterItem(player: EntityPlayerMP, item: ItemStack): Boolean {
+        if (player.inventory.addItemStackToInventory(item)) return true
+        val dropped = player.dropPlayerItemWithRandomChoice(item, false) ?: return false
+        dropped.delayBeforeCanPickup = 0
+        return true
     }
 
     @SubscribeEvent
@@ -134,9 +173,13 @@ object Genesis {
         val startChunk = START_XZ shr CHUNK_COORDINATE_SHIFT
         world.chunkProvider.loadChunk(startChunk, startChunk)
         world.setBlock(START_XZ, DIRT_Y, START_XZ, Blocks.dirt)
-        check(
-            WorldGenTrees(false).generate(world, Random(world.seed), START_XZ, DIRT_Y + 1, START_XZ)
-        ) {
+        val tree =
+            when (spawnTree) {
+                "birch" -> WorldGenForest(false, false)
+                "spruce" -> WorldGenTaiga2(false)
+                else -> WorldGenTrees(false)
+            }
+        check(tree.generate(world, Random(world.seed), START_XZ, DIRT_Y + 1, START_XZ)) {
             "Could not generate the Genesis spawn tree"
         }
         val spawnY = world.getPrecipitationHeight(START_XZ, START_XZ)

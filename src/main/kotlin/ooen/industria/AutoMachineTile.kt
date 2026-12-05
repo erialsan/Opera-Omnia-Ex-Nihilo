@@ -61,6 +61,14 @@ internal abstract class AutoMachineTile<Recipe : Any>(
     protected val energy = MachineCharge(energyCapacity)
     private val pending = ArrayDeque<ItemStack>()
     private var batch: Batch? = null
+    internal open val hasRedstoneControl = false
+
+    internal var redstoneMode = RedstoneMode.IGNORE
+        set(value) {
+            if (field == value) return
+            field = value
+            if (worldObj != null && !worldObj.isRemote) markDirty()
+        }
 
     protected abstract fun acceptsInput(stack: ItemStack): Boolean
 
@@ -154,9 +162,15 @@ internal abstract class AutoMachineTile<Recipe : Any>(
     override fun updateEntity() {
         if (worldObj.isRemote) return
         if (outputBlocked) flushOutput()
-        val powered =
-            pausesWhenPowered && worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord)
-        if (!outputBlocked && !powered) workOnBatch()
+        if (outputBlocked) return
+        val mode = if (pausesWhenPowered) RedstoneMode.LOW else redstoneMode
+        if (
+            mode == RedstoneMode.IGNORE ||
+                worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord) ==
+                    (mode == RedstoneMode.HIGH)
+        ) {
+            workOnBatch()
+        }
     }
 
     private fun workOnBatch() {
@@ -307,6 +321,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(
     override fun writeToNBT(tag: NBTTagCompound) {
         super.writeToNBT(tag)
         tag.setInteger("Energy", energy.stored)
+        if (hasRedstoneControl) tag.setInteger("RedstoneMode", redstoneMode.ordinal)
         tag.setTag("Inventory", slots.serializeNBT())
         val active = batch
         tag.setInteger("Work", active?.work ?: 0)
@@ -330,6 +345,11 @@ internal abstract class AutoMachineTile<Recipe : Any>(
     override fun readFromNBT(tag: NBTTagCompound) {
         super.readFromNBT(tag)
         energy.stored = tag.getInteger("Energy")
+        if (hasRedstoneControl) {
+            redstoneMode =
+                RedstoneMode.entries.getOrNull(tag.getInteger("RedstoneMode"))
+                    ?: RedstoneMode.IGNORE
+        }
         val savedInventory = tag.getCompoundTag("Inventory").copy() as NBTTagCompound
         savedInventory.setInteger("Size", inventory.slots)
         slots.deserializeNBT(savedInventory)
@@ -363,6 +383,12 @@ internal abstract class AutoMachineTile<Recipe : Any>(
             }
         }
     }
+}
+
+internal enum class RedstoneMode {
+    IGNORE,
+    HIGH,
+    LOW,
 }
 
 internal class MachineCharge(val capacity: Int) {

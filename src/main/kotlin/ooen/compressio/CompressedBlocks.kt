@@ -18,11 +18,11 @@ internal object CompressedBlocks {
 
     private class Definition(
         val id: String,
-        val base: Item,
+        val base: ItemStack,
         val oreKeys: List<String>,
         val legacyBlocks: List<Pair<String, Int>>,
     ) {
-        val baseBlock: Block? = Block.getBlockFromItem(base).takeUnless { it == Blocks.air }
+        val baseBlock: Block? = Block.getBlockFromItem(base.item).takeUnless { it == Blocks.air }
 
         fun stacks(): Sequence<ItemStack> =
             (oreKeys.asSequence().flatMap(::concreteOreStacks) +
@@ -33,21 +33,32 @@ internal object CompressedBlocks {
                     })
                 .filter {
                     val block = Block.getBlockFromItem(it.item)
-                    it.stackSize > 0 &&
-                        block != Blocks.air &&
-                        (it.item != base || it.itemDamage != 0)
+                    it.stackSize > 0 && block != Blocks.air && !it.isItemEqual(base)
                 }
                 .distinctBy { it.item to it.itemDamage }
     }
 
     private val definitions by lazy {
-        BundledJson.readArray(RESOURCE).map { element ->
+        BundledJson.readArray(RESOURCE).mapNotNull { element ->
             val row = element.asJsonObject
-            val baseId = row.get("base").asString
+            val baseId = row.get("base")?.asString
+            val baseOre = row.get("baseOre")?.asString
+            require((baseId == null) != (baseOre == null)) {
+                "$RESOURCE: specify a base item or ore"
+            }
+            val metadata = row.get("metadata")?.asInt ?: 0
             val base =
-                requireNotNull(Item.itemRegistry.getObject(baseId) as? Item) {
-                    "$RESOURCE: unknown item $baseId"
+                if (baseId != null) {
+                    (Item.itemRegistry.getObject(baseId) as? Item)?.let {
+                        ItemStack(it, 1, metadata)
+                    }
+                } else {
+                    concreteOreStacks(requireNotNull(baseOre)).firstOrNull()?.copy()?.apply {
+                        stackSize = 1
+                    }
                 }
+            if (base == null && row.get("optional")?.asBoolean == true) return@mapNotNull null
+            requireNotNull(base) { "$RESOURCE: unknown item ${baseId ?: baseOre}" }
             val oreKeys = row.getAsJsonArray("ores").map { it.asString }
             require(oreKeys.isNotEmpty()) { "$RESOURCE: missing OreDictionary key for $baseId" }
             val legacyBlocks =
@@ -75,36 +86,42 @@ internal object CompressedBlocks {
                     "XXX",
                     "XXX",
                     'X',
-                    ItemStack(definition.base),
+                    definition.base.copy(),
                 )
             }
             GameRegistry.addShapelessRecipe(
-                ItemStack(definition.base, COMPRESSION_AMOUNT),
+                definition.base.copy().apply { stackSize = COMPRESSION_AMOUNT },
                 compressed,
             )
         }
     }
 
-    fun baseFor(stack: ItemStack): Block? =
+    fun baseFor(stack: ItemStack): ItemStack? =
         definitions
             .firstOrNull { definition -> definition.stacks().any { it.isItemEqual(stack) } }
-            ?.baseBlock
+            ?.base
+            ?.copy()
 
     fun hasVariant(
         base: Block,
+        baseMetadata: Int?,
         block: Block,
         metadata: Int?,
     ): Boolean =
-        variantStacks(base).any { stack ->
+        variantStacks(base, baseMetadata).any { stack ->
             Block.getBlockFromItem(stack.item) == block &&
                 (metadata == null || stack.item.getMetadata(stack.itemDamage) == metadata)
         }
 
-    fun variants(base: Block): List<ItemStack> =
-        variantStacks(base).map { stack -> stack.copy().apply { stackSize = 1 } }.toList()
+    fun variants(base: Block, metadata: Int): List<ItemStack> =
+        variantStacks(base, metadata).map { stack -> stack.copy().apply { stackSize = 1 } }.toList()
 
-    private fun variantStacks(base: Block): Sequence<ItemStack> =
-        definitions.firstOrNull { it.baseBlock == base }?.stacks().orEmpty()
+    private fun variantStacks(base: Block, metadata: Int?): Sequence<ItemStack> =
+        definitions
+            .asSequence()
+            .filter { it.baseBlock == base && (metadata == null || it.base.itemDamage == metadata) }
+            .flatMap(Definition::stacks)
+            .distinctBy { it.item to it.itemDamage }
 }
 
 private class CompressedBlock(

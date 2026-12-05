@@ -19,3 +19,14 @@ ooen.nei.compressed_sieve.rolls=%s rolls per input
 ooen.compressio.compressed_mob=Compressed %s
 tile.ooen.compressed_nether_gravel.name=Compressed Nether Gravel
 tile.ooen.compressed_ender_gravel.name=Compressed Ender Gravel
+
+tile.ooen.compressed_red_sand.name=Compressed Red Sand
+tile.ooen.compressed_deepslate.name=Compressed Deepslate
+tile.ooen.compressed_cobbled_deepslate.name=Compressed Cobbled Deepslate
+tile.ooen.compressed_blackstone.name=Compressed Blackstone
+tile.ooen.compressed_crushed_deepslate.name=Compressed Crushed Deepslate
+tile.ooen.compressed_crushed_blackstone.name=Compressed Crushed Blackstone
+tile.ooen.compressed_moss_block.name=Compressed Moss Block
+tile.ooen.compressed_andesite.name=Compressed Andesite
+tile.ooen.compressed_diorite.name=Compressed Diorite
+tile.ooen.compressed_granite.name=Compressed Granite
