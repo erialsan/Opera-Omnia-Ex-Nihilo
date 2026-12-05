@@ -26,7 +26,7 @@ internal fun processingWork(tool: ItemStack): Int {
     return BASE_PROCESSING_WORK + WORK_PER_EFFICIENCY_LEVEL * efficiency
 }
 
-internal fun AnvilUpdateEvent.applyBookEnchantments(vararg supported: Enchantment) {
+internal fun AnvilUpdateEvent.applyBookEnchantments(supported: List<Enchantment>) {
     val stack = left
     val book = right
     if (output != null || stack.stackSize != 1 || book.item != Items.enchanted_book) return
@@ -58,7 +58,7 @@ internal fun AnvilUpdateEvent.applyBookEnchantments(vararg supported: Enchantmen
 private fun upgradeEnchantments(
     book: Map<Int, Int>,
     applied: MutableMap<Int, Int>,
-    supported: Array<out Enchantment>,
+    supported: List<Enchantment>,
 ): Int {
     var cost = 0
     for (enchantment in supported) {

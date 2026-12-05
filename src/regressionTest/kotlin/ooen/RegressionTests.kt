@@ -106,6 +106,7 @@ internal object RegressionTests {
         setActiveMod(controller, "ooen_cribrum")
         GameRegistry.registerItem(Item(), "mycelium_spores")
         checkMeshMetadata()
+        checkMeshEnchantingTable()
         checkMeshChances()
         registerStrainers()
         checkBundledRecipes(controller)

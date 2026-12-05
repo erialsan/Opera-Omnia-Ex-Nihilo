@@ -32,6 +32,9 @@ private const val PEBBLE_TRACKING_INTERVAL = 10
 internal val LUCK_OF_THE_SEA: Enchantment
     get() = Enchantment.field_151370_z
 
+internal val MESH_ENCHANTMENTS =
+    listOf(Enchantment.fortune, Enchantment.efficiency, LUCK_OF_THE_SEA)
+
 @Mod(
     modid = "ooen_cribrum",
     name = "Opera Omnia Ex Nihilo: Cribrum",
@@ -162,11 +165,7 @@ object Cribrum {
     @SubscribeEvent
     fun enchantMesh(event: AnvilUpdateEvent) {
         if (event.left.item == mesh) {
-            event.applyBookEnchantments(
-                Enchantment.fortune,
-                Enchantment.efficiency,
-                LUCK_OF_THE_SEA,
-            )
+            event.applyBookEnchantments(MESH_ENCHANTMENTS)
         }
     }
 

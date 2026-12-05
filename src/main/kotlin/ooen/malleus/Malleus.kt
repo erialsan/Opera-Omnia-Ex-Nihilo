@@ -187,7 +187,7 @@ object Malleus {
                 event.left.item is PoweredHammer ||
                 event.left.item is OreSmasher
         ) {
-            event.applyBookEnchantments(Enchantment.fortune, Enchantment.efficiency)
+            event.applyBookEnchantments(listOf(Enchantment.fortune, Enchantment.efficiency))
         }
     }
 
