@@ -3,7 +3,7 @@ version 3. See LICENSE at the root of this JAR for the license text.
 
 Ex Nihilo 1.7.10 by Erasmus_Crowley and the LegacyModdingMC contributors
 Wooden crook, oak, spruce, birch, jungle and acacia seeds, cactus, carrot,
-potato, sugar cane and grass seeds, mycelium spores, gold hammer, porcelain,
+potato, sugar cane and grass seeds, mycelium spores, porcelain,
 blaze and ender dolls, dust, and witch water block textures and animation data.
 Base and template layers for the gravel, sand and dust ore blocks. Porcelain clay and textures derived from the fired
 and unfired crucible model sheets, including the porcelain bucket colors.
@@ -19,3 +19,12 @@ https://www.curseforge.com/minecraft/mc-mods/ex-nihilo-omnia/files/2812778
 Ex Deorum by thedarkcolour and contributors
 Stone pebble, silkworm, cooked silkworm, and four end cake block textures.
 https://github.com/thedarkcolour/ExDeorum/tree/9b7b15d52d4be942335aac333e8cd402e28cc92d
+
+Ex Compressum for Minecraft 1.12.2 by BlayTheNinth and contributors
+Compressed wood, stone, iron, gold, and diamond hammer textures and the
+Ore Smasher texture.
+Compressed cobblestone, dirt, gravel, sand, dust, soul sand, netherrack,
+end stone, and flint textures. Chicken Stick, Angry Chicken, and the top and
+side textures of the Auto Compressor. The PNGs are distributed unmodified.
+https://github.com/TwelveIterations/ExCompressum/tree/44f65d2bbc44a1f2a004cd87702eadd8a5ec69ad
+https://github.com/TwelveIterations/ExCompressum/blob/44f65d2bbc44a1f2a004cd87702eadd8a5ec69ad/LICENSE

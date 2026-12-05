@@ -16,3 +16,4 @@ tile.ooen.compressed_sieve_dark_oak.name=Dark Oak Compressed Sieve
 ooen.nei.compressed_sieve=Compressed Sieve
 ooen.nei.compressed_sieve.chance=Per roll without Fortune: %s
 ooen.nei.compressed_sieve.rolls=%s rolls per input
+ooen.compressio.compressed_mob=Compressed %s

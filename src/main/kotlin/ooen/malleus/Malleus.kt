@@ -4,6 +4,7 @@ import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.eventhandler.SubscribeEvent
+import cpw.mods.fml.common.registry.EntityRegistry
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -38,6 +39,9 @@ private const val CRUSHING_DIG_SPEED = 4f
 private const val NETHERRACK_TINT = 0xB84E55
 private const val END_STONE_TINT = 0xFFF5B8
 private const val COMPRESSED_HAMMER_TINT = 0xB0B0B0
+private const val EMERALD_HAMMER_TINT = 0x65DF88
+private const val NETHERITE_HAMMER_TINT = 0x918196
+private const val NO_HAMMER_TINT = 0xFFFFFF
 
 @Mod(
     modid = "ooen_malleus",
@@ -68,7 +72,24 @@ object Malleus {
                     ToolTier.EMERALD,
                     ToolTier.NETHERITE -> HIGH_TIER_HAMMER_DURABILITY
                 }
-            hammerVariants("${tier.idPrefix}_hammer", durability)
+            val id = "${tier.idPrefix}_hammer"
+            val tint =
+                when (tier) {
+                    ToolTier.EMERALD -> EMERALD_HAMMER_TINT
+                    ToolTier.NETHERITE -> NETHERITE_HAMMER_TINT
+                    else -> NO_HAMMER_TINT
+                }
+            val texture = if (tint == NO_HAMMER_TINT) id else "iron_hammer"
+            listOf(
+                Hammer(id, durability, texture = texture, tint = tint),
+                Hammer(
+                    id,
+                    durability,
+                    compressed = true,
+                    texture = "compressed_$texture",
+                    tint = tint,
+                ),
+            )
         }
     private val dust =
         (object : Block(Material.sand) {})
@@ -77,13 +98,24 @@ object Malleus {
             .setHardness(0.5f)
             .setStepSound(Block.soundTypeSand)
 
-    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         GameRegistry.registerBlock(dust.setCreativeTab(Fundamentum.creativeTab), "dust")
         registerCrushedRock("crushed_netherrack", NETHERRACK_TINT)
         registerCrushedRock("crushed_end_stone", END_STONE_TINT)
         MinecraftForge.EVENT_BUS.register(this)
+        GameRegistry.registerItem(ChickenStick, "chicken_stick")
+        EntityRegistry.registerModEntity(
+            AngryChicken::class.java,
+            "AngryChicken",
+            0,
+            this,
+            64,
+            3,
+            true,
+        )
+        MinecraftForge.EVENT_BUS.register(ChickenStickEvents)
+        if (event.side.isClient) AngryChickenRenderer.register()
         for ((tier, variants) in hammers) registerHammers(variants, tier.material)
         val smasher = OreSmasher()
         GameRegistry.registerItem(smasher, "ore_smasher")
@@ -93,11 +125,6 @@ object Malleus {
             Blocks.crafting_table,
         )
     }
-
-    private fun hammerVariants(
-        id: String,
-        durability: Int,
-    ) = listOf(Hammer(id, durability), Hammer(id, durability, compressed = true))
 
     private fun registerHammers(
         variants: List<Hammer>,
@@ -164,7 +191,9 @@ object Malleus {
     fun crushHarvest(event: HarvestDropsEvent) {
         val player = event.harvester ?: return
         if (!event.world.isRemote && !player.capabilities.isCreativeMode) {
-            player.currentEquippedItem?.let { applyCrushing(event, player, it) }
+            val tool = player.currentEquippedItem ?: return
+            if (tool.item == ChickenStick) ChickenStick.harvest(event)
+            else applyCrushing(event, player, tool)
         }
     }
 }
@@ -227,12 +256,14 @@ internal open class Hammer(
     id: String,
     durability: Int,
     val compressed: Boolean = false,
+    texture: String = id,
+    private val tint: Int = if (compressed) COMPRESSED_HAMMER_TINT else NO_HAMMER_TINT,
 ) : Item() {
     val registryId = if (compressed) "compressed_$id" else id
 
     init {
         setUnlocalizedName("ooen.$registryId")
-        setTextureName("ooen_malleus:$id")
+        setTextureName("ooen_malleus:$texture")
         setMaxStackSize(1)
         setMaxDamage(durability)
         setFull3D()
@@ -288,7 +319,7 @@ internal open class Hammer(
     override fun getColorFromItemStack(
         stack: ItemStack,
         pass: Int,
-    ): Int = if (compressed) COMPRESSED_HAMMER_TINT else super.getColorFromItemStack(stack, pass)
+    ): Int = tint
 
     @SideOnly(Side.CLIENT)
     override fun getSubItems(

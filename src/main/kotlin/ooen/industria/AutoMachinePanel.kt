@@ -35,7 +35,7 @@ internal fun autoMachinePanel(
             .subAreaXYWH(7, 34, 18, 18)
             .build()
 
-    val energyBar = machineEnergyBar(energy)
+    val energyBar = machineEnergyBar(energy, tile.getMaxEnergyStored(ForgeDirection.UNKNOWN))
     val panel =
         ModularPanel.defaultPanel("ooen_${tile.id}", 176, 176)
             .child(IKey.lang(tile.inventoryName).asWidget().pos(8, 7))
@@ -45,20 +45,20 @@ internal fun autoMachinePanel(
                 ItemSlot()
                     .slot(ModularSlot(tile.slots, INPUT_SLOT).slotGroup("inputs"))
                     .background(slotBackground)
-                    .pos(36, 31)
+                    .pos(36, if (tile.usesTool) 31 else 43)
             )
-            .child(
-                ItemSlot()
-                    .slot(ModularSlot(tile.slots, TOOL_SLOT).slotGroup("inputs"))
-                    .background(slotBackground)
-                    .pos(36, 60)
-            )
-            .child(machineProgressBar(outputBlocked))
-            .child(
-                SlotGroupWidget.playerInventory(7, true) { _, slot ->
-                    slot.background(slotBackground)
-                }
-            )
+    if (tile.usesTool) {
+        panel.child(
+            ItemSlot()
+                .slot(ModularSlot(tile.slots, TOOL_SLOT).slotGroup("inputs"))
+                .background(slotBackground)
+                .pos(36, 60)
+        )
+    }
+    panel.child(machineProgressBar(outputBlocked))
+    panel.child(
+        SlotGroupWidget.playerInventory(7, true) { _, slot -> slot.background(slotBackground) }
+    )
     for ((index, slot) in OUTPUT_SLOTS.withIndex()) {
         panel.child(
             ItemSlot()
@@ -80,7 +80,7 @@ internal fun autoMachinePanel(
 }
 
 @Suppress("MagicNumber") // Widget positions and sprite regions are fixed pixel coordinates.
-private fun machineEnergyBar(energy: IntSyncValue): ProgressWidget {
+private fun machineEnergyBar(energy: IntSyncValue, capacity: Int): ProgressWidget {
     // CoFHCore's 32×64 RF sprite contains the empty and full 16×42 bars side by side.
     val rf = UITexture.fullImage("cofh", "textures/gui/elements/Energy.png")
     val energyBarHeight = 42
@@ -92,11 +92,11 @@ private fun machineEnergyBar(energy: IntSyncValue): ProgressWidget {
             energyBarHeight,
         )
         .direction(ProgressWidget.Direction.UP)
-        .value(DoubleValue.Dynamic({ energy.intValue.toDouble() / ENERGY_CAPACITY }, null))
+        .value(DoubleValue.Dynamic({ energy.intValue.toDouble() / capacity }, null))
         .size(16, energyBarHeight)
         .pos(8, 28)
         .tooltipDynamic { tooltip ->
-            tooltip.addLine(IKey.lang("ooen.industria.energy", energy.intValue, ENERGY_CAPACITY))
+            tooltip.addLine(IKey.lang("ooen.industria.energy", energy.intValue, capacity))
         }
 }
 

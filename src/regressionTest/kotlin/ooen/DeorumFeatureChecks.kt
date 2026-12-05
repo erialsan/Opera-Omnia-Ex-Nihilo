@@ -323,7 +323,7 @@ private fun checkRejectedOutput(world: FeatureTestWorld) {
     check(world.spawned.filterIsInstance<EntityItem>().size == 3)
 }
 
-private fun processingTestPlayer(world: World): EntityPlayer =
+internal fun processingTestPlayer(world: World): EntityPlayer =
     object : EntityPlayer(world, GameProfile(UUID(0, 1), "ProcessingTest")) {
         override fun addChatMessage(message: IChatComponent) = Unit
 
@@ -591,7 +591,7 @@ private fun checkVoidDimensions() {
     check(world.spawned.single() is EntityDragon)
 }
 
-private class FeatureTestWorld(provider: WorldProvider = WorldProviderSurface()) :
+internal class FeatureTestWorld(provider: WorldProvider = WorldProviderSurface()) :
     World(
         SaveHandlerMP(),
         "ooen_regression",

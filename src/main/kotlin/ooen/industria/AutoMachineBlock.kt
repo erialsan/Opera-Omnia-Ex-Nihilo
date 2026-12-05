@@ -7,7 +7,7 @@ import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.entity.player.EntityPlayerMP
 import net.minecraft.world.World
 
-internal class AutoMachineBlock(
+internal open class AutoMachineBlock(
     id: String,
     private val createTile: () -> AutoMachineTile<*>,
 ) : Block(Material.iron) {

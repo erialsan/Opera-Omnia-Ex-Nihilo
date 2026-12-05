@@ -16,9 +16,9 @@ internal class AutoSieveTile :
 
     override fun findRecipe(
         input: ItemStack,
-        tool: ItemStack,
+        tool: ItemStack?,
     ): Pair<SieveRecipes.Input, MeshTier>? {
-        val tier = meshTier(tool) ?: return null
+        val tier = tool?.let(::meshTier) ?: return null
         val sample = SieveRecipes.Input.fromStack(input) ?: return null
         val recipeInput = SieveRecipes.inputFor(sample, tier) ?: return null
         return recipeInput to tier
@@ -27,13 +27,13 @@ internal class AutoSieveTile :
     override fun roll(
         recipe: Pair<SieveRecipes.Input, MeshTier>,
         random: Random,
-        tool: ItemStack,
+        tool: ItemStack?,
     ): List<ItemStack> {
         var batches = 1
         repeat(upgradeLevel(SieveUpgrade.FORTUNE)) {
             if (random.nextInt(FORTUNE_EXTRA_BATCH_ODDS) == 0) batches++
         }
-        return SieveRecipes.roll(recipe.first, recipe.second, random, tool, batches)
+        return SieveRecipes.roll(recipe.first, recipe.second, random, requireNotNull(tool), batches)
     }
 
     private fun meshTier(stack: ItemStack): MeshTier? =

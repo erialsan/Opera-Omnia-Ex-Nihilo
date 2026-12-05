@@ -9,6 +9,7 @@ import net.minecraft.block.Block
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
+import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
 import ooen.Tags
 import ooen.fundamentum.Fundamentum
@@ -38,10 +39,16 @@ object Industria {
         val hammer =
             AutoMachineBlock("auto_hammer", ::AutoHammerTile)
                 .setCreativeTab(Fundamentum.creativeTab)
+        val compactor = AutoCompactorBlock().setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerBlock(sieve, "auto_sieve")
         GameRegistry.registerBlock(hammer, "auto_hammer")
+        GameRegistry.registerBlock(compactor, COMPACTOR_ID)
         GameRegistry.registerTileEntity(AutoSieveTile::class.java, "ooen_industria:auto_sieve")
         GameRegistry.registerTileEntity(AutoHammerTile::class.java, "ooen_industria:auto_hammer")
+        GameRegistry.registerTileEntity(
+            AutoCompactorTile::class.java,
+            "ooen_industria:$COMPACTOR_ID",
+        )
         if (event.side.isClient) {
             AutoSieveRenderer.register(sieve, AutoSieveTile::class.java)
             AutoHammerRenderer.register(hammer, AutoHammerTile::class.java)
@@ -51,6 +58,20 @@ object Industria {
             registerRecipe(sieve, manual)
         }
         registerRecipe(hammer, Blocks.piston)
+        GameRegistry.addRecipe(
+            ShapedOreRecipe(
+                ItemStack(compactor),
+                "CIC",
+                "IBI",
+                "CIC",
+                'C',
+                Blocks.crafting_table,
+                'I',
+                "ingotIron",
+                'B',
+                "blockIron",
+            )
+        )
     }
 
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.

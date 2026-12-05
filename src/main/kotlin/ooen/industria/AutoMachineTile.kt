@@ -31,39 +31,55 @@ internal const val ENERGY_PER_TICK = 20
 private const val ENERGY_TRANSFER_PER_TICK = 200
 private const val SPEED_UPGRADE_ENERGY_PER_TICK = 10
 private const val FORTUNE_UPGRADE_ENERGY_PER_TICK = 20
-private const val WORK_PER_BATCH = 400
+internal const val WORK_PER_BATCH = 400
 
 internal abstract class AutoMachineTile<Recipe : Any>(
     internal val id: String,
     internal val upgrades: List<SieveUpgrade> = emptyList(),
+    internal val usesTool: Boolean = true,
+    energyCapacity: Int = ENERGY_CAPACITY,
+    private val pausesWhenPowered: Boolean = false,
+    private val workPerTickWithoutTool: Int = 0,
 ) : TileEntity(), IEnergyReceiver, ISidedInventory, IGuiHolder<PosGuiData> {
     private class Batch(
-        val input: ItemStack,
-        val tool: ItemStack,
+        input: ItemStack,
+        tool: ItemStack?,
         val speed: Int,
         val fortune: Int,
         var work: Int = 0,
-    )
+    ) {
+        val input = input.copy().apply { stackSize = 1 }
+        val tool = tool?.copy()?.apply { stackSize = 1 }
+
+        fun matches(input: ItemStack?, tool: ItemStack?, speed: Int, fortune: Int): Boolean {
+            val sameStacks = sameStack(this.input, input) && sameStack(this.tool, tool)
+            return sameStacks && this.speed == speed && this.fortune == fortune
+        }
+    }
 
     private val energy =
-        EnergyStorage(ENERGY_CAPACITY, ENERGY_TRANSFER_PER_TICK, ENERGY_TRANSFER_PER_TICK)
+        EnergyStorage(energyCapacity, ENERGY_TRANSFER_PER_TICK, ENERGY_TRANSFER_PER_TICK)
     private val pending = ArrayDeque<ItemStack>()
     private var batch: Batch? = null
 
     protected abstract fun acceptsInput(stack: ItemStack): Boolean
 
-    protected abstract fun acceptsTool(stack: ItemStack): Boolean
+    protected open fun acceptsTool(stack: ItemStack): Boolean = false
 
     protected abstract fun findRecipe(
         input: ItemStack,
-        tool: ItemStack,
+        tool: ItemStack?,
     ): Recipe?
 
     protected abstract fun roll(
         recipe: Recipe,
         random: Random,
-        tool: ItemStack,
+        tool: ItemStack?,
     ): List<ItemStack>
+
+    protected open fun inputCount(recipe: Recipe): Int = 1
+
+    protected open val baseEnergyPerTick: Int = ENERGY_PER_TICK
 
     internal fun upgradeSlot(index: Int): Int = OUTPUT_SLOTS.last + 1 + index
 
@@ -93,7 +109,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(
                 if (stack == null || stack.stackSize <= 0) return false
                 return when (slot) {
                     INPUT_SLOT -> acceptsInput(stack)
-                    TOOL_SLOT -> acceptsTool(stack)
+                    TOOL_SLOT -> usesTool && acceptsTool(stack)
                     else -> upgrades.getOrNull(slot - upgradeSlot(0))?.item == stack.item
                 }
             }
@@ -134,53 +150,41 @@ internal abstract class AutoMachineTile<Recipe : Any>(
     override fun updateEntity() {
         if (worldObj.isRemote) return
         if (outputBlocked) flushOutput()
-        if (!outputBlocked) workOnBatch()
+        val powered =
+            pausesWhenPowered && worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord)
+        if (!outputBlocked && !powered) workOnBatch()
     }
 
     private fun workOnBatch() {
         val input = slots.getStackInSlot(INPUT_SLOT)?.takeIf { it.stackSize > 0 }
-        val tool = slots.getStackInSlot(TOOL_SLOT)?.takeIf { it.stackSize > 0 }
+        val tool =
+            if (usesTool) slots.getStackInSlot(TOOL_SLOT)?.takeIf { it.stackSize > 0 } else null
         val speed = upgradeLevel(SieveUpgrade.SPEED)
         val fortune = upgradeLevel(SieveUpgrade.FORTUNE)
         val energyCost =
-            ENERGY_PER_TICK +
+            baseEnergyPerTick +
                 SPEED_UPGRADE_ENERGY_PER_TICK * speed +
                 FORTUNE_UPGRADE_ENERGY_PER_TICK * fortune
-        resetIfBatchChanged(input, tool, speed, fortune)
-        if (input == null || tool == null || energy.energyStored < energyCost) return
-        val recipe = findRecipe(input, tool) ?: return
-
-        val active =
-            batch
-                ?: Batch(
-                        input.copy().apply { stackSize = 1 },
-                        tool.copy().apply { stackSize = 1 },
-                        speed,
-                        fortune,
-                    )
-                    .also { batch = it }
-        energy.extractEnergy(energyCost, false)
-        active.work += processingWork(tool) * (1 + speed)
-        if (active.work >= WORK_PER_BATCH) {
-            val drops = roll(recipe, worldObj.rand, tool)
-            slots.extractItem(INPUT_SLOT, 1, false)
-            pending.addAll(drops)
+        if (batch?.matches(input, tool, speed, fortune) == false) {
             batch = null
-            flushOutput()
+            markDirty()
         }
-        markDirty()
-    }
-
-    private fun resetIfBatchChanged(
-        input: ItemStack?,
-        tool: ItemStack?,
-        speed: Int,
-        fortune: Int,
-    ) {
-        val previous = batch ?: return
-        val sameStacks = matches(previous.input, input) && matches(previous.tool, tool)
-        if (!sameStacks || previous.speed != speed || previous.fortune != fortune) {
-            batch = null
+        val hasTool = !usesTool || tool != null
+        if (input == null || !hasTool || energy.energyStored < energyCost) return
+        val recipe = findRecipe(input, tool) ?: return
+        val count = inputCount(recipe)
+        if (input.stackSize >= count) {
+            val active = batch ?: Batch(input, tool, speed, fortune).also { batch = it }
+            energy.extractEnergy(energyCost, false)
+            val workPerTick = tool?.let(::processingWork) ?: workPerTickWithoutTool
+            active.work += workPerTick * (1 + speed)
+            if (active.work >= WORK_PER_BATCH) {
+                val drops = roll(recipe, worldObj.rand, tool)
+                slots.extractItem(INPUT_SLOT, count, false)
+                pending.addAll(drops)
+                batch = null
+                flushOutput()
+            }
             markDirty()
         }
     }
@@ -276,7 +280,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(
             ForgeDirection.DOWN -> OUTPUT_SLOTS.toList().toIntArray()
             ForgeDirection.UP -> intArrayOf(INPUT_SLOT)
             ForgeDirection.UNKNOWN -> intArrayOf()
-            else -> intArrayOf(INPUT_SLOT, TOOL_SLOT)
+            else -> if (usesTool) intArrayOf(INPUT_SLOT, TOOL_SLOT) else intArrayOf(INPUT_SLOT)
         }
 
     override fun canInsertItem(
@@ -307,7 +311,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         tag.removeTag("ProcessingTool")
         if (active != null) {
             tag.setTag("ProcessingInput", active.input.writeToNBT(NBTTagCompound()))
-            tag.setTag("ProcessingTool", active.tool.writeToNBT(NBTTagCompound()))
+            active.tool?.let { tag.setTag("ProcessingTool", it.writeToNBT(NBTTagCompound())) }
         }
         val outputs = NBTTagList()
         for (stack in pending) {
@@ -329,9 +333,16 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         val tool =
             ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingTool"))
                 ?: ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingMesh"))
+        val hasTool = !usesTool || tool != null
         batch =
-            if (work > 0 && input != null && tool != null) {
-                Batch(input, tool, tag.getInteger("Speed"), tag.getInteger("Fortune"), work)
+            if (work > 0 && input != null && hasTool) {
+                Batch(
+                    input,
+                    tool.takeIf { usesTool },
+                    tag.getInteger("Speed"),
+                    tag.getInteger("Fortune"),
+                    work,
+                )
             } else {
                 null
             }
@@ -349,10 +360,12 @@ internal abstract class AutoMachineTile<Recipe : Any>(
     }
 }
 
-private fun matches(
-    previous: ItemStack,
+private fun sameStack(
+    previous: ItemStack?,
     current: ItemStack?,
 ): Boolean =
-    current != null &&
-        previous.isItemEqual(current) &&
-        ItemStack.areItemStackTagsEqual(previous, current)
+    when {
+        previous == null -> current == null
+        current == null -> false
+        else -> previous.isItemEqual(current) && ItemStack.areItemStackTagsEqual(previous, current)
+    }

@@ -113,6 +113,7 @@ internal object RegressionTests {
         checkBarrelSave()
         checkGlassBarrels(controller)
         checkMachineSave(controller)
+        checkCompressumFeatures()
         checkElectricalSteelNugget(controller)
         checkCrucibleCompatibility(controller)
         checkHardStone(controller)
