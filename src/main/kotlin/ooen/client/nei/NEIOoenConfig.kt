@@ -344,7 +344,11 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
 private fun barrelRows(waterOnly: Boolean = false): List<Row> = buildList {
     val compost =
         if (waterOnly) emptyList()
-        else PlantInputs.compostStacks().map { it.apply { stackSize = COMPOST_CAPACITY } }
+        else
+            PlantInputs.compostStacks().map { stack ->
+                val units = PlantInputs.compostUnits(stack)
+                stack.apply { stackSize = (COMPOST_CAPACITY + units - 1) / units }
+            }
     if (compost.isNotEmpty()) {
         add(
             Row(
@@ -352,7 +356,6 @@ private fun barrelRows(waterOnly: Boolean = false): List<Row> = buildList {
                 ItemStack(Blocks.dirt),
                 StatCollector.translateToLocalFormatted(
                     "ooen.nei.barrel.compost",
-                    COMPOST_CAPACITY,
                     COMPOST_TICKS / 20,
                 ),
             )
@@ -373,7 +376,7 @@ private fun barrelRows(waterOnly: Boolean = false): List<Row> = buildList {
 
     addAll(
         BarrelReactions.entries
-            .filter { !waterOnly || it.fluid === FluidRegistry.WATER }
+            .filter { !waterOnly || (!it.barrelOnly && it.fluid === FluidRegistry.WATER) }
             .flatMap(::barrelReactionRows)
     )
     for ((first, above, output) in

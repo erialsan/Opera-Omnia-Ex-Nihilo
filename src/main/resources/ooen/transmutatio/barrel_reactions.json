@@ -3,5 +3,12 @@
   { "fluid": "lava", "ingredient": "minecraft:redstone", "ore": "dustRedstone", "output": "minecraft:netherrack" },
   { "fluid": "lava", "ingredient": "minecraft:glowstone_dust", "ore": "dustGlowstone", "output": "minecraft:end_stone" },
   { "fluid": "witch_water", "ingredient": "minecraft:sand", "ore": "sand", "output": "minecraft:soul_sand", "anyMetadata": true },
-  { "fluid": "water", "ingredient": "ooen_cribrum:mycelium_spores", "outputFluid": "witch_water", "optional": true }
+  { "fluid": "water", "ingredient": "ooen_cribrum:mycelium_spores", "outputFluid": "witch_water", "optional": true },
+  { "fluid": "witch_water", "ingredient": "minecraft:yellow_flower", "inputMetadata": 0, "output": "minecraft:double_plant", "outputMetadata": 0 },
+  { "fluid": "witch_water", "ingredient": "minecraft:red_flower", "inputMetadata": 2, "output": "minecraft:double_plant", "outputMetadata": 1 },
+  { "fluid": "witch_water", "ingredient": "minecraft:tallgrass", "inputMetadata": 1, "output": "minecraft:double_plant", "outputMetadata": 2 },
+  { "fluid": "witch_water", "ingredient": "minecraft:tallgrass", "inputMetadata": 2, "output": "minecraft:double_plant", "outputMetadata": 3 },
+  { "fluid": "witch_water", "ingredient": "minecraft:red_flower", "inputMetadata": 0, "output": "minecraft:double_plant", "outputMetadata": 4 },
+  { "fluid": "witch_water", "ingredient": "minecraft:red_flower", "inputMetadata": 3, "output": "minecraft:double_plant", "outputMetadata": 5 },
+  { "fluid": "water", "ingredient": "minecraft:milk_bucket", "output": "minecraft:slime_ball", "spawn": "Slime", "singleSpawn": true, "barrelOnly": true }
 ]

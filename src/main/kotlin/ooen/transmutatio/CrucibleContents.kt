@@ -56,7 +56,11 @@ internal class CrucibleContents :
 
     private fun waterReaction(crucible: Crucible, stack: ItemStack): BarrelReactions.Reaction? {
         if (!crucible.isWooden || fluidAmount == 0 || fluid !== FluidRegistry.WATER) return null
-        return BarrelReactions.find(FluidStack(FluidRegistry.WATER, fluidAmount), stack)
+        return BarrelReactions.find(
+            FluidStack(FluidRegistry.WATER, fluidAmount),
+            stack,
+            inCrucible = true,
+        )
     }
 
     fun accepts(stack: ItemStack): Boolean {
@@ -95,7 +99,7 @@ internal class CrucibleContents :
         } else {
             val output = reaction.output(metadata) ?: return false
             finishReaction(output)
-            reaction.spawn?.let { worldObj.spawnBarrelReactionMobs(xCoord, yCoord, zCoord, it) }
+            reaction.mob?.let { worldObj.spawnBarrelReactionMobs(xCoord, yCoord, zCoord, it) }
         }
         return true
     }

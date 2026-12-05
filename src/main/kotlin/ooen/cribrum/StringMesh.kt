@@ -37,6 +37,12 @@ internal class StringMesh : Item() {
         return "item.ooen.${tier.key}"
     }
 
+    override fun getItemEnchantability(stack: ItemStack): Int =
+        MeshTier.fromMetadata(stack.itemDamage)?.takeIf(MeshTier::isAvailable)?.enchantability ?: 0
+
+    override fun isItemTool(stack: ItemStack): Boolean =
+        stack.stackSize == 1 && getItemEnchantability(stack) > 0
+
     @SideOnly(Side.CLIENT)
     override fun getSubItems(
         item: Item,

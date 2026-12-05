@@ -1,0 +1,7 @@
+[
+  { "input": "minecraft:cobblestone", "thermalBonus": "minecraft:sand", "bonusChance": 10 },
+  { "input": "minecraft:gravel", "thermalBonus": "ooen_malleus:dust", "bonusChance": 10 },
+  { "input": "minecraft:sand" },
+  { "input": "minecraft:netherrack", "thermalBonusOre": "dustSulfur", "bonusChance": 15 },
+  { "input": "minecraft:end_stone" }
+]

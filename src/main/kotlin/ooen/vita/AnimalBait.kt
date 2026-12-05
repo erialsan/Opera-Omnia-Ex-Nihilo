@@ -7,6 +7,7 @@ import net.minecraft.entity.EntityLiving
 import net.minecraft.entity.passive.EntityAnimal
 import net.minecraft.entity.passive.EntityWaterMob
 import net.minecraft.init.Blocks
+import net.minecraft.item.ItemStack
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.AxisAlignedBB
 import net.minecraft.world.World
@@ -27,6 +28,15 @@ private const val SPAWN_ATTEMPT_ODDS = 100
 private const val SPAWN_SMOKE_HORIZONTAL_SPREAD = 0.2
 private const val SPAWN_SMOKE_VERTICAL_SPREAD = 0.1
 private const val SPAWN_SMOKE_HEIGHT = 0.2
+
+internal fun groupAnimalBaits(items: MutableList<ItemStack>) {
+    // Existing worlds can assign nonconsecutive item IDs to baits added in different releases.
+    val baits = items.filter { Block.getBlockFromItem(it.item) is AnimalBait }
+    if (baits.size < 2) return
+    val first = items.indexOf(baits.first())
+    items.removeAll(baits)
+    items.addAll(first, baits)
+}
 
 internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
     init {

@@ -107,6 +107,7 @@ object Malleus {
         GameRegistry.registerItem(ChickenStick, "chicken_stick")
         BatZapper.register()
         Sawdust.register()
+        registerIceShard()
         EntityRegistry.registerModEntity(
             AngryChicken::class.java,
             "AngryChicken",
@@ -186,7 +187,7 @@ object Malleus {
                 event.left.item is PoweredHammer ||
                 event.left.item is OreSmasher
         ) {
-            event.applyBookEnchantments(Enchantment.fortune, Enchantment.efficiency)
+            event.applyBookEnchantments(listOf(Enchantment.fortune, Enchantment.efficiency))
         }
     }
 

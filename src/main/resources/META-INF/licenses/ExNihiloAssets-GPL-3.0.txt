@@ -2,7 +2,8 @@ The following assets are distributed under the GNU General Public License
 version 3. See LICENSE at the root of this JAR for the license text.
 
 Ex Nihilo 1.7.10 by Erasmus_Crowley and the LegacyModdingMC contributors
-Wooden crook, oak, spruce, birch, jungle and acacia seeds, cactus, carrot,
+Wooden, stone, iron, gold, and diamond crooks, Ice Shard, oak, spruce, birch,
+jungle and acacia seeds, cactus, carrot,
 potato, sugar cane and grass seeds, mycelium spores, porcelain,
 blaze and ender dolls, dust, and witch water block textures and animation data.
 Base and template layers for the gravel, sand and dust ore blocks. Porcelain clay and textures derived from the fired

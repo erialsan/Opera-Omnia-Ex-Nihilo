@@ -1,0 +1,20 @@
+[
+  { "item": "minecraft:rotten_flesh" },
+  { "item": "minecraft:spider_eye" },
+  { "item": "minecraft:porkchop", "units": 2 },
+  { "item": "minecraft:cooked_porkchop", "units": 2 },
+  { "item": "minecraft:beef", "units": 2 },
+  { "item": "minecraft:cooked_beef", "units": 2 },
+  { "item": "minecraft:chicken", "units": 2 },
+  { "item": "minecraft:cooked_chicken", "units": 2 },
+  { "item": "minecraft:fish" },
+  { "item": "minecraft:cooked_fished" },
+  { "item": "etfuturum:mutton", "optional": true, "units": 2 },
+  { "item": "etfuturum:cooked_mutton", "optional": true, "units": 2 },
+  { "item": "etfuturum:rabbit", "optional": true, "units": 2 },
+  { "item": "etfuturum:cooked_rabbit", "optional": true, "units": 2 },
+  { "item": "IC2:itemCofeeBeans", "optional": true },
+  { "item": "IC2:itemHops", "optional": true },
+  { "item": "IC2:itemFuelPlantBall", "optional": true, "units": 4 },
+  { "item": "IC2:itemFuelPlantCmpr", "optional": true, "units": 8 }
+]

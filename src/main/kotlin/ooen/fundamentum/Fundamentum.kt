@@ -26,6 +26,7 @@ import ooen.PoweredHarvestTool
 import ooen.Tags
 import ooen.TinkersHarvestModifier
 import ooen.registerNeiMetadata
+import ooen.vita.groupAnimalBaits
 
 @Mod(
     modid = "ooen_fundamentum",
@@ -47,6 +48,13 @@ object Fundamentum {
     internal val creativeTab: CreativeTabs =
         object : CreativeTabs("ooen") {
             @SideOnly(Side.CLIENT) override fun getTabIconItem(): Item = crook
+
+            @SideOnly(Side.CLIENT)
+            override fun displayAllReleventItems(items: MutableList<ItemStack>) {
+                val start = items.size
+                super.displayAllReleventItems(items)
+                groupAnimalBaits(items.subList(start, items.size))
+            }
         }
 
     private val infestedLeaves = InfestedLeaves()
@@ -86,6 +94,7 @@ object Fundamentum {
         )
         CompressedCrook.register(crook)
         BoneCrook.register()
+        registerMaterialCrooks()
         Ash.register()
         for (wood in VanillaWood.entries) {
             val barrel = CompostBarrel(wood).setCreativeTab(creativeTab)

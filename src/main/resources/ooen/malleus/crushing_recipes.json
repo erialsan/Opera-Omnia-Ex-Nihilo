@@ -7,6 +7,7 @@
   { "input": "minecraft:double_stone_slab", "inputMetadata": 1, "ore": "shardAir" },
   { "input": "minecraft:nether_brick", "inputMetadata": 0, "ore": "shardFire" },
   { "input": "minecraft:ice", "inputMetadata": 0, "ore": "shardWater" },
+  { "input": "minecraft:ice", "inputMetadata": 0, "output": "ooen_malleus:ice_shard", "quantity": 3, "additional": true },
   { "input": "minecraft:grass", "inputMetadata": 0, "ore": "shardEarth" },
   { "input": "minecraft:double_stone_slab", "inputMetadata": 0, "ore": "shardOrder" },
   { "input": "minecraft:tnt", "inputMetadata": 0, "ore": "shardEntropy" }

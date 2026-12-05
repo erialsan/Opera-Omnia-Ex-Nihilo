@@ -34,7 +34,9 @@ import ooen.industria.TOOL_SLOT
 import ooen.malleus.CrushingRecipes
 import ooen.malleus.Hammer
 import ooen.malleus.Sawdust
+import ooen.vita.AnimalBait
 import ooen.vita.BaitType
+import ooen.vita.groupAnimalBaits
 
 internal fun checkExpandedCompressio() {
     checkFuelPieces()
@@ -104,6 +106,19 @@ private fun checkWoodAndBaits() {
     check("pulpWood" in oreNames && "dustWood" in oreNames)
     check(BaitType.MOOSHROOM.createAnimal(FeatureTestWorld()) is EntityMooshroom)
     check(!BaitType.RABBIT.isAvailable())
+
+    fun baitStack(type: BaitType): ItemStack {
+        val bait = AnimalBait(type)
+        GameRegistry.registerBlock(bait, "regression_${type.id}")
+        return ItemStack(bait)
+    }
+    val cow = baitStack(BaitType.COW)
+    val mooshroom = baitStack(BaitType.MOOSHROOM)
+    val stick = ItemStack(Items.stick)
+    val stone = ItemStack(Blocks.stone)
+    val entries = mutableListOf(stick, cow, stone, mooshroom)
+    groupAnimalBaits(entries)
+    check(entries == listOf(stick, cow, mooshroom, stone))
 }
 
 private fun checkCompressedMachines() {

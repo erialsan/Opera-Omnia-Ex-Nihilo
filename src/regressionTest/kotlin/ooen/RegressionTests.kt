@@ -106,6 +106,7 @@ internal object RegressionTests {
         setActiveMod(controller, "ooen_cribrum")
         GameRegistry.registerItem(Item(), "mycelium_spores")
         checkMeshMetadata()
+        checkMeshEnchantingTable()
         checkMeshChances()
         registerStrainers()
         checkBundledRecipes(controller)
@@ -126,6 +127,15 @@ internal object RegressionTests {
         checkNewCompression(controller)
         setActiveMod(controller, "ooen_fundamentum")
         checkOmniaFeatures()
+        setActiveMod(controller, "IC2")
+        val plantBall = Item().also { GameRegistry.registerItem(it, "itemFuelPlantBall") }
+        val compressedPlantBall = Item().also { GameRegistry.registerItem(it, "itemFuelPlantCmpr") }
+        PlantInputs.load()
+        check(PlantInputs.compostUnits(ItemStack(plantBall)) == 4)
+        check(PlantInputs.compostUnits(ItemStack(compressedPlantBall)) == 8)
+        setActiveMod(controller, "ooen_fundamentum")
+        checkLegacyFeatures()
+        checkMachineCrushing()
         println("Passed Forge regression checks.")
     }
 
@@ -207,6 +217,7 @@ internal object RegressionTests {
         checkSieveRecipeParsing()
         setActiveMod(controller, "ooen_malleus")
         registerBlock("dust")
+        ooen.malleus.registerIceShard()
         val crushedNetherrack = registerBlock("crushed_netherrack")
         registerBlock("crushed_end_stone")
         BarrelReactions.load()

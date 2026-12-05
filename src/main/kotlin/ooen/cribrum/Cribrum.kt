@@ -5,11 +5,11 @@ import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.eventhandler.SubscribeEvent
+import cpw.mods.fml.common.registry.EntityRegistry
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
-import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.event.AnvilUpdateEvent
@@ -25,9 +25,15 @@ import ooen.fundamentum.VanillaWood
 import ooen.netheriteIngots
 import ooen.registerNeiMetadata
 
+private const val PEBBLE_TRACKING_RANGE = 64
+private const val PEBBLE_TRACKING_INTERVAL = 10
+
 // The vanilla 1.7.10 fishing enchantment (Luck of the Sea).
 internal val LUCK_OF_THE_SEA: Enchantment
     get() = Enchantment.field_151370_z
+
+internal val MESH_ENCHANTMENTS =
+    listOf(Enchantment.fortune, Enchantment.efficiency, LUCK_OF_THE_SEA)
 
 @Mod(
     modid = "ooen_cribrum",
@@ -63,12 +69,22 @@ object Cribrum {
         }
         mesh.setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerItem(mesh, "string_mesh")
-        val pebble =
-            Item()
-                .setUnlocalizedName("ooen.stone_pebble")
-                .setTextureName("ooen_cribrum:stone_pebble")
-                .setCreativeTab(Fundamentum.creativeTab)
+        val pebble = StonePebble()
+        pebble
+            .setUnlocalizedName("ooen.stone_pebble")
+            .setTextureName("ooen_cribrum:stone_pebble")
+            .setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerItem(pebble, "stone_pebble")
+        EntityRegistry.registerModEntity(
+            ThrownPebble::class.java,
+            "thrown_pebble",
+            0,
+            this,
+            PEBBLE_TRACKING_RANGE,
+            PEBBLE_TRACKING_INTERVAL,
+            true,
+        )
+        if (event.side.isClient) pebble.registerRenderer()
         GameRegistry.addShapedRecipe(ItemStack(Blocks.cobblestone), "PP", "PP", 'P', pebble)
         registerSeeds()
         MinecraftForge.EVENT_BUS.register(this)
@@ -149,11 +165,7 @@ object Cribrum {
     @SubscribeEvent
     fun enchantMesh(event: AnvilUpdateEvent) {
         if (event.left.item == mesh) {
-            event.applyBookEnchantments(
-                Enchantment.fortune,
-                Enchantment.efficiency,
-                LUCK_OF_THE_SEA,
-            )
+            event.applyBookEnchantments(MESH_ENCHANTMENTS)
         }
     }
 

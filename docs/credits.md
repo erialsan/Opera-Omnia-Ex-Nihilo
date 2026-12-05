@@ -70,6 +70,8 @@ Thaumcraft の苗木は、浸魔祭壇を組み立てる前でも入手できる
 
 ゴムノキの苗木の選び方と登録名は Ex Nihilo 1.7.10 を参考にした。 [ゴムノキの種](https://github.com/LegacyModdingMC/ex-nihilo/blob/e470c46d20386d28e6934e90bc794cb4d872e876/src/main/java/exnihilo/items/seeds/ItemSeedRubber.java) · [IC2 連携](https://github.com/LegacyModdingMC/ex-nihilo/blob/e470c46d20386d28e6934e90bc794cb4d872e876/src/main/java/exnihilo/compatibility/IC2.java) · [MineFactory Reloaded 連携](https://github.com/LegacyModdingMC/ex-nihilo/blob/e470c46d20386d28e6934e90bc794cb4d872e876/src/main/java/exnihilo/compatibility/MineFactoryReloaded.java)
 
+材質違いのクローク、氷の破片、小石投げ、ウィッチウォーターの2段植物レシピ、ミルクバケツを使ったスライム作り、追加の堆肥素材、粉砕機連携、空洞ネザーの要塞設定は LegacyModdingMC 版を参考にした。石・鉄・金・ダイヤモンドのクロークと氷の破片の PNG は同版から GPL v3 のもとで取得し、JAR に出典を同梱した。 [比較元のソース](https://github.com/LegacyModdingMC/ex-nihilo/tree/e470c46d20386d28e6934e90bc794cb4d872e876) · [GPL v3](https://github.com/LegacyModdingMC/ex-nihilo/blob/e470c46d20386d28e6934e90bc794cb4d872e876/LICENSE)
+
 ## ワールド生成
 
 Genesis の Void World は、Ex Deorum の初期スポーン時の植樹と、LexManos の YUNoMakeGoodMap の空のワールドタイプを参考に、Forge 1.7.10 向けに実装した。 [Ex Deorum のスポーン処理](https://github.com/thedarkcolour/ExDeorum/blob/1.21.1/src/main/java/thedarkcolour/exdeorum/event/EventHandler.java) · [YUNoMakeGoodMap のワールドタイプ](https://github.com/LexManos/YUNoMakeGoodMap/blob/master/src/main/java/net/minecraftforge/lex/yunomakegoodmap/VoidWorldType.java)
