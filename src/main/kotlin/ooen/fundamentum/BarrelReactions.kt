@@ -14,19 +14,24 @@ internal object BarrelReactions {
     private val recipeResources = mutableListOf(RESOURCE)
 
     sealed interface Result {
-        data class Solid(val stack: ItemStack) : Result
+        data class Solid(val stack: ItemStack, val copyMetadata: Boolean) : Result
 
         data class Liquid(val fluid: Fluid) : Result
     }
+
+    data class Mob(val name: String, val singleSpawn: Boolean)
 
     class Reaction(
         val fluid: Fluid,
         val ingredient: ItemStack,
         private val ore: String?,
         private val result: Result,
-        val spawn: String?,
-        val copyMetadata: Boolean,
+        val mob: Mob?,
+        val barrelOnly: Boolean,
     ) {
+        val copyMetadata: Boolean
+            get() = (result as? Result.Solid)?.copyMetadata == true
+
         val product: ItemStack?
             get() = (result as? Result.Solid)?.stack
 
@@ -67,8 +72,9 @@ internal object BarrelReactions {
     fun find(
         fluid: FluidStack,
         ingredient: ItemStack,
+        inCrucible: Boolean = false,
     ): Reaction? = entries.firstOrNull {
-        it.fluid == fluid.getFluid() && it.matches(ingredient)
+        (!inCrucible || !it.barrelOnly) && it.fluid == fluid.getFluid() && it.matches(ingredient)
     }
 
     fun addRecipeResource(path: String) {
@@ -93,14 +99,18 @@ internal object BarrelReactions {
             require((outputId == null) != (outputFluidName == null)) {
                 "$path: specify one item or fluid output for $inputId"
             }
-            val result = resolveResult(outputId, outputFluidName)
+            val outputMetadata = row.get("outputMetadata")?.asBigDecimal?.intValueExact() ?: 0
+            require(outputMetadata in 0..<OreDictionary.WILDCARD_VALUE) {
+                "$path: invalid outputMetadata for $inputId"
+            }
+            val copyMetadata = row.get("copyMetadata")?.asBoolean == true
+            val result = resolveResult(outputId, outputFluidName, outputMetadata, copyMetadata)
             if (fluid == null || input == null || result == null) {
                 require(row.get("optional")?.asBoolean == true) {
                     "$path: unavailable ingredient or result for $fluidName + $inputId"
                 }
                 return@mapNotNull null
             }
-            val copyMetadata = row.get("copyMetadata")?.asBoolean == true
             val anyMetadata = row.get("anyMetadata")?.asBoolean == true
             val inputMetadata = row.get("inputMetadata")?.asBigDecimal?.intValueExact()
             require(
@@ -122,17 +132,23 @@ internal object BarrelReactions {
                 ItemStack(input, 1, metadata),
                 row.get("ore")?.asString,
                 result,
-                row.get("spawn")?.asString,
-                copyMetadata,
+                row.get("spawn")?.asString?.let {
+                    Mob(it, row.get("singleSpawn")?.asBoolean == true)
+                },
+                row.get("barrelOnly")?.asBoolean == true,
             )
         }
 
     private fun resolveResult(
         item: String?,
         fluid: String?,
+        metadata: Int,
+        copyMetadata: Boolean,
     ): Result? =
         if (item != null) {
-            (Item.itemRegistry.getObject(item) as? Item)?.let { Result.Solid(ItemStack(it)) }
+            (Item.itemRegistry.getObject(item) as? Item)?.let {
+                Result.Solid(ItemStack(it, 1, metadata), copyMetadata)
+            }
         } else {
             fluid?.let(FluidRegistry::getFluid)?.let { Result.Liquid(it) }
         }

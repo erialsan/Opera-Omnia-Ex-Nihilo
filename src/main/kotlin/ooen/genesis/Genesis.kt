@@ -47,6 +47,7 @@ object Genesis {
     private val skyblock = SkyblockWorldType()
     private var newWorldVoidNether = true
     private var newWorldVoidEnd = true
+    private var newWorldNetherFortresses = false
 
     @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
     @JvmStatic
@@ -70,6 +71,13 @@ object Genesis {
                 true,
                 "Keep only a central dragon arena in the End of a new Void World.",
             )
+        newWorldNetherFortresses =
+            config.getBoolean(
+                "netherFortresses",
+                "world",
+                false,
+                "Generate Nether fortresses in the empty Nether of a new Void World.",
+            )
         if (config.hasChanged()) config.save()
         MinecraftForge.EVENT_BUS.register(this)
         FMLCommonHandler.instance().bus().register(this)
@@ -86,7 +94,9 @@ object Genesis {
             settings.voidNether &&
                 world.provider.dimensionId == -1 &&
                 generatorType == ChunkProviderHell::class.java -> {
-                chunks.currentChunkProvider = VoidChunkProvider(world, BiomeGenBase.hell)
+                chunks.currentChunkProvider =
+                    if (settings.netherFortresses) FortressChunkProvider(world)
+                    else VoidChunkProvider(world, BiomeGenBase.hell)
             }
 
             settings.voidEnd &&
@@ -131,7 +141,12 @@ object Genesis {
         }
         val spawnY = world.getPrecipitationHeight(START_XZ, START_XZ)
         world.setSpawnLocation(START_XZ, spawnY, START_XZ)
-        VoidDimensionSettings.saveNew(world.mapStorage, newWorldVoidNether, newWorldVoidEnd)
+        VoidDimensionSettings.saveNew(
+            world.mapStorage,
+            newWorldVoidNether,
+            newWorldVoidEnd,
+            newWorldNetherFortresses,
+        )
         event.isCanceled = true
     }
 }

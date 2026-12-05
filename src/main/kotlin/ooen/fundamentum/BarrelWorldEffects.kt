@@ -92,11 +92,11 @@ internal fun World.spawnBarrelReactionMobs(
     x: Int,
     y: Int,
     z: Int,
-    name: String,
+    spawn: BarrelReactions.Mob,
 ) {
     if (difficultySetting == EnumDifficulty.PEACEFUL) return
     repeat(REACTION_MOB_SPAWN_ATTEMPTS) {
-        val mob = EntityList.createEntityByName(name, this) as? EntityLiving ?: return
+        val mob = EntityList.createEntityByName(spawn.name, this) as? EntityLiving ?: return
         if (mob is EntitySlime) {
             val tag = NBTTagCompound().also(mob::writeEntityToNBT)
             tag.setInteger("Size", 0)
@@ -120,6 +120,7 @@ internal fun World.spawnBarrelReactionMobs(
         if (getCollidingBoundingBoxes(mob, mob.boundingBox).isEmpty() && spawnEntityInWorld(mob)) {
             playAuxSFX(MOB_SPAWNER_PARTICLES_EVENT, x, y, z, 0)
             mob.spawnExplosionParticle()
+            if (spawn.singleSpawn) return
         }
     }
 }

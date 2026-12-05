@@ -107,6 +107,7 @@ object Malleus {
         GameRegistry.registerItem(ChickenStick, "chicken_stick")
         BatZapper.register()
         Sawdust.register()
+        registerIceShard()
         EntityRegistry.registerModEntity(
             AngryChicken::class.java,
             "AngryChicken",

@@ -1,5 +1,6 @@
 package ooen.malleus
 
+import com.google.gson.JsonObject
 import java.util.Random
 import net.minecraft.block.Block
 import net.minecraft.item.Item
@@ -28,6 +29,7 @@ internal object CrushingRecipes {
         val metadata: Int?,
         val output: ItemStack,
         val compressed: Boolean,
+        val additional: Boolean,
     )
 
     private var byInput = emptyMap<Block, List<Recipe>>()
@@ -47,11 +49,6 @@ internal object CrushingRecipes {
         BundledJson.readArray(path).mapIndexedNotNull { index, element ->
             val row = element.asJsonObject
             val inputId = row.get("input").asString
-            val outputId = row.get("output")?.asString
-            val ore = row.get("ore")?.asString
-            require((outputId == null) != (ore == null)) {
-                "$path, entry ${index + 1}: specify one output item or ore key"
-            }
             val input = findBlock(inputId)
             if (input == null) {
                 require(row.get("optional")?.asBoolean == true) {
@@ -67,34 +64,25 @@ internal object CrushingRecipes {
             require(!compressed || metadata == null || metadata == 0) {
                 "$path, entry ${index + 1}: compressed recipes match the base block"
             }
-            val outputMetadata = row.get("outputMetadata")?.asBigDecimal?.intValueExact()
-            require(
-                outputMetadata == null ||
-                    (outputId != null && outputMetadata in 0..<OreDictionary.WILDCARD_VALUE)
-            ) {
-                "$path, entry ${index + 1}: invalid outputMetadata for $outputId"
-            }
-            val output =
-                if (ore != null) {
-                    concreteOreStacks(ore).firstOrNull()?.copy()?.apply { stackSize = 1 }
-                } else {
-                    val item = Item.itemRegistry.getObject(outputId) as? Item
-                    require(item != null || row.get("optional")?.asBoolean == true) {
-                        "$path, entry ${index + 1}: unknown output item $outputId"
-                    }
-                    item?.let { ItemStack(it, 1, outputMetadata ?: 0) }
-                }
-            output?.let { Recipe(input, metadata, it, compressed) }
+            val output = crushingOutput(row, "$path, entry ${index + 1}")
+            val additional = row.get("additional")?.asBoolean == true
+            require(!additional || !compressed) { "$path: only normal recipes can add drops" }
+            output?.let { Recipe(input, metadata, it, compressed, additional) }
         }
 
     fun output(
         input: Block,
         metadata: Int?,
-    ): ItemStack? =
-        byInput[input]
-            ?.firstOrNull { metadata == null || it.metadata == null || it.metadata == metadata }
-            ?.output
-            ?.copy()
+    ): ItemStack? = matchingOutputs(input, metadata).firstOrNull()?.copy()
+
+    private fun matchingOutputs(input: Block, metadata: Int?): List<ItemStack> {
+        val matching =
+            byInput[input].orEmpty().filter {
+                metadata == null || it.metadata == null || it.metadata == metadata
+            }
+        return listOfNotNull(matching.firstOrNull { !it.additional }?.output) +
+            matching.filter { it.additional }.map { it.output }
+    }
 
     fun compressedOutput(
         input: Block,
@@ -104,13 +92,6 @@ internal object CrushingRecipes {
             .firstOrNull { CompressedBlocks.hasVariant(it.input, input, metadata) }
             ?.output
             ?.copy()
-
-    private fun findBlock(id: String): Block? =
-        if (Block.blockRegistry.containsKey(id)) {
-            Block.blockRegistry.getObject(id) as? Block
-        } else {
-            null
-        }
 
     fun find(
         block: Block,
@@ -130,8 +111,9 @@ internal object CrushingRecipes {
             }
 
             else -> {
-                output(block, metadata)?.let { CrushingRecipe(it, CrushingRecipe.Kind.NORMAL) }
-                    ?: woodRecipe(block, metadata)
+                val drops = matchingOutputs(block, metadata)
+                val primary = drops.firstOrNull() ?: return woodRecipe(block, metadata)
+                CrushingRecipe(primary, CrushingRecipe.Kind.NORMAL, drops.drop(1))
             }
         }
     }
@@ -161,6 +143,31 @@ internal object CrushingRecipes {
         }
 }
 
+private fun findBlock(id: String): Block? =
+    if (Block.blockRegistry.containsKey(id)) Block.blockRegistry.getObject(id) as? Block else null
+
+private fun crushingOutput(row: JsonObject, location: String): ItemStack? {
+    val outputId = row.get("output")?.asString
+    val ore = row.get("ore")?.asString
+    require((outputId == null) != (ore == null)) { "$location: specify one output item or ore key" }
+    val metadata = row.get("outputMetadata")?.asBigDecimal?.intValueExact()
+    require(
+        metadata == null || (outputId != null && metadata in 0..<OreDictionary.WILDCARD_VALUE)
+    ) {
+        "$location: invalid outputMetadata for $outputId"
+    }
+    val quantity = row.get("quantity")?.asBigDecimal?.intValueExact() ?: 1
+    require(quantity in 1..64) { "$location: invalid output quantity" }
+    if (ore != null) {
+        return concreteOreStacks(ore).firstOrNull()?.copy()?.apply { stackSize = quantity }
+    }
+    val item = Item.itemRegistry.getObject(outputId) as? Item
+    require(item != null || row.get("optional")?.asBoolean == true) {
+        "$location: unknown output item $outputId"
+    }
+    return item?.let { ItemStack(it, quantity, metadata ?: 0) }
+}
+
 private fun woodRecipe(block: Block, metadata: Int): CrushingRecipe? =
     if (Sawdust.isLog(block, metadata))
         CrushingRecipe(ItemStack(Sawdust), CrushingRecipe.Kind.SAWDUST)
@@ -169,6 +176,7 @@ private fun woodRecipe(block: Block, metadata: Int): CrushingRecipe? =
 internal class CrushingRecipe(
     private val output: ItemStack,
     val kind: Kind,
+    private val additionalOutputs: List<ItemStack> = emptyList(),
 ) {
     enum class Kind {
         NORMAL,
@@ -183,7 +191,7 @@ internal class CrushingRecipe(
     ): List<ItemStack> {
         val quantity =
             when (kind) {
-                Kind.NORMAL -> 1
+                Kind.NORMAL -> output.stackSize
                 Kind.COMPRESSED -> COMPRESSION_AMOUNT
                 Kind.ORE ->
                     (BASE_ORE_FRAGMENTS + random.nextInt(2)) * fortuneMultiplier(random, fortune)
@@ -192,6 +200,9 @@ internal class CrushingRecipe(
                         random.nextInt(SAWDUST_VARIATION) +
                         random.nextInt(fortune.coerceAtLeast(0) + 1)
             }
-        return buildList { addStackCopies(output, quantity) }
+        return buildList {
+            addStackCopies(output, quantity)
+            additionalOutputs.forEach { addStackCopies(it, it.stackSize) }
+        }
     }
 }

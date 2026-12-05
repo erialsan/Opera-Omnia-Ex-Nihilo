@@ -12,6 +12,7 @@ internal object PlantInputs {
     private val recipeResources = mutableListOf(RESOURCE)
     private val items = mutableMapOf<Item, MutableSet<Int>>()
     private val ores = mutableSetOf<String>()
+    private var compostOnly = emptyMap<Item, Int>()
 
     fun addRecipeResource(path: String) {
         recipeResources.add(path)
@@ -21,6 +22,19 @@ internal object PlantInputs {
         items.clear()
         ores.clear()
         recipeResources.forEach(::readInputs)
+        compostOnly =
+            BundledJson.readArray("/ooen/fundamentum/compost_inputs.json")
+                .mapNotNull { element ->
+                    val row = element.asJsonObject
+                    val id = row.get("item").asString
+                    val item = Item.itemRegistry.getObject(id) as? Item
+                    if (item == null && row.get("optional")?.asBoolean == true)
+                        return@mapNotNull null
+                    val units = row.get("units")?.asBigDecimal?.intValueExact() ?: 1
+                    require(units in 1..COMPOST_CAPACITY) { "Invalid compost amount for $id" }
+                    requireNotNull(item) { "Unknown compost item $id" } to units
+                }
+                .toMap()
     }
 
     private fun readInputs(path: String) {
@@ -53,9 +67,13 @@ internal object PlantInputs {
             OreDictionary.getOreIDs(stack).any { OreDictionary.getOreName(it) in ores }
     }
 
-    fun acceptsCompost(stack: ItemStack): Boolean = stack.item === Ash || accepts(stack)
+    fun acceptsCompost(stack: ItemStack): Boolean = compostUnits(stack) > 0
 
-    fun compostStacks(): List<ItemStack> = stacks() + ItemStack(Ash)
+    fun compostUnits(stack: ItemStack): Int =
+        compostOnly[stack.item] ?: if (stack.item === Ash || accepts(stack)) 1 else 0
+
+    fun compostStacks(): List<ItemStack> =
+        stacks() + ItemStack(Ash) + compostOnly.keys.map(::ItemStack)
 
     fun stacks(): List<ItemStack> =
         (items.asSequence().flatMap { (item, metadata) ->

@@ -34,6 +34,11 @@
  * For more details, see https://docs.gradle.org/8.0.1/userguide/java_library_plugin.html#sec:java_library_configurations_graph
  */
 dependencies {
+    compileOnly(rfg.deobf("curse.maven:industrial-craft-242638:2353971")) { transitive = false }
+    compileOnly(rfg.deobf("curse.maven:mekanism-268560:2475797")) { transitive = false }
+    compileOnly("curse.maven:immersive-engineering-231951:2299020") { transitive = false }
+    compileOnly("com.github.GTNewHorizons:EnderIO:2.11.3:dev") { transitive = false }
+
     compileOnly("curse.maven:jaopca-266936:8859967") { transitive = false } // JAOPCA 1.7.10-W.0.8.32
     compileOnly("com.github.GTNewHorizons:Botania:1.14.2-GTNH:api") { transitive = false }
     compileOnly("com.github.GTNewHorizons:ForestryMC:4.12.3:dev") { transitive = false }
@@ -41,7 +46,7 @@ dependencies {
     compileOnly("com.github.GTNewHorizons:TinkersConstruct:1.15.5-GTNH:dev") { transitive = false }
     compileOnly("curse.maven:thaumcraft-223628:2227552") { transitive = false } // Thaumcraft 4.2.3.5 API
     compileOnly("curse.maven:tinkers-steelworks-fork-233076:2283310") { transitive = false }
-    compileOnly("curse.maven:thermal-expansion-69163:2388758") { transitive = false } // Thermal Expansion 4.1.5 crafting API
+    compileOnly(rfg.deobf("curse.maven:thermal-expansion-69163:2388758")) { transitive = false } // Thermal Expansion 4.1.5 crafting API
     devOnlyNonPublishable("com.github.GTNewHorizons:waila:1.20.3:dev") { transitive = false }
     runtimeOnlyNonPublishable("com.falsepattern:forgelin-mc1.7.10:2.4.3-2.4.10:dev") { transitive = false }
     // Resolve Forgelin's annotations version alongside the other development mods.
@@ -54,9 +59,9 @@ dependencies {
     // ModularUI 2 enables its Baubles-backed test GUIs in deobfuscated development runs.
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:Baubles-Expanded:2.3.2-GTNH:dev") { transitive = false }
     def cofhCore = "curse.maven:cofh-core-69162:2388751" // CoFH Core 3.1.4 dev
-    compileOnly(cofhCore) { transitive = false }
+    compileOnly(rfg.deobf(cofhCore)) { transitive = false }
     if (providers.gradleProperty("ooenCoFHCore").isPresent()) {
-        runtimeOnlyNonPublishable(cofhCore) { transitive = false }
+        runtimeOnlyNonPublishable(rfg.deobf(cofhCore)) { transitive = false }
     }
     devOnlyNonPublishable("com.github.GTNewHorizons:NotEnoughItems:2.9.25-GTNH:dev")
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:Angelica:2.2.50:dev")

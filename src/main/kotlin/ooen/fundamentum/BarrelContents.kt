@@ -2,6 +2,7 @@ package ooen.fundamentum
 
 import net.minecraft.block.Block
 import net.minecraft.init.Blocks
+import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.network.NetworkManager
@@ -68,7 +69,11 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
 
     override fun getAccessibleSlotsFromSide(side: Int): IntArray =
         if (side == ForgeDirection.DOWN.ordinal) {
-            intArrayOf(BARREL_OUTPUT)
+            if (getStackInSlot(BARREL_INPUT)?.item === Items.bucket) {
+                intArrayOf(BARREL_OUTPUT, BARREL_INPUT)
+            } else {
+                intArrayOf(BARREL_OUTPUT)
+            }
         } else {
             intArrayOf(BARREL_INPUT)
         }
@@ -88,7 +93,9 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         slot: Int,
         stack: ItemStack,
         side: Int,
-    ): Boolean = slot == BARREL_OUTPUT && side == ForgeDirection.DOWN.ordinal
+    ): Boolean =
+        side == ForgeDirection.DOWN.ordinal &&
+            (slot == BARREL_OUTPUT || (slot == BARREL_INPUT && stack.item === Items.bucket))
 
     fun accepts(stack: ItemStack): Boolean {
         if (isOccupied || stack.stackSize <= 0) return false
@@ -97,6 +104,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         return when {
             fluid == null -> compostFill < COMPOST_CAPACITY && PlantInputs.acceptsCompost(stack)
             summoningDoll != null -> summoningDoll.acceptsFluid(fluid.getFluid().name)
+            stack.item === Items.milk_bucket && fluid.amount < BUCKET_VOLUME -> false
             else -> BarrelReactions.find(fluid, stack) != null
         }
     }
@@ -106,7 +114,8 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         val fluid = liquid
         return when {
             fluid == null -> {
-                compostFill++
+                compostFill =
+                    (compostFill + PlantInputs.compostUnits(stack)).coerceAtMost(COMPOST_CAPACITY)
                 if (compostFill == COMPOST_CAPACITY) compostTicks = COMPOST_TICKS
                 sync()
                 true
@@ -146,7 +155,9 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         } else {
             val output = reaction.output(stack.itemDamage) ?: return false
             finishReaction(output)
-            reaction.spawn?.let { worldObj.spawnBarrelReactionMobs(xCoord, yCoord, zCoord, it) }
+            reaction.mob?.let {
+                worldObj.spawnBarrelReactionMobs(xCoord, yCoord, zCoord, it)
+            }
         }
         return true
     }
@@ -169,7 +180,15 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
                 markDirty()
             }
         }
-        getStackInSlot(BARREL_INPUT)?.let { if (process(it)) decrStackSize(BARREL_INPUT, 1) }
+        getStackInSlot(BARREL_INPUT)?.let { input ->
+            if (process(input)) {
+                if (input.item === Items.milk_bucket) {
+                    setInventorySlotContents(BARREL_INPUT, ItemStack(Items.bucket))
+                } else {
+                    decrStackSize(BARREL_INPUT, 1)
+                }
+            }
+        }
         (doll?.item as? SummoningDoll)?.let { pendingDoll ->
             if (--ticksUntilCheck <= 0) {
                 ticksUntilCheck = 20

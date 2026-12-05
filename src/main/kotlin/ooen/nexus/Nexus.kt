@@ -10,6 +10,7 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.entity.EntityList
 import net.minecraft.init.Items
+import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.fluids.FluidRegistry
 import ooen.COMMON_DEPENDENCIES
 import ooen.Tags
@@ -36,18 +37,29 @@ private const val PYROTHEUM = "pyrotheum"
             "after:Thaumcraft;after:witchery;after:BiomesOPlenty;" +
             "after:FoodPlus;after:Botania;after:AWWayofTime;after:TConstruct;after:MagicBees;" +
             "after:etfuturum;after:chisel;after:BigReactors;after:TSteelworks;after:Forestry;" +
-            "after:integrateddynamics;after:ThermalExpansion;after:ExtraBees;" +
+            "after:integrateddynamics;after:ThermalExpansion;after:EnderIO;after:Mekanism;" +
+            "after:ImmersiveEngineering;after:ExtraBees;" +
             COMMON_DEPENDENCIES,
 )
 object Nexus {
+    private var replaceMachineCrushingRecipes = true
+
     @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
     @JvmStatic
     @Mod.InstanceFactory
     private fun modInstance(): Nexus = this
 
-    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
+        val config = Configuration(event.suggestedConfigurationFile)
+        replaceMachineCrushingRecipes =
+            config.getBoolean(
+                "replaceMachineCrushingRecipes",
+                "compatibility",
+                true,
+                "Replace conflicting machine recipes with the OOEN crushing chain.",
+            )
+        if (config.hasChanged()) config.save()
         registerRecipeResources()
         FMLInterModComms.sendMessage("Waila", "register", "ooen.nexus.WailaTooltips.register")
         if (Loader.isModLoaded(REDSTONE_ARSENAL)) FluxTools.register()
@@ -90,6 +102,7 @@ object Nexus {
         if (Loader.isModLoaded("TConstruct")) registerSmelteryRecipes()
         if (Loader.isModLoaded("TSteelworks")) registerHighOvenRecipes()
         if (Loader.isModLoaded("ThermalExpansion")) registerThermalHiveRecipes()
+        registerMachineCrushingRecipes(replaceMachineCrushingRecipes)
     }
 
     internal fun registerRecipeResources() {

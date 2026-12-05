@@ -86,6 +86,7 @@ object Fundamentum {
         )
         CompressedCrook.register(crook)
         BoneCrook.register()
+        registerMaterialCrooks()
         Ash.register()
         for (wood in VanillaWood.entries) {
             val barrel = CompostBarrel(wood).setCreativeTab(creativeTab)
