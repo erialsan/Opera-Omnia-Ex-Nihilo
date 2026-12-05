@@ -35,7 +35,7 @@ internal fun autoMachinePanel(
             .subAreaXYWH(7, 34, 18, 18)
             .build()
 
-    val energyBar = machineEnergyBar(energy, tile.getMaxEnergyStored(ForgeDirection.UNKNOWN))
+    val energyBar = machineEnergyBar(energy, tile.getMaxEnergyStored(ForgeDirection.UNKNOWN), tile.usesMana)
     val panel =
         ModularPanel.defaultPanel("ooen_${tile.id}", 176, 176)
             .child(IKey.lang(tile.inventoryName).asWidget().pos(8, 7))
@@ -80,25 +80,29 @@ internal fun autoMachinePanel(
 }
 
 @Suppress("MagicNumber") // Widget positions and sprite regions are fixed pixel coordinates.
-private fun machineEnergyBar(energy: IntSyncValue, capacity: Int): ProgressWidget {
+private fun machineEnergyBar(energy: IntSyncValue, capacity: Int, mana: Boolean): ProgressWidget {
     // CoFHCore's 32×64 RF sprite contains the empty and full 16×42 bars side by side.
     val rf = UITexture.fullImage("cofh", "textures/gui/elements/Energy.png")
     val energyBarHeight = 42
     val energyBarTextureHeight = energyBarHeight / 64f
+    val empty = if (mana) manaBarArea(152, 8) else rf.getSubArea(0f, 0f, 0.5f, energyBarTextureHeight)
+    val full = if (mana) manaBarArea(191, 0) else rf.getSubArea(0.5f, 0f, 1f, energyBarTextureHeight)
+    val tooltipKey = if (mana) "ooen.industria.mana" else "ooen.industria.energy"
     return ProgressWidget()
-        .texture(
-            rf.getSubArea(0f, 0f, 0.5f, energyBarTextureHeight),
-            rf.getSubArea(0.5f, 0f, 1f, energyBarTextureHeight),
-            energyBarHeight,
-        )
+        .texture(empty, full, energyBarHeight)
         .direction(ProgressWidget.Direction.UP)
         .value(DoubleValue.Dynamic({ energy.intValue.toDouble() / capacity }, null))
         .size(16, energyBarHeight)
         .pos(8, 28)
         .tooltipDynamic { tooltip ->
-            tooltip.addLine(IKey.lang("ooen.industria.energy", energy.intValue, capacity))
+            tooltip.addLine(IKey.lang(tooltipKey, energy.intValue, capacity))
         }
 }
+
+@Suppress("MagicNumber") // Regions from the upstream Mana Sieve GUI.
+private fun manaBarArea(x: Int, y: Int): UITexture =
+    UITexture.builder().location("ooen_industria", "gui/mana_sieve").imageSize(256, 256)
+        .subAreaXYWH(x, y, 16, 70).build()
 
 @Suppress("MagicNumber") // Widget positions and sizes are fixed pixel coordinates.
 private fun machineProgressBar(outputBlocked: BooleanSyncValue): ProgressWidget =

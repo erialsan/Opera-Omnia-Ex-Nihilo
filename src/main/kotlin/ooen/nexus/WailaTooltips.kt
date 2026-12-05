@@ -44,7 +44,7 @@ internal object WailaTooltips : IWailaDataProvider {
         registrar.registerNBTProvider(this, Crucible::class.java)
         registrar.registerNBTProvider(this, Sieve::class.java)
         registrar.registerNBTProvider(this, AnimalBait::class.java)
-        if (Loader.isModLoaded("CoFHCore")) {
+        if (Loader.isModLoaded("CoFHCore") || Loader.isModLoaded("Botania")) {
             registrar.registerBodyProvider(this, AutoMachineBlock::class.java)
             registrar.registerNBTProvider(this, AutoMachineBlock::class.java)
         }
@@ -114,6 +114,7 @@ internal object WailaTooltips : IWailaDataProvider {
             is AutoMachineBlock -> {
                 val machine = tile as? AutoMachineTile<*> ?: return tag
                 tag.setInteger("OoenEnergy", machine.getEnergyStored(ForgeDirection.UNKNOWN))
+                tag.setBoolean("OoenMana", machine.usesMana)
                 tag.setInteger("OoenMaxEnergy", machine.getMaxEnergyStored(ForgeDirection.UNKNOWN))
                 tag.setInteger("OoenProgress", (machine.progress * 100).toInt())
                 tag.setBoolean("OoenOutputBlocked", machine.outputBlocked)
@@ -255,7 +256,7 @@ private fun appendMachineTooltip(
     if (tag.hasKey("OoenEnergy")) {
         tooltip.add(
             text(
-                "ooen.machine.energy",
+                if (tag.getBoolean("OoenMana")) "ooen.industria.mana" else "ooen.machine.energy",
                 tag.getInteger("OoenEnergy"),
                 tag.getInteger("OoenMaxEnergy"),
             )

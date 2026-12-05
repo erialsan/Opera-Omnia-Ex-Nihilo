@@ -22,7 +22,7 @@ import ooen.fundamentum.VanillaWood
     acceptedMinecraftVersions = "[1.7.10]",
     dependencies =
         "required-after:ooen_cribrum;required-after:modularui2@[2.4.4-1.7.10,);" +
-            "after:CoFHCore;after:EnderIO;$COMMON_DEPENDENCIES",
+            "after:CoFHCore;after:EnderIO;after:Botania;$COMMON_DEPENDENCIES",
 )
 object Industria {
     @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
@@ -32,8 +32,15 @@ object Industria {
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
-        if (!Loader.isModLoaded("CoFHCore")) return
-        SieveUpgrade.entries.forEach(SieveUpgrade::register)
+        val hasRf = Loader.isModLoaded("CoFHCore")
+        val hasMana = Loader.isModLoaded("Botania")
+        if (hasRf) SieveUpgrade.entries.forEach(SieveUpgrade::register)
+        else if (hasMana) SieveUpgrade.COMPRESSION.register()
+        if (hasRf) registerRfMachines(event)
+        if (hasMana) registerManaSieve(event.side)
+    }
+
+    private fun registerRfMachines(event: FMLPreInitializationEvent) {
         val sieve =
             AutoMachineBlock("auto_sieve", ::AutoSieveTile).setCreativeTab(Fundamentum.creativeTab)
         val hammer =
