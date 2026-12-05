@@ -9,6 +9,7 @@ import com.cleanroommc.modularui.value.sync.BooleanSyncValue
 import com.cleanroommc.modularui.value.sync.DoubleSyncValue
 import com.cleanroommc.modularui.value.sync.IntSyncValue
 import com.cleanroommc.modularui.value.sync.PanelSyncManager
+import com.cleanroommc.modularui.widgets.CycleButtonWidget
 import com.cleanroommc.modularui.widgets.ProgressWidget
 import com.cleanroommc.modularui.widgets.SlotGroupWidget
 import com.cleanroommc.modularui.widgets.slot.ItemSlot
@@ -57,6 +58,7 @@ internal fun autoMachinePanel(
         )
     }
     panel.child(machineProgressBar(outputBlocked))
+    if (tile.hasRedstoneControl) panel.child(redstoneControl(tile, sync))
     panel.child(
         SlotGroupWidget.playerInventory(7, true) { _, slot -> slot.background(slotBackground) }
     )
@@ -78,6 +80,27 @@ internal fun autoMachinePanel(
         )
     }
     return panel
+}
+
+@Suppress("MagicNumber") // Widget positions and sizes are fixed pixel coordinates.
+private fun redstoneControl(tile: AutoMachineTile<*>, sync: PanelSyncManager): CycleButtonWidget {
+    val modeValue =
+        IntSyncValue(
+            { tile.redstoneMode.ordinal },
+            { index -> RedstoneMode.entries.getOrNull(index)?.let { tile.redstoneMode = it } },
+        )
+    sync.syncValue("redstone_mode", modeValue)
+    val button =
+        CycleButtonWidget()
+            .stateCount(RedstoneMode.entries.size)
+            .syncHandler("redstone_mode")
+            .size(18, 16)
+            .pos(151, 5)
+    for ((mode, symbol) in RedstoneMode.entries.zip(listOf("-", "+", "0"))) {
+        button.stateOverlay(mode.ordinal, IKey.str(symbol))
+        button.addTooltip(mode.ordinal, IKey.lang("ooen.machine.redstone.${mode.name.lowercase()}"))
+    }
+    return button
 }
 
 @Suppress("MagicNumber") // Widget positions and sprite regions are fixed pixel coordinates.

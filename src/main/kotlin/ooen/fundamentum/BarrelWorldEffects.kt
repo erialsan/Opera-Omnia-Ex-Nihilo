@@ -1,5 +1,6 @@
 package ooen.fundamentum
 
+import cpw.mods.fml.common.registry.GameRegistry
 import kotlin.math.pow
 import net.minecraft.block.Block
 import net.minecraft.entity.EntityList
@@ -57,21 +58,40 @@ private fun seepageResult(fluid: Fluid, block: Block, metadata: Int): Pair<Block
         else -> null
     }
 
-internal fun mixWithFluidAbove(fluid: Fluid, above: Block): Block? {
-    val aboveFluid =
-        when (above) {
-            Blocks.water,
-            Blocks.flowing_water -> FluidRegistry.WATER
-            Blocks.lava,
-            Blocks.flowing_lava -> FluidRegistry.LAVA
-            else -> (above as? IFluidBlock)?.fluid
+internal fun World.mixWithBarrelFluid(fluid: Fluid, x: Int, y: Int, z: Int): Block? {
+    val above = getBlock(x, y, z)
+    val additive = fluidInBlock(above)
+    val product =
+        when {
+            fluid.name == WITCH_WATER_NAME && additive === FluidRegistry.LAVA -> Blocks.netherrack
+            fluid === FluidRegistry.LAVA && additive?.name == WITCH_WATER_NAME ->
+                GameRegistry.findBlock("etfuturum", "blackstone")
+            else -> return mixWithFluidAbove(fluid, above, waterAndLava = Blocks.stone)
         }
+    return product?.takeIf { getBlockMetadata(x, y, z) == 0 && setBlockToAir(x, y, z) }
+}
+
+internal fun mixWithFluidAbove(
+    fluid: Fluid,
+    above: Block,
+    waterAndLava: Block = Blocks.cobblestone,
+): Block? {
+    val aboveFluid = fluidInBlock(above)
     return when {
-        fluid === FluidRegistry.WATER && aboveFluid === FluidRegistry.LAVA -> Blocks.cobblestone
+        fluid === FluidRegistry.WATER && aboveFluid === FluidRegistry.LAVA -> waterAndLava
         fluid === FluidRegistry.LAVA && aboveFluid === FluidRegistry.WATER -> Blocks.obsidian
         else -> null
     }
 }
+
+private fun fluidInBlock(block: Block): Fluid? =
+    when (block) {
+        Blocks.water,
+        Blocks.flowing_water -> FluidRegistry.WATER
+        Blocks.lava,
+        Blocks.flowing_lava -> FluidRegistry.LAVA
+        else -> (block as? IFluidBlock)?.fluid
+    }
 
 internal fun World.witchWaterBrewRate(x: Int, y: Int, z: Int): Int {
     var nearbyMycelium = 0

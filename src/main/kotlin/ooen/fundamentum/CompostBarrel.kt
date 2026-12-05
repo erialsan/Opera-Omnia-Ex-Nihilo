@@ -8,7 +8,6 @@ import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.creativetab.CreativeTabs
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
-import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.tileentity.TileEntity
@@ -91,12 +90,13 @@ internal class CompostBarrel(
     ): Boolean {
         val contents = world.getTileEntity(x, y, z) as? BarrelContents ?: return false
         val held = player.currentEquippedItem
+        val remainder = held?.let(::barrelContainerRemainder)
         return if (held == null) {
             val slot = if (player.isSneaking) BARREL_INPUT else BARREL_OUTPUT
             contents.collectSlot(slot, player)
-        } else if (held.item === Items.milk_bucket && contents.accepts(held)) {
+        } else if (remainder != null && contents.accepts(held)) {
             if (!world.isRemote && contents.process(held) && !player.capabilities.isCreativeMode) {
-                player.exchangeBucket(held, Items.bucket)
+                player.exchangeBucket(held, remainder)
             }
             true
         } else {

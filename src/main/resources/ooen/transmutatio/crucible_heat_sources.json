@@ -7,5 +7,9 @@
   { "block": "minecraft:flowing_lava", "mbPerTick": 3 },
   { "ore": "blockUranium", "mbPerTick": 10 },
   { "ore": "blockPlutonium", "mbPerTick": 20 },
-  { "ore": "blockDraconiumAwakened", "mbPerTick": 120 }
+  { "ore": "blockDraconiumAwakened", "mbPerTick": 120 },
+  {"block": "etfuturum:lantern","mbPerTick": 1,"optional": true},
+  {"block": "etfuturum:soul_lantern","mbPerTick": 2,"optional": true},
+  {"block": "etfuturum:soul_torch","mbPerTick": 2,"optional": true},
+  {"block": "etfuturum:shroomlight","mbPerTick": 2,"optional": true}
 ]

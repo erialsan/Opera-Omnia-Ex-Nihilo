@@ -16,3 +16,7 @@ tile.ooen.waterwheel.name=Waterwheel
 tile.ooen.stone_axle.name=Stone Axle
 tile.ooen.rotary_grinder.name=Rotary Grinder
 tile.ooen.rotary_sifter.name=Rotary Sifter
+
+ooen.machine.redstone.ignore=Ignore redstone
+ooen.machine.redstone.high=Run when powered
+ooen.machine.redstone.low=Run when unpowered

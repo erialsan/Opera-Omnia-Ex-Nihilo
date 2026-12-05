@@ -3,6 +3,7 @@ package ooen.cribrum
 import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
+import cpw.mods.fml.common.event.FMLPostInitializationEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.eventhandler.SubscribeEvent
 import cpw.mods.fml.common.registry.EntityRegistry
@@ -12,6 +13,7 @@ import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import net.minecraftforge.common.MinecraftForge
+import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.event.AnvilUpdateEvent
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.RecipeSorter
@@ -24,6 +26,9 @@ import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
 import ooen.netheriteIngots
 import ooen.registerNeiMetadata
+
+private const val DEFAULT_SIEVE_RANGE = 2
+private const val MAX_SIEVE_RANGE = 6
 
 private const val PEBBLE_TRACKING_RANGE = 64
 private const val PEBBLE_TRACKING_INTERVAL = 10
@@ -50,6 +55,21 @@ object Cribrum {
     private fun modInstance(): Cribrum = this
 
     private val mesh = StringMesh()
+    internal var sieveRange = DEFAULT_SIEVE_RANGE
+        private set
+
+    internal var simultaneousSieves = true
+        private set
+
+    internal var simultaneousCompressedSieves = true
+        private set
+
+    internal var automatedHandSieves = false
+        private set
+
+    internal var limitAutomatedHandSieves = true
+        private set
+
     internal var netheriteAvailable = false
         private set
 
@@ -61,6 +81,7 @@ object Cribrum {
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
+        loadSieveSettings(Configuration(event.suggestedConfigurationFile))
         BlockPropertyRegistry.registerProperty(Sieve::class.java, SieveStage)
         if (event.side.isClient) {
             sieveRenderType = SieveRenderer.register()
@@ -114,6 +135,58 @@ object Cribrum {
         registerUpgrade(MeshTier.EMERALD, ItemStack(Items.emerald))
         registerSieves()
         registerStrainers()
+    }
+
+    private fun loadSieveSettings(config: Configuration) {
+        sieveRange =
+            config.getInt(
+                "sieveRange",
+                "sieve",
+                DEFAULT_SIEVE_RANGE,
+                0,
+                MAX_SIEVE_RANGE,
+                "Horizontal radius for operating neighboring sieves.",
+            )
+        simultaneousSieves =
+            config.getBoolean(
+                "simultaneousSieves",
+                "sieve",
+                true,
+                "Operate adjacent standard sieves together.",
+            )
+        simultaneousCompressedSieves =
+            config.getBoolean(
+                "simultaneousCompressedSieves",
+                "sieve",
+                true,
+                "Operate adjacent compressed sieves together.",
+            )
+        automatedHandSieves =
+            config.getBoolean(
+                "automatedHandSieves",
+                "sieve",
+                false,
+                "Allow fake players to use hand sieves.",
+            )
+        limitAutomatedHandSieves =
+            config.getBoolean(
+                "limitAutomatedHandSieves",
+                "sieve",
+                true,
+                "Limit fake players to one hand sieve per click.",
+            )
+        if (config.hasChanged()) config.save()
+    }
+
+    @Suppress("UnusedParameter")
+    @Mod.EventHandler
+    fun registerBackportRecipes(event: FMLPostInitializationEvent) {
+        val seeds = GameRegistry.findItem("ooen_cribrum", "grass_seeds") ?: return
+        GameRegistry.findBlock("etfuturum", "moss_block")?.let { moss ->
+            GameRegistry.addRecipe(ItemStack(moss), "SS", "SS", 'S', seeds)
+        }
+        registerNyliumSpores()
+        registerStonePebbles()
     }
 
     private fun registerSeeds() {

@@ -16,3 +16,7 @@ tile.ooen.waterwheel.name=水車
 tile.ooen.stone_axle.name=石の車軸
 tile.ooen.rotary_grinder.name=回転グラインダー
 tile.ooen.rotary_sifter.name=回転式自動篩
+
+ooen.machine.redstone.ignore=レッドストーン信号を無視
+ooen.machine.redstone.high=信号があるときに稼働
+ooen.machine.redstone.low=信号がないときに稼働

@@ -16,6 +16,7 @@ import net.minecraft.potion.Potion
 import net.minecraft.util.IIcon
 import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
+import net.minecraftforge.common.util.FakePlayer
 import net.minecraftforge.event.ForgeEventFactory
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.Action
 import ooen.client.OpenBlockRenderer.Surface
@@ -23,7 +24,6 @@ import ooen.fundamentum.VanillaWood
 import ooen.processingWork
 
 internal const val COMPRESSED_SIEVE_ROLLS = 7
-private const val SIEVE_RADIUS = 2
 private const val SIEVE_HARDNESS = 1.5f
 
 internal object SieveStage : BlockProperty<String> {
@@ -52,7 +52,7 @@ internal object SieveStage : BlockProperty<String> {
 internal class Sieve(
     private val mesh: Item,
     private val wood: VanillaWood,
-    private val compressedBase: ((ItemStack) -> Block?)? = null,
+    private val compressedBase: ((ItemStack) -> ItemStack?)? = null,
 ) : Block(Material.wood) {
     private lateinit var meshIcons: List<IIcon>
     val compressed = compressedBase != null
@@ -126,6 +126,7 @@ internal class Sieve(
         hitY: Float,
         hitZ: Float,
     ): Boolean {
+        if (player is FakePlayer && !Cribrum.automatedHandSieves) return false
         val data = meshData(world, x, y, z) ?: return false
         val held = player.currentEquippedItem
         val tier = data.tier
@@ -202,7 +203,7 @@ internal class Sieve(
         }
 
         load(center)
-        forEachNeighbor(center) { data ->
+        forEachNeighbor(center, player) { data ->
             fun canLoad() =
                 !data.hasPendingOutput &&
                     held.stackSize > 0 &&
@@ -233,7 +234,7 @@ internal class Sieve(
                 sound.pitch * 0.5f,
             )
         }
-        forEachNeighbor(center) { data ->
+        forEachNeighbor(center, player) { data ->
             fun matches() =
                 !data.hasPendingOutput &&
                     data.tier == tier &&
@@ -254,7 +255,7 @@ internal class Sieve(
             if (compressedBase == null) {
                 SieveRecipes.Input.fromStack(stack)
             } else {
-                compressedBase.invoke(stack)?.let { SieveRecipes.Input(it) }
+                compressedBase.invoke(stack)?.let(SieveRecipes.Input::fromStack)
             }
         return input?.let { SieveRecipes.inputFor(it, tier) }
     }
@@ -288,17 +289,22 @@ internal class Sieve(
 
     private inline fun forEachNeighbor(
         center: SieveMeshData,
+        player: EntityPlayer,
         visit: (SieveMeshData) -> Unit,
     ) {
-        if (compressed) return
+        if (player is FakePlayer && Cribrum.limitAutomatedHandSieves) return
+        val enabled =
+            if (compressed) Cribrum.simultaneousCompressedSieves else Cribrum.simultaneousSieves
+        if (!enabled) return
+        val range = Cribrum.sieveRange
         val world = center.getWorldObj()
         val y = center.yCoord
-        for (offsetX in -SIEVE_RADIUS..SIEVE_RADIUS) {
-            for (offsetZ in -SIEVE_RADIUS..SIEVE_RADIUS) {
+        for (offsetX in -range..range) {
+            for (offsetZ in -range..range) {
                 if (offsetX == 0 && offsetZ == 0) continue
                 val sieveX = center.xCoord + offsetX
                 val sieveZ = center.zCoord + offsetZ
-                neighborData(world, sieveX, y, sieveZ)?.let(visit)
+                neighborData(world, sieveX, y, sieveZ, compressed)?.let(visit)
             }
         }
     }
@@ -353,10 +359,11 @@ private fun neighborData(
     x: Int,
     y: Int,
     z: Int,
+    compressed: Boolean,
 ): SieveMeshData? {
     if (!world.blockExists(x, y, z)) return null
     val neighbor = world.getBlock(x, y, z) as? Sieve
-    return if (neighbor != null && !neighbor.compressed) meshData(world, x, y, z) else null
+    return if (neighbor?.compressed == compressed) meshData(world, x, y, z) else null
 }
 
 private fun canUseNeighbor(

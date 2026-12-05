@@ -10,5 +10,9 @@
   { "fluid": "witch_water", "ingredient": "minecraft:tallgrass", "inputMetadata": 2, "output": "minecraft:double_plant", "outputMetadata": 3 },
   { "fluid": "witch_water", "ingredient": "minecraft:red_flower", "inputMetadata": 0, "output": "minecraft:double_plant", "outputMetadata": 4 },
   { "fluid": "witch_water", "ingredient": "minecraft:red_flower", "inputMetadata": 3, "output": "minecraft:double_plant", "outputMetadata": 5 },
-  { "fluid": "water", "ingredient": "minecraft:milk_bucket", "output": "minecraft:slime_ball", "spawn": "Slime", "singleSpawn": true, "barrelOnly": true }
+  { "fluid": "water", "ingredient": "minecraft:milk_bucket", "output": "minecraft:slime_ball", "spawn": "Slime", "singleSpawn": true, "barrelOnly": true },
+  {"fluid": "water","ingredient": "minecraft:snowball","output": "minecraft:ice"},
+  {"fluid": "lava","ingredient": "minecraft:slime_ball","output": "minecraft:magma_cream"},
+  {"fluid": "lava","ingredient": "minecraft:soul_sand","output": "etfuturum:soul_soil","optional": true},
+  {"fluid": "water","ingredient": "ooen_transmutatio:porcelain_milk_bucket","output": "minecraft:slime_ball","spawn": "Slime","singleSpawn": true,"barrelOnly": true,"optional": true}
 ]

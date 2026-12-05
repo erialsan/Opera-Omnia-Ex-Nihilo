@@ -14,7 +14,15 @@ internal open class AutoSieveTile(
     id: String = "auto_sieve",
     upgrades: List<SieveUpgrade> = SieveUpgrade.entries,
     capacity: Int = ENERGY_CAPACITY,
-) : AutoMachineTile<AutoSieveTile.Recipe>(id, upgrades, energyCapacity = capacity) {
+) :
+    AutoMachineTile<AutoSieveTile.Recipe>(
+        id,
+        upgrades,
+        energyCapacity = capacity,
+    ) {
+    override val hasRedstoneControl: Boolean
+        get() = id == "auto_sieve"
+
     class Recipe(val input: SieveRecipes.Input, val tier: MeshTier, val batches: Int)
 
     override fun acceptsInput(stack: ItemStack): Boolean =
@@ -53,7 +61,7 @@ internal open class AutoSieveTile(
 
     private fun baseInput(stack: ItemStack): ItemStack {
         if (upgradeLevel(SieveUpgrade.COMPRESSION) == 0) return stack
-        return CompressedBlocks.baseFor(stack)?.let { ItemStack(it) } ?: stack
+        return CompressedBlocks.baseFor(stack) ?: stack
     }
 
     private fun meshTier(stack: ItemStack): MeshTier? =

@@ -11,7 +11,12 @@ import ooen.malleus.Hammer
 import ooen.malleus.PoweredHammer
 
 internal class AutoHammerTile :
-    AutoMachineTile<CrushingRecipe>("auto_hammer", SieveUpgrade.entries) {
+    AutoMachineTile<CrushingRecipe>(
+        "auto_hammer",
+        SieveUpgrade.entries,
+    ) {
+    override val hasRedstoneControl = true
+
     override fun acceptsInput(stack: ItemStack): Boolean =
         crushingRecipe(stack, compressed = true) != null
 

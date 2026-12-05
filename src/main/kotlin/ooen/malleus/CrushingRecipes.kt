@@ -61,9 +61,6 @@ internal object CrushingRecipes {
                 "$path, entry ${index + 1}: invalid inputMetadata for $inputId"
             }
             val compressed = row.get("compressed")?.asBoolean == true
-            require(!compressed || metadata == null || metadata == 0) {
-                "$path, entry ${index + 1}: compressed recipes match the base block"
-            }
             val output = crushingOutput(row, "$path, entry ${index + 1}")
             val additional = row.get("additional")?.asBoolean == true
             require(!additional || !compressed) { "$path: only normal recipes can add drops" }
@@ -89,7 +86,7 @@ internal object CrushingRecipes {
         metadata: Int?,
     ): ItemStack? =
         compressible
-            .firstOrNull { CompressedBlocks.hasVariant(it.input, input, metadata) }
+            .firstOrNull { CompressedBlocks.hasVariant(it.input, it.metadata, input, metadata) }
             ?.output
             ?.stack
             ?.copy()

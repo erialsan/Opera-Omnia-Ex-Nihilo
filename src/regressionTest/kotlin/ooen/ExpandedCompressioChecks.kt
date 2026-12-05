@@ -127,8 +127,10 @@ private fun checkCompressedMachines() {
     val end = checkNotNull(GameRegistry.findBlock("ooen_compressio", "compressed_ender_gravel"))
     val crushedNether = checkNotNull(GameRegistry.findBlock("ooen_malleus", "crushed_netherrack"))
     val crushedEnd = checkNotNull(GameRegistry.findBlock("ooen_malleus", "crushed_end_stone"))
-    check(CompressedBlocks.baseFor(ItemStack(nether)) == crushedNether)
-    check(CompressedBlocks.baseFor(ItemStack(end)) == crushedEnd)
+    check(
+        CompressedBlocks.baseFor(ItemStack(nether))?.isItemEqual(ItemStack(crushedNether)) == true
+    )
+    check(CompressedBlocks.baseFor(ItemStack(end))?.isItemEqual(ItemStack(crushedEnd)) == true)
 
     val hammer = AutoHammerTile().apply { setWorldObj(world) }
     val compressedRock =

@@ -2,6 +2,7 @@ package ooen.malleus
 
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
+import cpw.mods.fml.common.event.FMLPostInitializationEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.eventhandler.SubscribeEvent
 import cpw.mods.fml.common.registry.EntityRegistry
@@ -22,6 +23,7 @@ import net.minecraft.world.World
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.event.AnvilUpdateEvent
 import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent
+import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
 import ooen.PoweredHarvestTool
@@ -32,6 +34,8 @@ import ooen.applyBookEnchantments
 import ooen.fundamentum.Fundamentum
 import ooen.netheriteIngots
 
+private const val DEEPSLATE_TINT = 0x4A4A4F
+private const val BLACKSTONE_TINT = 0x20131C
 private const val STONE_HAMMER_DURABILITY = 128
 private const val IRON_HAMMER_DURABILITY = 512
 private const val HIGH_TIER_HAMMER_DURABILITY = 4096
@@ -158,6 +162,31 @@ object Malleus {
                 )
                 .setMirrored(false)
         )
+    }
+
+    @Suppress("UnusedParameter")
+    @Mod.EventHandler
+    fun registerDeorumRecipes(event: FMLPostInitializationEvent) {
+        registerBackportedCrushedRock("deepslate", DEEPSLATE_TINT)
+        registerBackportedCrushedRock("blackstone", BLACKSTONE_TINT)
+        GameRegistry.addRecipe(
+            ItemStack(Blocks.sponge),
+            "WSW",
+            "SLS",
+            "WSW",
+            'W',
+            ItemStack(Blocks.wool, 1, OreDictionary.WILDCARD_VALUE),
+            'S',
+            Sawdust,
+            'L',
+            Items.slime_ball,
+        )
+    }
+
+    private fun registerBackportedCrushedRock(base: String, tint: Int) {
+        if (Block.blockRegistry.containsKey("etfuturum:$base")) {
+            registerCrushedRock("crushed_$base", tint)
+        }
     }
 
     internal fun registerCrushedRock(

@@ -3,6 +3,7 @@ package ooen.fundamentum
 import net.minecraft.block.Block
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
+import net.minecraft.item.ItemBucketMilk
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.network.NetworkManager
@@ -17,6 +18,7 @@ import net.minecraftforge.fluids.FluidTankInfo
 import net.minecraftforge.fluids.IFluidHandler
 import ooen.ProcessingInventory
 import ooen.collectRainWater
+import ooen.isEmptyBucket
 
 internal const val WITCH_WATER_TICKS = 12_000
 internal const val WITCH_WATER_SECONDS = WITCH_WATER_TICKS / 20
@@ -69,7 +71,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
 
     override fun getAccessibleSlotsFromSide(side: Int): IntArray =
         if (side == ForgeDirection.DOWN.ordinal) {
-            if (getStackInSlot(BARREL_INPUT)?.item === Items.bucket) {
+            if (getStackInSlot(BARREL_INPUT)?.isBarrelRemainder() == true) {
                 intArrayOf(BARREL_OUTPUT, BARREL_INPUT)
             } else {
                 intArrayOf(BARREL_OUTPUT)
@@ -95,7 +97,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         side: Int,
     ): Boolean =
         side == ForgeDirection.DOWN.ordinal &&
-            (slot == BARREL_OUTPUT || (slot == BARREL_INPUT && stack.item === Items.bucket))
+            (slot == BARREL_OUTPUT || (slot == BARREL_INPUT && stack.isBarrelRemainder()))
 
     fun accepts(stack: ItemStack): Boolean {
         if (isOccupied || stack.stackSize <= 0) return false
@@ -104,7 +106,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         return when {
             fluid == null -> compostFill < COMPOST_CAPACITY && PlantInputs.acceptsCompost(stack)
             summoningDoll != null -> summoningDoll.acceptsFluid(fluid.getFluid().name)
-            stack.item === Items.milk_bucket && fluid.amount < BUCKET_VOLUME -> false
+            stack.item is ItemBucketMilk && fluid.amount < BUCKET_VOLUME -> false
             else -> BarrelReactions.find(fluid, stack) != null
         }
     }
@@ -182,8 +184,9 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         }
         getStackInSlot(BARREL_INPUT)?.let { input ->
             if (process(input)) {
-                if (input.item === Items.milk_bucket) {
-                    setInventorySlotContents(BARREL_INPUT, ItemStack(Items.bucket))
+                val remainder = barrelContainerRemainder(input)
+                if (remainder != null) {
+                    setInventorySlotContents(BARREL_INPUT, remainder)
                 } else {
                     decrStackSize(BARREL_INPUT, 1)
                 }
@@ -207,7 +210,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         if (current.amount >= BUCKET_VOLUME) {
             val fluid = current.getFluid()
             if (brewTicks == 0) {
-                val output = mixWithFluidAbove(fluid, worldObj.getBlock(xCoord, yCoord + 1, zCoord))
+                val output = worldObj.mixWithBarrelFluid(fluid, xCoord, yCoord + 1, zCoord)
                 if (output != null) {
                     finishReaction(ItemStack(output))
                     return
@@ -387,3 +390,13 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
 
 private fun Block?.allowsBarrelFluid(fluid: Fluid): Boolean =
     (this as? CompostBarrel)?.acceptsHotFluids == true || fluid.temperature < HOT_FLUID_TEMPERATURE
+
+internal fun barrelContainerRemainder(stack: ItemStack): ItemStack? =
+    when {
+        stack.item === Items.milk_bucket -> ItemStack(Items.bucket)
+        stack.item is ItemBucketMilk || stack.item === Items.mushroom_stew ->
+            stack.item.getContainerItem(stack)
+        else -> null
+    }
+
+private fun ItemStack.isBarrelRemainder(): Boolean = isEmptyBucket() || item === Items.bowl
