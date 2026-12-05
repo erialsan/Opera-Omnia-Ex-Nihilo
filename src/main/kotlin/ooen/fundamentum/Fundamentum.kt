@@ -85,6 +85,8 @@ object Fundamentum {
             ShapedOreRecipe(ItemStack(crook), "SS", " S", " S", 'S', Items.stick)
         )
         CompressedCrook.register(crook)
+        BoneCrook.register()
+        Ash.register()
         for (wood in VanillaWood.entries) {
             val barrel = CompostBarrel(wood).setCreativeTab(creativeTab)
             GameRegistry.registerBlock(barrel, "barrel${wood.suffix}")

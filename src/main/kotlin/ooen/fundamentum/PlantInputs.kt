@@ -53,6 +53,10 @@ internal object PlantInputs {
             OreDictionary.getOreIDs(stack).any { OreDictionary.getOreName(it) in ores }
     }
 
+    fun acceptsCompost(stack: ItemStack): Boolean = stack.item === Ash || accepts(stack)
+
+    fun compostStacks(): List<ItemStack> = stacks() + ItemStack(Ash)
+
     fun stacks(): List<ItemStack> =
         (items.asSequence().flatMap { (item, metadata) ->
                 metadata.map { ItemStack(item, 1, it) }

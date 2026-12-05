@@ -124,6 +124,8 @@ internal object RegressionTests {
         checkDeorumFeatures()
         checkTextureSprites()
         checkNewCompression(controller)
+        setActiveMod(controller, "ooen_fundamentum")
+        checkOmniaFeatures()
         println("Passed Forge regression checks.")
     }
 

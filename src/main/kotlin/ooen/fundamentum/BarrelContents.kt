@@ -95,7 +95,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         val fluid = liquid
         val summoningDoll = stack.item as? SummoningDoll
         return when {
-            fluid == null -> compostFill < COMPOST_CAPACITY && PlantInputs.accepts(stack)
+            fluid == null -> compostFill < COMPOST_CAPACITY && PlantInputs.acceptsCompost(stack)
             summoningDoll != null -> summoningDoll.acceptsFluid(fluid.getFluid().name)
             else -> BarrelReactions.find(fluid, stack) != null
         }
@@ -184,16 +184,21 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
     }
 
     private fun tickLiquid() {
-        val current = storedLiquid?.takeIf { it.amount >= BUCKET_VOLUME } ?: return
-        val fluid = current.getFluid()
-        if (brewTicks == 0) {
-            val output = mixWithFluidAbove(fluid, worldObj.getBlock(xCoord, yCoord + 1, zCoord))
-            if (output != null) {
-                finishReaction(ItemStack(output))
-                return
+        val current = storedLiquid ?: return
+        if (current.amount >= BUCKET_VOLUME) {
+            val fluid = current.getFluid()
+            if (brewTicks == 0) {
+                val output = mixWithFluidAbove(fluid, worldObj.getBlock(xCoord, yCoord + 1, zCoord))
+                if (output != null) {
+                    finishReaction(ItemStack(output))
+                    return
+                }
             }
+            if (fluid === FluidRegistry.WATER) brewWitchWater()
         }
-        if (fluid == FluidRegistry.WATER) brewWitchWater()
+        if (brewTicks == 0 && (getBlockType() as? CompostBarrel)?.canSeep == true) {
+            storedLiquid?.let { worldObj.applyBarrelSeepage(it, xCoord, yCoord, zCoord) }
+        }
     }
 
     private fun brewWitchWater() {

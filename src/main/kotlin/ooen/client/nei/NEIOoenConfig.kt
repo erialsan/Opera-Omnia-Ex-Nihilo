@@ -344,7 +344,7 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
 private fun barrelRows(waterOnly: Boolean = false): List<Row> = buildList {
     val compost =
         if (waterOnly) emptyList()
-        else PlantInputs.stacks().map { it.apply { stackSize = COMPOST_CAPACITY } }
+        else PlantInputs.compostStacks().map { it.apply { stackSize = COMPOST_CAPACITY } }
     if (compost.isNotEmpty()) {
         add(
             Row(
