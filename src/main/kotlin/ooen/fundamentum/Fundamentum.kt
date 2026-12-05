@@ -84,6 +84,7 @@ object Fundamentum {
         GameRegistry.addRecipe(
             ShapedOreRecipe(ItemStack(crook), "SS", " S", " S", 'S', Items.stick)
         )
+        CompressedCrook.register(crook)
         for (wood in VanillaWood.entries) {
             val barrel = CompostBarrel(wood).setCreativeTab(creativeTab)
             GameRegistry.registerBlock(barrel, "barrel${wood.suffix}")
@@ -201,7 +202,8 @@ private class Silkworm(private val leaves: InfestedLeaves) : Item() {
 private const val SILKWORM_SMELTING_XP = 0.7f
 private const val CROOK_SILKWORM_DROP_ODDS = 10
 private const val COOKED_SILKWORM_SATURATION = 0.6f
-private const val CROOK_LEAF_DIG_SPEED = 4f
+internal const val WOODEN_CROOK_DURABILITY = 64
+internal const val CROOK_LEAF_DIG_SPEED = 4f
 
 private class CookedSilkworm : ItemFood(2, COOKED_SILKWORM_SATURATION, false) {
     @SideOnly(Side.CLIENT)
@@ -209,7 +211,10 @@ private class CookedSilkworm : ItemFood(2, COOKED_SILKWORM_SATURATION, false) {
         arrayOf(Fundamentum.creativeTab, CreativeTabs.tabFood)
 }
 
-internal open class Crook(durability: Int = 64) : Item() {
+internal open class Crook(
+    durability: Int = WOODEN_CROOK_DURABILITY,
+    private val leafDigSpeed: Float = CROOK_LEAF_DIG_SPEED,
+) : Item() {
     init {
         maxStackSize = 1
         setMaxDamage(durability)
@@ -219,7 +224,7 @@ internal open class Crook(durability: Int = 64) : Item() {
         stack: ItemStack,
         block: Block,
         meta: Int,
-    ): Float = if (block.material == Material.leaves) CROOK_LEAF_DIG_SPEED else 1.0f
+    ): Float = if (block.material == Material.leaves) leafDigSpeed else 1.0f
 }
 
 private fun matchesOre(

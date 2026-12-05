@@ -2,6 +2,7 @@ package ooen
 
 import cpw.mods.fml.common.registry.GameRegistry
 import java.util.Random
+import net.minecraft.entity.passive.EntityChicken
 import net.minecraft.entity.passive.EntityMooshroom
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
@@ -19,6 +20,9 @@ import ooen.compressio.CompressedBlocks
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.StringMesh
+import ooen.fundamentum.CompressedCrook
+import ooen.fundamentum.Crook
+import ooen.fundamentum.Fundamentum
 import ooen.industria.AutoHammerTile
 import ooen.industria.AutoSieveTile
 import ooen.industria.INPUT_SLOT
@@ -37,6 +41,36 @@ internal fun checkExpandedCompressio() {
     checkWoodAndBaits()
     checkCompressedMachines()
     checkRationing()
+}
+
+internal fun checkCompressedCrook() {
+    val world = FeatureTestWorld()
+    val wooden = Crook()
+    GameRegistry.registerItem(wooden, "crook")
+    CompressedCrook.register(wooden)
+    val grid =
+        InventoryCrafting(
+            object : Container() {
+                override fun canInteractWith(player: EntityPlayer): Boolean = false
+            },
+            3,
+            3,
+        )
+    for (slot in listOf(0, 1, 4, 7)) grid.setInventorySlotContents(slot, ItemStack(wooden, 1, slot))
+    val compressed = checkNotNull(CraftingManager.getInstance().findMatchingRecipe(grid, world))
+    check(compressed.item == CompressedCrook && compressed.maxDamage == 256)
+    check(CompressedCrook.getDigSpeed(compressed, Blocks.leaves, 0) == 16f)
+    check(CompressedCrook.getDigSpeed(compressed, Blocks.stone, 0) == 1f)
+
+    val player = processingTestPlayer(world)
+    player.setPosition(0.0, 64.0, 0.0)
+    player.inventory.setInventorySlotContents(0, compressed)
+    check(Fundamentum.useCrook(player) && compressed.itemDamage == 1)
+    val chicken = EntityChicken(world).apply { setPosition(1.0, 65.0, 0.0) }
+    check(CompressedCrook.onLeftClickEntity(compressed, player, chicken))
+    check(chicken.motionX == 2.0 && chicken.motionY == 0.5 && compressed.itemDamage == 2)
+    check(CompressedCrook.itemInteractionForEntity(compressed, player, chicken))
+    check(chicken.motionX == 4.0 && compressed.itemDamage == 3)
 }
 
 private fun checkFuelPieces() {
