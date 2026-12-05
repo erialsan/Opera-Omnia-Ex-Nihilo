@@ -8,6 +8,8 @@ import net.minecraftforge.fluids.IFluidBlock
 import net.minecraftforge.oredict.OreDictionary
 import ooen.BundledJson
 
+private const val FLUID_TEMPERATURE_PER_HEAT = 350
+
 internal object CrucibleHeat {
     private const val RESOURCE = "/ooen/transmutatio/crucible_heat_sources.json"
     private val recipeResources = mutableListOf(RESOURCE)
@@ -71,7 +73,8 @@ internal object CrucibleHeat {
         blockVariants[block to metadata]
             ?: blocks[block]
             ?: fluidRate(block)
-            ?: oreRate(block, metadata)
+            ?: oreRate(block, metadata).takeIf { it > 0 }
+            ?: fluidTemperatureRate(block)
 
     fun sources(): Sequence<Pair<Block, Int>> =
         (blockVariants.keys.asSequence() +
@@ -81,6 +84,11 @@ internal object CrucibleHeat {
                 fluids.keys.asSequence().mapNotNull { name ->
                     FluidRegistry.getFluid(name)?.block?.let { it to 0 }
                 } +
+                FluidRegistry.getRegisteredFluids()
+                    .values
+                    .asSequence()
+                    .filter { it.temperature >= FLUID_TEMPERATURE_PER_HEAT }
+                    .mapNotNull { it.block?.let { block -> block to 0 } } +
                 ores.keys
                     .asSequence()
                     .flatMap { OreDictionary.getOres(it, false).asSequence() }
@@ -94,6 +102,11 @@ internal object CrucibleHeat {
     private fun fluidRate(block: Block): Int? {
         val fluid = (block as? IFluidBlock)?.fluid ?: FluidRegistry.lookupFluidForBlock(block)
         return fluids[fluid?.name]
+    }
+
+    private fun fluidTemperatureRate(block: Block): Int {
+        val fluid = (block as? IFluidBlock)?.fluid ?: FluidRegistry.lookupFluidForBlock(block)
+        return (fluid?.temperature ?: 0).coerceAtLeast(0) / FLUID_TEMPERATURE_PER_HEAT
     }
 
     private fun oreRate(

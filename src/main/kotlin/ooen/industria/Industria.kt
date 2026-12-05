@@ -14,6 +14,7 @@ import ooen.COMMON_DEPENDENCIES
 import ooen.Tags
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
+import ooen.industria.rotation.registerRotaryMachines
 
 @Mod(
     modid = "ooen_industria",
@@ -32,6 +33,7 @@ object Industria {
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
+        registerRotaryMachines(event.side)
         val hasRf = Loader.isModLoaded("CoFHCore")
         val hasMana = Loader.isModLoaded("Botania")
         if (hasRf) SieveUpgrade.entries.forEach(SieveUpgrade::register)

@@ -55,7 +55,7 @@ internal class Sieve(
     private val compressedBase: ((ItemStack) -> Block?)? = null,
 ) : Block(Material.wood) {
     private lateinit var meshIcons: List<IIcon>
-    private val compressed = compressedBase != null
+    val compressed = compressedBase != null
 
     init {
         val id = if (compressed) "compressed_sieve" else "sieve"
@@ -245,7 +245,7 @@ internal class Sieve(
         }
     }
 
-    private fun recipeInput(
+    fun recipeInput(
         stack: ItemStack,
         tier: MeshTier,
     ): SieveRecipes.Input? {
@@ -259,21 +259,29 @@ internal class Sieve(
         return input?.let { SieveRecipes.inputFor(it, tier) }
     }
 
+    fun siftMechanically(data: SieveMeshData): Boolean {
+        if (compressed || data.hasPendingOutput) return false
+        val stack = data.input ?: return false
+        val tier = data.tier ?: return false
+        val input = recipeInput(stack, tier) ?: return false
+        return sift(data, input, tier, player = null)
+    }
+
     private fun sift(
         data: SieveMeshData,
         input: SieveRecipes.Input,
         tier: MeshTier,
-        player: EntityPlayer,
+        player: EntityPlayer?,
     ): Boolean {
         val world = data.getWorldObj()
         val installedMesh = data.mesh ?: return false
-        val haste = player.getActivePotionEffect(Potion.digSpeed)?.let { it.amplifier + 1 } ?: 0
+        val haste = player?.getActivePotionEffect(Potion.digSpeed)?.let { it.amplifier + 1 } ?: 0
         val advanced = data.advance(processingWork(installedMesh) * (1 + haste))
         if (advanced && data.progress == SIFT_COMPLETE_PROGRESS) {
             val batches = if (compressed) COMPRESSED_SIEVE_ROLLS else 1
             val drops = SieveRecipes.roll(input, tier, world.rand, installedMesh, batches)
             data.finishSifting(drops)
-            data.collectOutput(player)
+            player?.let(data::collectOutput)
         }
         return advanced
     }
@@ -293,17 +301,6 @@ internal class Sieve(
                 neighborData(world, sieveX, y, sieveZ)?.let(visit)
             }
         }
-    }
-
-    private fun neighborData(
-        world: World,
-        x: Int,
-        y: Int,
-        z: Int,
-    ): SieveMeshData? {
-        if (!world.blockExists(x, y, z)) return null
-        val neighbor = world.getBlock(x, y, z) as? Sieve
-        return if (neighbor != null && !neighbor.compressed) meshData(world, x, y, z) else null
     }
 
     override fun getDrops(
@@ -349,6 +346,17 @@ internal class Sieve(
                 ?: return Surface(installedMeshIcon(tier), height, doubleSided = true)
         return Surface(icon, height, block.getRenderColor(stack.itemDamage), doubleSided = true)
     }
+}
+
+private fun neighborData(
+    world: World,
+    x: Int,
+    y: Int,
+    z: Int,
+): SieveMeshData? {
+    if (!world.blockExists(x, y, z)) return null
+    val neighbor = world.getBlock(x, y, z) as? Sieve
+    return if (neighbor != null && !neighbor.compressed) meshData(world, x, y, z) else null
 }
 
 private fun canUseNeighbor(

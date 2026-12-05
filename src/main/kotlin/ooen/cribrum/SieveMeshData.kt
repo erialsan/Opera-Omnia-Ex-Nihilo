@@ -52,7 +52,11 @@ internal class SieveMeshData : TileEntity() {
         updateInput(null)
     }
 
-    fun collectOutput(player: EntityPlayer) {
+    fun collectOutput(player: EntityPlayer) = transferOutput {
+        player.collectBlockOutput(worldObj, xCoord, yCoord, zCoord, it)
+    }
+
+    fun transferOutput(transfer: (ItemStack) -> ItemStack?) {
         if (collecting || !hasPendingOutput) return
         collecting = true
         var changed = false
@@ -60,7 +64,7 @@ internal class SieveMeshData : TileEntity() {
             val output = pendingOutput.listIterator()
             while (output.hasNext()) {
                 val stack = output.next()
-                val remaining = player.collectBlockOutput(worldObj, xCoord, yCoord, zCoord, stack)
+                val remaining = transfer(stack)
                 if (remaining == null) {
                     output.remove()
                     changed = true

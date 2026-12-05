@@ -27,7 +27,7 @@ internal object CrushingRecipes {
     private class Recipe(
         val input: Block,
         val metadata: Int?,
-        val output: ItemStack,
+        val output: CrushingDrop,
         val compressed: Boolean,
         val additional: Boolean,
     )
@@ -73,9 +73,9 @@ internal object CrushingRecipes {
     fun output(
         input: Block,
         metadata: Int?,
-    ): ItemStack? = matchingOutputs(input, metadata).firstOrNull()?.copy()
+    ): ItemStack? = matchingOutputs(input, metadata).firstOrNull()?.stack?.copy()
 
-    private fun matchingOutputs(input: Block, metadata: Int?): List<ItemStack> {
+    private fun matchingOutputs(input: Block, metadata: Int?): List<CrushingDrop> {
         val matching =
             byInput[input].orEmpty().filter {
                 metadata == null || it.metadata == null || it.metadata == metadata
@@ -91,6 +91,7 @@ internal object CrushingRecipes {
         compressible
             .firstOrNull { CompressedBlocks.hasVariant(it.input, input, metadata) }
             ?.output
+            ?.stack
             ?.copy()
 
     fun find(
@@ -113,7 +114,7 @@ internal object CrushingRecipes {
             else -> {
                 val drops = matchingOutputs(block, metadata)
                 val primary = drops.firstOrNull() ?: return woodRecipe(block, metadata)
-                CrushingRecipe(primary, CrushingRecipe.Kind.NORMAL, drops.drop(1))
+                CrushingRecipe(primary.stack, CrushingRecipe.Kind.NORMAL, drops.drop(1))
             }
         }
     }
@@ -146,7 +147,29 @@ internal object CrushingRecipes {
 private fun findBlock(id: String): Block? =
     if (Block.blockRegistry.containsKey(id)) Block.blockRegistry.getObject(id) as? Block else null
 
-private fun crushingOutput(row: JsonObject, location: String): ItemStack? {
+internal class CrushingDrop(
+    val stack: ItemStack,
+    private val chance: Float,
+    private val fortuneChance: Float,
+) {
+    fun rolls(random: Random, fortune: Int): Boolean =
+        chance >= 1f || random.nextFloat() < chance + fortuneChance * fortune.coerceAtLeast(0)
+}
+
+private fun crushingOutput(row: JsonObject, location: String): CrushingDrop? =
+    crushingOutputStack(row, location)?.let { stack ->
+        val chance = row.get("chance")?.asFloat ?: 1f
+        val fortuneChance = row.get("fortuneChance")?.asFloat ?: 0f
+        require(chance in 0f..1f && fortuneChance.isFinite() && fortuneChance >= 0f) {
+            "$location: invalid drop probability"
+        }
+        require((chance == 1f && fortuneChance == 0f) || row.get("additional")?.asBoolean == true) {
+            "$location: only additional drops can use a probability"
+        }
+        CrushingDrop(stack, chance, fortuneChance)
+    }
+
+private fun crushingOutputStack(row: JsonObject, location: String): ItemStack? {
     val outputId = row.get("output")?.asString
     val ore = row.get("ore")?.asString
     require((outputId == null) != (ore == null)) { "$location: specify one output item or ore key" }
@@ -176,7 +199,7 @@ private fun woodRecipe(block: Block, metadata: Int): CrushingRecipe? =
 internal class CrushingRecipe(
     private val output: ItemStack,
     val kind: Kind,
-    private val additionalOutputs: List<ItemStack> = emptyList(),
+    private val additionalOutputs: List<CrushingDrop> = emptyList(),
 ) {
     enum class Kind {
         NORMAL,
@@ -202,7 +225,9 @@ internal class CrushingRecipe(
             }
         return buildList {
             addStackCopies(output, quantity)
-            additionalOutputs.forEach { addStackCopies(it, it.stackSize) }
+            for (drop in additionalOutputs) {
+                if (drop.rolls(random, fortune)) addStackCopies(drop.stack, drop.stack.stackSize)
+            }
         }
     }
 }

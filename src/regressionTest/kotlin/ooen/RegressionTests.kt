@@ -136,6 +136,17 @@ internal object RegressionTests {
         setActiveMod(controller, "ooen_fundamentum")
         checkLegacyFeatures()
         checkMachineCrushing()
+        checkCreatioCrooks()
+        setActiveMod(controller, "etfuturum")
+        registerBlock("concrete")
+        registerBlock("concrete_powder")
+        registerBlock("magma")
+        GameRegistry.registerItem(Item(), "prismarine_shard")
+        GameRegistry.registerItem(Item(), "popped_chorus_fruit")
+        setActiveMod(controller, "ooen_fundamentum")
+        checkCreatioOptionalRecipes()
+        setActiveMod(controller, "ooen_industria")
+        checkRotaryMachines()
         println("Passed Forge regression checks.")
     }
 
