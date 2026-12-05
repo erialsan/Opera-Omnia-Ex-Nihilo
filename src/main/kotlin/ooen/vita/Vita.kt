@@ -52,7 +52,7 @@ object Vita {
         Dolls.register()
         GameRegistry.registerTileEntity(BaitSpawner::class.java, "ooen_vita:bait")
         for ((type, bait) in baits) {
-            GameRegistry.registerBlock(bait.setCreativeTab(Fundamentum.creativeTab), type.id)
+            GameRegistry.registerBlock(bait, type.id)
             BlockDispenser.dispenseBehaviorRegistry.putObject(
                 Item.getItemFromBlock(bait),
                 object : BehaviorDefaultDispenseItem() {
@@ -96,7 +96,6 @@ object Vita {
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun registerRecipes(event: FMLInitializationEvent) {
-        for ((type, bait) in baits) type.registerRecipe(bait)
         for ((tier, can) in wateringCans) {
             val material = tier.material ?: continue
             GameRegistry.addRecipe(
@@ -116,7 +115,12 @@ object Vita {
 
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
-    fun enableNetherite(event: FMLLoadCompleteEvent) {
+    fun enableAvailableItems(event: FMLLoadCompleteEvent) {
+        for ((type, bait) in baits) {
+            if (!type.isAvailable()) continue
+            bait.setCreativeTab(Fundamentum.creativeTab)
+            type.registerRecipe(bait)
+        }
         if (netheriteIngots().isNotEmpty()) {
             wateringCans.getValue(ToolTier.NETHERITE).setCreativeTab(Fundamentum.creativeTab)
         }
