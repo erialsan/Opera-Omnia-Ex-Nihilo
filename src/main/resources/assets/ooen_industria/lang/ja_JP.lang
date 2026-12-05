@@ -11,3 +11,4 @@ tile.ooen.auto_compactor.name=自動コンパクター
 item.ooen.compression_upgrade.name=圧縮処理アップグレード
 tile.ooen.mana_sieve.name=マナ篩
 ooen.industria.mana=%s / %s マナ
+tile.ooen.rationing_auto_compactor.name=在庫保持コンパクター

@@ -11,3 +11,4 @@ tile.ooen.auto_compactor.name=Auto Compactor
 item.ooen.compression_upgrade.name=Compression Upgrade
 tile.ooen.mana_sieve.name=Mana Sieve
 ooen.industria.mana=%s / %s Mana
+tile.ooen.rationing_auto_compactor.name=Rationing Auto Compactor

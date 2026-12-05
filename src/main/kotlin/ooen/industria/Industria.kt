@@ -47,15 +47,11 @@ object Industria {
             AutoMachineBlock("auto_hammer", ::AutoHammerTile)
                 .setCreativeTab(Fundamentum.creativeTab)
         val compactor = AutoCompactorBlock().setCreativeTab(Fundamentum.creativeTab)
+        registerCompactors(compactor)
         GameRegistry.registerBlock(sieve, "auto_sieve")
         GameRegistry.registerBlock(hammer, "auto_hammer")
-        GameRegistry.registerBlock(compactor, COMPACTOR_ID)
         GameRegistry.registerTileEntity(AutoSieveTile::class.java, "ooen_industria:auto_sieve")
         GameRegistry.registerTileEntity(AutoHammerTile::class.java, "ooen_industria:auto_hammer")
-        GameRegistry.registerTileEntity(
-            AutoCompactorTile::class.java,
-            "ooen_industria:$COMPACTOR_ID",
-        )
         if (event.side.isClient) {
             AutoSieveRenderer.register(sieve, AutoSieveTile::class.java)
             AutoHammerRenderer.register(hammer, AutoHammerTile::class.java)
@@ -65,6 +61,14 @@ object Industria {
             registerRecipe(sieve, manual)
         }
         registerRecipe(hammer, Blocks.piston)
+    }
+
+    private fun registerCompactors(compactor: Block) {
+        val rationing = AutoCompactorBlock(rationing = true).setCreativeTab(Fundamentum.creativeTab)
+        GameRegistry.registerBlock(compactor, COMPACTOR_ID)
+        GameRegistry.registerBlock(rationing, RATIONING_COMPACTOR_ID)
+        GameRegistry.registerTileEntity(AutoCompactorTile::class.java, "ooen_industria:$COMPACTOR_ID")
+        GameRegistry.registerTileEntity(RationingAutoCompactorTile::class.java, "ooen_industria:$RATIONING_COMPACTOR_ID")
         GameRegistry.addRecipe(
             ShapedOreRecipe(
                 ItemStack(compactor),
@@ -78,6 +82,9 @@ object Industria {
                 'B',
                 "blockIron",
             )
+        )
+        GameRegistry.addRecipe(
+            ShapedOreRecipe(ItemStack(rationing), " G ", "GCG", " G ", 'G', "ingotGold", 'C', compactor)
         )
     }
 

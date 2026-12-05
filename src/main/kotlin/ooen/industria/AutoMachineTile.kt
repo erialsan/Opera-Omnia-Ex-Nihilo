@@ -81,6 +81,8 @@ internal abstract class AutoMachineTile<Recipe : Any>(
 
     protected open val baseEnergyPerTick: Int = ENERGY_PER_TICK
 
+    protected open val retainedInput: Int = 0
+
     internal open val usesMana: Boolean = false
 
     internal fun upgradeSlot(index: Int): Int = OUTPUT_SLOTS.last + 1 + index
@@ -175,7 +177,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         if (input == null || !hasTool || energy.stored < energyCost) return
         val recipe = findRecipe(input, tool) ?: return
         val count = inputCount(recipe)
-        if (input.stackSize >= count) {
+        if (input.stackSize >= count + retainedInput) {
             val active = batch ?: Batch(input, tool, speed, fortune).also { batch = it }
             energy.stored -= energyCost
             val workPerTick = tool?.let(::processingWork) ?: workPerTickWithoutTool

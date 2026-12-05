@@ -14,11 +14,15 @@ import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
 
 internal const val COMPACTOR_ID = "auto_compactor"
+internal const val RATIONING_COMPACTOR_ID = "rationing_auto_compactor"
 private const val COMPACTOR_CAPACITY = 32_000
 private const val COMPACTOR_ENERGY_PER_TICK = 5
 private const val COMPACTOR_TICKS = 10
 
-internal class AutoCompactorBlock : AutoMachineBlock(COMPACTOR_ID, ::AutoCompactorTile) {
+internal class AutoCompactorBlock(private val rationing: Boolean = false) :
+    AutoMachineBlock(if (rationing) RATIONING_COMPACTOR_ID else COMPACTOR_ID, {
+        if (rationing) RationingAutoCompactorTile() else AutoCompactorTile()
+    }) {
     private lateinit var topIcon: IIcon
 
     init {
@@ -34,7 +38,8 @@ internal class AutoCompactorBlock : AutoMachineBlock(COMPACTOR_ID, ::AutoCompact
     @SideOnly(Side.CLIENT)
     override fun registerBlockIcons(register: IIconRegister) {
         super.registerBlockIcons(register)
-        topIcon = register.registerIcon("ooen_industria:auto_compressor_top")
+        val top = if (rationing) "auto_compressor_top_rationing" else "auto_compressor_top"
+        topIcon = register.registerIcon("ooen_industria:$top")
     }
 
     @SideOnly(Side.CLIENT)
@@ -42,9 +47,9 @@ internal class AutoCompactorBlock : AutoMachineBlock(COMPACTOR_ID, ::AutoCompact
         if (side == ForgeDirection.UP.ordinal) topIcon else super.getIcon(side, metadata)
 }
 
-internal class AutoCompactorTile :
+internal open class AutoCompactorTile(id: String = COMPACTOR_ID) :
     AutoMachineTile<AutoCompactorTile.Recipe>(
-        COMPACTOR_ID,
+        id,
         usesTool = false,
         energyCapacity = COMPACTOR_CAPACITY,
         pausesWhenPowered = true,
@@ -93,6 +98,10 @@ internal class AutoCompactorTile :
                 .firstOrNull { it.stackSize > 0 }
         return output?.let { Recipe(count, it.copy()) }
     }
+}
+
+internal class RationingAutoCompactorTile : AutoCompactorTile(RATIONING_COMPACTOR_ID) {
+    override val retainedInput: Int = 1
 }
 
 private object RecipeContainer : Container() {
