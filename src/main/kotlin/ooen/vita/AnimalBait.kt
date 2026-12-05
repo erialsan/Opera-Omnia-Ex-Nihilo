@@ -31,7 +31,7 @@ private const val SPAWN_SMOKE_HEIGHT = 0.2
 internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
     init {
         setBlockName("ooen.${type.id}")
-        setBlockTextureName("ooen_vita:${type.id}")
+        setBlockTextureName("ooen_vita:${type.texture}")
         setHardness(BAIT_HARDNESS)
         setStepSound(soundTypeGrass)
         setLightOpacity(0)
@@ -69,6 +69,7 @@ internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
         y: Int,
         z: Int,
     ): String? {
+        if (!type.isAvailable()) return "missing_animal"
         val habitat = measureHabitat(world, x, y, z)
         return when {
             !habitat.hasWater -> {
@@ -84,6 +85,8 @@ internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
                     Habitat.GRASS -> "need_grass"
                     Habitat.JUNGLE -> "need_jungle"
                     Habitat.WATER -> "need_water"
+                    Habitat.COLD -> "need_snow"
+                    Habitat.MYCELIUM -> "need_mycelium"
                 }
             }
 
@@ -126,7 +129,7 @@ internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
         if (world.getClosestPlayer(x + 0.5, y + 0.5, z + 0.5, PLAYER_DISTANCE) != null) return
         if (habitatProblem(world, x, y, z) != null) return
 
-        val animal = type.createAnimal(world)
+        val animal = type.createAnimal(world) ?: return
         if (animal is EntityAgeable && world.rand.nextBoolean()) {
             animal.setGrowingAge(-BABY_GROWTH_TICKS)
         }
@@ -221,9 +224,11 @@ private class HabitatSurvey(private val habitat: Habitat) {
                             world.getBlockMetadata(x, scanY, z) == VanillaWood.JUNGLE.metadata
                     }
 
-                    Habitat.WATER -> {
-                        isWater
-                    }
+                    Habitat.WATER -> isWater
+
+                    Habitat.COLD -> block == Blocks.snow || block == Blocks.snow_layer
+
+                    Habitat.MYCELIUM -> block == Blocks.mycelium
                 }
             if (matchesHabitat) matchingBlocks++
         }

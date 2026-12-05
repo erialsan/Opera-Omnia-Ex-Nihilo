@@ -1,6 +1,5 @@
 package ooen.industria
 
-import cofh.api.energy.EnergyStorage
 import cofh.api.energy.IEnergyReceiver
 import com.cleanroommc.modularui.api.IGuiHolder
 import com.cleanroommc.modularui.factory.PosGuiData
@@ -9,6 +8,7 @@ import com.cleanroommc.modularui.screen.ModularScreen
 import com.cleanroommc.modularui.screen.UISettings
 import com.cleanroommc.modularui.utils.item.ItemStackHandler
 import com.cleanroommc.modularui.value.sync.PanelSyncManager
+import cpw.mods.fml.common.Optional
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import java.util.Random
@@ -33,6 +33,7 @@ private const val SPEED_UPGRADE_ENERGY_PER_TICK = 10
 private const val FORTUNE_UPGRADE_ENERGY_PER_TICK = 20
 internal const val WORK_PER_BATCH = 400
 
+@Optional.Interface(modid = "CoFHCore", iface = "cofh.api.energy.IEnergyReceiver")
 internal abstract class AutoMachineTile<Recipe : Any>(
     internal val id: String,
     internal val upgrades: List<SieveUpgrade> = emptyList(),
@@ -57,8 +58,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         }
     }
 
-    private val energy =
-        EnergyStorage(energyCapacity, ENERGY_TRANSFER_PER_TICK, ENERGY_TRANSFER_PER_TICK)
+    protected val energy = MachineCharge(energyCapacity)
     private val pending = ArrayDeque<ItemStack>()
     private var batch: Batch? = null
 
@@ -81,6 +81,10 @@ internal abstract class AutoMachineTile<Recipe : Any>(
 
     protected open val baseEnergyPerTick: Int = ENERGY_PER_TICK
 
+    protected open val retainedInput: Int = 0
+
+    internal open val usesMana: Boolean = false
+
     internal fun upgradeSlot(index: Int): Int = OUTPUT_SLOTS.last + 1 + index
 
     protected fun upgradeLevel(upgrade: SieveUpgrade): Int {
@@ -90,7 +94,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(
             .getStackInSlot(upgradeSlot(index))
             ?.takeIf { it.item == upgrade.item }
             ?.stackSize
-            ?.coerceIn(0, MAX_SIEVE_UPGRADES) ?: 0
+            ?.coerceIn(0, upgrade.limit) ?: 0
     }
 
     private val inventory =
@@ -98,7 +102,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(
             override fun getSlotLimit(slot: Int): Int =
                 when {
                     slot == TOOL_SLOT -> 1
-                    slot >= upgradeSlot(0) -> MAX_SIEVE_UPGRADES
+                    slot >= upgradeSlot(0) -> upgrades[slot - upgradeSlot(0)].limit
                     else -> 64
                 }
 
@@ -170,12 +174,12 @@ internal abstract class AutoMachineTile<Recipe : Any>(
             markDirty()
         }
         val hasTool = !usesTool || tool != null
-        if (input == null || !hasTool || energy.energyStored < energyCost) return
+        if (input == null || !hasTool || energy.stored < energyCost) return
         val recipe = findRecipe(input, tool) ?: return
         val count = inputCount(recipe)
-        if (input.stackSize >= count) {
+        if (input.stackSize >= count + retainedInput) {
             val active = batch ?: Batch(input, tool, speed, fortune).also { batch = it }
-            energy.extractEnergy(energyCost, false)
+            energy.stored -= energyCost
             val workPerTick = tool?.let(::processingWork) ?: workPerTickWithoutTool
             active.work += workPerTick * (1 + speed)
             if (active.work >= WORK_PER_BATCH) {
@@ -218,7 +222,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(
     ): ModularScreen = ModularScreen("ooen_industria", mainPanel)
 
     override fun canConnectEnergy(from: ForgeDirection?): Boolean =
-        from != null && from != ForgeDirection.UNKNOWN
+        !usesMana && from != null && from != ForgeDirection.UNKNOWN
 
     override fun receiveEnergy(
         from: ForgeDirection?,
@@ -226,14 +230,15 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         simulate: Boolean,
     ): Int {
         if (!canConnectEnergy(from) || amount <= 0 || worldObj?.isRemote == true) return 0
-        val received = energy.receiveEnergy(amount, simulate)
+        val received = minOf(amount, ENERGY_TRANSFER_PER_TICK, energy.capacity - energy.stored)
+        if (!simulate) energy.stored += received
         if (received > 0 && !simulate) markDirty()
         return received
     }
 
-    override fun getEnergyStored(from: ForgeDirection?): Int = energy.energyStored
+    override fun getEnergyStored(from: ForgeDirection?): Int = energy.stored
 
-    override fun getMaxEnergyStored(from: ForgeDirection?): Int = energy.maxEnergyStored
+    override fun getMaxEnergyStored(from: ForgeDirection?): Int = energy.capacity
 
     override fun getSizeInventory(): Int = slots.slots
 
@@ -301,7 +306,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(
 
     override fun writeToNBT(tag: NBTTagCompound) {
         super.writeToNBT(tag)
-        energy.writeToNBT(tag)
+        tag.setInteger("Energy", energy.stored)
         tag.setTag("Inventory", slots.serializeNBT())
         val active = batch
         tag.setInteger("Work", active?.work ?: 0)
@@ -324,7 +329,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(
 
     override fun readFromNBT(tag: NBTTagCompound) {
         super.readFromNBT(tag)
-        energy.readFromNBT(tag)
+        energy.stored = tag.getInteger("Energy")
         val savedInventory = tag.getCompoundTag("Inventory").copy() as NBTTagCompound
         savedInventory.setInteger("Size", inventory.slots)
         slots.deserializeNBT(savedInventory)
@@ -358,6 +363,13 @@ internal abstract class AutoMachineTile<Recipe : Any>(
             }
         }
     }
+}
+
+internal class MachineCharge(val capacity: Int) {
+    var stored: Int = 0
+        set(value) {
+            field = value.coerceIn(0, capacity)
+        }
 }
 
 private fun sameStack(

@@ -1,5 +1,6 @@
 [
   { "ore": "treeLeaves" },
+  { "ore": "pulpWood" },
   { "ore": "treeSapling" },
   { "item": "minecraft:apple" },
   { "ore": "cropWheat" },

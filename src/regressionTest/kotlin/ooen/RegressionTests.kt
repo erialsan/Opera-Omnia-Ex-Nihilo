@@ -123,7 +123,28 @@ internal object RegressionTests {
         checkPorcelainBuckets(controller)
         checkDeorumFeatures()
         checkTextureSprites()
+        checkNewCompression(controller)
         println("Passed Forge regression checks.")
+    }
+
+    private fun checkNewCompression(controller: LoadController) {
+        setActiveMod(controller, "ooen_fundamentum")
+        ooen.fundamentum.registerFuelPieces()
+        GameRegistry.registerItem(Item(), "silkworm")
+        setActiveMod(controller, "ooen_cribrum")
+        for (row in BundledJson.readArray("/ooen/cribrum/sieve_drops.json")) {
+            val output = row.asJsonObject.get("output")?.asString ?: continue
+            if (!output.startsWith("ooen_cribrum:")) continue
+            val id = output.substringAfter(':')
+            if (GameRegistry.findItem("ooen_cribrum", id) == null)
+                GameRegistry.registerItem(Item(), id)
+        }
+        setActiveMod(controller, "ooen_malleus")
+        ooen.malleus.Sawdust.register()
+        setActiveMod(controller, "ooen_compressio")
+        ooen.compressio.CompressedBlocks.register()
+        setActiveMod(controller, "ooen_industria")
+        checkExpandedCompressio()
     }
 
     private fun checkMeshMetadata() {

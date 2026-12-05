@@ -105,6 +105,8 @@ object Malleus {
         registerCrushedRock("crushed_end_stone", END_STONE_TINT)
         MinecraftForge.EVENT_BUS.register(this)
         GameRegistry.registerItem(ChickenStick, "chicken_stick")
+        BatZapper.register()
+        Sawdust.register()
         EntityRegistry.registerModEntity(
             AngryChicken::class.java,
             "AngryChicken",
@@ -169,6 +171,7 @@ object Malleus {
     @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
         CrushingRecipes.load()
+        Sawdust.conversionToMekanism()
         if (netheriteIngots().isNotEmpty()) {
             for (hammer in hammers.getValue(ToolTier.NETHERITE)) {
                 hammer.setCreativeTab(Fundamentum.creativeTab)

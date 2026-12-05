@@ -2,30 +2,39 @@ package ooen.industria
 
 import java.util.Random
 import net.minecraft.item.ItemStack
+import ooen.compressio.CompressedBlocks
+import ooen.cribrum.COMPRESSED_SIEVE_ROLLS
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.StringMesh
 
 private const val FORTUNE_EXTRA_BATCH_ODDS = 4
 
-internal class AutoSieveTile :
-    AutoMachineTile<Pair<SieveRecipes.Input, MeshTier>>("auto_sieve", SieveUpgrade.entries) {
-    override fun acceptsInput(stack: ItemStack): Boolean = SieveRecipes.acceptsInput(stack)
+internal open class AutoSieveTile(
+    id: String = "auto_sieve",
+    upgrades: List<SieveUpgrade> = SieveUpgrade.entries,
+    capacity: Int = ENERGY_CAPACITY,
+) : AutoMachineTile<AutoSieveTile.Recipe>(id, upgrades, energyCapacity = capacity) {
+    class Recipe(val input: SieveRecipes.Input, val tier: MeshTier, val batches: Int)
+
+    override fun acceptsInput(stack: ItemStack): Boolean =
+        SieveRecipes.acceptsInput(baseInput(stack))
 
     override fun acceptsTool(stack: ItemStack): Boolean = meshTier(stack) != null
 
     override fun findRecipe(
         input: ItemStack,
         tool: ItemStack?,
-    ): Pair<SieveRecipes.Input, MeshTier>? {
+    ): Recipe? {
         val tier = tool?.let(::meshTier) ?: return null
-        val sample = SieveRecipes.Input.fromStack(input) ?: return null
-        val recipeInput = SieveRecipes.inputFor(sample, tier) ?: return null
-        return recipeInput to tier
+        val base = baseInput(input)
+        val sample = SieveRecipes.Input.fromStack(base) ?: return null
+        val batches = if (base === input) 1 else COMPRESSED_SIEVE_ROLLS
+        return SieveRecipes.inputFor(sample, tier)?.let { Recipe(it, tier, batches) }
     }
 
     override fun roll(
-        recipe: Pair<SieveRecipes.Input, MeshTier>,
+        recipe: Recipe,
         random: Random,
         tool: ItemStack?,
     ): List<ItemStack> {
@@ -33,7 +42,18 @@ internal class AutoSieveTile :
         repeat(upgradeLevel(SieveUpgrade.FORTUNE)) {
             if (random.nextInt(FORTUNE_EXTRA_BATCH_ODDS) == 0) batches++
         }
-        return SieveRecipes.roll(recipe.first, recipe.second, random, requireNotNull(tool), batches)
+        return SieveRecipes.roll(
+            recipe.input,
+            recipe.tier,
+            random,
+            requireNotNull(tool),
+            batches * recipe.batches,
+        )
+    }
+
+    private fun baseInput(stack: ItemStack): ItemStack {
+        if (upgradeLevel(SieveUpgrade.COMPRESSION) == 0) return stack
+        return CompressedBlocks.baseFor(stack)?.let { ItemStack(it) } ?: stack
     }
 
     private fun meshTier(stack: ItemStack): MeshTier? =

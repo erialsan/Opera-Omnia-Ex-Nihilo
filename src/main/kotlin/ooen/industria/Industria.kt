@@ -22,7 +22,7 @@ import ooen.fundamentum.VanillaWood
     acceptedMinecraftVersions = "[1.7.10]",
     dependencies =
         "required-after:ooen_cribrum;required-after:modularui2@[2.4.4-1.7.10,);" +
-            "after:CoFHCore;after:EnderIO;$COMMON_DEPENDENCIES",
+            "after:CoFHCore;after:EnderIO;after:Botania;$COMMON_DEPENDENCIES",
 )
 object Industria {
     @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
@@ -32,23 +32,26 @@ object Industria {
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
-        if (!Loader.isModLoaded("CoFHCore")) return
-        SieveUpgrade.entries.forEach(SieveUpgrade::register)
+        val hasRf = Loader.isModLoaded("CoFHCore")
+        val hasMana = Loader.isModLoaded("Botania")
+        if (hasRf) SieveUpgrade.entries.forEach(SieveUpgrade::register)
+        else if (hasMana) SieveUpgrade.COMPRESSION.register()
+        if (hasRf) registerRfMachines(event)
+        if (hasMana) registerManaSieve(event.side)
+    }
+
+    private fun registerRfMachines(event: FMLPreInitializationEvent) {
         val sieve =
             AutoMachineBlock("auto_sieve", ::AutoSieveTile).setCreativeTab(Fundamentum.creativeTab)
         val hammer =
             AutoMachineBlock("auto_hammer", ::AutoHammerTile)
                 .setCreativeTab(Fundamentum.creativeTab)
         val compactor = AutoCompactorBlock().setCreativeTab(Fundamentum.creativeTab)
+        registerCompactors(compactor)
         GameRegistry.registerBlock(sieve, "auto_sieve")
         GameRegistry.registerBlock(hammer, "auto_hammer")
-        GameRegistry.registerBlock(compactor, COMPACTOR_ID)
         GameRegistry.registerTileEntity(AutoSieveTile::class.java, "ooen_industria:auto_sieve")
         GameRegistry.registerTileEntity(AutoHammerTile::class.java, "ooen_industria:auto_hammer")
-        GameRegistry.registerTileEntity(
-            AutoCompactorTile::class.java,
-            "ooen_industria:$COMPACTOR_ID",
-        )
         if (event.side.isClient) {
             AutoSieveRenderer.register(sieve, AutoSieveTile::class.java)
             AutoHammerRenderer.register(hammer, AutoHammerTile::class.java)
@@ -58,6 +61,20 @@ object Industria {
             registerRecipe(sieve, manual)
         }
         registerRecipe(hammer, Blocks.piston)
+    }
+
+    private fun registerCompactors(compactor: Block) {
+        val rationing = AutoCompactorBlock(rationing = true).setCreativeTab(Fundamentum.creativeTab)
+        GameRegistry.registerBlock(compactor, COMPACTOR_ID)
+        GameRegistry.registerBlock(rationing, RATIONING_COMPACTOR_ID)
+        GameRegistry.registerTileEntity(
+            AutoCompactorTile::class.java,
+            "ooen_industria:$COMPACTOR_ID",
+        )
+        GameRegistry.registerTileEntity(
+            RationingAutoCompactorTile::class.java,
+            "ooen_industria:$RATIONING_COMPACTOR_ID",
+        )
         GameRegistry.addRecipe(
             ShapedOreRecipe(
                 ItemStack(compactor),
@@ -70,6 +87,18 @@ object Industria {
                 "ingotIron",
                 'B',
                 "blockIron",
+            )
+        )
+        GameRegistry.addRecipe(
+            ShapedOreRecipe(
+                ItemStack(rationing),
+                " G ",
+                "GCG",
+                " G ",
+                'G',
+                "ingotGold",
+                'C',
+                compactor,
             )
         )
     }
