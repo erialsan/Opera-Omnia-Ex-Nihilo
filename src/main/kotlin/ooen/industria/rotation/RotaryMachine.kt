@@ -1,10 +1,13 @@
 package ooen.industria.rotation
 
+import cpw.mods.fml.relauncher.Side
+import cpw.mods.fml.relauncher.SideOnly
 import kotlin.math.abs
 import net.minecraft.block.Block
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
+import net.minecraft.tileentity.TileEntity
 import net.minecraftforge.common.util.ForgeDirection
 import ooen.ProcessingInventory
 import ooen.malleus.CrushingRecipes
@@ -14,10 +17,12 @@ private const val FIRST_OUTPUT = 1
 private const val SLOT_COUNT = 7
 private const val SAMPLE_TICKS = 10L
 private const val WORK_PER_CYCLE = 4
+private const val ROTARY_RENDER_MARGIN = 0.25
 
 internal abstract class RotaryMachine(id: String) :
     ProcessingInventory("tile.ooen.$id.name", SLOT_COUNT) {
     private var work = 0
+    val animation = RotaryAnimation()
     private val outputSlots = FIRST_OUTPUT until SLOT_COUNT
     protected val input: ItemStack?
         get() = getStackInSlot(INPUT)
@@ -30,21 +35,12 @@ internal abstract class RotaryMachine(id: String) :
 
     override fun updateEntity() {
         val world = worldObj
-        if (
-            world.isRemote ||
-                (world.totalWorldTime + xCoord + zCoord) % SAMPLE_TICKS != 0L ||
-                !canWork()
-        )
+        if (world.isRemote) {
+            animation.tick { shaftTorque() }
             return
-        val power =
-            abs(
-                world.rotaryPower(
-                    xCoord,
-                    yCoord,
-                    zCoord,
-                    RotationAxis.from(world.getBlockMetadata(xCoord, yCoord, zCoord)),
-                )
-            )
+        }
+        val activeTick = (world.totalWorldTime + xCoord + zCoord) % SAMPLE_TICKS == 0L
+        val power = if (activeTick && canWork()) abs(shaftTorque()) else 0
         if (power == 0) return
         work += power
         val cycles = work / WORK_PER_CYCLE
@@ -54,6 +50,15 @@ internal abstract class RotaryMachine(id: String) :
             if (canWork()) process()
         }
     }
+
+    @SideOnly(Side.CLIENT)
+    override fun getRenderBoundingBox() =
+        super.getRenderBoundingBox()
+            .expand(
+                ROTARY_RENDER_MARGIN,
+                if (this is RotarySifter) 1.0 else 0.0,
+                ROTARY_RENDER_MARGIN,
+            )
 
     fun interact(player: EntityPlayer): Boolean {
         val held = player.currentEquippedItem
@@ -137,6 +142,9 @@ internal abstract class RotaryMachine(id: String) :
         work = tag.getInteger("RotationWork").coerceIn(0, WORK_PER_CYCLE - 1)
     }
 }
+
+private fun TileEntity.shaftTorque(): Int =
+    worldObj.rotaryPower(xCoord, yCoord, zCoord, RotationAxis.from(blockMetadata))
 
 internal class RotaryGrinder : RotaryMachine("rotary_grinder") {
     override fun accepts(stack: ItemStack): Boolean = crushingRecipe(stack) != null

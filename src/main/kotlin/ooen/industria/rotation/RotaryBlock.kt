@@ -2,7 +2,6 @@ package ooen.industria.rotation
 
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
-import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.entity.EntityLivingBase
@@ -12,12 +11,13 @@ import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.AxisAlignedBB
-import net.minecraft.util.IIcon
 import net.minecraft.util.MathHelper
 import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
 import ooen.fundamentum.Fundamentum
+
+private var axleRenderId = -1
 
 private const val PLACE_FROM_YAW = 2
 private const val YAW_PER_QUADRANT = 90.0
@@ -31,10 +31,10 @@ internal enum class RotaryPart(
     val texture: String,
     val machine: (() -> RotaryMachine)? = null,
 ) {
-    WHEEL("waterwheel", Material.wood, "ooen_industria:waterwheel"),
-    AXLE("stone_axle", Material.rock, "stonebrick"),
-    GRINDER("rotary_grinder", Material.rock, "furnace_side", ::RotaryGrinder),
-    SIFTER("rotary_sifter", Material.wood, "piston_side", ::RotarySifter),
+    WHEEL("waterwheel", Material.wood, "planks_oak"),
+    AXLE("stone_axle", Material.rock, "cobblestone"),
+    GRINDER("rotary_grinder", Material.rock, "cobblestone", ::RotaryGrinder),
+    SIFTER("rotary_sifter", Material.wood, "planks_oak", ::RotarySifter),
 }
 
 internal class RotaryBlock(val part: RotaryPart) : Block(part.material) {
@@ -51,9 +51,9 @@ internal class RotaryBlock(val part: RotaryPart) : Block(part.material) {
 
     override fun isOpaqueCube(): Boolean = false
 
-    override fun renderAsNormalBlock(): Boolean = !conducts
+    override fun renderAsNormalBlock(): Boolean = false
 
-    override fun getRenderType(): Int = if (part == RotaryPart.WHEEL) -1 else super.getRenderType()
+    override fun getRenderType(): Int = if (part == RotaryPart.AXLE) axleRenderId else -1
 
     override fun hasTileEntity(metadata: Int): Boolean = part != RotaryPart.AXLE
 
@@ -119,18 +119,6 @@ internal class RotaryBlock(val part: RotaryPart) : Block(part.material) {
         }
     }
 
-    @SideOnly(Side.CLIENT)
-    override fun getIcon(side: Int, metadata: Int): IIcon {
-        val shaftFace = RotationAxis.from(metadata).connects(ForgeDirection.getOrientation(side))
-        return when {
-            part == RotaryPart.AXLE && shaftFace -> Blocks.stone.getIcon(1, 0)
-            part == RotaryPart.GRINDER && shaftFace -> Blocks.furnace.getIcon(2, 2)
-            part == RotaryPart.SIFTER && side == ForgeDirection.UP.ordinal ->
-                Blocks.piston.getIcon(1, 1)
-            else -> super.getIcon(side, metadata)
-        }
-    }
-
     override fun onBlockActivated(
         world: World,
         x: Int,
@@ -167,9 +155,9 @@ internal fun registerRotaryMachines(side: Side) {
     val grinder = parts.getValue(RotaryPart.GRINDER)
     val sifter = parts.getValue(RotaryPart.SIFTER)
     GameRegistry.registerTileEntity(RotaryWheel::class.java, "ooen_industria:waterwheel")
-    if (side.isClient) RotaryWheelRenderer.register()
     GameRegistry.registerTileEntity(RotaryGrinder::class.java, "ooen_industria:rotary_grinder")
     GameRegistry.registerTileEntity(RotarySifter::class.java, "ooen_industria:rotary_sifter")
+    if (side.isClient) axleRenderId = CreatioRotaryRenderer.register(parts.values)
     GameRegistry.addShapedRecipe(
         ItemStack(wheel),
         "P P",

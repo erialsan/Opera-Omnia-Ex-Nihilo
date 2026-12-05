@@ -21,7 +21,9 @@ import ooen.fundamentum.Crook
 import ooen.fundamentum.VanillaWood
 import ooen.fundamentum.registerCreatioCrooks
 import ooen.fundamentum.registerCreatioOptionalCrooks
+import ooen.industria.rotation.CreatioRotaryMesh
 import ooen.industria.rotation.RotaryMachine
+import ooen.industria.rotation.RotaryMesh
 import ooen.industria.rotation.RotationAxis
 import ooen.industria.rotation.registerRotaryMachines
 import ooen.industria.rotation.rotaryPower
@@ -76,6 +78,12 @@ internal fun checkCreatioOptionalRecipes() {
 
 internal fun checkRotaryMachines() {
     registerRotaryMachines(Side.SERVER)
+    val materials = RotaryMesh.entries.associateWith { CreatioRotaryMesh(it).materials }
+    check(materials.getValue(RotaryMesh.WHEEL) == setOf("Cobblestone", "Planks"))
+    check(materials.getValue(RotaryMesh.AXLE) == setOf("Cobblestone"))
+    check(materials.getValue(RotaryMesh.GRINDER_GEAR) == setOf("Cobblestone"))
+    check("Log" in materials.getValue(RotaryMesh.SIFTER_ITEM))
+    check(materials.values.flatten().all { it in setOf("Cobblestone", "Planks", "Log") })
     checkRotaryGrinder()
     checkRotarySifter()
 }
