@@ -61,5 +61,17 @@
     "base": "minecraft:flint",
     "ores": ["compressed1xFlint", "compressedFlint1x"],
     "legacy": [{ "block": "excompressum:compressed_dust", "metadata": 5 }]
+  },
+  {
+    "id": "compressed_nether_gravel",
+    "base": "ooen_malleus:crushed_netherrack",
+    "ores": ["compressed1xNetherGravel", "compressedNetherGravel1x"],
+    "legacy": [{ "block": "excompressum:compressed_block", "metadata": 6 }]
+  },
+  {
+    "id": "compressed_ender_gravel",
+    "base": "ooen_malleus:crushed_end_stone",
+    "ores": ["compressed1xEnderGravel", "compressedEnderGravel1x"],
+    "legacy": [{ "block": "excompressum:compressed_block", "metadata": 7 }]
   }
 ]

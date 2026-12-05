@@ -62,7 +62,7 @@ internal object CrushingRecipes {
                 "$path, entry ${index + 1}: invalid inputMetadata for $inputId"
             }
             val compressed = row.get("compressed")?.asBoolean == true
-            require(!compressed || metadata == null) {
+            require(!compressed || metadata == null || metadata == 0) {
                 "$path, entry ${index + 1}: compressed recipes match the base block"
             }
             val outputMetadata = row.get("outputMetadata")?.asBigDecimal?.intValueExact()
