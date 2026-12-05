@@ -7,7 +7,6 @@ import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.entity.player.EntityPlayer
-import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
@@ -154,7 +153,12 @@ internal class StrainerContents : ProcessingInventory("tile.ooen.strainer.name",
 
     override fun updateEntity() {
         val world = worldObj
-        if (world.isRemote || world.totalWorldTime % 20 != 0L || !hasWaterSourceAbove(world)) return
+        if (
+            world.isRemote ||
+                world.totalWorldTime % 20 != 0L ||
+                !world.hasWaterSource(xCoord, yCoord + 1, zCoord)
+        )
+            return
         val slot = (0 until sizeInventory).firstOrNull { getStackInSlot(it) == null } ?: return
         if (--secondsUntilCatch > 0) {
             markDirty()
@@ -166,13 +170,6 @@ internal class StrainerContents : ProcessingInventory("tile.ooen.strainer.name",
             val roll = if (random.nextInt(FISH_WEIGHT + JUNK_WEIGHT) < JUNK_WEIGHT) 0f else 1f
             setInventorySlotContents(slot, FishingHooks.getRandomFishable(random, roll))
         }
-    }
-
-    private fun hasWaterSourceAbove(world: World): Boolean {
-        if (yCoord + 1 >= world.height) return false
-        val above = world.getBlock(xCoord, yCoord + 1, zCoord)
-        return (above === Blocks.water || above === Blocks.flowing_water) &&
-            world.getBlockMetadata(xCoord, yCoord + 1, zCoord) == 0
     }
 
     override fun writeToNBT(tag: NBTTagCompound) {

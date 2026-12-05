@@ -10,12 +10,14 @@ import net.minecraft.entity.Entity
 import net.minecraft.entity.EntityLivingBase
 import net.minecraft.init.Blocks
 import net.minecraft.item.ItemBucket
+import net.minecraft.item.ItemStack
 import net.minecraft.util.IIcon
 import net.minecraft.world.World
 import net.minecraft.world.WorldServer
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.BlockFluidClassic
 import net.minecraftforge.fluids.Fluid
+import ooen.concreteOreStacks
 import ooen.placeBucketLiquid
 
 private const val WITCH_WATER_HARDNESS = 100f
@@ -85,26 +87,18 @@ internal class WitchWaterBlock(private val liquid: Fluid) :
             val nx = x + side.offsetX
             val ny = y + side.offsetY
             val nz = z + side.offsetZ
-            if (!world.blockExists(nx, ny, nz)) continue
-            val neighbor = world.getBlock(nx, ny, nz)
-            when (neighbor) {
-                Blocks.water,
-                Blocks.flowing_water -> {
-                    if (flowing) {
-                        world.replaceFluid(x, y, z, Blocks.dirt, world.rand.nextInt(3))
-                        return
-                    }
-                }
-
-                Blocks.lava,
-                Blocks.flowing_lava -> {
-                    val result =
-                        if (world.getBlockMetadata(nx, ny, nz) == 0) Blocks.obsidian
-                        else Blocks.netherrack
-                    world.replaceFluid(nx, ny, nz, result, 0)
-                    return
-                }
+            val neighbor = if (world.blockExists(nx, ny, nz)) world.getBlock(nx, ny, nz) else null
+            val output =
+                neighbor?.let {
+                    world.witchWaterMix(it, world.getBlockMetadata(nx, ny, nz) == 0, flowing)
+                } ?: continue
+            val result = Block.getBlockFromItem(output.item)
+            if (neighbor === Blocks.water || neighbor === Blocks.flowing_water) {
+                world.replaceFluid(x, y, z, result, output.itemDamage)
+            } else {
+                world.replaceFluid(nx, ny, nz, result, output.itemDamage)
             }
+            return
         }
     }
 
@@ -171,3 +165,48 @@ internal class WitchWaterBucket(private val liquid: WitchWaterBlock) : ItemBucke
         }
     }
 }
+
+private const val BLOOD_BLOCK_WEIGHT = 17
+private const val RED_SAND = 1
+private const val FABRICAE_ROLLS = 99
+private const val DIRT_LIMIT = 51
+private const val GRASS_LIMIT = 63
+private const val COARSE_DIRT_LIMIT = 75
+private const val MYCELIUM_LIMIT = 87
+private val FABRICAE_ROCK_ORES = listOf("stoneAndesite", "stoneDiorite", "stoneGranite")
+
+private fun World.fabricaeSoil(): ItemStack =
+    when (rand.nextInt(FABRICAE_ROLLS)) {
+        in 0..<DIRT_LIMIT -> ItemStack(Blocks.dirt)
+        in DIRT_LIMIT..<GRASS_LIMIT -> ItemStack(Blocks.grass)
+        in GRASS_LIMIT..<COARSE_DIRT_LIMIT -> ItemStack(Blocks.dirt, 1, 1)
+        in COARSE_DIRT_LIMIT..<MYCELIUM_LIMIT -> ItemStack(Blocks.mycelium)
+        else -> ItemStack(Blocks.dirt, 1, 2)
+    }
+
+private fun World.fabricaeRock(): ItemStack {
+    val roll = rand.nextInt(FABRICAE_ROCK_ORES.size * 2)
+    val ore = FABRICAE_ROCK_ORES.getOrNull(roll)
+    return ore?.let { concreteOreStacks(it).firstOrNull() } ?: ItemStack(Blocks.cobblestone)
+}
+
+private fun World.witchWaterMix(neighbor: Block, source: Boolean, flowing: Boolean): ItemStack? =
+    when (neighbor) {
+        Blocks.water,
+        Blocks.flowing_water ->
+            if (!flowing) null
+            else if (Transmutatio.fabricaeFluidGenerators) fabricaeSoil()
+            else ItemStack(Blocks.dirt, 1, rand.nextInt(3))
+        Blocks.lava,
+        Blocks.flowing_lava ->
+            when {
+                Transmutatio.fabricaeFluidGenerators -> fabricaeRock()
+                source -> ItemStack(Blocks.obsidian)
+                else -> ItemStack(Blocks.netherrack)
+            }
+        else ->
+            if ((neighbor as? FabricaeFluidBlock)?.fluidType?.name == BLOOD_FLUID_NAME) {
+                if (rand.nextInt(BLOOD_BLOCK_WEIGHT) == 0) ItemStack(Blocks.netherrack)
+                else ItemStack(Blocks.sand, 1, RED_SAND)
+            } else null
+    }

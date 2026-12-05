@@ -1,6 +1,4 @@
 [
-  { "fluid": "milk", "fallbackFluid": "witch_water", "ingredient": "minecraft:brown_mushroom", "output": "etfuturum:slime", "spawn": "Slime", "optional": true },
-  { "fluid": "milk", "fallbackFluid": "witch_water", "ingredient": "minecraft:red_mushroom", "output": "etfuturum:slime", "spawn": "Slime", "optional": true },
   { "fluid": "water", "ingredient": "etfuturum:concrete_powder", "output": "etfuturum:concrete", "copyMetadata": true, "optional": true },
   { "fluid": "witch_water", "ingredient": "arsmagica2:vinteumOre", "inputMetadata": 6, "outputFluid": "liquidessence", "optional": true },
   { "fluid": "witch_water", "ingredient": "minecraft:obsidian", "output": "Thaumcraft:blockCosmeticSolid", "optional": true },

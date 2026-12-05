@@ -6,6 +6,7 @@ import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.creativetab.CreativeTabs
+import net.minecraft.enchantment.Enchantment
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.item.Item
@@ -13,6 +14,7 @@ import net.minecraft.item.ItemStack
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
 import net.minecraft.world.World
+import ooen.EnchantableVesselBlock
 import ooen.exchangeBucket
 import ooen.useProcessingInput
 
@@ -33,15 +35,17 @@ internal class CompostBarrel(
     private val surface: Pair<Block, Int>? = null,
     private val kind: BarrelMaterial =
         if (wood == null) BarrelMaterial.STONE else BarrelMaterial.WOOD,
-) : Block(kind.blockMaterial) {
+) : EnchantableVesselBlock(kind.blockMaterial) {
     val acceptsHotFluids: Boolean
         get() = kind != BarrelMaterial.WOOD
 
     val canSeep: Boolean
         get() = kind == BarrelMaterial.WOOD
 
-    private val stained: Boolean
+    override val coloredItem: Boolean
         get() = surface?.first == Blocks.stained_glass
+
+    override val vesselEnchantments = listOf(Enchantment.efficiency, Enchantment.thorns)
 
     init {
         setBlockName("ooen.$id")
@@ -113,9 +117,9 @@ internal class CompostBarrel(
         side: Int,
         metadata: Int,
     ): IIcon =
-        surface?.let { (block, variant) -> block.getIcon(side, if (stained) metadata else variant) }
-            ?: wood?.let { Blocks.planks.getIcon(side, it.metadata) }
-            ?: Blocks.stone.getIcon(side, 0)
+        surface?.let { (block, variant) ->
+            block.getIcon(side, if (coloredItem) metadata else variant)
+        } ?: wood?.let { Blocks.planks.getIcon(side, it.metadata) } ?: Blocks.stone.getIcon(side, 0)
 
     @SideOnly(Side.CLIENT)
     override fun getSubBlocks(
@@ -123,14 +127,14 @@ internal class CompostBarrel(
         tab: CreativeTabs?,
         stacks: MutableList<ItemStack>,
     ) {
-        if (stained) {
+        if (coloredItem) {
             Blocks.stained_glass.getSubBlocks(item, tab, stacks)
         } else {
             super.getSubBlocks(item, tab, stacks)
         }
     }
 
-    override fun damageDropped(metadata: Int): Int = if (stained) metadata else 0
+    override fun damageDropped(metadata: Int): Int = if (coloredItem) metadata else 0
 
     override fun removedByPlayer(
         world: World,
@@ -142,7 +146,7 @@ internal class CompostBarrel(
     ): Boolean {
         val contents = if (world.isRemote) null else world.getTileEntity(x, y, z) as? BarrelContents
         if (contents?.collectContents(player) == false) return false
-        return super.removedByPlayer(world, player, x, y, z, willHarvest)
+        return willHarvest || super.removedByPlayer(world, player, x, y, z, false)
     }
 
     override fun breakBlock(

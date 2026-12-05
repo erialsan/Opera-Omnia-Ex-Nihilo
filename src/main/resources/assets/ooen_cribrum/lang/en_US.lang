@@ -46,3 +46,5 @@ item.ooen.blackstone_pebble.name=Blackstone Pebble
 item.ooen.basalt_pebble.name=Basalt Pebble
 item.ooen.crimson_nylium_spores.name=Crimson Nylium Spores
 item.ooen.warped_nylium_spores.name=Warped Nylium Spores
+
+ooen.nei.sieve.requires_water=Requires a water source above the sieve

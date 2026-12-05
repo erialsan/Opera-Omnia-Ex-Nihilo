@@ -45,6 +45,7 @@ internal object SieveRecipes {
         val outputs: List<ItemStack>,
         minimumMesh: MeshTier,
         percent: Double,
+        val requiresWater: Boolean = false,
     ) {
         init {
             require(percent > 0.0 && percent <= 100.0) { "Base drop chance must be in (0, 100]" }
@@ -103,16 +104,19 @@ internal object SieveRecipes {
                 .groupBy({ it.first }, { it.second })
     }
 
-    fun acceptsInput(stack: ItemStack): Boolean {
+    fun acceptsInput(stack: ItemStack, hasWater: Boolean = false): Boolean {
         val input = Input.fromStack(stack) ?: return false
-        return dropsFor(input).any { drop -> drop.chances.keys.any(MeshTier::isAvailable) }
+        return dropsFor(input).any { drop ->
+            (hasWater || !drop.requiresWater) && drop.chances.keys.any(MeshTier::isAvailable)
+        }
     }
 
     fun inputFor(
         input: Input,
         tier: MeshTier,
+        hasWater: Boolean = false,
     ): Input? = input.takeIf {
-        dropsFor(it).any { drop -> tier in drop.chances }
+        dropsFor(it).any { drop -> tier in drop.chances && (hasWater || !drop.requiresWater) }
     }
 
     fun roll(
@@ -121,9 +125,17 @@ internal object SieveRecipes {
         random: Random,
         mesh: ItemStack,
         batches: Int = 1,
+    ): List<ItemStack> =
+        rollDrops(dropsFor(input).filterNot(Drop::requiresWater), tier, random, mesh, batches)
+
+    fun rollDrops(
+        inputDrops: List<Drop>,
+        tier: MeshTier,
+        random: Random,
+        mesh: ItemStack,
+        batches: Int,
     ): List<ItemStack> = buildList {
         val fortune = EnchantmentHelper.getEnchantmentLevel(Enchantment.fortune.effectId, mesh)
-        val inputDrops = dropsFor(input)
         repeat(batches) { addAll(rollBatch(inputDrops, tier, random, fortune)) }
 
         val fishingLuck =
@@ -187,7 +199,13 @@ internal fun readSieveDrops(
         if (outputs.isEmpty()) return@mapIndexedNotNull null
         val metadata = row.get("inputMetadata")?.asBigDecimal?.intValueExact() ?: 0
         require(metadata in 0..15) { "Invalid input metadata: $metadata" }
-        SieveRecipes.Input(input, metadata) to SieveRecipes.Drop(outputs, minimum, percent)
+        SieveRecipes.Input(input, metadata) to
+            SieveRecipes.Drop(
+                outputs,
+                minimum,
+                percent,
+                row.get("requiresWater")?.asBoolean == true,
+            )
     } catch (exception: IllegalArgumentException) {
         throw invalidSieveDrop(path, index, exception)
     } catch (exception: IllegalStateException) {

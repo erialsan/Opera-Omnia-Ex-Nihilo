@@ -194,5 +194,9 @@
   {"input": "minecraft:sand","ore": "nuggetIron","percent": 8,"minimumMesh": "FLINT"},
   {"input": "ooen_malleus:dust","ore": "nuggetIron","percent": 8,"minimumMesh": "FLINT"},
   {"input": "minecraft:dirt","output": "etfuturum:bamboo","percent": 5,"minimumMesh": "STRING","optional": true},
-  {"input": "minecraft:dirt","output": "etfuturum:sweet_berries","percent": 4,"minimumMesh": "STRING","optional": true}
+  {"input": "minecraft:dirt","output": "etfuturum:sweet_berries","percent": 4,"minimumMesh": "STRING","optional": true},
+  {"input": "minecraft:sand","output": "minecraft:reeds","percent": 8,"minimumMesh": "FLINT","requiresWater": true},
+  {"input": "minecraft:gravel","ore": "gemPrismarine","percent": 1,"minimumMesh": "FLINT","requiresWater": true},
+  {"input": "minecraft:dirt","output": "minecraft:brown_mushroom","percent": 5,"minimumMesh": "IRON"},
+  {"input": "minecraft:dirt","output": "minecraft:red_mushroom","percent": 5,"minimumMesh": "IRON"}
 ]

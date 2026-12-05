@@ -4,10 +4,14 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.client.renderer.texture.IIconRegister
+import net.minecraft.enchantment.Enchantment
+import net.minecraft.entity.EntityLivingBase
+import net.minecraft.entity.monster.EntityWitch
 import net.minecraft.entity.passive.EntityCow
 import net.minecraft.entity.passive.EntityMooshroom
 import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
+import net.minecraft.util.DamageSource
 import net.minecraft.util.MathHelper
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent
@@ -15,6 +19,7 @@ import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import ooen.transmutatio.BLOOD_FLUID_NAME
 
 internal const val MILK_FLUID_NAME = "milk"
 private const val MILK_INTERVAL = 20
@@ -43,17 +48,42 @@ internal object BarrelMilking {
 
     @SubscribeEvent
     fun collect(event: LivingUpdateEvent) {
-        val cow = event.entityLiving as? EntityCow ?: return
-        if (!cow.isEntityAlive || cow.isChild || cow is EntityMooshroom) return
-        val world = cow.worldObj
-        if (world.isRemote || !cow.onGround || cow.ticksExisted % MILK_INTERVAL != 0) return
-        val barrel = barrelUnder(cow) ?: return
-        FluidRegistry.getFluid(MILK_FLUID_NAME)?.let { milk ->
-            barrel.fill(ForgeDirection.UP, FluidStack(milk, MILK_PER_INTERVAL), true)
+        val entity = event.entityLiving
+        val world = entity.worldObj
+        if (world.isRemote || !entity.isEntityAlive || !entity.onGround) return
+        val barrel =
+            barrelUnder(entity)?.takeIf { entity.ticksExisted % MILK_INTERVAL == 0 } ?: return
+        if (!bleed(entity, barrel)) {
+            milkFluid(entity)?.let { fluid ->
+                barrel.fill(ForgeDirection.UP, FluidStack(fluid, MILK_PER_INTERVAL), true)
+            }
         }
     }
 
-    private fun barrelUnder(cow: EntityCow): BarrelContents? {
+    private fun milkFluid(entity: EntityLivingBase): Fluid? =
+        when (entity) {
+            is EntityMooshroom -> null
+            is EntityCow -> FluidRegistry.getFluid(MILK_FLUID_NAME).takeUnless { entity.isChild }
+            is EntityWitch -> FluidRegistry.getFluid(WITCH_WATER_NAME)
+            else -> null
+        }
+
+    private fun bleed(entity: EntityLivingBase, barrel: BarrelContents): Boolean {
+        val level = barrel.level(Enchantment.thorns)
+        val blood = FluidRegistry.getFluid(BLOOD_FLUID_NAME)?.takeIf { level > 0 } ?: return false
+        val amount =
+            (FluidContainerRegistry.BUCKET_VOLUME * level / entity.maxHealth)
+                .toInt()
+                .coerceIn(1, FluidContainerRegistry.BUCKET_VOLUME)
+        val sample = FluidStack(blood, amount)
+        val successful =
+            barrel.fill(ForgeDirection.UP, sample, false) > 0 &&
+                entity.attackEntityFrom(DamageSource.cactus, level / 2f)
+        if (successful) barrel.fill(ForgeDirection.UP, sample, true)
+        return successful
+    }
+
+    private fun barrelUnder(cow: EntityLivingBase): BarrelContents? {
         val world = cow.worldObj
         val x = MathHelper.floor_double(cow.posX)
         val y = MathHelper.floor_double(Math.nextDown(cow.boundingBox.minY))

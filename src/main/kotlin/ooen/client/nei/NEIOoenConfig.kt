@@ -342,24 +342,27 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
 }
 
 private fun barrelRows(waterOnly: Boolean = false): List<Row> = buildList {
-    val compost =
-        if (waterOnly) emptyList()
-        else
-            PlantInputs.compostStacks().map { stack ->
+    if (!waterOnly) {
+        for (group in
+            PlantInputs.compostStacks()
+                .groupBy { stackKey(PlantInputs.compostProduct(it)) }
+                .values) {
+            val product = PlantInputs.compostProduct(group.first())
+            val compost = group.map { stack ->
                 val units = PlantInputs.compostUnits(stack)
                 stack.apply { stackSize = (COMPOST_CAPACITY + units - 1) / units }
             }
-    if (compost.isNotEmpty()) {
-        add(
-            Row(
-                listOf(compost),
-                ItemStack(Blocks.dirt),
-                StatCollector.translateToLocalFormatted(
-                    "ooen.nei.barrel.compost",
-                    COMPOST_TICKS / 20,
-                ),
+            add(
+                Row(
+                    listOf(compost),
+                    product,
+                    StatCollector.translateToLocalFormatted(
+                        "ooen.nei.barrel.compost",
+                        COMPOST_TICKS / 20,
+                    ),
+                )
             )
-        )
+        }
     }
     GameRegistry.findItem("ooen_transmutatio", "witch_water_bucket")?.let { bucket ->
         add(
@@ -458,12 +461,23 @@ private fun sieveRows(compressed: Boolean): List<Row> = buildList {
             }
         if (inputs.isEmpty()) continue
         val drops = if (compressed) SieveRecipes.dropsFor(input) else recipes
-        for (tier in tiers) {
-            val outputs = sieveOutputs(drops, tier, percent, chanceKey)
-            if (outputs.isNotEmpty()) {
-                add(
-                    Row(listOf(inputs, listOf(ItemStack(mesh, 1, tier.metadata))), outputs, details)
-                )
+        for ((requiresWater, conditionDrops) in drops.groupBy { it.requiresWater }) {
+            val condition =
+                if (requiresWater) StatCollector.translateToLocal("ooen.nei.sieve.requires_water")
+                else ""
+            val description =
+                listOf(details, condition).filter(String::isNotEmpty).joinToString(" / ")
+            for (tier in tiers) {
+                val outputs = sieveOutputs(conditionDrops, tier, percent, chanceKey)
+                if (outputs.isNotEmpty()) {
+                    add(
+                        Row(
+                            listOf(inputs, listOf(ItemStack(mesh, 1, tier.metadata))),
+                            outputs,
+                            description,
+                        )
+                    )
+                }
             }
         }
     }

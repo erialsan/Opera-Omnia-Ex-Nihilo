@@ -5,11 +5,13 @@ import net.minecraftforge.common.util.ForgeDirection
 import ooen.cribrum.Sieve
 import ooen.cribrum.SieveMeshData
 import ooen.cribrum.SieveRecipes
+import ooen.cribrum.hasWaterAbove
 
 private const val SIFTER_RADIUS = 2
 
 internal class RotarySifter : RotaryMachine("rotary_sifter") {
-    override fun accepts(stack: ItemStack): Boolean = SieveRecipes.acceptsInput(stack)
+    override fun accepts(stack: ItemStack): Boolean =
+        SieveRecipes.acceptsInput(stack, hasWater = true)
 
     override fun canWork(): Boolean = sieveAt(xCoord, zCoord) != null
 
@@ -44,7 +46,9 @@ internal class RotarySifter : RotaryMachine("rotary_sifter") {
         val stack = input ?: return
         val tier = data.tier ?: return
         if (
-            data.input == null && !data.hasPendingOutput && sieve.recipeInput(stack, tier) != null
+            data.input == null &&
+                !data.hasPendingOutput &&
+                sieve.recipeInput(stack, tier, data.hasWaterAbove()) != null
         ) {
             data.updateInput(stack)
             consumeInput()

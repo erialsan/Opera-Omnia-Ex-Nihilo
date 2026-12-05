@@ -2,6 +2,7 @@ package ooen.fundamentum
 
 import com.gtnewhorizon.gtnhlib.util.ItemUtil
 import com.gtnewhorizon.gtnhlib.util.data.ItemId
+import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
@@ -12,7 +13,10 @@ internal object PlantInputs {
     private val recipeResources = mutableListOf(RESOURCE)
     private val items = mutableMapOf<Item, MutableSet<Int>>()
     private val ores = mutableSetOf<String>()
-    private var compostOnly = emptyMap<Item, Int>()
+
+    private data class Compost(val units: Int, val product: ItemStack?)
+
+    private var compostOnly = emptyMap<Item, Compost>()
 
     fun addRecipeResource(path: String) {
         recipeResources.add(path)
@@ -32,7 +36,15 @@ internal object PlantInputs {
                         return@mapNotNull null
                     val units = row.get("units")?.asBigDecimal?.intValueExact() ?: 1
                     require(units in 1..COMPOST_CAPACITY) { "Invalid compost amount for $id" }
-                    requireNotNull(item) { "Unknown compost item $id" } to units
+                    val product =
+                        row.get("output")?.asString?.let { outputId ->
+                            val output =
+                                requireNotNull(Item.itemRegistry.getObject(outputId) as? Item) {
+                                    "Unknown compost product $outputId"
+                                }
+                            ItemStack(output)
+                        }
+                    requireNotNull(item) { "Unknown compost item $id" } to Compost(units, product)
                 }
                 .toMap()
     }
@@ -70,7 +82,10 @@ internal object PlantInputs {
     fun acceptsCompost(stack: ItemStack): Boolean = compostUnits(stack) > 0
 
     fun compostUnits(stack: ItemStack): Int =
-        compostOnly[stack.item] ?: if (stack.item === Ash || accepts(stack)) 1 else 0
+        compostOnly[stack.item]?.units ?: if (stack.item === Ash || accepts(stack)) 1 else 0
+
+    fun compostProduct(stack: ItemStack): ItemStack =
+        compostOnly[stack.item]?.product?.copy() ?: ItemStack(Blocks.dirt)
 
     fun compostStacks(): List<ItemStack> =
         stacks() + ItemStack(Ash) + compostOnly.keys.map(::ItemStack)

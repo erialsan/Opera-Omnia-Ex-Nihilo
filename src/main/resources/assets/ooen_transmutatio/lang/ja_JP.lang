@@ -51,3 +51,11 @@ tile.ooen.hard_stone.0.name=硬化石
 tile.ooen.hard_stone.1.name=二重圧縮硬化石
 tile.ooen.hard_stone.2.name=三重圧縮硬化石
 tile.ooen.hard_stone.3.name=岩盤化する硬化石
+
+item.ooen.salt_bottle.name=塩の瓶
+item.ooen.blood_bucket.name=血液入りバケツ
+item.ooen.brine_bucket.name=塩水入りバケツ
+fluid.ooen.blood=血液
+fluid.ooen.brine=塩水
+tile.ooen.blood.name=血液
+tile.ooen.brine.name=塩水

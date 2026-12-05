@@ -1,5 +1,6 @@
 package ooen.fundamentum
 
+import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.block.Block
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
@@ -16,24 +17,29 @@ import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.FluidTankInfo
 import net.minecraftforge.fluids.IFluidHandler
-import ooen.ProcessingInventory
+import ooen.ProcessingVessel
 import ooen.collectRainWater
 import ooen.isEmptyBucket
+import ooen.transmutatio.SaltBottle
 
 internal const val WITCH_WATER_TICKS = 12_000
 internal const val WITCH_WATER_SECONDS = WITCH_WATER_TICKS / 20
 internal const val HOT_FLUID_TEMPERATURE = 301
 private const val SUMMON_SECONDS = 30
 private const val COMPOST_SYNC_TICKS = 10
+private const val MILK_CURDLE_TICKS = 600
+private const val SLIME_BLOCK_BALLS = 9
 
 internal const val BARREL_INPUT = 0
 internal const val BARREL_OUTPUT = 1
 
-internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2), IFluidHandler {
+internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IFluidHandler {
     var compostFill = 0
         private set
 
     private var compostTicks = COMPOST_TICKS
+    private var compostProduct: ItemStack? = null
+    private var milkTicks = 0
     val compostProgress: Int
         get() =
             if (compostFill == COMPOST_CAPACITY)
@@ -104,7 +110,10 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         val fluid = liquid
         val summoningDoll = stack.item as? SummoningDoll
         return when {
-            fluid == null -> compostFill < COMPOST_CAPACITY && PlantInputs.acceptsCompost(stack)
+            fluid == null ->
+                compostFill < COMPOST_CAPACITY &&
+                    PlantInputs.acceptsCompost(stack) &&
+                    compostProduct?.isItemEqual(PlantInputs.compostProduct(stack)) != false
             summoningDoll != null -> summoningDoll.acceptsFluid(fluid.getFluid().name)
             stack.item is ItemBucketMilk && fluid.amount < BUCKET_VOLUME -> false
             else -> BarrelReactions.find(fluid, stack) != null
@@ -116,6 +125,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         val fluid = liquid
         return when {
             fluid == null -> {
+                compostProduct = PlantInputs.compostProduct(stack)
                 compostFill =
                     (compostFill + PlantInputs.compostUnits(stack)).coerceAtMost(COMPOST_CAPACITY)
                 if (compostFill == COMPOST_CAPACITY) compostTicks = COMPOST_TICKS
@@ -173,9 +183,11 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
     override fun updateEntity() {
         if (worldObj.isRemote) return
         if (compostFill == COMPOST_CAPACITY) {
-            if (--compostTicks <= 0) {
+            compostTicks -= efficiencyMultiplier
+            if (compostTicks <= 0) {
                 compostFill = 0
-                setInventorySlotContents(BARREL_OUTPUT, ItemStack(Blocks.dirt))
+                setInventorySlotContents(BARREL_OUTPUT, compostProduct ?: ItemStack(Blocks.dirt))
+                compostProduct = null
             } else if (compostTicks % COMPOST_SYNC_TICKS == 0) {
                 sync()
             } else {
@@ -217,9 +229,26 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
                 }
             }
             if (fluid === FluidRegistry.WATER) brewWitchWater()
+            if (fluid.name == MILK_FLUID_NAME) {
+                val previous = milkTicks
+                milkTicks =
+                    if (worldObj.getBlock(xCoord, yCoord - 1, zCoord) === Blocks.mycelium) {
+                        milkTicks + efficiencyMultiplier
+                    } else {
+                        0
+                    }
+                if (milkTicks >= MILK_CURDLE_TICKS) {
+                    val slime = GameRegistry.findBlock("etfuturum", "slime")
+                    milkTicks = 0
+                    finishReaction(
+                        slime?.let(::ItemStack) ?: ItemStack(Items.slime_ball, SLIME_BLOCK_BALLS)
+                    )
+                }
+                if (milkTicks != previous) markDirty()
+            }
         }
         if (brewTicks == 0 && (getBlockType() as? CompostBarrel)?.canSeep == true) {
-            storedLiquid?.let { worldObj.applyBarrelSeepage(it, xCoord, yCoord, zCoord) }
+            worldObj.applyBarrelSeepage(this, xCoord, yCoord, zCoord)
         }
     }
 
@@ -234,7 +263,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
             return
         }
         val previous = witchWaterProgress
-        brewTicks += nearbyMycelium
+        brewTicks += nearbyMycelium * efficiencyMultiplier
         if (brewTicks >= WITCH_WATER_TICKS) {
             setLiquid(FluidStack(witchWater, BUCKET_VOLUME))
         } else if (previous != witchWaterProgress) {
@@ -313,6 +342,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
     private fun setLiquid(fluid: FluidStack?) {
         storedLiquid = fluid
         brewTicks = 0
+        milkTicks = 0
         sync()
     }
 
@@ -320,7 +350,7 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         val world = worldObj
         if (world.difficultySetting == EnumDifficulty.PEACEFUL) return
         if (remainingSeconds > 0) {
-            remainingSeconds--
+            remainingSeconds = (remainingSeconds - efficiencyMultiplier).coerceAtLeast(0)
             sync()
         }
         if (remainingSeconds <= 0 && world.spawnBarrelDoll(xCoord, yCoord, zCoord, doll)) {
@@ -340,6 +370,10 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
         storedLiquid?.let { tag.setTag("Liquid", it.writeToNBT(NBTTagCompound())) }
             ?: tag.removeTag("Liquid")
         tag.setInteger("CompostFill", compostFill)
+        val compost = compostProduct
+        if (compost == null) tag.removeTag("CompostProduct")
+        else tag.setTag("CompostProduct", compost.writeToNBT(NBTTagCompound()))
+        tag.setInteger("MilkTicks", milkTicks)
         doll?.let { tag.setTag("SummoningDoll", it.writeToNBT(NBTTagCompound())) }
             ?: tag.removeTag("SummoningDoll")
         tag.setInteger("SummonSeconds", remainingSeconds)
@@ -353,6 +387,15 @@ internal class BarrelContents : ProcessingInventory("tile.ooen.barrel.name", 2),
             FluidStack.loadFluidStackFromNBT(tag.getCompoundTag("Liquid"))
                 ?.apply { amount = amount.coerceAtMost(BUCKET_VOLUME) }
                 ?.takeIf { it.amount > 0 }
+        compostProduct =
+            if (compostFill == 0) null
+            else
+                ItemStack.loadItemStackFromNBT(tag.getCompoundTag("CompostProduct"))
+                    ?: ItemStack(Blocks.dirt)
+        milkTicks =
+            if (storedLiquid?.getFluid()?.name == MILK_FLUID_NAME)
+                tag.getInteger("MilkTicks").coerceIn(0, MILK_CURDLE_TICKS - 1)
+            else 0
         val brewingWater = storedLiquid?.takeIf { it.amount == BUCKET_VOLUME }?.getFluid()
         brewTicks =
             if (brewingWater == FluidRegistry.WATER) {
@@ -394,9 +437,11 @@ private fun Block?.allowsBarrelFluid(fluid: Fluid): Boolean =
 internal fun barrelContainerRemainder(stack: ItemStack): ItemStack? =
     when {
         stack.item === Items.milk_bucket -> ItemStack(Items.bucket)
-        stack.item is ItemBucketMilk || stack.item === Items.mushroom_stew ->
-            stack.item.getContainerItem(stack)
+        stack.item is ItemBucketMilk ||
+            stack.item === Items.mushroom_stew ||
+            stack.item === SaltBottle -> stack.item.getContainerItem(stack)
         else -> null
     }
 
-private fun ItemStack.isBarrelRemainder(): Boolean = isEmptyBucket() || item === Items.bowl
+private fun ItemStack.isBarrelRemainder(): Boolean =
+    isEmptyBucket() || item === Items.bowl || item === Items.glass_bottle
