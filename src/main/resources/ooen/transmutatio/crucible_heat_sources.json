@@ -1,5 +1,7 @@
 [
   { "block": "minecraft:torch", "mbPerTick": 1 },
+  { "block": "minecraft:glowstone", "mbPerTick": 2 },
+  { "block": "etfuturum:magma", "mbPerTick": 2, "optional": true },
   { "block": "minecraft:fire", "mbPerTick": 2 },
   { "block": "minecraft:lava", "mbPerTick": 3 },
   { "block": "minecraft:flowing_lava", "mbPerTick": 3 },

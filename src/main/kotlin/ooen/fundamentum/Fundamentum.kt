@@ -2,6 +2,7 @@ package ooen.fundamentum
 
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
+import cpw.mods.fml.common.event.FMLPostInitializationEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.eventhandler.SubscribeEvent
 import cpw.mods.fml.common.registry.GameRegistry
@@ -95,6 +96,7 @@ object Fundamentum {
         CompressedCrook.register(crook)
         BoneCrook.register()
         registerMaterialCrooks()
+        registerCreatioCrooks()
         Ash.register()
         for (wood in VanillaWood.entries) {
             val barrel = CompostBarrel(wood).setCreativeTab(creativeTab)
@@ -115,6 +117,12 @@ object Fundamentum {
         if (event.side.isClient) registerNeiMetadata("ooen_fundamentum", "barrel")
         MinecraftForge.EVENT_BUS.register(this)
         MinecraftForge.EVENT_BUS.register(BarrelMilking)
+    }
+
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
+    @Mod.EventHandler
+    fun registerOptionalCrooks(event: FMLPostInitializationEvent) {
+        registerCreatioOptionalCrooks()
     }
 
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.

@@ -12,3 +12,7 @@ item.ooen.compression_upgrade.name=圧縮処理アップグレード
 tile.ooen.mana_sieve.name=マナ篩
 ooen.industria.mana=%s / %s マナ
 tile.ooen.rationing_auto_compactor.name=在庫保持コンパクター
+tile.ooen.waterwheel.name=水車
+tile.ooen.stone_axle.name=石の車軸
+tile.ooen.rotary_grinder.name=回転グラインダー
+tile.ooen.rotary_sifter.name=回転式自動篩

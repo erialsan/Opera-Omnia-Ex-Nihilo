@@ -1,0 +1,158 @@
+package ooen.industria.rotation
+
+import kotlin.math.abs
+import net.minecraft.block.Block
+import net.minecraft.entity.player.EntityPlayer
+import net.minecraft.item.ItemStack
+import net.minecraft.nbt.NBTTagCompound
+import net.minecraftforge.common.util.ForgeDirection
+import ooen.ProcessingInventory
+import ooen.malleus.CrushingRecipes
+
+private const val INPUT = 0
+private const val FIRST_OUTPUT = 1
+private const val SLOT_COUNT = 7
+private const val SAMPLE_TICKS = 10L
+private const val WORK_PER_CYCLE = 4
+
+internal abstract class RotaryMachine(id: String) :
+    ProcessingInventory("tile.ooen.$id.name", SLOT_COUNT) {
+    private var work = 0
+    private val outputSlots = FIRST_OUTPUT until SLOT_COUNT
+    protected val input: ItemStack?
+        get() = getStackInSlot(INPUT)
+
+    protected abstract fun accepts(stack: ItemStack): Boolean
+
+    protected abstract fun canWork(): Boolean
+
+    protected abstract fun process()
+
+    override fun updateEntity() {
+        val world = worldObj
+        if (
+            world.isRemote ||
+                (world.totalWorldTime + xCoord + zCoord) % SAMPLE_TICKS != 0L ||
+                !canWork()
+        )
+            return
+        val power =
+            abs(
+                world.rotaryPower(
+                    xCoord,
+                    yCoord,
+                    zCoord,
+                    RotationAxis.from(world.getBlockMetadata(xCoord, yCoord, zCoord)),
+                )
+            )
+        if (power == 0) return
+        work += power
+        val cycles = work / WORK_PER_CYCLE
+        work %= WORK_PER_CYCLE
+        markDirty()
+        repeat(cycles) {
+            if (canWork()) process()
+        }
+    }
+
+    fun interact(player: EntityPlayer): Boolean {
+        val held = player.currentEquippedItem
+        return when {
+            held == null -> collect(player)
+            !accepts(held) -> false
+            else -> {
+                if (!worldObj.isRemote) {
+                    val remainder = store(held, INPUT..INPUT)
+                    if (!player.capabilities.isCreativeMode)
+                        held.stackSize = remainder?.stackSize ?: 0
+                }
+                true
+            }
+        }
+    }
+
+    private fun collect(player: EntityPlayer): Boolean {
+        if (player.isSneaking) return collectSlot(INPUT, player)
+        var collected = false
+        for (slot in outputSlots) if (collectSlot(slot, player)) collected = true
+        return collected
+    }
+
+    override fun getAccessibleSlotsFromSide(side: Int): IntArray =
+        if (side == ForgeDirection.DOWN.ordinal) outputSlots.toList().toIntArray()
+        else intArrayOf(INPUT)
+
+    override fun isItemValidForSlot(slot: Int, stack: ItemStack): Boolean =
+        slot == INPUT && accepts(stack)
+
+    override fun canInsertItem(slot: Int, stack: ItemStack, side: Int): Boolean =
+        side != ForgeDirection.DOWN.ordinal && isItemValidForSlot(slot, stack)
+
+    override fun canExtractItem(slot: Int, stack: ItemStack, side: Int): Boolean =
+        side == ForgeDirection.DOWN.ordinal && slot in outputSlots
+
+    protected fun consumeInput() {
+        decrStackSize(INPUT, 1)
+    }
+
+    protected fun outputEmpty(): Boolean = outputSlots.all { getStackInSlot(it) == null }
+
+    protected fun storeOutput(stack: ItemStack): ItemStack? = store(stack, outputSlots)
+
+    protected fun storeOutputBatch(stacks: List<ItemStack>): Boolean {
+        val available = outputSlots.filter { getStackInSlot(it) == null }
+        if (stacks.size > available.size) return false
+        for ((index, stack) in stacks.withIndex()) setInventorySlotContents(available[index], stack)
+        return true
+    }
+
+    private fun store(stack: ItemStack, slots: IntRange): ItemStack? {
+        var remaining = stack.stackSize
+        for (slot in slots) {
+            val current = getStackInSlot(slot)
+            if (
+                current != null &&
+                    (!current.isItemEqual(stack) ||
+                        !ItemStack.areItemStackTagsEqual(current, stack))
+            )
+                continue
+            val existing = current?.stackSize ?: 0
+            val moved = minOf(remaining, minOf(stack.maxStackSize, inventoryStackLimit) - existing)
+            if (moved > 0) {
+                setInventorySlotContents(slot, stack.copy().apply { stackSize = existing + moved })
+                remaining -= moved
+                if (remaining == 0) return null
+            }
+        }
+        return stack.copy().apply { stackSize = remaining }
+    }
+
+    override fun writeToNBT(tag: NBTTagCompound) {
+        super.writeToNBT(tag)
+        tag.setInteger("RotationWork", work)
+    }
+
+    override fun readFromNBT(tag: NBTTagCompound) {
+        super.readFromNBT(tag)
+        work = tag.getInteger("RotationWork").coerceIn(0, WORK_PER_CYCLE - 1)
+    }
+}
+
+internal class RotaryGrinder : RotaryMachine("rotary_grinder") {
+    override fun accepts(stack: ItemStack): Boolean = crushingRecipe(stack) != null
+
+    override fun canWork(): Boolean = input?.let(::accepts) == true && outputEmpty()
+
+    override fun process() {
+        val recipe = input?.let(::crushingRecipe) ?: return
+        val result = recipe.roll(worldObj.rand, fortune = 0)
+        if (storeOutputBatch(result)) consumeInput()
+    }
+
+    private fun crushingRecipe(stack: ItemStack) =
+        CrushingRecipes.find(
+            Block.getBlockFromItem(stack.item),
+            stack.itemDamage,
+            compressed = false,
+        )
+}
