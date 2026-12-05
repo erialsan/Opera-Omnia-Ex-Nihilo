@@ -46,7 +46,7 @@ internal object MateriaOreItems {
                 } else {
                     null
                 }
-            val color = MetalCatalog.color(metal) ?: colors[metal] ?: DEFAULT_ORE_TINT
+            val color = colors[metal] ?: DEFAULT_ORE_TINT
             val name = metal.lowercase()
             val block = OreBlock(metal, color)
             GameRegistry.registerBlock(block, MateriaOreBlockItem::class.java, "${name}_ore")

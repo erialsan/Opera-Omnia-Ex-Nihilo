@@ -2,6 +2,7 @@ package ooen.materia
 
 import cpw.mods.fml.client.event.ConfigChangedEvent.PostConfigChangedEvent
 import cpw.mods.fml.common.FMLCommonHandler
+import cpw.mods.fml.common.Loader
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
@@ -44,7 +45,10 @@ object Materia {
         category.setLanguageKey("ooen_materia.config.materials")
         category.setRequiresMcRestart(true)
         if (config.hasChanged()) config.save()
-        if (event.side.isClient) FMLCommonHandler.instance().bus().register(this)
+        if (event.side.isClient) {
+            FMLCommonHandler.instance().bus().register(this)
+            if (Loader.isModLoaded("jaopca")) JaopcaOreColors.register(registeredMetals)
+        }
     }
 
     @SideOnly(Side.CLIENT)

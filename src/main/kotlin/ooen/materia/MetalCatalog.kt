@@ -60,9 +60,6 @@ internal object MetalCatalog {
         }
     }
 
-    fun color(metal: String): Int? =
-        if (Loader.isModLoaded("jaopca")) JaopcaMetals.color(metal) else null
-
     private fun ingots(metal: String): Sequence<ItemStack> =
         if (metal == "Netherite") {
             netheriteIngots().asSequence()
@@ -92,9 +89,6 @@ private object JaopcaMetals {
         if (!material.isAllowedMetal(allowedMetals)) return emptyList()
         return material.stacks(form).copies()
     }
-
-    fun color(metal: String): Int? =
-        if (JAOPCAApi.initialized()) JAOPCAApi.instance().getMaterial(metal)?.color else null
 
     private fun IMaterial.isAllowedMetal(allowedMetals: Set<String>): Boolean =
         name in allowedMetals && type.isIngot && stacks(MetalForm.INGOT).any()
