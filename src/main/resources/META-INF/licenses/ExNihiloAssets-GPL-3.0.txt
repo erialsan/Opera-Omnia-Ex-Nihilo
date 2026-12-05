@@ -10,7 +10,7 @@ and unfired crucible model sheets, including the porcelain bucket colors.
 https://github.com/LegacyModdingMC/ex-nihilo/tree/e470c46d20386d28e6934e90bc794cb4d872e876
 
 Ex Nihilo Omnia by jozufozu and contributors
-Dark oak and rubber seeds, and the bases and templates for the gravel, sand,
+Dark oak and rubber seeds, ash, bone crook, and the bases and templates for gravel, sand,
 and dust ore fragment icons. The layers are combined at runtime after tinting
 the template with the metal color.
 https://github.com/Jozufozu/ExNihiloOmnia/tree/de2c582686fcf3014201b208bb68b0f037a4542a

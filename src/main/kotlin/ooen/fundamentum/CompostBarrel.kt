@@ -36,6 +36,9 @@ internal class CompostBarrel(
     val acceptsHotFluids: Boolean
         get() = kind != BarrelMaterial.WOOD
 
+    val canSeep: Boolean
+        get() = kind == BarrelMaterial.WOOD
+
     private val stained: Boolean
         get() = surface?.first == Blocks.stained_glass
 

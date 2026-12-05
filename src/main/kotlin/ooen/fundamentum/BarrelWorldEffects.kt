@@ -1,5 +1,6 @@
 package ooen.fundamentum
 
+import kotlin.math.pow
 import net.minecraft.block.Block
 import net.minecraft.entity.EntityList
 import net.minecraft.entity.EntityLiving
@@ -10,13 +11,51 @@ import net.minecraft.util.MathHelper
 import net.minecraft.world.EnumDifficulty
 import net.minecraft.world.World
 import net.minecraftforge.fluids.Fluid
+import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
+import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.IFluidBlock
 
 private const val REACTION_MOB_SPAWN_ATTEMPTS = 4
 private const val REACTION_MOB_SPAWN_RADIUS = 4
 private const val MOB_SPAWNER_PARTICLES_EVENT = 2004
 private const val WITCH_WATER_MUSHROOM_CHANCE = 0.005
+private const val SEEPAGE_INTERVAL = 20L
+private const val SEEPAGE_CHANCE_PER_TICK = 0.00006
+private const val RAIN_SEEPAGE_MULTIPLIER = 3
+private const val MOSSY_STONE_BRICK_METADATA = 1
+
+internal fun World.applyBarrelSeepage(liquid: FluidStack, x: Int, y: Int, z: Int) {
+    if ((totalWorldTime + x + z) % SEEPAGE_INTERVAL != 0L) return
+    val fluid = liquid.getFluid()
+    if (fluid !== FluidRegistry.WATER && fluid.name != WITCH_WATER_NAME) return
+
+    val chancePerTick = SEEPAGE_CHANCE_PER_TICK * liquid.amount / BUCKET_VOLUME
+    for (targetX in x - 1..x + 1) {
+        for (targetZ in z - 1..z + 1) {
+            applySeepageAt(targetX, y - 1, targetZ, fluid, chancePerTick)
+        }
+    }
+}
+
+private fun World.applySeepageAt(x: Int, y: Int, z: Int, fluid: Fluid, chancePerTick: Double) {
+    if (!blockExists(x, y, z)) return
+    val replacement = seepageResult(fluid, getBlock(x, y, z), getBlockMetadata(x, y, z)) ?: return
+    val raining = isRaining && canLightningStrikeAt(x, y + 1, z)
+    val tickChance = if (raining) chancePerTick * RAIN_SEEPAGE_MULTIPLIER else chancePerTick
+    val intervalChance = 1.0 - (1.0 - tickChance).pow(SEEPAGE_INTERVAL.toInt())
+    if (rand.nextDouble() < intervalChance)
+        setBlock(x, y, z, replacement.first, replacement.second, 3)
+}
+
+private fun seepageResult(fluid: Fluid, block: Block, metadata: Int): Pair<Block, Int>? =
+    when {
+        fluid.name == WITCH_WATER_NAME -> if (block === Blocks.grass) Blocks.mycelium to 0 else null
+        block === Blocks.cobblestone -> Blocks.mossy_cobblestone to 0
+        block === Blocks.stonebrick && metadata == 0 ->
+            Blocks.stonebrick to MOSSY_STONE_BRICK_METADATA
+        else -> null
+    }
 
 internal fun mixWithFluidAbove(fluid: Fluid, above: Block): Block? {
     val aboveFluid =
