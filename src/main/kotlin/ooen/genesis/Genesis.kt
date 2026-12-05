@@ -52,7 +52,7 @@ object Genesis {
     private var newWorldVoidNether = true
     private var newWorldVoidEnd = true
     private var newWorldNetherFortresses = false
-    private var startingTorch = true
+    private var startingTorch = false
     private var startingWateringCan = true
     private var spawnTree = "oak"
 
@@ -89,7 +89,7 @@ object Genesis {
             config.getBoolean(
                 "startingTorch",
                 "world",
-                true,
+                false,
                 "Give a torch when first joining a Void World.",
             )
         startingWateringCan =
