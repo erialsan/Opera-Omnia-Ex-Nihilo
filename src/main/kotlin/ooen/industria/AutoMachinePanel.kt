@@ -89,7 +89,7 @@ private fun redstoneControl(tile: AutoMachineTile<*>, sync: PanelSyncManager): C
             { tile.redstoneMode.ordinal },
             { index -> RedstoneMode.entries.getOrNull(index)?.let { tile.redstoneMode = it } },
         )
-    sync.syncValue("redstone_mode", modeValue)
+    sync.syncValue("redstone_mode", modeValue.allowC2S())
     val button =
         CycleButtonWidget()
             .stateCount(RedstoneMode.entries.size)
