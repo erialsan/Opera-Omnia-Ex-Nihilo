@@ -12,17 +12,16 @@ internal const val MAX_SIEVE_UPGRADES = 3
 internal enum class SieveUpgrade(
     val id: String,
     private val ingredient: Item,
-    texture: String,
     val limit: Int = MAX_SIEVE_UPGRADES,
 ) {
-    SPEED("sieve_speed_upgrade", Items.gold_ingot, "clock"),
-    FORTUNE("sieve_fortune_upgrade", Items.diamond, "emerald"),
-    COMPRESSION("compression_upgrade", Item.getItemFromBlock(Blocks.piston), "comparator", 1);
+    SPEED("sieve_speed_upgrade", Items.gold_ingot),
+    FORTUNE("sieve_fortune_upgrade", Items.diamond),
+    COMPRESSION("compression_upgrade", Item.getItemFromBlock(Blocks.piston), limit = 1);
 
     val item: Item =
         Item()
             .setUnlocalizedName("ooen.$id")
-            .setTextureName(texture)
+            .setTextureName("ooen_industria:$id")
             .setCreativeTab(Fundamentum.creativeTab)
             .setMaxStackSize(limit)
 
