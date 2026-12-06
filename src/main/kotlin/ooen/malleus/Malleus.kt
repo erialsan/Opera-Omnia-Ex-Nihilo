@@ -43,8 +43,6 @@ private const val CRUSHING_DIG_SPEED = 4f
 private const val NETHERRACK_TINT = 0xB84E55
 private const val END_STONE_TINT = 0xFFF5B8
 private const val COMPRESSED_HAMMER_TINT = 0xB0B0B0
-private const val EMERALD_HAMMER_TINT = 0x65DF88
-private const val NETHERITE_HAMMER_TINT = 0x918196
 private const val NO_HAMMER_TINT = 0xFFFFFF
 
 @Mod(
@@ -77,21 +75,14 @@ object Malleus {
                     ToolTier.NETHERITE -> HIGH_TIER_HAMMER_DURABILITY
                 }
             val id = "${tier.idPrefix}_hammer"
-            val tint =
-                when (tier) {
-                    ToolTier.EMERALD -> EMERALD_HAMMER_TINT
-                    ToolTier.NETHERITE -> NETHERITE_HAMMER_TINT
-                    else -> NO_HAMMER_TINT
-                }
-            val texture = if (tint == NO_HAMMER_TINT) id else "iron_hammer"
             listOf(
-                Hammer(id, durability, texture = texture, tint = tint),
+                Hammer(id, durability),
                 Hammer(
                     id,
                     durability,
                     compressed = true,
-                    texture = "compressed_$texture",
-                    tint = tint,
+                    texture = "compressed_$id",
+                    tint = NO_HAMMER_TINT,
                 ),
             )
         }
