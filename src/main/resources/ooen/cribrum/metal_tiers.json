@@ -1,6 +1,6 @@
 [
   {"metals": ["Iron", "Tin", "Copper"], "minimumMesh": "FLINT"},
   {"metals": ["Gold"], "minimumMesh": "IRON"},
-  {"metals": ["Uranium"], "minimumMesh": "GOLD"},
+  {"metals": ["Uranium", "Yellorium"], "minimumMesh": "GOLD"},
   {"metals": ["Iridium", "Tungsten", "Titanium", "Netherite", "Draconium"], "minimumMesh": "DIAMOND"}
 ]

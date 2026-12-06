@@ -102,7 +102,6 @@
   {"input": "ooen_malleus:crushed_netherrack", "form": "SMALL_GRAVEL", "metal": "Cobalt", "percent": 2, "minimumMesh": "GOLD"},
   {"input": "ooen_malleus:crushed_netherrack", "form": "SMALL_GRAVEL", "metal": "Ardite", "percent": 2, "minimumMesh": "GOLD"},
   {"input": "ooen_malleus:crushed_netherrack", "percent": 5, "ore": "gemSunstone", "minimumMesh": "GOLD"},
-  {"input": "minecraft:sand", "percent": 0.8, "ore": "dustYellorium", "minimumMesh": "IRON"},
   {"input": "minecraft:sand", "percent": 3, "ore": "nuggetQuicksilver", "minimumMesh": "GOLD"},
   {"input": "minecraft:sand", "percent": 3, "ore": "gemAmber", "minimumMesh": "GOLD"},
   {"input": "minecraft:gravel", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Prometheum", "minimumMesh": "IRON"},
