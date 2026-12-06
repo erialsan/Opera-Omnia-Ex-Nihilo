@@ -24,6 +24,13 @@
 
 - 作業を定期的に Git にコミットする。レビューできる単位で変更をまとめ、長い作業では途中でも区切ってコミットする。
 
+## リリース
+
+- バージョンを指定したリリース依頼があれば、以下の手順を公開結果の確認まで続ける。通常の push、ワークフローの実行、GitHub Releases と CurseForge への公開について、都度ユーザーに確認する必要はない。
+- 対象ブランチは指定がなければ `main`。対象コミットと前回のリリースタグとの差分を確認し、`.changelogs/<version>.md` に変更履歴を作成または更新してコミットする。対象ブランチを `origin` に push し、リモートの先端がリリース対象のコミットと一致することを確認する。
+- `gh workflow run release-tags.yml --ref <branch> -f version=<version>` でリリースを1回だけ開始する。ワークフローがビルドとテストを実行し、対象コミットにタグを付けて、JAR 付きの GitHub Release と CurseForge ファイルを公開する。既に同じ版の実行、タグ、公開物がある場合は、その状態を調べてから再開する。別のコミットを指すタグがあれば作業を止める。
+- `gh run watch <run-id> --exit-status` などで実行を追跡し、タグのコミット、GitHub Release の JAR、`publish-curseforge` のファイル ID を確認して報告する。CurseForge へのアップロードに失敗した場合は、対象版が登録済みか確認してから失敗したジョブを再実行する。詳細は [開発環境とリリース](docs/getting-started.md#ci-とリリース) を参照。
+
 ## テスト
 
 - wlheadless-runと./gradlew runclient25/runserver25を推奨。
