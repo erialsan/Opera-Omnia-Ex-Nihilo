@@ -54,9 +54,7 @@ internal object MateriaOreItems {
                 GameRegistry.registerItem(fragment, fragmentId)
                 if (enabled) {
                     fragment.setCreativeTab(Fundamentum.creativeTab)
-                    val ore = ItemStack(block, 1, metadata)
-                    registerRecipes(metal, pair, ore, fragment)
-                    if (ingot != null) GameRegistry.addSmelting(ore, ingot.copy(), 0f)
+                    registerRecipes(metal, pair, ItemStack(block, 1, metadata), fragment, ingot)
                 }
             }
         }
@@ -67,6 +65,7 @@ internal object MateriaOreItems {
         forms: Pair<MetalForm, MetalForm>,
         output: ItemStack,
         fragment: OreFragment,
+        ingot: ItemStack?,
     ) {
         val (small, full) = forms
         val oreKey = small.oreKey(metal)
@@ -80,6 +79,7 @@ internal object MateriaOreItems {
             }
         }
         GameRegistry.addRecipe(ShapedOreRecipe(output, "SS", "SS", 'S', oreKey))
+        if (ingot != null) GameRegistry.addSmelting(output, ingot.copy(), 0f)
     }
 }
 
