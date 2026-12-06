@@ -235,9 +235,7 @@ private fun resolveOutputs(
         row.has("form") -> {
             val form = MetalForm.valueOf(row.get("form").asString)
             val outputMetals = row.get("metal")?.asString?.let(::listOf) ?: metals
-            val stacks = outputMetals.mapNotNull { MetalCatalog.candidates(it, form).firstOrNull() }
-            val fallback = row.get("fallbackOre")?.asString
-            stacks.ifEmpty { fallback?.let(::oreOutput).orEmpty() }
+            outputMetals.mapNotNull { MetalCatalog.candidates(it, form).firstOrNull() }
         }
 
         row.has("ore") -> {

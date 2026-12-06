@@ -419,10 +419,10 @@ internal object RegressionTests {
         val fallback = readSieveDrops(path, parser.parse(fallbackRow).asJsonArray, emptyMap())
         check(fallback.single().second.outputs.single().item === Items.apple)
         OreDictionary.registerOre("ooenRegressionOre", ItemStack(Blocks.iron_ore))
-        val fallbackOre =
+        val oreRow =
             """[{"input":"minecraft:gravel","minimumMesh":"IRON","percent":5,
-            "form":"GRAVEL","metal":"Unavailable","fallbackOre":"ooenRegressionOre"}]"""
-        val oreDrop = readSieveDrops(path, parser.parse(fallbackOre).asJsonArray, emptyMap())
+            "ore":"ooenRegressionOre"}]"""
+        val oreDrop = readSieveDrops(path, parser.parse(oreRow).asJsonArray, emptyMap())
         check(
             oreDrop.single().second.outputs.single().item === Item.getItemFromBlock(Blocks.iron_ore)
         )
@@ -515,10 +515,17 @@ internal object RegressionTests {
         val copper = Item()
         GameRegistry.registerItem(copper, "copper_ingot")
         OreDictionary.registerOre("ingotCopper", copper)
+        for (metal in listOf("Mithril", "Zinc")) {
+            val ingot = Item()
+            GameRegistry.registerItem(ingot, "${metal.lowercase()}_ingot")
+            OreDictionary.registerOre("ingot$metal", ingot)
+        }
+        OreDictionary.registerOre("orePrometheum", ItemStack(Blocks.iron_ore))
 
         setActiveMod(controller, "ooen_materia")
         MateriaOreItems.register(checkMateriaConfig())
         hideInactiveMateriaItems()
+        checkMetallurgySieveDrops()
 
         val ore = requireNotNull(GameRegistry.findBlock("ooen_materia", "copper_ore"))
         checkSubItemsWithoutTab(ore, 0..2)
@@ -592,11 +599,31 @@ internal object RegressionTests {
         }
     }
 
+    private fun checkMetallurgySieveDrops() {
+        val path = "/ooen/cribrum/sieve_drops.json"
+        val metals = listOf("Mithril", "Zinc", "Prometheum")
+        val rows = JsonArray()
+        BundledJson.readArray(path)
+            .filter { it.asJsonObject.get("metal")?.asString in metals }
+            .forEach(rows::add)
+        val drops = readSieveDrops(path, rows, emptyMap())
+        check(drops.size == 2)
+        for (metal in listOf("Mithril", "Zinc")) {
+            val fragment =
+                requireNotNull(
+                    GameRegistry.findItem("ooen_materia", "small_${metal.lowercase()}_ore_gravel")
+                )
+            val (input, drop) = drops.single { it.second.outputs.single().item === fragment }
+            check(input == SieveRecipes.Input(Blocks.gravel))
+            check(drop.outputs.single().stackSize == 1 && drop.chances[MeshTier.IRON] == 0.8)
+        }
+    }
+
     private fun checkMateriaConfig(): List<String> {
         val file = Files.createTempFile("ooen-materia-regression", ".cfg").toFile()
         try {
             val initial = Configuration(file)
-            val defaults = arrayOf("Copper", "Thorium")
+            val defaults = arrayOf("Copper", "Thorium", "Mithril", "Zinc")
             initial
                 .get(MATERIALS_CATEGORY, "metalWhitelist", defaults)
                 .set(defaults + "CustomMetal")
