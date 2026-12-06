@@ -10,7 +10,6 @@ import net.minecraft.item.ItemStack
 import ooen.concreteOreStacks
 import ooen.netheriteIngots
 import thelm.jaopca.api.JAOPCAApi
-import thelm.jaopca.api.materials.IMaterial
 
 internal enum class MetalForm(
     private val orePrefix: String,
@@ -35,66 +34,40 @@ internal object MetalCatalog {
         allowedMetals = whitelist.toSet()
     }
 
-    @JvmStatic
-    fun names(): List<String> {
-        if (!Loader.isModLoaded("jaopca")) return allowedMetals.filter { ingots(it).any() }.sorted()
-        val names = JaopcaMetals.names(allowedMetals)
-        if ("Netherite" !in allowedMetals || netheriteIngots().isEmpty()) return names
-        return (names + "Netherite").distinct().sorted()
-    }
+    @JvmStatic fun names(): List<String> = allowedMetals.filter(::isAvailable).sorted()
 
     @JvmStatic
     fun candidates(
         metal: String,
         form: MetalForm,
-    ): List<ItemStack> {
-        if (metal !in allowedMetals) return emptyList()
-        if (Loader.isModLoaded("jaopca")) {
-            val candidates = JaopcaMetals.candidates(metal, form, allowedMetals)
-            if (candidates.isNotEmpty() || metal != "Netherite") return candidates
-        }
-        return when {
-            form == MetalForm.INGOT -> ingots(metal).sortedWith(stackOrder).copies()
-            ingots(metal).any() -> stacks(sequenceOf(metal), form).copies()
-            else -> emptyList()
+    ): List<ItemStack> =
+        if (isAvailable(metal)) materialStacks(metal, form).copies() else emptyList()
+
+    private fun isAvailable(metal: String): Boolean =
+        metal in allowedMetals &&
+            (materialStacks(metal, MetalForm.INGOT).any() ||
+                materialStacks(metal, MetalForm.DUST).any())
+
+    private fun materialStacks(metal: String, form: MetalForm): Sequence<ItemStack> {
+        val aliases =
+            if (Loader.isModLoaded("jaopca")) JaopcaMetals.alternativeNames(metal) else emptyList()
+        val matches = stacks(sequenceOf(metal) + aliases.asSequence(), form)
+        return if (metal == "Netherite" && form == MetalForm.INGOT) {
+            matches.ifEmpty { netheriteIngots().asSequence().sortedWith(stackOrder) }
+        } else {
+            matches
         }
     }
-
-    private fun ingots(metal: String): Sequence<ItemStack> =
-        if (metal == "Netherite") {
-            netheriteIngots().asSequence()
-        } else {
-            stacks(sequenceOf(metal), MetalForm.INGOT)
-        }
 }
 
 // Keep references to the optional API out of MetalCatalog's class.
 private object JaopcaMetals {
-    fun names(allowedMetals: Set<String>): List<String> {
-        if (!JAOPCAApi.initialized()) return emptyList()
-        return JAOPCAApi.instance()
-            .materials
-            .filter { it.isAllowedMetal(allowedMetals) }
-            .map { it.name }
-            .sorted()
-    }
-
-    fun candidates(
-        metal: String,
-        form: MetalForm,
-        allowedMetals: Set<String>,
-    ): List<ItemStack> {
-        if (!JAOPCAApi.initialized()) return emptyList()
-        val material = JAOPCAApi.instance().getMaterial(metal) ?: return emptyList()
-        if (!material.isAllowedMetal(allowedMetals)) return emptyList()
-        return material.stacks(form).copies()
-    }
-
-    private fun IMaterial.isAllowedMetal(allowedMetals: Set<String>): Boolean =
-        name in allowedMetals && type.isIngot && stacks(MetalForm.INGOT).any()
-
-    private fun IMaterial.stacks(form: MetalForm): Sequence<ItemStack> =
-        stacks(sequenceOf(name) + alternativeNames.asSequence().sorted(), form)
+    fun alternativeNames(metal: String): List<String> =
+        if (JAOPCAApi.initialized()) {
+            JAOPCAApi.instance().getMaterial(metal)?.alternativeNames?.sorted().orEmpty()
+        } else {
+            emptyList()
+        }
 }
 
 private val stackOrder =

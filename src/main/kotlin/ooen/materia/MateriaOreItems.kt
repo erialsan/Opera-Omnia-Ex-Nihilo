@@ -40,25 +40,23 @@ internal object MateriaOreItems {
             }
         val active = MetalCatalog.names().toSet()
         for (metal in registeredMetals) {
-            val ingot =
-                if (metal in active) {
-                    MetalCatalog.candidates(metal, MetalForm.INGOT).firstOrNull()
-                } else {
-                    null
-                }
+            val enabled = metal in active
+            val ingot = MetalCatalog.candidates(metal, MetalForm.INGOT).firstOrNull()
             val color = colors[metal] ?: DEFAULT_ORE_TINT
             val name = metal.lowercase()
             val block = OreBlock(metal, color)
             GameRegistry.registerBlock(block, MateriaOreBlockItem::class.java, "${name}_ore")
-            if (ingot != null) block.setCreativeTab(Fundamentum.creativeTab)
+            if (enabled) block.setCreativeTab(Fundamentum.creativeTab)
             for ((metadata, pair) in forms.withIndex()) {
                 val small = pair.first
                 val fragment = OreFragment(metal, small, color)
                 val fragmentId = "small_${name}_${small.texture.removePrefix("small_")}"
                 GameRegistry.registerItem(fragment, fragmentId)
-                if (ingot != null) {
+                if (enabled) {
                     fragment.setCreativeTab(Fundamentum.creativeTab)
-                    registerRecipes(metal, pair, ItemStack(block, 1, metadata), fragment, ingot)
+                    val ore = ItemStack(block, 1, metadata)
+                    registerRecipes(metal, pair, ore, fragment)
+                    if (ingot != null) GameRegistry.addSmelting(ore, ingot.copy(), 0f)
                 }
             }
         }
@@ -69,7 +67,6 @@ internal object MateriaOreItems {
         forms: Pair<MetalForm, MetalForm>,
         output: ItemStack,
         fragment: OreFragment,
-        ingot: ItemStack,
     ) {
         val (small, full) = forms
         val oreKey = small.oreKey(metal)
@@ -83,7 +80,6 @@ internal object MateriaOreItems {
             }
         }
         GameRegistry.addRecipe(ShapedOreRecipe(output, "SS", "SS", 'S', oreKey))
-        GameRegistry.addSmelting(output, ingot.copy(), 0f)
     }
 }
 
