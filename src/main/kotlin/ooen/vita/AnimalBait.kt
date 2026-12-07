@@ -8,11 +8,15 @@ import net.minecraft.entity.passive.EntityAnimal
 import net.minecraft.entity.passive.EntityWaterMob
 import net.minecraft.init.Blocks
 import net.minecraft.item.ItemStack
+import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.AxisAlignedBB
 import net.minecraft.world.World
 import net.minecraft.world.WorldServer
+import ooen.BlockInspectionContext
+import ooen.InspectableBlock
 import ooen.fundamentum.VanillaWood
+import ooen.inspectionText
 import ooen.vita.BaitType.Habitat
 
 private const val HABITAT_RADIUS = 5
@@ -38,7 +42,19 @@ internal fun groupAnimalBaits(items: MutableList<ItemStack>) {
     items.addAll(first, baits)
 }
 
-internal class AnimalBait(private val type: BaitType) : Block(Material.ground) {
+internal class AnimalBait(private val type: BaitType) : Block(Material.ground), InspectableBlock {
+    override fun writeInspectionData(context: BlockInspectionContext, tag: NBTTagCompound) {
+        tag.setString("OoenHabitat", habitatStatus(context.world, context.x, context.y, context.z))
+    }
+
+    override fun appendInspectionTooltip(
+        context: BlockInspectionContext,
+        tooltip: MutableList<String>,
+    ) {
+        val status = context.nbt?.getString("OoenHabitat").orEmpty()
+        if (status.isNotEmpty()) tooltip.add(inspectionText("ooen.bait.$status"))
+    }
+
     init {
         setBlockName("ooen.${type.id}")
         setBlockTextureName("ooen_vita:${type.texture}")

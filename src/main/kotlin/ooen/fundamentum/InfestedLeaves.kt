@@ -17,7 +17,10 @@ import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
 import net.minecraftforge.common.IShearable
 import net.minecraftforge.oredict.OreDictionary
+import ooen.BlockInspectionContext
+import ooen.InspectableBlock
 import ooen.SyncedTileEntity
+import ooen.inspectionText
 
 private const val MATURE = 1
 private const val START = 2
@@ -28,7 +31,19 @@ private const val STRING_CHANCE_DIVISOR_WITHOUT_CROOK = 40_000f
 private const val SPREAD_INTERVAL_PERCENT = 5
 private const val LEGACY_PROGRESS_STEPS = 10
 
-internal class InfestedLeaves : Block(Material.leaves), IShearable {
+internal class InfestedLeaves : Block(Material.leaves), IShearable, InspectableBlock {
+    override fun appendInspectionTooltip(
+        context: BlockInspectionContext,
+        tooltip: MutableList<String>,
+    ) {
+        tooltip.add(
+            inspectionText(
+                "ooen.infested_leaves.progress",
+                progressPercent(context.world, context.x, context.y, context.z),
+            )
+        )
+    }
+
     init {
         setBlockName("ooen.infested_leaves")
         setBlockTextureName("minecraft:leaves_oak")

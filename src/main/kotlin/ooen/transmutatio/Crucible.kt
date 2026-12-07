@@ -7,23 +7,29 @@ import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.ItemStack
+import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
 import net.minecraft.world.World
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import ooen.BlockInspectionContext
 import ooen.EnchantableVesselBlock
+import ooen.InspectableBlock
+import ooen.appendBufferedInput
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
+import ooen.inspectionText
 import ooen.useProcessingInput
+import ooen.writeBufferedInput
 
 private const val WOOD_CRUCIBLE_HARDNESS = 1.5f
 internal const val PLANT_WATER_YIELD = BUCKET_VOLUME / 4
 private const val WOOD_CRUCIBLE_RATE = 5
 
 internal class Crucible(private val wood: VanillaWood?) :
-    EnchantableVesselBlock(if (wood == null) Material.rock else Material.wood) {
+    EnchantableVesselBlock(if (wood == null) Material.rock else Material.wood), InspectableBlock {
     val isWooden = wood != null
     val capacity = if (isWooden) BUCKET_VOLUME else PORCELAIN_CRUCIBLE_CAPACITY
 
@@ -110,5 +116,34 @@ internal class Crucible(private val wood: VanillaWood?) :
     ): IIcon {
         val wood = wood ?: return blockIcon
         return wood.log.getIcon(2, wood.logMetadata)
+    }
+
+    override fun writeInspectionData(context: BlockInspectionContext, tag: NBTTagCompound) {
+        val contents = context.tile as? CrucibleContents ?: return
+        writeBufferedInput(tag, contents.getStackInSlot(CRUCIBLE_INPUT))
+    }
+
+    override fun appendInspectionTooltip(
+        context: BlockInspectionContext,
+        tooltip: MutableList<String>,
+    ) {
+        val contents = context.tile as? CrucibleContents ?: return
+        val product = contents.product
+        if (product != null) {
+            tooltip.add(inspectionText("ooen.tooltip.output", product.displayName))
+        } else {
+            contents.fluid?.let {
+                val name = it.getLocalizedName(FluidStack(it, 1))
+                tooltip.add(
+                    inspectionText("ooen.crucible.liquid", name, contents.fluidAmount, capacity)
+                )
+            }
+        }
+        contents.witchWaterProgress?.let { tooltip.add(inspectionText("ooen.barrel.brewing", it)) }
+        if (contents.pending > 0) {
+            val heatRate = rate(context.world, context.x, context.y, context.z)
+            tooltip.add(inspectionText("ooen.crucible.pending", contents.pending, heatRate))
+        }
+        appendBufferedInput(context.nbt, tooltip)
     }
 }

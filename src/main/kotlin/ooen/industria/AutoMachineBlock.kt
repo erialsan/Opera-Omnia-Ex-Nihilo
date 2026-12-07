@@ -5,12 +5,47 @@ import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.entity.player.EntityPlayerMP
+import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.world.World
+import net.minecraftforge.common.util.ForgeDirection
+import ooen.BlockInspectionContext
+import ooen.InspectableBlock
+import ooen.inspectionText
 
 internal open class AutoMachineBlock(
     id: String,
     private val createTile: () -> AutoMachineTile<*>,
-) : Block(Material.iron) {
+) : Block(Material.iron), InspectableBlock {
+    override fun writeInspectionData(context: BlockInspectionContext, tag: NBTTagCompound) {
+        val machine = context.tile as? AutoMachineTile<*> ?: return
+        tag.setInteger("OoenEnergy", machine.getEnergyStored(ForgeDirection.UNKNOWN))
+        tag.setString("OoenPowerKey", machine.spec.power.kind.wailaTooltipKey)
+        tag.setInteger("OoenMaxEnergy", machine.getMaxEnergyStored(ForgeDirection.UNKNOWN))
+        tag.setInteger("OoenProgress", (machine.progress * 100).toInt())
+        tag.setBoolean("OoenOutputBlocked", machine.outputBlocked)
+    }
+
+    override fun appendInspectionTooltip(
+        context: BlockInspectionContext,
+        tooltip: MutableList<String>,
+    ) {
+        val tag = context.nbt ?: return
+        if (!tag.hasKey("OoenEnergy")) return
+        val powerKey = tag.getString("OoenPowerKey").ifEmpty { "ooen.machine.energy" }
+        tooltip.add(
+            inspectionText(
+                powerKey,
+                tag.getInteger("OoenEnergy"),
+                tag.getInteger("OoenMaxEnergy"),
+            )
+        )
+        if (tag.getBoolean("OoenOutputBlocked")) {
+            tooltip.add(inspectionText("ooen.machine.output_blocked"))
+        } else {
+            tooltip.add(inspectionText("ooen.machine.progress", tag.getInteger("OoenProgress")))
+        }
+    }
+
     init {
         setBlockName("ooen.$id")
         setBlockTextureName("iron_block")
