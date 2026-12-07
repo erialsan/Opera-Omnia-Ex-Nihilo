@@ -454,7 +454,16 @@ internal object RegressionTests {
         val barrel = BarrelContents()
         barrel.readFromNBT(
             NBTTagCompound().apply {
-                setTag("Liquid", FluidStack(FluidRegistry.WATER, 275).writeToNBT(NBTTagCompound()))
+                setTag(
+                    "BarrelState",
+                    NBTTagCompound().apply {
+                        setString("State", "liquid")
+                        setTag(
+                            "Liquid",
+                            FluidStack(FluidRegistry.WATER, 275).writeToNBT(NBTTagCompound()),
+                        )
+                    },
+                )
             }
         )
         val saved = NBTTagCompound().also(barrel::writeToNBT)

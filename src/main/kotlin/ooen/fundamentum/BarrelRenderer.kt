@@ -35,42 +35,53 @@ internal object BarrelRenderer {
         )
 
     private fun contentsSurface(barrel: BarrelContents): Surface? {
-        val product = barrel.product
-        val liquid = barrel.liquid
-        val fluid = liquid?.getFluid()
-        val fraction =
-            when {
-                liquid != null -> liquid.amount / BUCKET_VOLUME.toDouble()
-                product != null -> 1.0
-                else -> barrel.compostFill / COMPOST_CAPACITY.toDouble()
-            }
-        val height = FLOOR_TOP + (FILL_TOP - FLOOR_TOP) * fraction
-        return when {
-            product != null -> {
-                productSurface(product, height)
-            }
+        fun heightFor(fraction: Double): Double = FLOOR_TOP + (FILL_TOP - FLOOR_TOP) * fraction
 
-            fluid != null -> {
-                liquidSurface(fluid, barrel.witchWaterProgress, height)
-            }
+        return when (val state = barrel.state) {
+            BarrelState.Empty -> null
+            is BarrelState.Solid -> productSurface(state.product, FILL_TOP)
+            is BarrelState.Liquid ->
+                liquidSurface(
+                    state.fluid.getFluid(),
+                    null,
+                    heightFor(state.fluid.amount / BUCKET_VOLUME.toDouble()),
+                )
 
-            barrel.compostFill > 0 -> {
+            is BarrelState.Brewing ->
+                liquidSurface(
+                    state.fluid.getFluid(),
+                    state.progress,
+                    heightFor(state.fluid.amount / BUCKET_VOLUME.toDouble()),
+                )
+
+            is BarrelState.Curdling ->
+                liquidSurface(
+                    state.fluid.getFluid(),
+                    null,
+                    heightFor(state.fluid.amount / BUCKET_VOLUME.toDouble()),
+                )
+
+            is BarrelState.Summoning ->
+                liquidSurface(
+                    state.fluid.getFluid(),
+                    null,
+                    heightFor(state.fluid.amount / BUCKET_VOLUME.toDouble()),
+                )
+
+            is BarrelState.Composting -> {
+                val height = heightFor(state.fill / COMPOST_CAPACITY.toDouble())
                 val leaves =
                     Surface(
                         Blocks.leaves.getIcon(1, 0),
                         height,
                         ColorizerFoliage.getFoliageColorBasic(),
                     )
-                val progress = barrel.compostProgress
+                val progress = state.progress
                 if (progress > 0) {
                     Surface.transition(leaves, Surface(Blocks.dirt.getIcon(1, 0), height), progress)
                 } else {
                     leaves
                 }
-            }
-
-            else -> {
-                null
             }
         }
     }

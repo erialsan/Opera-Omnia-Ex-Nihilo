@@ -543,7 +543,8 @@ private fun checkInterruptedBrewing(world: World) {
     check(reloaded.witchWaterProgress == null && reloaded.canDrain(side, water))
     check(reloaded.drain(side, 1000, true)?.amount == 1000 && reloaded.liquid == null)
     reloaded.writeToNBT(saved)
-    check(!saved.hasKey("Liquid") && saved.getInteger("WitchWaterTicks") == 0)
+    val stateTag = saved.getCompoundTag("BarrelState")
+    check(stateTag.getString("State") == "empty" && !stateTag.hasKey("Liquid"))
 }
 
 private fun checkEndCakeRefill(world: FeatureTestWorld) {

@@ -19,6 +19,7 @@ import ooen.cribrum.Sieve
 import ooen.cribrum.SieveMeshData
 import ooen.fundamentum.BARREL_INPUT
 import ooen.fundamentum.BarrelContents
+import ooen.fundamentum.BarrelState
 import ooen.fundamentum.COMPOST_CAPACITY
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.InfestedLeaves
@@ -143,34 +144,28 @@ private fun appendBarrelTooltip(
     tooltip: MutableList<String>,
 ) {
     val contents = accessor.tileEntity as? BarrelContents ?: return
-    val liquid = contents.liquid
-    val product = contents.product
-    val seconds = contents.summonSeconds
-    val brewing = contents.witchWaterProgress
-    when {
-        seconds != null && accessor.world.difficultySetting != EnumDifficulty.PEACEFUL -> {
-            tooltip.add(text("ooen.barrel.summoning", seconds))
+    when (val state = contents.state) {
+        is BarrelState.Summoning -> {
+            if (accessor.world.difficultySetting != EnumDifficulty.PEACEFUL) {
+                tooltip.add(text("ooen.barrel.summoning", state.remainingSeconds))
+            } else {
+                appendBarrelLiquid(accessor, tooltip, state.fluid)
+            }
         }
 
-        brewing != null -> {
-            tooltip.add(text("ooen.barrel.brewing", brewing))
+        is BarrelState.Brewing -> tooltip.add(text("ooen.barrel.brewing", state.progress))
+        is BarrelState.Solid -> tooltip.add(text("ooen.tooltip.output", state.product.displayName))
+        is BarrelState.Liquid -> appendBarrelLiquid(accessor, tooltip, state.fluid)
+        is BarrelState.Curdling -> appendBarrelLiquid(accessor, tooltip, state.fluid)
+        is BarrelState.Composting -> {
+            if (state.fill == COMPOST_CAPACITY) {
+                tooltip.add(text("ooen.barrel.working"))
+            } else {
+                tooltip.add(text("ooen.barrel.fill", state.fill, COMPOST_CAPACITY))
+            }
         }
 
-        product != null -> {
-            tooltip.add(text("ooen.tooltip.output", product.displayName))
-        }
-
-        liquid != null -> {
-            appendBarrelLiquid(accessor, tooltip, liquid)
-        }
-
-        contents.compostFill == COMPOST_CAPACITY -> {
-            tooltip.add(text("ooen.barrel.working"))
-        }
-
-        else -> {
-            tooltip.add(text("ooen.barrel.fill", contents.compostFill, COMPOST_CAPACITY))
-        }
+        BarrelState.Empty -> tooltip.add(text("ooen.barrel.fill", 0, COMPOST_CAPACITY))
     }
     bufferedInput(accessor, tooltip)
 }
