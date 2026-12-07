@@ -18,7 +18,7 @@ import net.minecraft.util.IIcon
 import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.oredict.OreDictionary
-import ooen.BundledJson
+import ooen.core.BundledJson
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveRecipes
 import ooen.fundamentum.Fundamentum

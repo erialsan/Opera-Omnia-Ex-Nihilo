@@ -4,7 +4,7 @@ import net.minecraft.block.Block
 import net.minecraft.init.Blocks
 import net.minecraft.item.ItemStack
 import net.minecraftforge.fluids.FluidStack
-import ooen.concreteOreStacks
+import ooen.core.concreteOreStacks
 import ooen.materia.FRAGMENTS_PER_ORE_BLOCK
 import ooen.materia.MateriaOreItems
 import ooen.materia.MetalCatalog

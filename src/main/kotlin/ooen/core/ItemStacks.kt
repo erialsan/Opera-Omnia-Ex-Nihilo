@@ -1,10 +1,13 @@
-package ooen
+package ooen.core
 
+import com.gtnewhorizon.gtnhlib.util.ItemUtil
+import com.gtnewhorizon.gtnhlib.util.data.ItemId
 import net.minecraft.entity.item.EntityItem
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.ItemStack
 import net.minecraft.world.World
 import net.minecraftforge.common.util.FakePlayer
+import net.minecraftforge.oredict.OreDictionary
 
 private const val DROP_HEIGHT_ABOVE_BLOCK = 1.25
 private const val DROP_PICKUP_DELAY_TICKS = 10
@@ -52,3 +55,14 @@ internal fun EntityPlayer.collectBlockOutput(
     drop.delayBeforeCanPickup = DROP_PICKUP_DELAY_TICKS
     return if (world.spawnEntityInWorld(drop)) null else remaining
 }
+
+internal fun concreteOreStacks(key: String): Sequence<ItemStack> =
+    OreDictionary.getOres(key, false).asSequence().filterNot(ItemUtil::isStackInvalid).filter {
+        it.itemDamage != OreDictionary.WILDCARD_VALUE
+    }
+
+internal fun netheriteIngots(): List<ItemStack> =
+    sequenceOf("ingotNetherite", "NetheriteIngot")
+        .flatMap(::concreteOreStacks)
+        .distinctBy { ItemId.createNoCopy(it.item, it.itemDamage, null) }
+        .toList()

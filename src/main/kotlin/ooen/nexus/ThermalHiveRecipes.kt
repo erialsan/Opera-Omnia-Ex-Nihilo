@@ -6,7 +6,7 @@ import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.fluids.FluidRegistry
-import ooen.BundledJson
+import ooen.core.BundledJson
 
 private const val HIVE_RECIPE_ENERGY = 10_000
 private const val SMELTER_MATERIAL_COUNT = 8

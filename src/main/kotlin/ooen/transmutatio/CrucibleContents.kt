@@ -10,18 +10,18 @@ import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.FluidTankInfo
 import net.minecraftforge.fluids.IFluidHandler
-import ooen.ProcessingVessel
-import ooen.VesselAlchemy
-import ooen.VesselKind
-import ooen.WITCH_WATER_NAME
-import ooen.WITCH_WATER_TICKS
-import ooen.collectRainWater
-import ooen.countNearbyMycelium
-import ooen.isVesselRemainder
-import ooen.maybeGrowMushroom
-import ooen.mixFluidAbove
-import ooen.spawnReactionMobs
-import ooen.vesselContainerRemainder
+import ooen.vessel.ProcessingVessel
+import ooen.vessel.VesselAlchemy
+import ooen.vessel.VesselKind
+import ooen.vessel.WITCH_WATER_NAME
+import ooen.vessel.WITCH_WATER_TICKS
+import ooen.vessel.collectRainWater
+import ooen.vessel.countNearbyMycelium
+import ooen.vessel.isVesselRemainder
+import ooen.vessel.maybeGrowMushroom
+import ooen.vessel.mixFluidAbove
+import ooen.vessel.spawnReactionMobs
+import ooen.vessel.vesselContainerRemainder
 
 internal const val PORCELAIN_CRUCIBLE_CAPACITY = 4 * BUCKET_VOLUME
 

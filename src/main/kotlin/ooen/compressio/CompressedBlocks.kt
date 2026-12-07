@@ -7,8 +7,8 @@ import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
-import ooen.BundledJson
-import ooen.concreteOreStacks
+import ooen.core.BundledJson
+import ooen.core.concreteOreStacks
 import ooen.fundamentum.Fundamentum
 
 internal const val COMPRESSION_AMOUNT = 9

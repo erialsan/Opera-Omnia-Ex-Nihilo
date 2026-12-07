@@ -6,7 +6,7 @@ import net.minecraft.item.ItemStack
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.IFluidBlock
 import net.minecraftforge.oredict.OreDictionary
-import ooen.BundledJson
+import ooen.core.BundledJson
 
 private const val FLUID_TEMPERATURE_PER_HEAT = 350
 

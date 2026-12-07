@@ -19,7 +19,7 @@ import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.ItemFluidContainer
-import ooen.ToolTier
+import ooen.tool.ToolTier
 
 internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME shl tier.ordinal) {
     private val radius = tier.ordinal

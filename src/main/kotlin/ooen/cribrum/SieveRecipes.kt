@@ -12,12 +12,12 @@ import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
-import ooen.BundledJson
-import ooen.addStackCopies
-import ooen.concreteOreStacks
-import ooen.fortuneMultiplier
+import ooen.core.BundledJson
+import ooen.core.addStackCopies
+import ooen.core.concreteOreStacks
 import ooen.materia.MetalCatalog
 import ooen.materia.MetalForm
+import ooen.tool.fortuneMultiplier
 
 internal object SieveRecipes {
     private const val RESOURCE = "/ooen/cribrum/sieve_drops.json"

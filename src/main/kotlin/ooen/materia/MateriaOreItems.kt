@@ -15,7 +15,7 @@ import net.minecraft.util.StatCollector
 import net.minecraft.world.World
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
-import ooen.BundledJson
+import ooen.core.BundledJson
 import ooen.fundamentum.Fundamentum
 
 // The 2×2 ore recipe combines four fragments into one block.

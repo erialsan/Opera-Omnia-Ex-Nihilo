@@ -1,4 +1,4 @@
-package ooen
+package ooen.vessel
 
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Items

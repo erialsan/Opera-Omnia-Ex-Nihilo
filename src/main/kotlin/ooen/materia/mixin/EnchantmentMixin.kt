@@ -2,9 +2,9 @@ package ooen.materia.mixin
 
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.item.ItemStack
-import ooen.VesselItem
 import ooen.cribrum.MESH_ENCHANTMENTS
 import ooen.cribrum.StringMesh
+import ooen.vessel.VesselItem
 import org.spongepowered.asm.mixin.Mixin
 import org.spongepowered.asm.mixin.injection.At
 import org.spongepowered.asm.mixin.injection.Inject

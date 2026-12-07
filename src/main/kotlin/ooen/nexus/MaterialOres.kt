@@ -3,7 +3,7 @@ package ooen.nexus
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
-import ooen.BundledJson
+import ooen.core.BundledJson
 
 internal fun registerMaterialOres() {
     for (element in BundledJson.readArray("/ooen/nexus/material_ores.json")) {

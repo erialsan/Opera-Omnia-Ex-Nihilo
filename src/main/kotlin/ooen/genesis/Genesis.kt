@@ -29,8 +29,8 @@ import net.minecraft.world.gen.feature.WorldGenTrees
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.event.world.WorldEvent
-import ooen.COMMON_DEPENDENCIES
 import ooen.Tags
+import ooen.core.COMMON_DEPENDENCIES
 import ooen.vita.Vita
 
 private const val START_XZ = 8

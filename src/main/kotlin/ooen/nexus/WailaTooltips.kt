@@ -10,13 +10,13 @@ import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.world.World
-import ooen.BlockInspectionContext
-import ooen.InspectableBlock
 import ooen.cribrum.Sieve
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.InfestedLeaves
 import ooen.industria.AutoMachineBlock
 import ooen.transmutatio.Crucible
+import ooen.vessel.BlockInspectionContext
+import ooen.vessel.InspectableBlock
 import ooen.vita.AnimalBait
 
 // Waila loads this callback through IMC when it is installed.

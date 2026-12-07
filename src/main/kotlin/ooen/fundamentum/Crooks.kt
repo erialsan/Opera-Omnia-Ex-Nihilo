@@ -8,7 +8,7 @@ import net.minecraft.item.Item.ToolMaterial
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
-import ooen.concreteOreStacks
+import ooen.core.concreteOreStacks
 
 private const val STONE_CROOK_DURABILITY = 128
 private const val BONE_CROOK_DURABILITY = 200

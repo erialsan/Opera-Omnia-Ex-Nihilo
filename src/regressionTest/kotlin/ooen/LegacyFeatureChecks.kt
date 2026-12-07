@@ -14,6 +14,7 @@ import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
+import ooen.core.*
 import ooen.cribrum.StonePebble
 import ooen.cribrum.ThrownPebble
 import ooen.fundamentum.BARREL_INPUT
@@ -26,6 +27,8 @@ import ooen.fundamentum.VanillaWood
 import ooen.genesis.FortressChunkProvider
 import ooen.genesis.VoidDimensionSettings
 import ooen.malleus.CrushingRecipes
+import ooen.tool.*
+import ooen.vessel.*
 
 internal fun checkLegacyFeatures() {
     checkLegacyTools()

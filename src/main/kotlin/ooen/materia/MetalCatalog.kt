@@ -7,8 +7,8 @@ import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemBlock
 import net.minecraft.item.ItemStack
-import ooen.concreteOreStacks
-import ooen.netheriteIngots
+import ooen.core.concreteOreStacks
+import ooen.core.netheriteIngots
 import thelm.jaopca.api.JAOPCAApi
 
 internal enum class MetalForm(

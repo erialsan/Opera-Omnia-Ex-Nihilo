@@ -21,17 +21,17 @@ import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.IFluidBlock
 import net.minecraftforge.oredict.ShapedOreRecipe
-import ooen.COMMON_DEPENDENCIES
-import ooen.SIEVE_NEI_HEIGHT
 import ooen.Tags
-import ooen.VesselAlchemy
-import ooen.VesselItem
-import ooen.WITCH_WATER_NAME
-import ooen.concreteOreStacks
+import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.SIEVE_NEI_HEIGHT
+import ooen.core.concreteOreStacks
+import ooen.core.registerNeiMetadata
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
-import ooen.registerNeiMetadata
+import ooen.vessel.VesselAlchemy
+import ooen.vessel.VesselItem
+import ooen.vessel.WITCH_WATER_NAME
 
 @Mod(
     modid = "ooen_transmutatio",

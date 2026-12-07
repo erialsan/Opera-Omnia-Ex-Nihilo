@@ -4,10 +4,10 @@ import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.block.Block
 import net.minecraft.init.Blocks
 import net.minecraft.item.ItemStack
-import ooen.VesselItem
 import ooen.fundamentum.BarrelMaterial
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
+import ooen.vessel.VesselItem
 
 internal fun registerGlassBarrels() {
     val glass = glassBarrel("glass_barrel", Blocks.glass)

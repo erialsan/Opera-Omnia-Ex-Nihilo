@@ -6,13 +6,13 @@ import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import net.minecraft.util.StatCollector
 import net.minecraftforge.fluids.FluidRegistry
-import ooen.VesselAlchemy
-import ooen.VesselKind
-import ooen.WITCH_WATER_SECONDS
 import ooen.fundamentum.COMPOST_CAPACITY
 import ooen.fundamentum.COMPOST_TICKS
 import ooen.fundamentum.HOT_FLUID_TEMPERATURE
 import ooen.fundamentum.PlantInputs
+import ooen.vessel.VesselAlchemy
+import ooen.vessel.VesselKind
+import ooen.vessel.WITCH_WATER_SECONDS
 
 internal fun barrelRows(
     waterOnly: Boolean = false,

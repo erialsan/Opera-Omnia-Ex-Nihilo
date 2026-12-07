@@ -1,4 +1,4 @@
-package ooen
+package ooen.vessel
 
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material

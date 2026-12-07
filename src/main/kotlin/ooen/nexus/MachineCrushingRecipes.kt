@@ -10,8 +10,8 @@ import mekanism.common.recipe.RecipeHandler
 import net.minecraft.block.Block
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
-import ooen.BundledJson
-import ooen.concreteOreStacks
+import ooen.core.BundledJson
+import ooen.core.concreteOreStacks
 import ooen.malleus.CrushingRecipes
 
 private const val CRUSHING_ENERGY = 3200

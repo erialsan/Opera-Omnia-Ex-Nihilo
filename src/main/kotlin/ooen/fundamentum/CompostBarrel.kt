@@ -18,14 +18,14 @@ import net.minecraft.world.EnumDifficulty
 import net.minecraft.world.World
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidStack
-import ooen.BlockInspectionContext
-import ooen.EnchantableVesselBlock
-import ooen.InspectableBlock
-import ooen.WITCH_WATER_NAME
-import ooen.appendBufferedInput
-import ooen.inspectionText
-import ooen.useProcessingInput
-import ooen.writeBufferedInput
+import ooen.vessel.BlockInspectionContext
+import ooen.vessel.EnchantableVesselBlock
+import ooen.vessel.InspectableBlock
+import ooen.vessel.WITCH_WATER_NAME
+import ooen.vessel.appendBufferedInput
+import ooen.vessel.inspectionText
+import ooen.vessel.useProcessingInput
+import ooen.vessel.writeBufferedInput
 
 internal const val COMPOST_CAPACITY = 8
 internal const val COMPOST_TICKS = 200

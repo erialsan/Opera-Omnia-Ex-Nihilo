@@ -37,6 +37,7 @@ import net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent
 import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import ooen.core.*
 import ooen.cribrum.Sieve
 import ooen.cribrum.SieveMeshData
 import ooen.cribrum.StrainerContents
@@ -51,6 +52,7 @@ import ooen.fundamentum.MILK_FLUID_NAME
 import ooen.fundamentum.VanillaWood
 import ooen.genesis.VoidChunkProvider
 import ooen.genesis.VoidDimensionSettings
+import ooen.tool.*
 import ooen.transmutatio.CRUCIBLE_INPUT
 import ooen.transmutatio.CRUCIBLE_OUTPUT
 import ooen.transmutatio.Crucible
@@ -59,6 +61,7 @@ import ooen.transmutatio.EndCake
 import ooen.transmutatio.PorcelainBucket
 import ooen.transmutatio.WitchWaterBlock
 import ooen.transmutatio.WitchWaterBucket
+import ooen.vessel.*
 import ooen.vita.WateringCan
 
 internal fun checkDeorumFeatures() {

@@ -2,7 +2,7 @@ package ooen.nexus
 
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.item.ItemStack
-import ooen.TinkersHarvestModifier
+import ooen.tool.TinkersHarvestModifier
 import tconstruct.library.crafting.ModifyBuilder
 import tconstruct.library.tools.ToolCore
 import tconstruct.modifiers.tools.ModBoolean

@@ -18,14 +18,14 @@ import net.minecraftforge.event.AnvilUpdateEvent
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.RecipeSorter
 import net.minecraftforge.oredict.ShapedOreRecipe
-import ooen.COMMON_DEPENDENCIES
-import ooen.SIEVE_NEI_HEIGHT
 import ooen.Tags
-import ooen.applyBookEnchantments
+import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.SIEVE_NEI_HEIGHT
+import ooen.core.netheriteIngots
+import ooen.core.registerNeiMetadata
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
-import ooen.netheriteIngots
-import ooen.registerNeiMetadata
+import ooen.tool.applyBookEnchantments
 
 private const val DEFAULT_SIEVE_RANGE = 2
 private const val MAX_SIEVE_RANGE = 6
