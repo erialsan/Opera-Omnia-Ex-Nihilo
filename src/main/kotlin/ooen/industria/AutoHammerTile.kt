@@ -12,11 +12,11 @@ import ooen.malleus.PoweredHammer
 
 internal class AutoHammerTile :
     AutoMachineTile<CrushingRecipe>(
-        "auto_hammer",
-        SieveUpgrade.entries,
+        MachineSpec(
+            id = "auto_hammer",
+            upgrades = SieveUpgrade.entries,
+        )
     ) {
-    override val hasRedstoneControl = true
-
     private fun supportsCompressed(tool: ItemStack?): Boolean =
         (tool?.item as? Hammer)?.compressed == true || upgradeLevel(SieveUpgrade.COMPRESSION) > 0
 

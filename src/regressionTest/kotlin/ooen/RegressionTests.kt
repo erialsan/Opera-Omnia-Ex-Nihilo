@@ -692,7 +692,7 @@ internal object RegressionTests {
                     "ProcessingInput",
                     ItemStack(Blocks.leaves, 1, 1).writeToNBT(NBTTagCompound()),
                 )
-                setTag("ProcessingMesh", ItemStack(Items.string).writeToNBT(NBTTagCompound()))
+                setTag("ProcessingTool", ItemStack(Items.string).writeToNBT(NBTTagCompound()))
                 setTag(
                     "Pending",
                     NBTTagList().apply {

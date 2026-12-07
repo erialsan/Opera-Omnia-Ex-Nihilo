@@ -115,7 +115,7 @@ internal object WailaTooltips : IWailaDataProvider {
             is AutoMachineBlock -> {
                 val machine = tile as? AutoMachineTile<*> ?: return tag
                 tag.setInteger("OoenEnergy", machine.getEnergyStored(ForgeDirection.UNKNOWN))
-                tag.setBoolean("OoenMana", machine.usesMana)
+                tag.setString("OoenPowerKey", machine.spec.power.kind.wailaTooltipKey)
                 tag.setInteger("OoenMaxEnergy", machine.getMaxEnergyStored(ForgeDirection.UNKNOWN))
                 tag.setInteger("OoenProgress", (machine.progress * 100).toInt())
                 tag.setBoolean("OoenOutputBlocked", machine.outputBlocked)
@@ -249,9 +249,10 @@ private fun appendMachineTooltip(
 ) {
     val tag = accessor.nbtData ?: return
     if (tag.hasKey("OoenEnergy")) {
+        val powerKey = tag.getString("OoenPowerKey").ifEmpty { "ooen.machine.energy" }
         tooltip.add(
             text(
-                if (tag.getBoolean("OoenMana")) "ooen.industria.mana" else "ooen.machine.energy",
+                powerKey,
                 tag.getInteger("OoenEnergy"),
                 tag.getInteger("OoenMaxEnergy"),
             )

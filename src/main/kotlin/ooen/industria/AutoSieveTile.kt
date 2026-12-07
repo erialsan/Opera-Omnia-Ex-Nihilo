@@ -11,18 +11,12 @@ import ooen.cribrum.StringMesh
 private const val FORTUNE_EXTRA_BATCH_ODDS = 4
 
 internal open class AutoSieveTile(
-    id: String = "auto_sieve",
-    upgrades: List<SieveUpgrade> = SieveUpgrade.entries,
-    capacity: Int = ENERGY_CAPACITY,
-) :
-    AutoMachineTile<AutoSieveTile.Recipe>(
-        id,
-        upgrades,
-        energyCapacity = capacity,
-    ) {
-    override val hasRedstoneControl: Boolean
-        get() = id == "auto_sieve"
-
+    spec: MachineSpec =
+        MachineSpec(
+            id = "auto_sieve",
+            upgrades = SieveUpgrade.entries,
+        )
+) : AutoMachineTile<AutoSieveTile.Recipe>(spec) {
     class Recipe(val input: SieveRecipes.Input, val tier: MeshTier, val batches: Int)
 
     override fun acceptsInput(stack: ItemStack): Boolean =
