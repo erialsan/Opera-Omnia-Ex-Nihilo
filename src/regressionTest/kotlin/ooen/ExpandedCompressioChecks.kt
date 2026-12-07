@@ -136,7 +136,7 @@ private fun checkCompressedMachines() {
     val compressedRock =
         checkNotNull(GameRegistry.findBlock("ooen_compressio", "compressed_netherrack"))
     val rockStack = ItemStack(compressedRock)
-    check(hammer.isItemValidForSlot(INPUT_SLOT, rockStack))
+    check(!hammer.isItemValidForSlot(INPUT_SLOT, rockStack))
     hammer.setInventorySlotContents(INPUT_SLOT, rockStack)
     hammer.setInventorySlotContents(TOOL_SLOT, ItemStack(Hammer("regression_hammer", 64)))
     repeat(4) { hammer.receiveEnergy(ForgeDirection.UP, 200, false) }
@@ -146,6 +146,7 @@ private fun checkCompressedMachines() {
         hammer.upgradeSlot(SieveUpgrade.COMPRESSION.ordinal),
         ItemStack(SieveUpgrade.COMPRESSION.item),
     )
+    check(hammer.isItemValidForSlot(INPUT_SLOT, rockStack))
     repeat(40) { hammer.updateEntity() }
     val output = hammer.getStackInSlot(OUTPUT_SLOTS.first)
     check(output?.item == Item.getItemFromBlock(crushedNether) && output.stackSize == 9)

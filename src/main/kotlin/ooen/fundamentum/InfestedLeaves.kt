@@ -11,14 +11,13 @@ import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
-import net.minecraft.network.NetworkManager
-import net.minecraft.network.play.server.S35PacketUpdateTileEntity
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
 import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
 import net.minecraftforge.common.IShearable
 import net.minecraftforge.oredict.OreDictionary
+import ooen.SyncedTileEntity
 
 private const val MATURE = 1
 private const val START = 2
@@ -233,7 +232,7 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable {
     ): InfestedLeafData? = world.getTileEntity(x, y, z) as? InfestedLeafData
 }
 
-internal class InfestedLeafData : TileEntity() {
+internal class InfestedLeafData : SyncedTileEntity() {
     var source: Block = Blocks.leaves
         private set
 
@@ -305,17 +304,6 @@ internal class InfestedLeafData : TileEntity() {
         y: Int,
         z: Int,
     ): Boolean = oldBlock !== newBlock
-
-    override fun getDescriptionPacket(): S35PacketUpdateTileEntity =
-        S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, NBTTagCompound().also(::writeToNBT))
-
-    override fun onDataPacket(
-        net: NetworkManager,
-        packet: S35PacketUpdateTileEntity,
-    ) {
-        readFromNBT(packet.func_148857_g())
-        worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord)
-    }
 }
 
 private fun elapsedFor(metadata: Int): Int =

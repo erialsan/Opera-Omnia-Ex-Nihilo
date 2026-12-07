@@ -3,8 +3,6 @@ package ooen.transmutatio
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
-import net.minecraft.network.NetworkManager
-import net.minecraft.network.play.server.S35PacketUpdateTileEntity
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
@@ -291,19 +289,5 @@ internal class CrucibleContents :
             } else {
                 0
             }
-    }
-
-    override fun getDescriptionPacket(): S35PacketUpdateTileEntity {
-        val tag = NBTTagCompound()
-        writeToNBT(tag)
-        return S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, tag)
-    }
-
-    override fun onDataPacket(
-        net: NetworkManager,
-        packet: S35PacketUpdateTileEntity,
-    ) {
-        readFromNBT(packet.func_148857_g())
-        worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord)
     }
 }

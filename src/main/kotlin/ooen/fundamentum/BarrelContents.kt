@@ -7,8 +7,6 @@ import net.minecraft.init.Items
 import net.minecraft.item.ItemBucketMilk
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
-import net.minecraft.network.NetworkManager
-import net.minecraft.network.play.server.S35PacketUpdateTileEntity
 import net.minecraft.world.EnumDifficulty
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.Fluid
@@ -359,11 +357,6 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         }
     }
 
-    private fun sync() {
-        markDirty()
-        worldObj.markBlockForUpdate(xCoord, yCoord, zCoord)
-    }
-
     override fun writeToNBT(tag: NBTTagCompound) {
         super.writeToNBT(tag)
         tag.setInteger("WitchWaterTicks", brewTicks)
@@ -414,20 +407,6 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
             } else {
                 COMPOST_TICKS
             }
-    }
-
-    override fun getDescriptionPacket(): S35PacketUpdateTileEntity {
-        val tag = NBTTagCompound()
-        writeToNBT(tag)
-        return S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, tag)
-    }
-
-    override fun onDataPacket(
-        net: NetworkManager,
-        packet: S35PacketUpdateTileEntity,
-    ) {
-        readFromNBT(packet.func_148857_g())
-        worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord)
     }
 }
 

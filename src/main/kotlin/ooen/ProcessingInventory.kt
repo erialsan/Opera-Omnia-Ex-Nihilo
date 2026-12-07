@@ -4,14 +4,34 @@ import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.inventory.ISidedInventory
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
+import net.minecraft.network.NetworkManager
+import net.minecraft.network.play.server.S35PacketUpdateTileEntity
 import net.minecraft.tileentity.TileEntity
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.IFluidHandler
 
+internal abstract class SyncedTileEntity : TileEntity() {
+    protected fun sync() {
+        markDirty()
+        worldObj?.markBlockForUpdate(xCoord, yCoord, zCoord)
+    }
+
+    override fun getDescriptionPacket(): S35PacketUpdateTileEntity =
+        S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, NBTTagCompound().also(::writeToNBT))
+
+    override fun onDataPacket(
+        net: NetworkManager,
+        packet: S35PacketUpdateTileEntity,
+    ) {
+        readFromNBT(packet.func_148857_g())
+        worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord)
+    }
+}
+
 internal abstract class ProcessingInventory(
     private val inventoryName: String,
     size: Int,
-) : TileEntity(), ISidedInventory {
+) : SyncedTileEntity(), ISidedInventory {
     private val stacks = arrayOfNulls<ItemStack>(size)
     private var collecting = false
 

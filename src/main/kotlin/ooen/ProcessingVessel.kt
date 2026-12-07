@@ -87,6 +87,39 @@ internal abstract class EnchantableVesselBlock(material: Material) : Block(mater
             drops.forEach(vessel::enchantDrop)
         }
 
+    override fun removedByPlayer(
+        world: World,
+        player: EntityPlayer,
+        x: Int,
+        y: Int,
+        z: Int,
+        willHarvest: Boolean,
+    ): Boolean {
+        val contents =
+            if (world.isRemote) null else world.getTileEntity(x, y, z) as? ProcessingInventory
+        if (contents?.collectContents(player) == false) return false
+        return willHarvest || super.removedByPlayer(world, player, x, y, z, false)
+    }
+
+    override fun breakBlock(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        block: Block,
+        metadata: Int,
+    ) {
+        if (!world.isRemote) {
+            val contents = world.getTileEntity(x, y, z) as? ProcessingInventory
+            if (contents != null) {
+                for (slot in 0..<contents.sizeInventory) {
+                    contents.getStackInSlot(slot)?.let { dropBlockAsItem(world, x, y, z, it) }
+                }
+            }
+        }
+        super.breakBlock(world, x, y, z, block, metadata)
+    }
+
     override fun harvestBlock(
         world: World,
         player: EntityPlayer,
@@ -101,7 +134,10 @@ internal abstract class EnchantableVesselBlock(material: Material) : Block(mater
 }
 
 internal class VesselItem(block: Block) : ItemCloth(block) {
-    private val vessel = block as EnchantableVesselBlock
+    private val vessel =
+        requireNotNull(block as? EnchantableVesselBlock) {
+            "VesselItem requires EnchantableVesselBlock, got ${block.javaClass.name}"
+        }
     val enchantments: List<Enchantment>
         get() = vessel.vesselEnchantments
 
