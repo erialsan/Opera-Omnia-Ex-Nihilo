@@ -131,16 +131,21 @@ internal fun <Tank> Tank.useProcessingInput(
 ): Boolean where Tank : ProcessingInventory, Tank : IFluidHandler {
     if (held.stackSize <= 0) return false
     val remainder = vesselContainerRemainder(held)
-    if (remainder != null && accepts(held)) {
-        if (!worldObj.isRemote && insert(held) && !player.capabilities.isCreativeMode) {
-            player.exchangeBucket(held, remainder)
+    return when {
+        remainder != null && accepts(held) -> {
+            if (!worldObj.isRemote && insert(held) && !player.capabilities.isCreativeMode) {
+                player.exchangeBucket(held, remainder)
+            }
+            true
         }
-        return true
+
+        player.useFluidContainer(held, this, ForgeDirection.getOrientation(side)) -> true
+        !accepts(held) -> false
+        else -> {
+            if (!worldObj.isRemote && insert(held) && !player.capabilities.isCreativeMode) {
+                held.stackSize--
+            }
+            true
+        }
     }
-    if (player.useFluidContainer(held, this, ForgeDirection.getOrientation(side))) return true
-    if (!accepts(held)) return false
-    if (!worldObj.isRemote && insert(held) && !player.capabilities.isCreativeMode) {
-        held.stackSize--
-    }
-    return true
 }

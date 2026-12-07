@@ -179,23 +179,6 @@ internal object VesselAlchemy {
         }
     }
 
-    fun mixFluidAbove(
-        world: World,
-        x: Int,
-        y: Int,
-        z: Int,
-        kind: VesselKind,
-        vesselFluid: Fluid,
-    ): Block? {
-        val above = world.getBlock(x, y, z)
-        val rule = matchFluidAbove(kind, vesselFluid, fluidInBlock(above)) ?: return null
-        val output = rule.resolveOutput() ?: return null
-        if (!rule.consumesAboveSource) return output
-        return output.takeIf {
-            world.getBlockMetadata(x, y, z) == 0 && world.setBlockToAir(x, y, z)
-        }
-    }
-
     fun witchWaterProgress(ticks: Int): Int? =
         if (ticks > 0) ticks * 100 / WITCH_WATER_TICKS else null
 
@@ -221,81 +204,6 @@ internal object VesselAlchemy {
                 completed = false,
                 progressChanged = previous != witchWaterProgress(next),
             )
-        }
-    }
-
-    fun countNearbyMycelium(world: World, x: Int, y: Int, z: Int): Int {
-        var nearbyMycelium = 0
-        for (nearX in x - 2..x + 2) {
-            for (nearZ in z - 2..z + 2) {
-                if (!world.blockExists(nearX, y, nearZ)) continue
-                if (world.getBlock(nearX, y - 1, nearZ) == Blocks.mycelium) nearbyMycelium++
-                if (world.getBlock(nearX, y, nearZ) == Blocks.mycelium) nearbyMycelium++
-            }
-        }
-        return nearbyMycelium
-    }
-
-    fun maybeGrowMushroom(world: World, x: Int, y: Int, z: Int) {
-        if (world.rand.nextDouble() >= WITCH_WATER_MUSHROOM_CHANCE) return
-        for (targetX in x - 1..x + 1) {
-            for (targetZ in z - 1..z + 1) {
-                val canGrow =
-                    world.blockExists(targetX, y, targetZ) &&
-                        world.getBlock(targetX, y - 1, targetZ) == Blocks.mycelium &&
-                        world.isAirBlock(targetX, y, targetZ)
-                if (!canGrow) continue
-                val mushroom =
-                    if (world.rand.nextBoolean()) Blocks.brown_mushroom else Blocks.red_mushroom
-                world.setBlock(targetX, y, targetZ, mushroom)
-                return
-            }
-        }
-    }
-
-    fun spawnReactionMobs(
-        world: World,
-        x: Int,
-        y: Int,
-        z: Int,
-        spawn: Mob,
-    ) {
-        if (world.difficultySetting == EnumDifficulty.PEACEFUL) return
-        repeat(REACTION_MOB_SPAWN_ATTEMPTS) {
-            val mob = EntityList.createEntityByName(spawn.name, world) as? EntityLiving ?: return
-            if (mob is EntitySlime) {
-                val tag = NBTTagCompound().also(mob::writeEntityToNBT)
-                tag.setInteger("Size", 0)
-                mob.readEntityFromNBT(tag)
-                mob.health = mob.maxHealth
-            }
-
-            fun offset(
-                base: Int,
-                center: Double,
-            ): Int =
-                MathHelper.floor_double(
-                    base +
-                        (world.rand.nextDouble() - world.rand.nextDouble()) *
-                            REACTION_MOB_SPAWN_RADIUS +
-                        center
-                )
-
-            val spawnX = offset(x, 0.5)
-            val spawnY = offset(y, 0.0)
-            val spawnZ = offset(z, 0.5)
-            if (spawnY !in 0..<world.height || !world.blockExists(spawnX, spawnY, spawnZ)) {
-                return@repeat
-            }
-            mob.setPosition(spawnX.toDouble(), spawnY.toDouble(), spawnZ.toDouble())
-            if (
-                world.getCollidingBoundingBoxes(mob, mob.boundingBox).isEmpty() &&
-                    world.spawnEntityInWorld(mob)
-            ) {
-                world.playAuxSFX(MOB_SPAWNER_PARTICLES_EVENT, x, y, z, 0)
-                mob.spawnExplosionParticle()
-                if (spawn.singleSpawn) return
-            }
         }
     }
 
@@ -380,6 +288,92 @@ internal object VesselAlchemy {
         } else {
             fluid?.let(FluidRegistry::getFluid)?.let { Result.Liquid(it) }
         }
+}
+
+internal fun World.mixFluidAbove(
+    x: Int,
+    y: Int,
+    z: Int,
+    kind: VesselKind,
+    vesselFluid: Fluid,
+): Block? {
+    val rule =
+        VesselAlchemy.matchFluidAbove(kind, vesselFluid, fluidInBlock(getBlock(x, y, z)))
+            ?: return null
+    val output = rule.resolveOutput()
+    return when {
+        output == null -> null
+        !rule.consumesAboveSource -> output
+        getBlockMetadata(x, y, z) == 0 && setBlockToAir(x, y, z) -> output
+        else -> null
+    }
+}
+
+internal fun World.countNearbyMycelium(x: Int, y: Int, z: Int): Int {
+    var nearbyMycelium = 0
+    for (nearX in x - 2..x + 2) {
+        for (nearZ in z - 2..z + 2) {
+            if (!blockExists(nearX, y, nearZ)) continue
+            if (getBlock(nearX, y - 1, nearZ) == Blocks.mycelium) nearbyMycelium++
+            if (getBlock(nearX, y, nearZ) == Blocks.mycelium) nearbyMycelium++
+        }
+    }
+    return nearbyMycelium
+}
+
+internal fun World.maybeGrowMushroom(x: Int, y: Int, z: Int) {
+    if (rand.nextDouble() >= WITCH_WATER_MUSHROOM_CHANCE) return
+    for (targetX in x - 1..x + 1) {
+        for (targetZ in z - 1..z + 1) {
+            val canGrow =
+                blockExists(targetX, y, targetZ) &&
+                    getBlock(targetX, y - 1, targetZ) == Blocks.mycelium &&
+                    isAirBlock(targetX, y, targetZ)
+            if (!canGrow) continue
+            val mushroom = if (rand.nextBoolean()) Blocks.brown_mushroom else Blocks.red_mushroom
+            setBlock(targetX, y, targetZ, mushroom)
+            return
+        }
+    }
+}
+
+internal fun World.spawnReactionMobs(
+    x: Int,
+    y: Int,
+    z: Int,
+    spawn: VesselAlchemy.Mob,
+) {
+    if (difficultySetting == EnumDifficulty.PEACEFUL) return
+    repeat(REACTION_MOB_SPAWN_ATTEMPTS) {
+        val mob = EntityList.createEntityByName(spawn.name, this) as? EntityLiving ?: return
+        if (mob is EntitySlime) {
+            val tag = NBTTagCompound().also(mob::writeEntityToNBT)
+            tag.setInteger("Size", 0)
+            mob.readEntityFromNBT(tag)
+            mob.health = mob.maxHealth
+        }
+
+        fun offset(
+            base: Int,
+            center: Double,
+        ): Int =
+            MathHelper.floor_double(
+                base + (rand.nextDouble() - rand.nextDouble()) * REACTION_MOB_SPAWN_RADIUS + center
+            )
+
+        val spawnX = offset(x, 0.5)
+        val spawnY = offset(y, 0.0)
+        val spawnZ = offset(z, 0.5)
+        if (spawnY !in 0..<height || !blockExists(spawnX, spawnY, spawnZ)) {
+            return@repeat
+        }
+        mob.setPosition(spawnX.toDouble(), spawnY.toDouble(), spawnZ.toDouble())
+        if (getCollidingBoundingBoxes(mob, mob.boundingBox).isEmpty() && spawnEntityInWorld(mob)) {
+            playAuxSFX(MOB_SPAWNER_PARTICLES_EVENT, x, y, z, 0)
+            mob.spawnExplosionParticle()
+            if (spawn.singleSpawn) return
+        }
+    }
 }
 
 internal fun fluidInBlock(block: Block): Fluid? =

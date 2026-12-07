@@ -14,30 +14,21 @@ import java.text.NumberFormat
 import net.minecraft.block.Block
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Gui
-import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.util.StatCollector
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry
-import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
 import ooen.Tags
-import ooen.VesselAlchemy
-import ooen.VesselKind
 import ooen.WITCH_WATER_NAME
-import ooen.WITCH_WATER_SECONDS
 import ooen.compressio.CompressedBlocks
 import ooen.cribrum.COMPRESSED_SIEVE_ROLLS
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveRecipes
-import ooen.fundamentum.COMPOST_CAPACITY
-import ooen.fundamentum.COMPOST_TICKS
 import ooen.fundamentum.CompostBarrel
-import ooen.fundamentum.HOT_FLUID_TEMPERATURE
-import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
 import ooen.materia.MateriaOreBlockItem
 import ooen.materia.OreFragment
@@ -251,8 +242,10 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
 
     private fun rows(): List<Row> =
         when (category) {
-            Category.BARREL -> barrelRows()
-            Category.WOODEN_CRUCIBLE -> crucibleRows(wooden = true) + barrelRows(waterOnly = true)
+            Category.BARREL -> barrelRows(hasHeatResistantBarrel = hasHeatResistantBarrel)
+            Category.WOODEN_CRUCIBLE ->
+                crucibleRows(wooden = true) +
+                    barrelRows(waterOnly = true, hasHeatResistantBarrel = hasHeatResistantBarrel)
             Category.FIRED_CRUCIBLE -> crucibleRows(wooden = false)
             Category.CRUCIBLE_HEAT -> crucibleHeatRows(category.machines.firstOrNull())
             Category.SIEVE -> sieveRows(compressed = false)
@@ -358,93 +351,6 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
 
         override fun getOtherStacks(): List<PositionedStack> =
             if (layout == Layout.OUTPUT_GRID) outputSlots else emptyList()
-    }
-}
-
-private fun barrelRows(waterOnly: Boolean = false): List<Row> = buildList {
-    val kind = if (waterOnly) VesselKind.WOODEN_CRUCIBLE else VesselKind.BARREL
-    if (!waterOnly) {
-        for (group in
-            PlantInputs.compostStacks()
-                .groupBy { stackKey(PlantInputs.compostProduct(it)) }
-                .values) {
-            val product = PlantInputs.compostProduct(group.first())
-            val compost = group.map { stack ->
-                val units = PlantInputs.compostUnits(stack)
-                stack.apply { stackSize = (COMPOST_CAPACITY + units - 1) / units }
-            }
-            add(
-                Row(
-                    listOf(compost),
-                    product,
-                    StatCollector.translateToLocalFormatted(
-                        "ooen.nei.barrel.compost",
-                        COMPOST_TICKS / 20,
-                    ),
-                )
-            )
-        }
-    }
-    GameRegistry.findItem("ooen_transmutatio", "witch_water_bucket")?.let { bucket ->
-        add(
-            Row(
-                listOf(listOf(ItemStack(Items.water_bucket)), listOf(ItemStack(Blocks.mycelium))),
-                ItemStack(bucket),
-                StatCollector.translateToLocalFormatted(
-                    "ooen.nei.barrel.witch_water",
-                    WITCH_WATER_SECONDS,
-                ),
-            )
-        )
-    }
-
-    addAll(
-        VesselAlchemy.entries
-            .filter { !waterOnly || (!it.barrelOnly && it.fluid === FluidRegistry.WATER) }
-            .flatMap(::barrelReactionRows)
-    )
-    for (rule in VesselAlchemy.fluidAboveRulesFor(kind)) {
-        val vesselFluid = FluidRegistry.getFluid(rule.vesselFluidName) ?: continue
-        val aboveFluid = FluidRegistry.getFluid(rule.aboveFluidName) ?: continue
-        val output = rule.resolveOutput() ?: continue
-        val heatResistantOnly = vesselFluid.temperature >= HOT_FLUID_TEMPERATURE
-        if (heatResistantOnly && (waterOnly || !hasHeatResistantBarrel)) continue
-        val vesselBucket = bucket(vesselFluid) ?: continue
-        val aboveBucket = bucket(aboveFluid) ?: continue
-        add(
-            Row(
-                listOf(listOf(vesselBucket), listOf(aboveBucket)),
-                ItemStack(output),
-                StatCollector.translateToLocal(
-                    if (waterOnly) "ooen.nei.crucible.fluid_above"
-                    else "ooen.nei.barrel.fluid_above"
-                ),
-                heatResistantOnly,
-            )
-        )
-    }
-}
-
-private fun barrelReactionRows(reaction: VesselAlchemy.Reaction): List<Row> {
-    val inputBucket = bucket(reaction.fluid) ?: return emptyList()
-    val heatResistantOnly = reaction.fluid.temperature >= HOT_FLUID_TEMPERATURE
-    if (heatResistantOnly && !hasHeatResistantBarrel) return emptyList()
-    val details =
-        if (heatResistantOnly) {
-            StatCollector.translateToLocal("ooen.nei.barrel.heat_resistant")
-        } else {
-            ""
-        }
-    val variants = if (reaction.copyMetadata) 0..15 else 0..0
-    return variants.mapNotNull { meta ->
-        val output =
-            reaction.output(meta) ?: reaction.liquid?.let(::bucket) ?: return@mapNotNull null
-        Row(
-            listOf(listOf(inputBucket), reaction.ingredientOptions(meta)),
-            output,
-            details,
-            heatResistantOnly,
-        )
     }
 }
 

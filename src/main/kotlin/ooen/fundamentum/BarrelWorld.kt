@@ -17,6 +17,10 @@ import ooen.VesselAlchemy
 import ooen.VesselKind
 import ooen.WITCH_WATER_NAME
 import ooen.collectRainWater
+import ooen.countNearbyMycelium
+import ooen.maybeGrowMushroom
+import ooen.mixFluidAbove
+import ooen.spawnReactionMobs
 
 private const val SEEPAGE_INTERVAL = 20L
 private const val SEEPAGE_CHANCE_PER_TICK = 0.00006
@@ -71,18 +75,18 @@ internal class ForgeBarrelWorld(
     }
 
     override fun mixFluidAbove(fluid: Fluid): Block? =
-        VesselAlchemy.mixFluidAbove(world, x, y + 1, z, VesselKind.BARREL, fluid)
+        world.mixFluidAbove(x, y + 1, z, VesselKind.BARREL, fluid)
 
-    override fun nearbyMycelium(): Int = VesselAlchemy.countNearbyMycelium(world, x, y, z)
+    override fun nearbyMycelium(): Int = world.countNearbyMycelium(x, y, z)
 
     override fun maybeGrowMushroom() {
-        VesselAlchemy.maybeGrowMushroom(world, x, y, z)
+        world.maybeGrowMushroom(x, y, z)
     }
 
     override fun isMyceliumBelow(): Boolean = world.getBlock(x, y - 1, z) === Blocks.mycelium
 
     override fun spawnReactionMobs(mob: VesselAlchemy.Mob) {
-        VesselAlchemy.spawnReactionMobs(world, x, y, z, mob)
+        world.spawnReactionMobs(x, y, z, mob)
     }
 
     override fun spawnDoll(doll: SummoningDoll): Boolean {

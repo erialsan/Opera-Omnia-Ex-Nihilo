@@ -7,10 +7,6 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.world.World
 
-internal interface EmptyBucketItem {
-    val isEmpty: Boolean
-}
-
 internal fun ItemStack.isEmptyBucket(): Boolean =
     item === Items.bucket || (item as? EmptyBucketItem)?.isEmpty == true
 

@@ -109,12 +109,11 @@ internal abstract class EnchantableVesselBlock(material: Material) : Block(mater
         block: Block,
         metadata: Int,
     ) {
-        if (!world.isRemote) {
-            val contents = world.getTileEntity(x, y, z) as? ProcessingInventory
-            if (contents != null) {
-                for (slot in 0..<contents.sizeInventory) {
-                    contents.getStackInSlot(slot)?.let { dropBlockAsItem(world, x, y, z, it) }
-                }
+        val contents =
+            if (world.isRemote) null else world.getTileEntity(x, y, z) as? ProcessingInventory
+        if (contents != null) {
+            for (slot in 0..<contents.sizeInventory) {
+                contents.getStackInSlot(slot)?.let { dropBlockAsItem(world, x, y, z, it) }
             }
         }
         super.breakBlock(world, x, y, z, block, metadata)

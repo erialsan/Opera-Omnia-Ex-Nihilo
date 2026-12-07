@@ -16,7 +16,11 @@ import ooen.VesselKind
 import ooen.WITCH_WATER_NAME
 import ooen.WITCH_WATER_TICKS
 import ooen.collectRainWater
+import ooen.countNearbyMycelium
 import ooen.isVesselRemainder
+import ooen.maybeGrowMushroom
+import ooen.mixFluidAbove
+import ooen.spawnReactionMobs
 import ooen.vesselContainerRemainder
 
 internal const val PORCELAIN_CRUCIBLE_CAPACITY = 4 * BUCKET_VOLUME
@@ -53,15 +57,11 @@ internal class CrucibleContents :
     val total: Int
         get() = pending + fluidAmount
 
+    private fun hasFullWater(crucible: Crucible): Boolean =
+        crucible.isWooden && pending == 0 && fluidAmount == BUCKET_VOLUME
+
     private fun waterReaction(crucible: Crucible, stack: ItemStack): VesselAlchemy.Reaction? {
-        if (
-            !crucible.isWooden ||
-                pending != 0 ||
-                fluidAmount != BUCKET_VOLUME ||
-                fluid !== FluidRegistry.WATER
-        ) {
-            return null
-        }
+        if (!hasFullWater(crucible) || fluid !== FluidRegistry.WATER) return null
         return VesselAlchemy.find(
             FluidStack(FluidRegistry.WATER, fluidAmount),
             stack,
@@ -103,9 +103,7 @@ internal class CrucibleContents :
         } else {
             val output = reaction.output(metadata) ?: return false
             finishReaction(output)
-            reaction.mob?.let {
-                VesselAlchemy.spawnReactionMobs(worldObj, xCoord, yCoord, zCoord, it)
-            }
+            reaction.mob?.let { worldObj.spawnReactionMobs(xCoord, yCoord, zCoord, it) }
         }
         return true
     }
@@ -225,20 +223,10 @@ internal class CrucibleContents :
     override fun updateEntity() {
         if (worldObj.isRemote) return
         val crucible = crucible ?: return
-        val stack = getStackInSlot(CRUCIBLE_INPUT)
-        if (stack != null && addInput(stack)) {
-            val remainder = vesselContainerRemainder(stack)
-            if (remainder != null) {
-                setInventorySlotContents(CRUCIBLE_INPUT, remainder)
-            } else {
-                decrStackSize(CRUCIBLE_INPUT, 1)
-            }
-        }
+        processBufferedInput()
         if (crucible.isWooden) {
             collectRainWater(this, worldObj, xCoord, yCoord, zCoord)
-            if (pending == 0 && fluidAmount == BUCKET_VOLUME && fluid === FluidRegistry.WATER) {
-                tickWaterRecipes()
-            }
+            if (hasFullWater(crucible) && fluid === FluidRegistry.WATER) tickWaterRecipes()
         }
         if (pending == 0) return
         val fireAspect = if (crucible.isWooden) 0 else level(Enchantment.fireAspect)
@@ -251,11 +239,21 @@ internal class CrucibleContents :
         changes(sync = wasEmpty || pending == 0 || worldObj.totalWorldTime % 5L == 0L)
     }
 
+    private fun processBufferedInput() {
+        val stack = getStackInSlot(CRUCIBLE_INPUT) ?: return
+        if (!addInput(stack)) return
+        val remainder = vesselContainerRemainder(stack)
+        if (remainder != null) {
+            setInventorySlotContents(CRUCIBLE_INPUT, remainder)
+        } else {
+            decrStackSize(CRUCIBLE_INPUT, 1)
+        }
+    }
+
     private fun tickWaterRecipes() {
         if (brewTicks == 0) {
             val output =
-                VesselAlchemy.mixFluidAbove(
-                    worldObj,
+                worldObj.mixFluidAbove(
                     xCoord,
                     yCoord + 1,
                     zCoord,
@@ -268,8 +266,8 @@ internal class CrucibleContents :
             }
         }
         val witchWater = FluidRegistry.getFluid(WITCH_WATER_NAME) ?: return
-        val rate = VesselAlchemy.countNearbyMycelium(worldObj, xCoord, yCoord, zCoord)
-        if (rate > 0) VesselAlchemy.maybeGrowMushroom(worldObj, xCoord, yCoord, zCoord)
+        val rate = worldObj.countNearbyMycelium(xCoord, yCoord, zCoord)
+        if (rate > 0) worldObj.maybeGrowMushroom(xCoord, yCoord, zCoord)
         if (rate > 0 || brewTicks > 0) {
             val step = VesselAlchemy.stepWitchWaterBrew(brewTicks, rate, efficiencyMultiplier)
             brewTicks = step.ticks
