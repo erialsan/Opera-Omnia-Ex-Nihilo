@@ -20,12 +20,12 @@ import net.minecraft.world.World
 import net.minecraftforge.common.util.FakePlayer
 import net.minecraftforge.event.ForgeEventFactory
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.Action
-import ooen.BlockInspectionContext
-import ooen.InspectableBlock
 import ooen.client.OpenBlockRenderer.Surface
 import ooen.fundamentum.VanillaWood
-import ooen.inspectionText
-import ooen.processingWork
+import ooen.tool.processingWork
+import ooen.vessel.BlockInspectionContext
+import ooen.vessel.InspectableBlock
+import ooen.vessel.inspectionText
 
 internal const val COMPRESSED_SIEVE_ROLLS = 7
 private const val SIEVE_HARDNESS = 1.5f
@@ -250,7 +250,7 @@ internal class Sieve(
         val recipe = recipeInput(input, tier, center.hasWaterAbove()) ?: return
         val progress = center.progress
         if (sift(center, recipe, tier, player)) {
-            val world = center.getWorldObj()
+            val world = center.worldObj
             val sound = recipe.block.stepSound
             world.playSoundEffect(
                 center.xCoord + 0.5,
@@ -302,7 +302,7 @@ internal class Sieve(
         tier: MeshTier,
         player: EntityPlayer?,
     ): Boolean {
-        val world = data.getWorldObj()
+        val world = data.worldObj
         val installedMesh = data.mesh ?: return false
         val haste = player?.getActivePotionEffect(Potion.digSpeed)?.let { it.amplifier + 1 } ?: 0
         val advanced = data.advance(processingWork(installedMesh) * (1 + haste))
@@ -327,7 +327,7 @@ internal class Sieve(
             if (compressed) Cribrum.simultaneousCompressedSieves else Cribrum.simultaneousSieves
         if (!enabled) return
         val range = Cribrum.sieveRange
-        val world = center.getWorldObj()
+        val world = center.worldObj
         val y = center.yCoord
         for (offsetX in -range..range) {
             for (offsetZ in -range..range) {
@@ -401,7 +401,7 @@ private fun canUseNeighbor(
     player: EntityPlayer,
     side: Int,
 ): Boolean {
-    val world = data.getWorldObj()
+    val world = data.worldObj
     val x = data.xCoord
     val y = data.yCoord
     val z = data.zCoord

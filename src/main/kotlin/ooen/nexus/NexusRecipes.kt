@@ -7,15 +7,15 @@ import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.ShapedOreRecipe
-import ooen.BundledJson
-import ooen.VesselItem
-import ooen.WITCH_WATER_NAME
+import ooen.core.BundledJson
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.TreeSeed
 import ooen.fundamentum.BarrelMaterial
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
 import ooen.malleus.Hammer
+import ooen.vessel.VesselItem
+import ooen.vessel.WITCH_WATER_NAME
 import ooen.vita.Dolls
 
 internal const val SALIS_MUNDUS_META = 14

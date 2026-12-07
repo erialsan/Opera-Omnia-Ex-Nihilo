@@ -13,12 +13,12 @@ import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.util.IIcon
 import net.minecraft.world.World
 import net.minecraftforge.common.FishingHooks
-import ooen.ProcessingInventory
 import ooen.client.OpenBlockRenderer
 import ooen.client.OpenBlockRenderer.Part
 import ooen.client.OpenBlockRenderer.Surface
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
+import ooen.vessel.ProcessingInventory
 
 private const val MIN_CATCH_SECONDS = 60
 private const val MAX_CATCH_SECONDS = 300

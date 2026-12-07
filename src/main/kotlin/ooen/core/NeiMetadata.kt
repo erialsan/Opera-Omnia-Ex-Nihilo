@@ -1,4 +1,4 @@
-package ooen
+package ooen.core
 
 import cpw.mods.fml.common.event.FMLInterModComms
 import net.minecraft.nbt.NBTTagCompound

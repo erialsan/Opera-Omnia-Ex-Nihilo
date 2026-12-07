@@ -17,7 +17,7 @@ import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.common.util.FakePlayer
 import net.minecraftforge.event.entity.EntityJoinWorldEvent
 import net.minecraftforge.event.entity.living.LivingDeathEvent
-import ooen.BundledJson
+import ooen.core.BundledJson
 
 private const val STATE = "ooen_compressio:mob_compression"
 private const val ORDINARY: Byte = 1

@@ -6,7 +6,7 @@ import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
-import ooen.BundledJson
+import ooen.core.BundledJson
 
 internal object PlantInputs {
     private const val RESOURCE = "/ooen/fundamentum/plant_inputs.json"

@@ -23,13 +23,13 @@ import net.minecraftforge.event.AnvilUpdateEvent
 import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
-import ooen.COMMON_DEPENDENCIES
-import ooen.PoweredHarvestTool
 import ooen.Tags
-import ooen.TinkersHarvestModifier
-import ooen.VesselItem
-import ooen.applyBookEnchantments
-import ooen.registerNeiMetadata
+import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.registerNeiMetadata
+import ooen.tool.PoweredHarvestTool
+import ooen.tool.TinkersHarvestModifier
+import ooen.tool.applyBookEnchantments
+import ooen.vessel.VesselItem
 import ooen.vita.groupAnimalBaits
 
 @Mod(

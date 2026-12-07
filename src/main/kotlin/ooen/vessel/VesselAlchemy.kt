@@ -1,4 +1,4 @@
-package ooen
+package ooen.vessel
 
 import com.google.gson.JsonObject
 import com.gtnewhorizon.gtnhlib.util.data.ItemId
@@ -21,6 +21,7 @@ import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.IFluidBlock
 import net.minecraftforge.oredict.OreDictionary
+import ooen.core.BundledJson
 
 internal const val WITCH_WATER_NAME = "witch_water"
 internal const val BLOOD_FLUID_NAME = "ooen_blood"

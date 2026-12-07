@@ -14,11 +14,11 @@ import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.ShapedOreRecipe
-import ooen.COMMON_DEPENDENCIES
 import ooen.Tags
-import ooen.ToolTier
+import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.netheriteIngots
 import ooen.fundamentum.Fundamentum
-import ooen.netheriteIngots
+import ooen.tool.ToolTier
 
 private const val DISPENSER_FACING_MASK = 0b111
 

@@ -6,15 +6,15 @@ import net.minecraft.block.Block
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
-import ooen.BundledJson
-import ooen.addStackCopies
 import ooen.compressio.COMPRESSION_AMOUNT
 import ooen.compressio.CompressedBlocks
-import ooen.concreteOreStacks
-import ooen.fortuneMultiplier
+import ooen.core.BundledJson
+import ooen.core.addStackCopies
+import ooen.core.concreteOreStacks
 import ooen.materia.MetalCatalog
 import ooen.materia.MetalForm
 import ooen.materia.OreBlock
+import ooen.tool.fortuneMultiplier
 
 private const val BASE_ORE_FRAGMENTS = 4
 private const val BASE_SAWDUST = 2

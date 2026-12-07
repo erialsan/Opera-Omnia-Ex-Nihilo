@@ -1,4 +1,4 @@
-package ooen
+package ooen.vessel
 
 import net.minecraft.block.Block
 import net.minecraft.entity.player.EntityPlayer
@@ -6,6 +6,13 @@ import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.world.World
+import net.minecraftforge.common.util.ForgeDirection
+import net.minecraftforge.fluids.FluidRegistry
+import net.minecraftforge.fluids.FluidStack
+import net.minecraftforge.fluids.IFluidHandler
+
+private const val RAIN_COLLECTION_INTERVAL = 20L
+private const val RAIN_WATER_PER_INTERVAL = 20
 
 internal fun ItemStack.isEmptyBucket(): Boolean =
     item === Items.bucket || (item as? EmptyBucketItem)?.isEmpty == true
@@ -50,5 +57,21 @@ internal fun EntityPlayer.exchangeBucket(
     }
     if (remainder != null && !inventory.addItemStackToInventory(remainder)) {
         dropPlayerItemWithRandomChoice(remainder, false)
+    }
+}
+
+internal fun collectRainWater(
+    tank: IFluidHandler,
+    world: World,
+    x: Int,
+    y: Int,
+    z: Int,
+) {
+    if (world.totalWorldTime % RAIN_COLLECTION_INTERVAL != 0L || !world.isRaining) return
+    if (
+        world.provider.canDoRainSnowIce(world.getChunkFromBlockCoords(x, z)) &&
+            world.canLightningStrikeAt(x, y + 1, z)
+    ) {
+        tank.fill(ForgeDirection.UP, FluidStack(FluidRegistry.WATER, RAIN_WATER_PER_INTERVAL), true)
     }
 }

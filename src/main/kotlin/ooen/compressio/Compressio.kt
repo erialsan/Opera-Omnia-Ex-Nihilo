@@ -8,13 +8,13 @@ import net.minecraft.item.ItemStack
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.oredict.ShapedOreRecipe
-import ooen.COMMON_DEPENDENCIES
-import ooen.SIEVE_NEI_HEIGHT
 import ooen.Tags
+import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.SIEVE_NEI_HEIGHT
+import ooen.core.registerNeiMetadata
 import ooen.cribrum.Sieve
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
-import ooen.registerNeiMetadata
 
 @Mod(
     modid = "ooen_compressio",

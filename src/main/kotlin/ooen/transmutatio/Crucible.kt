@@ -14,15 +14,15 @@ import net.minecraft.world.World
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
-import ooen.BlockInspectionContext
-import ooen.EnchantableVesselBlock
-import ooen.InspectableBlock
-import ooen.appendBufferedInput
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
-import ooen.inspectionText
-import ooen.useProcessingInput
-import ooen.writeBufferedInput
+import ooen.vessel.BlockInspectionContext
+import ooen.vessel.EnchantableVesselBlock
+import ooen.vessel.InspectableBlock
+import ooen.vessel.appendBufferedInput
+import ooen.vessel.inspectionText
+import ooen.vessel.useProcessingInput
+import ooen.vessel.writeBufferedInput
 
 private const val WOOD_CRUCIBLE_HARDNESS = 1.5f
 internal const val PLANT_WATER_YIELD = BUCKET_VOLUME / 4

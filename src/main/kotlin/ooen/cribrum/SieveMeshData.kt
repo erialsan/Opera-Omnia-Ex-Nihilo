@@ -6,8 +6,8 @@ import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.nbt.NBTTagList
 import net.minecraftforge.common.util.Constants.NBT
-import ooen.SyncedTileEntity
-import ooen.collectBlockOutput
+import ooen.core.collectBlockOutput
+import ooen.vessel.SyncedTileEntity
 
 private const val SIFT_INTERVAL_TICKS = 4
 internal const val SIFT_COMPLETE_PROGRESS = 100

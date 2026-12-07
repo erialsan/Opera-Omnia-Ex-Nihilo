@@ -1,6 +1,6 @@
 package ooen.nexus
 
-import ooen.concreteOreStacks
+import ooen.core.concreteOreStacks
 import ooen.materia.MetalCatalog
 import ooen.materia.MetalForm
 import ooen.transmutatio.CrucibleInputs

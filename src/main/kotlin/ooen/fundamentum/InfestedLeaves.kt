@@ -17,10 +17,10 @@ import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
 import net.minecraftforge.common.IShearable
 import net.minecraftforge.oredict.OreDictionary
-import ooen.BlockInspectionContext
-import ooen.InspectableBlock
-import ooen.SyncedTileEntity
-import ooen.inspectionText
+import ooen.vessel.BlockInspectionContext
+import ooen.vessel.InspectableBlock
+import ooen.vessel.SyncedTileEntity
+import ooen.vessel.inspectionText
 
 private const val MATURE = 1
 private const val START = 2
@@ -29,7 +29,6 @@ private const val MATURE_TICKS = 100 * TICKS_PER_PERCENT
 private const val LEAF_HARDNESS = 0.2f
 private const val STRING_CHANCE_DIVISOR_WITHOUT_CROOK = 40_000f
 private const val SPREAD_INTERVAL_PERCENT = 5
-private const val LEGACY_PROGRESS_STEPS = 10
 
 internal class InfestedLeaves : Block(Material.leaves), IShearable, InspectableBlock {
     override fun appendInspectionTooltip(
@@ -157,9 +156,7 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable, InspectableB
         x: Int,
         y: Int,
         z: Int,
-    ): Int =
-        data(world, x, y, z)?.progress
-            ?: elapsedFor(world.getBlockMetadata(x, y, z)) / TICKS_PER_PERCENT
+    ): Int = data(world, x, y, z)?.progress ?: 0
 
     override fun onBlockHarvested(
         world: World,
@@ -254,10 +251,10 @@ internal class InfestedLeafData : SyncedTileEntity() {
     var sourceMetadata = 0
         private set
 
-    private var elapsed: Int? = null
+    private var elapsed = 0
 
     val progress: Int
-        get() = (elapsed ?: elapsedFor(getBlockMetadata())) / TICKS_PER_PERCENT
+        get() = elapsed / TICKS_PER_PERCENT
 
     fun setSource(
         block: Block,
@@ -274,10 +271,9 @@ internal class InfestedLeafData : SyncedTileEntity() {
         val world = worldObj
         if (world.isRemote || progress >= 100) return
         val block = getBlockType() as? InfestedLeaves ?: return
-        val ticks = (elapsed ?: elapsedFor(getBlockMetadata())) + 1
-        elapsed = ticks
+        elapsed++
         markDirty()
-        if (ticks % TICKS_PER_PERCENT == 0) {
+        if (elapsed % TICKS_PER_PERCENT == 0) {
             if (progress >= 100) {
                 world.setBlockMetadataWithNotify(xCoord, yCoord, zCoord, MATURE, 3)
             } else {
@@ -293,7 +289,7 @@ internal class InfestedLeafData : SyncedTileEntity() {
         super.writeToNBT(tag)
         tag.setString("LeafBlock", Block.blockRegistry.getNameForObject(source))
         tag.setInteger("LeafMetadata", sourceMetadata)
-        elapsed?.let { tag.setInteger("InfestationTicks", it) }
+        tag.setInteger("InfestationTicks", elapsed)
     }
 
     override fun readFromNBT(tag: NBTTagCompound) {
@@ -301,12 +297,7 @@ internal class InfestedLeafData : SyncedTileEntity() {
         val leaf = Block.blockRegistry.getObject(tag.getString("LeafBlock")) as? Block
         source = leaf?.takeUnless { it === Blocks.air || it is InfestedLeaves } ?: Blocks.leaves
         sourceMetadata = tag.getInteger("LeafMetadata").coerceIn(0, 15)
-        elapsed =
-            if (tag.hasKey("InfestationTicks")) {
-                tag.getInteger("InfestationTicks").coerceIn(0, MATURE_TICKS)
-            } else {
-                null
-            }
+        elapsed = tag.getInteger("InfestationTicks").coerceIn(0, MATURE_TICKS)
     }
 
     override fun shouldRefresh(
@@ -320,11 +311,3 @@ internal class InfestedLeafData : SyncedTileEntity() {
         z: Int,
     ): Boolean = oldBlock !== newBlock
 }
-
-private fun elapsedFor(metadata: Int): Int =
-    if (metadata == MATURE) {
-        MATURE_TICKS
-    } else {
-        (metadata - START).coerceIn(0, LEGACY_PROGRESS_STEPS - 1) * MATURE_TICKS /
-            LEGACY_PROGRESS_STEPS
-    }

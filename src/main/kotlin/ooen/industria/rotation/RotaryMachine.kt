@@ -9,8 +9,8 @@ import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.tileentity.TileEntity
 import net.minecraftforge.common.util.ForgeDirection
-import ooen.ProcessingInventory
 import ooen.malleus.CrushingRecipes
+import ooen.vessel.ProcessingInventory
 
 private const val INPUT = 0
 private const val FIRST_OUTPUT = 1

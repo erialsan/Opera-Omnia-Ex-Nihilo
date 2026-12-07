@@ -1,7 +1,7 @@
 package ooen.industria
 
 import net.minecraft.item.ItemStack
-import ooen.processingWork
+import ooen.tool.processingWork
 
 internal enum class PowerKind(
     val acceptsRf: Boolean,

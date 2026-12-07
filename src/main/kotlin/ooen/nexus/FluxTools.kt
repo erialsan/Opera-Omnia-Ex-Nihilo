@@ -15,11 +15,11 @@ import net.minecraft.util.IIcon
 import net.minecraft.util.StatCollector
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
-import ooen.PoweredHarvestTool
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.PoweredCrook
 import ooen.malleus.CrushingRecipes
 import ooen.malleus.PoweredHammer
+import ooen.tool.PoweredHarvestTool
 
 internal const val REDSTONE_ARSENAL = "RedstoneArsenal"
 private const val FLUX_CROOK_MATERIAL_META = 192

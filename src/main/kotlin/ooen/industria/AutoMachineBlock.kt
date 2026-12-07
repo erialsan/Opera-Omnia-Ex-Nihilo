@@ -8,9 +8,9 @@ import net.minecraft.entity.player.EntityPlayerMP
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
-import ooen.BlockInspectionContext
-import ooen.InspectableBlock
-import ooen.inspectionText
+import ooen.vessel.BlockInspectionContext
+import ooen.vessel.InspectableBlock
+import ooen.vessel.inspectionText
 
 internal open class AutoMachineBlock(
     id: String,

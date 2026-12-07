@@ -17,7 +17,7 @@ import net.minecraft.potion.Potion
 import net.minecraft.potion.PotionEffect
 import net.minecraft.util.DamageSource
 import net.minecraft.world.World
-import ooen.BundledJson
+import ooen.core.BundledJson
 
 internal object WitchWaterContact {
     private const val RESOURCE = "/ooen/transmutatio/witch_water_contact.json"

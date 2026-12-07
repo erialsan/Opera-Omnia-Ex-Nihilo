@@ -1,4 +1,4 @@
-package ooen
+package ooen.tool
 
 import java.util.Random
 import net.minecraft.enchantment.Enchantment

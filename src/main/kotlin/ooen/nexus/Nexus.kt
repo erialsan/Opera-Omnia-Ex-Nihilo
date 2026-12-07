@@ -12,15 +12,15 @@ import net.minecraft.entity.EntityList
 import net.minecraft.init.Items
 import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.fluids.FluidRegistry
-import ooen.COMMON_DEPENDENCIES
 import ooen.Tags
-import ooen.VesselAlchemy
+import ooen.core.COMMON_DEPENDENCIES
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.TreeSeed
 import ooen.fundamentum.PlantInputs
 import ooen.malleus.CrushingRecipes
 import ooen.transmutatio.CrucibleHeat
 import ooen.transmutatio.CrucibleInputs
+import ooen.vessel.VesselAlchemy
 import ooen.vita.Dolls
 
 private const val PYROTHEUM = "pyrotheum"

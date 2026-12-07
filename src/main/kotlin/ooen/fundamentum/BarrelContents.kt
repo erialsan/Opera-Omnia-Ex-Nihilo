@@ -13,12 +13,12 @@ import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.FluidTankInfo
 import net.minecraftforge.fluids.IFluidHandler
-import ooen.ProcessingVessel
-import ooen.VesselAlchemy
-import ooen.WITCH_WATER_NAME
-import ooen.WITCH_WATER_TICKS
-import ooen.isVesselRemainder
-import ooen.vesselContainerRemainder
+import ooen.vessel.ProcessingVessel
+import ooen.vessel.VesselAlchemy
+import ooen.vessel.WITCH_WATER_NAME
+import ooen.vessel.WITCH_WATER_TICKS
+import ooen.vessel.isVesselRemainder
+import ooen.vessel.vesselContainerRemainder
 
 internal const val HOT_FLUID_TEMPERATURE = 301
 private const val SUMMON_SECONDS = 30

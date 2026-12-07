@@ -38,6 +38,7 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.client.nei.hideInactiveMateriaItems
+import ooen.core.*
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveMeshData
 import ooen.cribrum.SieveRecipes
@@ -62,6 +63,7 @@ import ooen.materia.MetalForm
 import ooen.materia.configureMateriaMetals
 import ooen.nexus.Nexus
 import ooen.nexus.registerMaterialOres
+import ooen.tool.*
 import ooen.transmutatio.CrucibleContents
 import ooen.transmutatio.CrucibleHeat
 import ooen.transmutatio.CrucibleInputs
@@ -70,6 +72,7 @@ import ooen.transmutatio.WitchWaterBlock
 import ooen.transmutatio.registerGlassBarrels
 import ooen.transmutatio.registerHardStone
 import ooen.transmutatio.registerPorcelainBuckets
+import ooen.vessel.*
 
 internal object RegressionTests {
     @JvmStatic

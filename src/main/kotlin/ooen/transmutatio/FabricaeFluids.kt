@@ -18,10 +18,10 @@ import net.minecraftforge.fluids.BlockFluidClassic
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidRegistry
-import ooen.BLOOD_FLUID_NAME
-import ooen.BRINE_FLUID_NAME
-import ooen.exchangeBucket
 import ooen.fundamentum.Fundamentum
+import ooen.vessel.BLOOD_FLUID_NAME
+import ooen.vessel.BRINE_FLUID_NAME
+import ooen.vessel.exchangeBucket
 
 internal object SaltBottle : Item() {
     init {

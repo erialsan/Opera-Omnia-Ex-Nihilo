@@ -1,4 +1,4 @@
-package ooen
+package ooen.core
 
 import com.google.gson.Gson
 import com.google.gson.JsonArray

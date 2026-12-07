@@ -13,10 +13,10 @@ import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.AxisAlignedBB
 import net.minecraft.world.World
 import net.minecraft.world.WorldServer
-import ooen.BlockInspectionContext
-import ooen.InspectableBlock
 import ooen.fundamentum.VanillaWood
-import ooen.inspectionText
+import ooen.vessel.BlockInspectionContext
+import ooen.vessel.InspectableBlock
+import ooen.vessel.inspectionText
 import ooen.vita.BaitType.Habitat
 
 private const val HABITAT_RADIUS = 5

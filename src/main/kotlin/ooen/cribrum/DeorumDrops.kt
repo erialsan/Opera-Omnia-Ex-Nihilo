@@ -7,7 +7,7 @@ import net.minecraft.block.Block
 import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
-import ooen.concreteOreStacks
+import ooen.core.concreteOreStacks
 import ooen.fundamentum.Fundamentum
 
 private data class PebbleMaterial(val name: String, val color: Int, val ore: String? = null)
