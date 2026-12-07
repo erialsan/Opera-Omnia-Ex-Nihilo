@@ -162,8 +162,9 @@ internal object VesselAlchemy {
         entries = recipeResources.flatMap(::readRecipes)
     }
 
-    fun fluidAboveRulesFor(kind: VesselKind): List<FluidAboveRule> =
-        fluidAboveRules.filter { it.appliesTo(kind) }
+    fun fluidAboveRulesFor(kind: VesselKind): List<FluidAboveRule> = fluidAboveRules.filter {
+        it.appliesTo(kind)
+    }
 
     fun matchFluidAbove(
         kind: VesselKind,
@@ -190,7 +191,9 @@ internal object VesselAlchemy {
         val rule = matchFluidAbove(kind, vesselFluid, fluidInBlock(above)) ?: return null
         val output = rule.resolveOutput() ?: return null
         if (!rule.consumesAboveSource) return output
-        return output.takeIf { world.getBlockMetadata(x, y, z) == 0 && world.setBlockToAir(x, y, z) }
+        return output.takeIf {
+            world.getBlockMetadata(x, y, z) == 0 && world.setBlockToAir(x, y, z)
+        }
     }
 
     fun witchWaterProgress(ticks: Int): Int? =
@@ -391,7 +394,9 @@ internal fun fluidInBlock(block: Block): Fluid? =
 internal fun vesselContainerRemainder(stack: ItemStack): ItemStack? =
     when {
         stack.item === Items.milk_bucket -> ItemStack(Items.bucket)
-        stack.item is ItemBucketMilk -> stack.item.getContainerItem(stack) ?: ItemStack(Items.bucket)
+        stack.item === Items.mushroom_stew -> ItemStack(Items.bowl)
+        stack.item is ItemBucketMilk ->
+            stack.item.getContainerItem(stack) ?: ItemStack(Items.bucket)
         stack.item.hasContainerItem(stack) -> stack.item.getContainerItem(stack)
         else -> null
     }

@@ -46,12 +46,10 @@ import ooen.cribrum.readSieveDrops
 import ooen.cribrum.registerStrainers
 import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.BarrelMilking
-import ooen.VesselAlchemy
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.MILK_FLUID_NAME
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
-import ooen.WITCH_WATER_NAME
 import ooen.industria.AutoHammerTile
 import ooen.industria.AutoSieveTile
 import ooen.industria.SieveUpgrade
@@ -127,6 +125,7 @@ internal object RegressionTests {
         checkTextureSprites()
         checkNewCompression(controller)
         checkFabricaeFeatures()
+        checkBarrelStateAndAlchemy()
         setActiveMod(controller, "ooen_fundamentum")
         checkOmniaFeatures()
         setActiveMod(controller, "IC2")

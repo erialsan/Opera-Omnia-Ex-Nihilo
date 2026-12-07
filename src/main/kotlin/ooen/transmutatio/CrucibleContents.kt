@@ -103,7 +103,9 @@ internal class CrucibleContents :
         } else {
             val output = reaction.output(metadata) ?: return false
             finishReaction(output)
-            reaction.mob?.let { VesselAlchemy.spawnReactionMobs(worldObj, xCoord, yCoord, zCoord, it) }
+            reaction.mob?.let {
+                VesselAlchemy.spawnReactionMobs(worldObj, xCoord, yCoord, zCoord, it)
+            }
         }
         return true
     }

@@ -15,6 +15,7 @@ import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidStack
+import ooen.WITCH_WATER_NAME
 import ooen.cribrum.Sieve
 import ooen.cribrum.SieveMeshData
 import ooen.fundamentum.BARREL_INPUT
@@ -23,7 +24,6 @@ import ooen.fundamentum.BarrelState
 import ooen.fundamentum.COMPOST_CAPACITY
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.InfestedLeaves
-import ooen.WITCH_WATER_NAME
 import ooen.fundamentum.extraSummoningFluids
 import ooen.industria.AutoMachineBlock
 import ooen.industria.AutoMachineTile

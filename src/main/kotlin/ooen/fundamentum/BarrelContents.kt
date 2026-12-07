@@ -97,7 +97,9 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
 
     val state: BarrelState
         get() {
-            product?.let { return BarrelState.Solid(it) }
+            product?.let {
+                return BarrelState.Solid(it)
+            }
             return when (val current = mode) {
                 Mode.Empty -> BarrelState.Empty
                 is Mode.Composting ->
@@ -393,7 +395,8 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         }
         if (nextTicks > 0) {
             val curdling = mode as? Mode.Curdling
-            if (curdling != null) curdling.ticks = nextTicks else mode = Mode.Curdling(fluid, nextTicks)
+            if (curdling != null) curdling.ticks = nextTicks
+            else mode = Mode.Curdling(fluid, nextTicks)
         } else if (mode is Mode.Curdling) {
             mode = Mode.Liquid(fluid)
         }
@@ -582,7 +585,9 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
     private fun readBrewing(tag: NBTTagCompound): Mode {
         val fluid = readLiquid(tag) ?: return Mode.Empty
         val ticks = tag.getInteger("WitchWaterTicks").coerceIn(0, WITCH_WATER_TICKS - 1)
-        return if (fluid.amount == BUCKET_VOLUME && fluid.getFluid() === FluidRegistry.WATER && ticks > 0) {
+        return if (
+            fluid.amount == BUCKET_VOLUME && fluid.getFluid() === FluidRegistry.WATER && ticks > 0
+        ) {
             Mode.Brewing(fluid, ticks)
         } else {
             Mode.Liquid(fluid)

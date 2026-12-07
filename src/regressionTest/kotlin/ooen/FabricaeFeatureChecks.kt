@@ -18,8 +18,6 @@ import ooen.cribrum.SieveRecipes
 import ooen.cribrum.hasWaterSource
 import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.BarrelMilking
-import ooen.WITCH_WATER_NAME
-import ooen.BRINE_FLUID_NAME
 import ooen.transmutatio.SaltBottle
 import ooen.transmutatio.WitchWaterContact
 

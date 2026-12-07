@@ -24,13 +24,13 @@ import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
 import ooen.SIEVE_NEI_HEIGHT
 import ooen.Tags
-import ooen.VesselItem
-import ooen.concreteOreStacks
 import ooen.VesselAlchemy
+import ooen.VesselItem
+import ooen.WITCH_WATER_NAME
+import ooen.concreteOreStacks
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
-import ooen.WITCH_WATER_NAME
 import ooen.registerNeiMetadata
 
 @Mod(

@@ -14,9 +14,9 @@ import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.fluids.FluidRegistry
 import ooen.COMMON_DEPENDENCIES
 import ooen.Tags
+import ooen.VesselAlchemy
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.TreeSeed
-import ooen.VesselAlchemy
 import ooen.fundamentum.PlantInputs
 import ooen.malleus.CrushingRecipes
 import ooen.transmutatio.CrucibleHeat

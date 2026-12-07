@@ -86,8 +86,8 @@ internal class ForgeBarrelWorld(
     }
 
     override fun spawnDoll(doll: SummoningDoll): Boolean {
-        val mob = EntityList.createEntityByName(doll.entityName, world) as? EntityLiving
-            ?: return false
+        val mob =
+            EntityList.createEntityByName(doll.entityName, world) as? EntityLiving ?: return false
         mob.setLocationAndAngles(x + 0.5, y + 1.0, z + 0.5, world.rand.nextFloat() * 360f, 0f)
         val collisionFree =
             world.getCollidingBoundingBoxes(mob, mob.boundingBox).isEmpty() &&
@@ -144,7 +144,14 @@ internal class ForgeBarrelWorld(
         val intervalChance = 1.0 - (1.0 - tickChance).pow(SEEPAGE_INTERVAL.toInt())
         val applied =
             world.rand.nextDouble() < intervalChance &&
-                world.setBlock(targetX, targetY, targetZ, replacement.block, replacement.metadata, 3)
+                world.setBlock(
+                    targetX,
+                    targetY,
+                    targetZ,
+                    replacement.block,
+                    replacement.metadata,
+                    3,
+                )
         return if (applied) replacement.cost else 0
     }
 }
