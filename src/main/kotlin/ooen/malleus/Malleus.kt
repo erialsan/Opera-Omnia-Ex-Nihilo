@@ -25,14 +25,14 @@ import net.minecraftforge.event.AnvilUpdateEvent
 import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
-import ooen.COMMON_DEPENDENCIES
-import ooen.PoweredHarvestTool
 import ooen.Tags
-import ooen.TinkersHarvestModifier
-import ooen.ToolTier
-import ooen.applyBookEnchantments
+import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.netheriteIngots
 import ooen.fundamentum.Fundamentum
-import ooen.netheriteIngots
+import ooen.tool.PoweredHarvestTool
+import ooen.tool.TinkersHarvestModifier
+import ooen.tool.ToolTier
+import ooen.tool.applyBookEnchantments
 
 private const val DEEPSLATE_TINT = 0x4A4A4F
 private const val BLACKSTONE_TINT = 0x20131C
@@ -155,7 +155,7 @@ object Malleus {
         )
     }
 
-    @Suppress("UnusedParameter")
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun registerDeorumRecipes(event: FMLPostInitializationEvent) {
         registerBackportedCrushedRock("deepslate", DEEPSLATE_TINT)

@@ -15,7 +15,6 @@ import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
 import net.minecraft.world.IBlockAccess
-import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.EXTBlendColor.GL_CONSTANT_ALPHA_EXT
 import org.lwjgl.opengl.EXTBlendColor.GL_ONE_MINUS_CONSTANT_ALPHA_EXT
 import org.lwjgl.opengl.GL11
@@ -112,8 +111,6 @@ private constructor(
         private val surfaceFor: (T) -> Surface?,
     ) : TileEntitySpecialRenderer() {
         private val renderer = RenderBlocks()
-        // LWJGL 2 requires space for a 4×4 matrix even when reading the four blend channels.
-        private val blendColor = BufferUtils.createFloatBuffer(16)
 
         override fun renderTileEntityAt(
             tile: TileEntity,
@@ -122,7 +119,8 @@ private constructor(
             z: Double,
             ticks: Float,
         ) {
-            val surface = surfaceFor(tileClass.cast(tile)) ?: return
+            val typed = tile.takeIf(tileClass::isInstance)?.let(tileClass::cast) ?: return
+            val surface = surfaceFor(typed) ?: return
             val world = tile.worldObj
             val block = tile.blockType
             val brightness =
@@ -140,18 +138,9 @@ private constructor(
             surface: Surface,
             brightness: Int,
         ) {
-            val lighting = GL11.glIsEnabled(GL11.GL_LIGHTING)
-            val alphaTest = GL11.glIsEnabled(GL11.GL_ALPHA_TEST)
-            val blending = GL11.glIsEnabled(GL11.GL_BLEND)
-            val depthFunction = GL11.glGetInteger(GL11.GL_DEPTH_FUNC)
-            val srcRgb = GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB)
-            val dstRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB)
-            val srcAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA)
-            val dstAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA)
             val tessellator = TessellatorManager.get()
             val translucent = block.renderBlockPass != 0
             val useConstantAlpha = !translucent && surface.blend != null
-            if (useConstantAlpha) GL11.glGetFloat(GL14.GL_BLEND_COLOR, blendColor)
 
             fun draw(layer: Surface, opacity: Float) {
                 tessellator.startDrawingQuads()
@@ -160,10 +149,13 @@ private constructor(
                 tessellator.draw()
             }
 
+            GL11.glPushAttrib(
+                GL11.GL_ENABLE_BIT or GL11.GL_COLOR_BUFFER_BIT or GL11.GL_DEPTH_BUFFER_BIT
+            )
             try {
                 GL11.glDisable(GL11.GL_LIGHTING)
                 GL11.glEnable(GL11.GL_ALPHA_TEST)
-                setEnabled(GL11.GL_BLEND, translucent)
+                if (translucent) GL11.glEnable(GL11.GL_BLEND) else GL11.glDisable(GL11.GL_BLEND)
                 OpenGlHelper.glBlendFunc(
                     GL11.GL_SRC_ALPHA,
                     GL11.GL_ONE_MINUS_SRC_ALPHA,
@@ -191,19 +183,8 @@ private constructor(
                     }
                 }
             } finally {
-                if (useConstantAlpha) {
-                    GL14.glBlendColor(blendColor[0], blendColor[1], blendColor[2], blendColor[3])
-                }
-                GL11.glDepthFunc(depthFunction)
-                OpenGlHelper.glBlendFunc(srcRgb, dstRgb, srcAlpha, dstAlpha)
-                setEnabled(GL11.GL_BLEND, blending)
-                setEnabled(GL11.GL_ALPHA_TEST, alphaTest)
-                setEnabled(GL11.GL_LIGHTING, lighting)
+                GL11.glPopAttrib()
             }
-        }
-
-        private fun setEnabled(capability: Int, enabled: Boolean) {
-            if (enabled) GL11.glEnable(capability) else GL11.glDisable(capability)
         }
     }
 
