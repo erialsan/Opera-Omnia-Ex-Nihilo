@@ -20,9 +20,9 @@ import ooen.fundamentum.BARREL_INPUT
 import ooen.fundamentum.BARREL_OUTPUT
 import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.CompostBarrel
+import ooen.fundamentum.Crooks
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
-import ooen.fundamentum.registerMaterialCrooks
 import ooen.genesis.FortressChunkProvider
 import ooen.genesis.VoidDimensionSettings
 import ooen.malleus.CrushingRecipes
@@ -34,7 +34,7 @@ internal fun checkLegacyFeatures() {
 }
 
 private fun checkLegacyTools() {
-    registerMaterialCrooks()
+    Crooks.registerBase()
     for ((material, durability) in
         mapOf("stone" to 128, "iron" to 256, "gold" to 32, "diamond" to 2048)) {
         check(
