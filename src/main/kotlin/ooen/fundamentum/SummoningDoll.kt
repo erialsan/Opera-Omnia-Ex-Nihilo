@@ -7,8 +7,6 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.util.StatCollector
 
-internal const val WITCH_WATER_NAME = "witch_water"
-
 internal class SummoningDoll(
     private val fluids: Set<String>,
     val entityName: String,

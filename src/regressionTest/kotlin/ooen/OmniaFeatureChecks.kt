@@ -21,7 +21,7 @@ import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
-import ooen.fundamentum.WITCH_WATER_NAME
+import ooen.WITCH_WATER_NAME
 
 internal fun checkOmniaFeatures() {
     checkBarrelSeepage()

@@ -7,7 +7,7 @@ import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.SummoningDoll
-import ooen.fundamentum.WITCH_WATER_NAME
+import ooen.WITCH_WATER_NAME
 import ooen.fundamentum.extraSummoningFluids
 
 private const val DIAMOND_DOLL_YIELD = 4

@@ -6,10 +6,13 @@ import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.world.World
-import ooen.transmutatio.PorcelainBucket
+
+internal interface EmptyBucketItem {
+    val isEmpty: Boolean
+}
 
 internal fun ItemStack.isEmptyBucket(): Boolean =
-    item === Items.bucket || (item as? PorcelainBucket)?.isEmpty == true
+    item === Items.bucket || (item as? EmptyBucketItem)?.isEmpty == true
 
 internal fun World.placeBucketLiquid(
     x: Int,

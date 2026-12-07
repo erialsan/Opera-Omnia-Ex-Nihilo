@@ -8,7 +8,8 @@ import net.minecraft.world.World
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
-import ooen.transmutatio.BLOOD_FLUID_NAME
+import ooen.BLOOD_FLUID_NAME
+import ooen.WITCH_WATER_NAME
 
 private const val SEEPAGE_INTERVAL = 20L
 private const val SEEPAGE_CHANCE_PER_TICK = 0.00006

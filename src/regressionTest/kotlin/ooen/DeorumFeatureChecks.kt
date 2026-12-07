@@ -49,8 +49,8 @@ import ooen.fundamentum.COMPOST_TICKS
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.MILK_FLUID_NAME
 import ooen.fundamentum.VanillaWood
-import ooen.fundamentum.WITCH_WATER_NAME
-import ooen.fundamentum.WITCH_WATER_TICKS
+import ooen.WITCH_WATER_NAME
+import ooen.WITCH_WATER_TICKS
 import ooen.genesis.VoidChunkProvider
 import ooen.genesis.VoidDimensionSettings
 import ooen.transmutatio.CRUCIBLE_INPUT

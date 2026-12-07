@@ -42,7 +42,12 @@ internal fun crucibleRows(wooden: Boolean): List<Row> {
             val output = ItemFluidDisplay.createStack(FluidStack(fluid, amount))
             val details = StatCollector.translateToLocalFormatted("ooen.nei.crucible.yield", amount)
             stacks.chunked(OUTPUTS_PER_PAGE).map { page ->
-                Row(page.map(::listOf), listOf(Output(output)), details, inputGrid = true)
+                Row(
+                    page.map(::listOf),
+                    listOf(Output(output)),
+                    details,
+                    layout = Layout.INPUT_GRID,
+                )
             }
         }
 }

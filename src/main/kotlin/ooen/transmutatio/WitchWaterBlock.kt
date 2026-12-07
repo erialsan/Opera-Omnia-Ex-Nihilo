@@ -17,6 +17,7 @@ import net.minecraft.world.WorldServer
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.BlockFluidClassic
 import net.minecraftforge.fluids.Fluid
+import ooen.BLOOD_FLUID_NAME
 import ooen.concreteOreStacks
 import ooen.placeBucketLiquid
 

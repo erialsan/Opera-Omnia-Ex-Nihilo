@@ -14,7 +14,7 @@ import ooen.cribrum.TreeSeed
 import ooen.fundamentum.BarrelMaterial
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
-import ooen.fundamentum.WITCH_WATER_NAME
+import ooen.WITCH_WATER_NAME
 import ooen.malleus.Hammer
 import ooen.vita.Dolls
 

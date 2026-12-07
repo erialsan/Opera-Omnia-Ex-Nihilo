@@ -16,12 +16,14 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.FluidTankInfo
 import net.minecraftforge.fluids.IFluidHandler
 import ooen.ProcessingVessel
+import ooen.VesselAlchemy
+import ooen.VesselKind
+import ooen.WITCH_WATER_NAME
+import ooen.WITCH_WATER_TICKS
 import ooen.collectRainWater
-import ooen.isEmptyBucket
-import ooen.transmutatio.SaltBottle
+import ooen.isVesselRemainder
+import ooen.vesselContainerRemainder
 
-internal const val WITCH_WATER_TICKS = 12_000
-internal const val WITCH_WATER_SECONDS = WITCH_WATER_TICKS / 20
 internal const val HOT_FLUID_TEMPERATURE = 301
 private const val SUMMON_SECONDS = 30
 private const val COMPOST_SYNC_TICKS = 10
@@ -75,7 +77,7 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
 
     override fun getAccessibleSlotsFromSide(side: Int): IntArray =
         if (side == ForgeDirection.DOWN.ordinal) {
-            if (getStackInSlot(BARREL_INPUT)?.isBarrelRemainder() == true) {
+            if (getStackInSlot(BARREL_INPUT)?.isVesselRemainder() == true) {
                 intArrayOf(BARREL_OUTPUT, BARREL_INPUT)
             } else {
                 intArrayOf(BARREL_OUTPUT)
@@ -101,7 +103,7 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         side: Int,
     ): Boolean =
         side == ForgeDirection.DOWN.ordinal &&
-            (slot == BARREL_OUTPUT || (slot == BARREL_INPUT && stack.isBarrelRemainder()))
+            (slot == BARREL_OUTPUT || (slot == BARREL_INPUT && stack.isVesselRemainder()))
 
     fun accepts(stack: ItemStack): Boolean {
         if (isOccupied || stack.stackSize <= 0) return false
@@ -112,9 +114,9 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
                 compostFill < COMPOST_CAPACITY &&
                     PlantInputs.acceptsCompost(stack) &&
                     compostProduct?.isItemEqual(PlantInputs.compostProduct(stack)) != false
+            fluid.amount < BUCKET_VOLUME -> false
             summoningDoll != null -> summoningDoll.acceptsFluid(fluid.getFluid().name)
-            stack.item is ItemBucketMilk && fluid.amount < BUCKET_VOLUME -> false
-            else -> BarrelReactions.find(fluid, stack) != null
+            else -> VesselAlchemy.find(fluid, stack) != null
         }
     }
 
@@ -158,7 +160,7 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         fluid: FluidStack,
         stack: ItemStack,
     ): Boolean {
-        val reaction = BarrelReactions.find(fluid, stack) ?: return false
+        val reaction = VesselAlchemy.find(fluid, stack) ?: return false
         val outputFluid = reaction.liquid
         if (outputFluid != null) {
             setLiquid(FluidStack(outputFluid, BUCKET_VOLUME))
@@ -166,7 +168,7 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
             val output = reaction.output(stack.itemDamage) ?: return false
             finishReaction(output)
             reaction.mob?.let {
-                worldObj.spawnBarrelReactionMobs(xCoord, yCoord, zCoord, it)
+                VesselAlchemy.spawnReactionMobs(worldObj, xCoord, yCoord, zCoord, it)
             }
         }
         return true
@@ -194,7 +196,7 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         }
         getStackInSlot(BARREL_INPUT)?.let { input ->
             if (process(input)) {
-                val remainder = barrelContainerRemainder(input)
+                val remainder = vesselContainerRemainder(input)
                 if (remainder != null) {
                     setInventorySlotContents(BARREL_INPUT, remainder)
                 } else {
@@ -220,7 +222,15 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         if (current.amount >= BUCKET_VOLUME) {
             val fluid = current.getFluid()
             if (brewTicks == 0) {
-                val output = worldObj.mixWithBarrelFluid(fluid, xCoord, yCoord + 1, zCoord)
+                val output =
+                    VesselAlchemy.mixFluidAbove(
+                        worldObj,
+                        xCoord,
+                        yCoord + 1,
+                        zCoord,
+                        VesselKind.BARREL,
+                        fluid,
+                    )
                 if (output != null) {
                     finishReaction(ItemStack(output))
                     return
@@ -252,22 +262,19 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
 
     private fun brewWitchWater() {
         val witchWater = FluidRegistry.getFluid(WITCH_WATER_NAME) ?: return
-        val nearbyMycelium = worldObj.witchWaterBrewRate(xCoord, yCoord, zCoord)
-        if (nearbyMycelium == 0) {
-            if (brewTicks > 0) {
-                brewTicks = 0
-                sync()
-            }
-            return
-        }
-        val previous = witchWaterProgress
-        brewTicks += nearbyMycelium * efficiencyMultiplier
-        if (brewTicks >= WITCH_WATER_TICKS) {
+        val nearbyMycelium = VesselAlchemy.countNearbyMycelium(worldObj, xCoord, yCoord, zCoord)
+        if (nearbyMycelium > 0) VesselAlchemy.maybeGrowMushroom(worldObj, xCoord, yCoord, zCoord)
+        val step = VesselAlchemy.stepWitchWaterBrew(brewTicks, nearbyMycelium, efficiencyMultiplier)
+        if (step.completed) {
             setLiquid(FluidStack(witchWater, BUCKET_VOLUME))
-        } else if (previous != witchWaterProgress) {
-            sync()
         } else {
-            markDirty()
+            val changed = brewTicks != step.ticks
+            brewTicks = step.ticks
+            if (step.progressChanged) {
+                sync()
+            } else if (changed) {
+                markDirty()
+            }
         }
     }
 
@@ -412,15 +419,3 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
 
 private fun Block?.allowsBarrelFluid(fluid: Fluid): Boolean =
     (this as? CompostBarrel)?.acceptsHotFluids == true || fluid.temperature < HOT_FLUID_TEMPERATURE
-
-internal fun barrelContainerRemainder(stack: ItemStack): ItemStack? =
-    when {
-        stack.item === Items.milk_bucket -> ItemStack(Items.bucket)
-        stack.item is ItemBucketMilk ||
-            stack.item === Items.mushroom_stew ||
-            stack.item === SaltBottle -> stack.item.getContainerItem(stack)
-        else -> null
-    }
-
-private fun ItemStack.isBarrelRemainder(): Boolean =
-    isEmptyBucket() || item === Items.bowl || item === Items.glass_bottle

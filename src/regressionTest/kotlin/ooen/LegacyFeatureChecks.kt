@@ -19,11 +19,11 @@ import ooen.cribrum.ThrownPebble
 import ooen.fundamentum.BARREL_INPUT
 import ooen.fundamentum.BARREL_OUTPUT
 import ooen.fundamentum.BarrelContents
-import ooen.fundamentum.BarrelReactions
+import ooen.VesselAlchemy
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
-import ooen.fundamentum.WITCH_WATER_NAME
+import ooen.WITCH_WATER_NAME
 import ooen.fundamentum.registerMaterialCrooks
 import ooen.genesis.FortressChunkProvider
 import ooen.genesis.VoidDimensionSettings
@@ -73,7 +73,7 @@ private fun checkLegacyBarrelRecipes() {
             ItemStack(Blocks.red_flower, 1, 3),
         )
     for ((meta, input) in inputs.withIndex()) {
-        val recipe = BarrelReactions.find(FluidStack(witchWater, 1000), input)
+        val recipe = VesselAlchemy.find(FluidStack(witchWater, 1000), input)
         val product = recipe?.output(input.itemDamage)
         check(
             product?.item === Item.getItemFromBlock(Blocks.double_plant) &&
@@ -90,7 +90,7 @@ private fun checkLegacyBarrelRecipes() {
     world.difficultySetting = EnumDifficulty.PEACEFUL
     val water = FluidStack(FluidRegistry.WATER, 1000)
     val milk = ItemStack(Items.milk_bucket)
-    check(BarrelReactions.find(water, milk, inCrucible = true) == null)
+    check(VesselAlchemy.find(water, milk, inCrucible = true) == null)
     check(contents.fill(ForgeDirection.UP, water, true) == 1000)
     player.inventory.setInventorySlotContents(0, milk)
     check(barrel.onBlockActivated(world, 0, 64, 0, player, 1, 0.5f, 0.5f, 0.5f))

@@ -22,7 +22,7 @@ import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.COMPOST_CAPACITY
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.InfestedLeaves
-import ooen.fundamentum.WITCH_WATER_NAME
+import ooen.WITCH_WATER_NAME
 import ooen.fundamentum.extraSummoningFluids
 import ooen.industria.AutoMachineBlock
 import ooen.industria.AutoMachineTile
