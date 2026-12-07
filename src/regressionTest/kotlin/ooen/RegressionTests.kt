@@ -46,12 +46,10 @@ import ooen.cribrum.readSieveDrops
 import ooen.cribrum.registerStrainers
 import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.BarrelMilking
-import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.MILK_FLUID_NAME
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
-import ooen.fundamentum.WITCH_WATER_NAME
 import ooen.industria.AutoHammerTile
 import ooen.industria.AutoSieveTile
 import ooen.industria.SieveUpgrade
@@ -127,6 +125,7 @@ internal object RegressionTests {
         checkTextureSprites()
         checkNewCompression(controller)
         checkFabricaeFeatures()
+        checkBarrelStateAndAlchemy()
         setActiveMod(controller, "ooen_fundamentum")
         checkOmniaFeatures()
         setActiveMod(controller, "IC2")
@@ -257,9 +256,9 @@ internal object RegressionTests {
         registerBlock("crushed_end_stone")
         setActiveMod(controller, "ooen_transmutatio")
         ooen.transmutatio.registerFabricaeFluids()
-        BarrelReactions.load()
+        VesselAlchemy.load()
         CrushingRecipes.load()
-        check(BarrelReactions.entries.none { it.ingredient.itemDamage == 45 }) {
+        check(VesselAlchemy.entries.none { it.ingredient.itemDamage == 45 }) {
             "An AE2 barrel reaction loaded without its ingredients"
         }
         check(
@@ -272,12 +271,12 @@ internal object RegressionTests {
                 ?.isItemEqual(ItemStack(Blocks.sand, 1, 1)) == true
         )
         check(
-            BarrelReactions.find(FluidStack(FluidRegistry.WATER, 1000), ItemStack(Items.snowball))
+            VesselAlchemy.find(FluidStack(FluidRegistry.WATER, 1000), ItemStack(Items.snowball))
                 ?.product
                 ?.item === Item.getItemFromBlock(Blocks.ice)
         )
         check(
-            BarrelReactions.entries.none {
+            VesselAlchemy.entries.none {
                 it.product?.item == Items.magma_cream && it.ingredient.item != Items.slime_ball
             }
         )
@@ -289,12 +288,12 @@ internal object RegressionTests {
         setActiveMod(controller, "ooen_nexus")
         val crushedSkyStone = registerBlock("crushed_sky_stone")
         check(CrushingRecipes.output(skyStone, 0) == null)
-        check(BarrelReactions.entries.none { it.ingredient.item == materials })
+        check(VesselAlchemy.entries.none { it.ingredient.item == materials })
 
         Nexus.registerRecipeResources()
-        BarrelReactions.load()
+        VesselAlchemy.load()
         CrushingRecipes.load()
-        val reaction = BarrelReactions.entries.single { it.ingredient.item == materials }
+        val reaction = VesselAlchemy.entries.single { it.ingredient.item == materials }
         check(reaction.fluid == FluidRegistry.LAVA)
         check(reaction.matches(ItemStack(materials, 1, 45)))
         check(!reaction.matches(ItemStack(materials, 1, 44)))
@@ -307,9 +306,9 @@ internal object RegressionTests {
         )
         setActiveMod(controller, "Thaumcraft")
         val plants = registerBlock("blockCustomPlant")
-        BarrelReactions.load()
+        VesselAlchemy.load()
         val greatwood =
-            BarrelReactions.entries.single { it.product?.item == Item.getItemFromBlock(plants) }
+            VesselAlchemy.entries.single { it.product?.item == Item.getItemFromBlock(plants) }
         check(greatwood.matches(ItemStack(Blocks.sapling, 1, 3)))
         check(!greatwood.matches(ItemStack(Blocks.sapling, 1, 0)))
         checkArsMagicaAndSaplingRecipes(controller, crushedNetherrack)
@@ -319,7 +318,7 @@ internal object RegressionTests {
         GameRegistry.registerItem(anotherDust, "dust")
         OreDictionary.registerOre("dust", ItemStack(anotherDust, 1, 2))
         val clayReaction =
-            BarrelReactions.entries.single {
+            VesselAlchemy.entries.single {
                 it.product?.item == Item.getItemFromBlock(Blocks.clay)
             }
         val alternative = clayReaction.ingredientOptions(0).single { it.item == anotherDust }
@@ -389,12 +388,12 @@ internal object RegressionTests {
 
         CrucibleHeat.load()
         check(CrucibleHeat.rate(torch, 0) == 1)
-        BarrelReactions.load()
-        check(BarrelReactions.entries.none { it.ingredient.item == Item.getItemFromBlock(vinteum) })
+        VesselAlchemy.load()
+        check(VesselAlchemy.entries.none { it.ingredient.item == Item.getItemFromBlock(vinteum) })
         val essence = Fluid("liquidEssence")
         check(FluidRegistry.registerFluid(essence))
-        BarrelReactions.load()
-        val reaction = BarrelReactions.entries.single { it.liquid === essence }
+        VesselAlchemy.load()
+        val reaction = VesselAlchemy.entries.single { it.liquid === essence }
         check(reaction.fluid === FluidRegistry.getFluid(WITCH_WATER_NAME))
         check(reaction.matches(ItemStack(vinteum, 1, 6)))
         check(!reaction.matches(ItemStack(vinteum, 1, 0)))
@@ -454,7 +453,16 @@ internal object RegressionTests {
         val barrel = BarrelContents()
         barrel.readFromNBT(
             NBTTagCompound().apply {
-                setTag("Liquid", FluidStack(FluidRegistry.WATER, 275).writeToNBT(NBTTagCompound()))
+                setTag(
+                    "BarrelState",
+                    NBTTagCompound().apply {
+                        setString("State", "liquid")
+                        setTag(
+                            "Liquid",
+                            FluidStack(FluidRegistry.WATER, 275).writeToNBT(NBTTagCompound()),
+                        )
+                    },
+                )
             }
         )
         val saved = NBTTagCompound().also(barrel::writeToNBT)

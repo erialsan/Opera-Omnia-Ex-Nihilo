@@ -14,9 +14,9 @@ import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.fluids.FluidRegistry
 import ooen.COMMON_DEPENDENCIES
 import ooen.Tags
+import ooen.VesselAlchemy
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.TreeSeed
-import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.PlantInputs
 import ooen.malleus.CrushingRecipes
 import ooen.transmutatio.CrucibleHeat
@@ -108,7 +108,7 @@ object Nexus {
     internal fun registerRecipeResources() {
         SieveRecipes.addRecipeResource("/ooen/nexus/sieve_drops.json")
         CrushingRecipes.addRecipeResource("/ooen/nexus/crushing_recipes.json")
-        BarrelReactions.addRecipeResource("/ooen/nexus/barrel_reactions.json")
+        VesselAlchemy.addRecipeResource("/ooen/nexus/barrel_reactions.json")
         PlantInputs.addRecipeResource("/ooen/nexus/plant_inputs.json")
         CrucibleHeat.addRecipeResource("/ooen/nexus/crucible_heat_sources.json")
         CrucibleInputs.addMetalFluidAliases("/ooen/nexus/molten_fluid_aliases.json")

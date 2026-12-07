@@ -2,7 +2,6 @@ package ooen.transmutatio
 
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
-import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.enchantment.Enchantment
@@ -86,37 +85,6 @@ internal class Crucible(private val wood: VanillaWood?) :
         } else {
             CrucibleInputs.output(stack)
         }
-
-    override fun removedByPlayer(
-        world: World,
-        player: EntityPlayer,
-        x: Int,
-        y: Int,
-        z: Int,
-        willHarvest: Boolean,
-    ): Boolean {
-        val contents =
-            if (world.isRemote) null else world.getTileEntity(x, y, z) as? CrucibleContents
-        if (contents?.collectContents(player) == false) return false
-        return willHarvest || super.removedByPlayer(world, player, x, y, z, false)
-    }
-
-    override fun breakBlock(
-        world: World,
-        x: Int,
-        y: Int,
-        z: Int,
-        block: Block,
-        metadata: Int,
-    ) {
-        if (!world.isRemote) {
-            val contents = world.getTileEntity(x, y, z) as? CrucibleContents
-            for (slot in listOf(CRUCIBLE_INPUT, CRUCIBLE_OUTPUT)) {
-                contents?.getStackInSlot(slot)?.let { dropBlockAsItem(world, x, y, z, it) }
-            }
-        }
-        super.breakBlock(world, x, y, z, block, metadata)
-    }
 
     fun rate(
         world: World,

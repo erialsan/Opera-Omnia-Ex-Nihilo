@@ -17,8 +17,11 @@ internal class AutoHammerTile :
     ) {
     override val hasRedstoneControl = true
 
+    private fun supportsCompressed(tool: ItemStack?): Boolean =
+        (tool?.item as? Hammer)?.compressed == true || upgradeLevel(SieveUpgrade.COMPRESSION) > 0
+
     override fun acceptsInput(stack: ItemStack): Boolean =
-        crushingRecipe(stack, compressed = true) != null
+        crushingRecipe(stack, supportsCompressed(getStackInSlot(TOOL_SLOT))) != null
 
     override fun acceptsTool(stack: ItemStack): Boolean =
         stack.item is Hammer || (stack.item as? PoweredHammer)?.usableInMachines == true
@@ -28,9 +31,7 @@ internal class AutoHammerTile :
         tool: ItemStack?,
     ): CrushingRecipe? {
         if (tool == null || !acceptsTool(tool)) return null
-        val compressedTool = (tool.item as? Hammer)?.compressed == true
-        val compressionUpgrade = upgradeLevel(SieveUpgrade.COMPRESSION) > 0
-        return crushingRecipe(input, compressedTool || compressionUpgrade)
+        return crushingRecipe(input, supportsCompressed(tool))
     }
 
     override fun roll(

@@ -22,6 +22,7 @@ import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.IFluidBlock
+import ooen.EmptyBucketItem
 import ooen.exchangeBucket
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.MILK_FLUID_NAME
@@ -88,8 +89,8 @@ private fun registerBucket(
 internal class PorcelainBucket(
     private val liquid: Block,
     private val remainder: Item? = null,
-) : ItemBucket(liquid) {
-    val isEmpty: Boolean
+) : ItemBucket(liquid), EmptyBucketItem {
+    override val isEmpty: Boolean
         get() = liquid === Blocks.air
 
     lateinit var milk: Item

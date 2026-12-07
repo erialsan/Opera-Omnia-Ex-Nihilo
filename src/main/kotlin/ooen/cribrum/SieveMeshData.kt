@@ -5,16 +5,14 @@ import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.nbt.NBTTagList
-import net.minecraft.network.NetworkManager
-import net.minecraft.network.play.server.S35PacketUpdateTileEntity
-import net.minecraft.tileentity.TileEntity
 import net.minecraftforge.common.util.Constants.NBT
+import ooen.SyncedTileEntity
 import ooen.collectBlockOutput
 
 private const val SIFT_INTERVAL_TICKS = 4
 internal const val SIFT_COMPLETE_PROGRESS = 100
 
-internal class SieveMeshData : TileEntity() {
+internal class SieveMeshData : SyncedTileEntity() {
     var mesh: ItemStack? = null
         private set
 
@@ -85,11 +83,6 @@ internal class SieveMeshData : TileEntity() {
         sync()
     }
 
-    private fun sync() {
-        markDirty()
-        worldObj?.markBlockForUpdate(xCoord, yCoord, zCoord)
-    }
-
     fun advance(amount: Int): Boolean {
         val tick = worldObj.totalWorldTime
         if (tick < nextSiftTick) return false
@@ -135,19 +128,5 @@ internal class SieveMeshData : TileEntity() {
             val stack = ItemStack.loadItemStackFromNBT(outputs.getCompoundTagAt(index))
             if (stack != null && stack.stackSize > 0) pendingOutput.add(stack)
         }
-    }
-
-    override fun getDescriptionPacket(): S35PacketUpdateTileEntity {
-        val tag = NBTTagCompound()
-        writeToNBT(tag)
-        return S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, tag)
-    }
-
-    override fun onDataPacket(
-        net: NetworkManager,
-        packet: S35PacketUpdateTileEntity,
-    ) {
-        readFromNBT(packet.func_148857_g())
-        worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord)
     }
 }

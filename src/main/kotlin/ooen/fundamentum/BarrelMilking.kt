@@ -19,7 +19,8 @@ import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
-import ooen.transmutatio.BLOOD_FLUID_NAME
+import ooen.BLOOD_FLUID_NAME
+import ooen.WITCH_WATER_NAME
 
 internal const val MILK_FLUID_NAME = "milk"
 private const val MILK_INTERVAL = 20

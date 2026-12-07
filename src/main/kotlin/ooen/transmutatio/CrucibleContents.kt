@@ -3,8 +3,6 @@ package ooen.transmutatio
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
-import net.minecraft.network.NetworkManager
-import net.minecraft.network.play.server.S35PacketUpdateTileEntity
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
@@ -13,13 +11,17 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.FluidTankInfo
 import net.minecraftforge.fluids.IFluidHandler
 import ooen.ProcessingVessel
+import ooen.VesselAlchemy
+import ooen.VesselKind
+import ooen.WITCH_WATER_NAME
+import ooen.WITCH_WATER_TICKS
 import ooen.collectRainWater
-import ooen.fundamentum.BarrelReactions
-import ooen.fundamentum.WITCH_WATER_NAME
-import ooen.fundamentum.WITCH_WATER_TICKS
-import ooen.fundamentum.mixWithFluidAbove
-import ooen.fundamentum.spawnBarrelReactionMobs
-import ooen.fundamentum.witchWaterBrewRate
+import ooen.countNearbyMycelium
+import ooen.isVesselRemainder
+import ooen.maybeGrowMushroom
+import ooen.mixFluidAbove
+import ooen.spawnReactionMobs
+import ooen.vesselContainerRemainder
 
 internal const val PORCELAIN_CRUCIBLE_CAPACITY = 4 * BUCKET_VOLUME
 
@@ -34,7 +36,7 @@ internal class CrucibleContents :
     private var moltenFluid: Fluid? = null
     private var brewTicks = 0
     val witchWaterProgress: Int?
-        get() = if (brewTicks > 0) brewTicks * 100 / WITCH_WATER_TICKS else null
+        get() = VesselAlchemy.witchWaterProgress(brewTicks)
 
     val product: ItemStack?
         get() = getStackInSlot(CRUCIBLE_OUTPUT)
@@ -55,9 +57,12 @@ internal class CrucibleContents :
     val total: Int
         get() = pending + fluidAmount
 
-    private fun waterReaction(crucible: Crucible, stack: ItemStack): BarrelReactions.Reaction? {
-        if (!crucible.isWooden || fluidAmount == 0 || fluid !== FluidRegistry.WATER) return null
-        return BarrelReactions.find(
+    private fun hasFullWater(crucible: Crucible): Boolean =
+        crucible.isWooden && pending == 0 && fluidAmount == BUCKET_VOLUME
+
+    private fun waterReaction(crucible: Crucible, stack: ItemStack): VesselAlchemy.Reaction? {
+        if (!hasFullWater(crucible) || fluid !== FluidRegistry.WATER) return null
+        return VesselAlchemy.find(
             FluidStack(FluidRegistry.WATER, fluidAmount),
             stack,
             inCrucible = true,
@@ -73,9 +78,7 @@ internal class CrucibleContents :
     fun addInput(stack: ItemStack): Boolean {
         val crucible = crucible ?: return false
         if (stack.stackSize <= 0 || product != null || brewTicks > 0) return false
-        val reaction =
-            if (fluidAmount == BUCKET_VOLUME && pending == 0) waterReaction(crucible, stack)
-            else null
+        val reaction = waterReaction(crucible, stack)
         return if (reaction != null) craft(reaction, stack.itemDamage) else melt(crucible, stack)
     }
 
@@ -92,7 +95,7 @@ internal class CrucibleContents :
         return true
     }
 
-    private fun craft(reaction: BarrelReactions.Reaction, metadata: Int): Boolean {
+    private fun craft(reaction: VesselAlchemy.Reaction, metadata: Int): Boolean {
         val liquid = reaction.liquid
         if (liquid != null) {
             moltenFluid = liquid
@@ -100,7 +103,7 @@ internal class CrucibleContents :
         } else {
             val output = reaction.output(metadata) ?: return false
             finishReaction(output)
-            reaction.mob?.let { worldObj.spawnBarrelReactionMobs(xCoord, yCoord, zCoord, it) }
+            reaction.mob?.let { worldObj.spawnReactionMobs(xCoord, yCoord, zCoord, it) }
         }
         return true
     }
@@ -120,7 +123,11 @@ internal class CrucibleContents :
         if (side != ForgeDirection.DOWN.ordinal) {
             intArrayOf(CRUCIBLE_INPUT)
         } else if (crucible?.isWooden == true) {
-            intArrayOf(CRUCIBLE_OUTPUT)
+            if (getStackInSlot(CRUCIBLE_INPUT)?.isVesselRemainder() == true) {
+                intArrayOf(CRUCIBLE_OUTPUT, CRUCIBLE_INPUT)
+            } else {
+                intArrayOf(CRUCIBLE_OUTPUT)
+            }
         } else {
             intArrayOf()
         }
@@ -140,7 +147,9 @@ internal class CrucibleContents :
         slot: Int,
         stack: ItemStack,
         side: Int,
-    ): Boolean = slot == CRUCIBLE_OUTPUT && side == ForgeDirection.DOWN.ordinal
+    ): Boolean =
+        side == ForgeDirection.DOWN.ordinal &&
+            (slot == CRUCIBLE_OUTPUT || (slot == CRUCIBLE_INPUT && stack.isVesselRemainder()))
 
     override fun canFill(
         from: ForgeDirection?,
@@ -214,13 +223,10 @@ internal class CrucibleContents :
     override fun updateEntity() {
         if (worldObj.isRemote) return
         val crucible = crucible ?: return
-        val stack = getStackInSlot(CRUCIBLE_INPUT)
-        if (stack != null && addInput(stack)) decrStackSize(CRUCIBLE_INPUT, 1)
+        processBufferedInput()
         if (crucible.isWooden) {
             collectRainWater(this, worldObj, xCoord, yCoord, zCoord)
-            if (pending == 0 && fluidAmount == BUCKET_VOLUME && fluid === FluidRegistry.WATER) {
-                tickWaterRecipes()
-            }
+            if (hasFullWater(crucible) && fluid === FluidRegistry.WATER) tickWaterRecipes()
         }
         if (pending == 0) return
         val fireAspect = if (crucible.isWooden) 0 else level(Enchantment.fireAspect)
@@ -233,12 +239,26 @@ internal class CrucibleContents :
         changes(sync = wasEmpty || pending == 0 || worldObj.totalWorldTime % 5L == 0L)
     }
 
+    private fun processBufferedInput() {
+        val stack = getStackInSlot(CRUCIBLE_INPUT) ?: return
+        if (!addInput(stack)) return
+        val remainder = vesselContainerRemainder(stack)
+        if (remainder != null) {
+            setInventorySlotContents(CRUCIBLE_INPUT, remainder)
+        } else {
+            decrStackSize(CRUCIBLE_INPUT, 1)
+        }
+    }
+
     private fun tickWaterRecipes() {
         if (brewTicks == 0) {
             val output =
-                mixWithFluidAbove(
+                worldObj.mixFluidAbove(
+                    xCoord,
+                    yCoord + 1,
+                    zCoord,
+                    VesselKind.WOODEN_CRUCIBLE,
                     FluidRegistry.WATER,
-                    worldObj.getBlock(xCoord, yCoord + 1, zCoord),
                 )
             if (output != null) {
                 finishReaction(ItemStack(output))
@@ -246,22 +266,18 @@ internal class CrucibleContents :
             }
         }
         val witchWater = FluidRegistry.getFluid(WITCH_WATER_NAME) ?: return
-        val previous = witchWaterProgress
-        val rate = worldObj.witchWaterBrewRate(xCoord, yCoord, zCoord)
+        val rate = worldObj.countNearbyMycelium(xCoord, yCoord, zCoord)
+        if (rate > 0) worldObj.maybeGrowMushroom(xCoord, yCoord, zCoord)
         if (rate > 0 || brewTicks > 0) {
-            brewTicks = if (rate == 0) 0 else brewTicks + rate * efficiencyMultiplier
-            val complete = brewTicks >= WITCH_WATER_TICKS
-            if (complete) {
-                moltenFluid = witchWater
-                brewTicks = 0
-            }
-            changes(sync = complete || previous != witchWaterProgress)
+            val step = VesselAlchemy.stepWitchWaterBrew(brewTicks, rate, efficiencyMultiplier)
+            brewTicks = step.ticks
+            if (step.completed) moltenFluid = witchWater
+            changes(sync = step.completed || step.progressChanged)
         }
     }
 
     private fun changes(sync: Boolean) {
-        markDirty()
-        if (sync) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord)
+        if (sync) sync() else markDirty()
     }
 
     override fun writeToNBT(tag: NBTTagCompound) {
@@ -275,9 +291,9 @@ internal class CrucibleContents :
 
     override fun readFromNBT(tag: NBTTagCompound) {
         super.readFromNBT(tag)
-        // Preserve water above the new wooden capacity in older saves until it is drained.
-        fluidAmount = tag.getInteger("FluidAmount").coerceIn(0, PORCELAIN_CRUCIBLE_CAPACITY)
-        pending = tag.getInteger("Pending").coerceIn(0, PORCELAIN_CRUCIBLE_CAPACITY - fluidAmount)
+        val capacity = crucible?.capacity ?: PORCELAIN_CRUCIBLE_CAPACITY
+        fluidAmount = tag.getInteger("FluidAmount").coerceIn(0, capacity)
+        pending = tag.getInteger("Pending").coerceIn(0, capacity - fluidAmount)
         moltenFluid = FluidRegistry.getFluid(tag.getString("FluidName"))
         if (tag.hasKey("FluidName") && moltenFluid == null) {
             fluidAmount = 0
@@ -291,19 +307,5 @@ internal class CrucibleContents :
             } else {
                 0
             }
-    }
-
-    override fun getDescriptionPacket(): S35PacketUpdateTileEntity {
-        val tag = NBTTagCompound()
-        writeToNBT(tag)
-        return S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, tag)
-    }
-
-    override fun onDataPacket(
-        net: NetworkManager,
-        packet: S35PacketUpdateTileEntity,
-    ) {
-        readFromNBT(packet.func_148857_g())
-        worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord)
     }
 }

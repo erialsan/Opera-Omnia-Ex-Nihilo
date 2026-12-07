@@ -11,6 +11,10 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.IFluidContainerItem
 import net.minecraftforge.fluids.IFluidHandler
 
+internal interface EmptyBucketItem {
+    val isEmpty: Boolean
+}
+
 private const val WATER_BOTTLE_VOLUME = BUCKET_VOLUME / 4
 
 internal fun EntityPlayer.useFluidContainer(

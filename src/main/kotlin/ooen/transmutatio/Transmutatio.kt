@@ -24,13 +24,13 @@ import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.COMMON_DEPENDENCIES
 import ooen.SIEVE_NEI_HEIGHT
 import ooen.Tags
+import ooen.VesselAlchemy
 import ooen.VesselItem
+import ooen.WITCH_WATER_NAME
 import ooen.concreteOreStacks
-import ooen.fundamentum.BarrelReactions
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
-import ooen.fundamentum.WITCH_WATER_NAME
 import ooen.registerNeiMetadata
 
 @Mod(
@@ -197,7 +197,7 @@ object Transmutatio {
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
-        BarrelReactions.load()
+        VesselAlchemy.load()
         CrucibleInputs.load()
         CrucibleHeat.load()
         WitchWaterContact.load()

@@ -15,7 +15,6 @@ import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
 import net.minecraft.world.World
 import ooen.EnchantableVesselBlock
-import ooen.exchangeBucket
 import ooen.useProcessingInput
 
 internal const val COMPOST_CAPACITY = 8
@@ -94,15 +93,9 @@ internal class CompostBarrel(
     ): Boolean {
         val contents = world.getTileEntity(x, y, z) as? BarrelContents ?: return false
         val held = player.currentEquippedItem
-        val remainder = held?.let(::barrelContainerRemainder)
         return if (held == null) {
             val slot = if (player.isSneaking) BARREL_INPUT else BARREL_OUTPUT
             contents.collectSlot(slot, player)
-        } else if (remainder != null && contents.accepts(held)) {
-            if (!world.isRemote && contents.process(held) && !player.capabilities.isCreativeMode) {
-                player.exchangeBucket(held, remainder)
-            }
-            true
         } else {
             contents.useProcessingInput(player, held, side, contents::accepts, contents::process)
         }
@@ -135,34 +128,4 @@ internal class CompostBarrel(
     }
 
     override fun damageDropped(metadata: Int): Int = if (coloredItem) metadata else 0
-
-    override fun removedByPlayer(
-        world: World,
-        player: EntityPlayer,
-        x: Int,
-        y: Int,
-        z: Int,
-        willHarvest: Boolean,
-    ): Boolean {
-        val contents = if (world.isRemote) null else world.getTileEntity(x, y, z) as? BarrelContents
-        if (contents?.collectContents(player) == false) return false
-        return willHarvest || super.removedByPlayer(world, player, x, y, z, false)
-    }
-
-    override fun breakBlock(
-        world: World,
-        x: Int,
-        y: Int,
-        z: Int,
-        block: Block,
-        metadata: Int,
-    ) {
-        val contents = if (world.isRemote) null else world.getTileEntity(x, y, z) as? BarrelContents
-        if (contents != null) {
-            for (slot in 0 until contents.sizeInventory) {
-                contents.getStackInSlot(slot)?.let { dropBlockAsItem(world, x, y, z, it) }
-            }
-        }
-        super.breakBlock(world, x, y, z, block, metadata)
-    }
 }

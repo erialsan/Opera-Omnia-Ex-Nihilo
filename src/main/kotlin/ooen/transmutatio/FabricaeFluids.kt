@@ -18,11 +18,10 @@ import net.minecraftforge.fluids.BlockFluidClassic
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidRegistry
+import ooen.BLOOD_FLUID_NAME
+import ooen.BRINE_FLUID_NAME
 import ooen.exchangeBucket
 import ooen.fundamentum.Fundamentum
-
-internal const val BLOOD_FLUID_NAME = "ooen_blood"
-internal const val BRINE_FLUID_NAME = "ooen_brine"
 
 internal object SaltBottle : Item() {
     init {
