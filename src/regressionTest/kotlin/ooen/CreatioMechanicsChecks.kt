@@ -18,9 +18,8 @@ import ooen.cribrum.MeshTier
 import ooen.cribrum.Sieve
 import ooen.cribrum.SieveMeshData
 import ooen.fundamentum.Crook
+import ooen.fundamentum.Crooks
 import ooen.fundamentum.VanillaWood
-import ooen.fundamentum.registerCreatioCrooks
-import ooen.fundamentum.registerCreatioOptionalCrooks
 import ooen.industria.rotation.CreatioRotaryMesh
 import ooen.industria.rotation.RotaryMachine
 import ooen.industria.rotation.RotaryMesh
@@ -31,8 +30,8 @@ import ooen.malleus.CrushingRecipes
 import ooen.transmutatio.CrucibleHeat
 
 internal fun checkCreatioCrooks() {
-    registerCreatioCrooks()
-    registerCreatioOptionalCrooks()
+    Crooks.registerBase()
+    Crooks.registerOptional()
     check(GameRegistry.findItem("ooen_fundamentum", "purpur_crook") == null)
     check(GameRegistry.findItem("ooen_fundamentum", "prismarine_crook") == null)
     val raw = checkNotNull(GameRegistry.findItem("ooen_fundamentum", "unfired_clay_crook"))
@@ -49,7 +48,7 @@ internal fun checkCreatioCrooks() {
 }
 
 internal fun checkCreatioOptionalRecipes() {
-    registerCreatioOptionalCrooks()
+    Crooks.registerOptional()
     for (id in listOf("purpur_crook", "prismarine_crook")) {
         check(GameRegistry.findItem("ooen_fundamentum", id) is Crook)
     }

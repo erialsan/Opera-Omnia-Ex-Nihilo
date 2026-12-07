@@ -11,11 +11,21 @@ import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
+import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.IIcon
+import net.minecraft.world.EnumDifficulty
 import net.minecraft.world.World
+import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
+import net.minecraftforge.fluids.FluidStack
+import ooen.BlockInspectionContext
 import ooen.EnchantableVesselBlock
+import ooen.InspectableBlock
+import ooen.WITCH_WATER_NAME
+import ooen.appendBufferedInput
+import ooen.inspectionText
 import ooen.useProcessingInput
+import ooen.writeBufferedInput
 
 internal const val COMPOST_CAPACITY = 8
 internal const val COMPOST_TICKS = 200
@@ -34,7 +44,7 @@ internal class CompostBarrel(
     private val surface: Pair<Block, Int>? = null,
     private val kind: BarrelMaterial =
         if (wood == null) BarrelMaterial.STONE else BarrelMaterial.WOOD,
-) : EnchantableVesselBlock(kind.blockMaterial) {
+) : EnchantableVesselBlock(kind.blockMaterial), InspectableBlock {
     val acceptsHotFluids: Boolean
         get() = kind != BarrelMaterial.WOOD
 
@@ -128,4 +138,67 @@ internal class CompostBarrel(
     }
 
     override fun damageDropped(metadata: Int): Int = if (coloredItem) metadata else 0
+
+    override fun writeInspectionData(context: BlockInspectionContext, tag: NBTTagCompound) {
+        val contents = context.tile as? BarrelContents ?: return
+        writeBufferedInput(tag, contents.getStackInSlot(BARREL_INPUT))
+    }
+
+    override fun appendInspectionTooltip(
+        context: BlockInspectionContext,
+        tooltip: MutableList<String>,
+    ) {
+        val contents = context.tile as? BarrelContents ?: return
+        when (val state = contents.state) {
+            is BarrelState.Summoning -> {
+                if (context.world.difficultySetting != EnumDifficulty.PEACEFUL) {
+                    tooltip.add(inspectionText("ooen.barrel.summoning", state.remainingSeconds))
+                } else {
+                    appendBarrelLiquidTooltip(context.world, tooltip, state.fluid)
+                }
+            }
+
+            is BarrelState.Brewing ->
+                tooltip.add(inspectionText("ooen.barrel.brewing", state.progress))
+            is BarrelState.Solid ->
+                tooltip.add(inspectionText("ooen.tooltip.output", state.product.displayName))
+            is BarrelState.Liquid -> appendBarrelLiquidTooltip(context.world, tooltip, state.fluid)
+            is BarrelState.Curdling ->
+                appendBarrelLiquidTooltip(context.world, tooltip, state.fluid)
+            is BarrelState.Composting -> {
+                if (state.fill == COMPOST_CAPACITY) {
+                    tooltip.add(inspectionText("ooen.barrel.working"))
+                } else {
+                    tooltip.add(inspectionText("ooen.barrel.fill", state.fill, COMPOST_CAPACITY))
+                }
+            }
+
+            BarrelState.Empty ->
+                tooltip.add(inspectionText("ooen.barrel.fill", 0, COMPOST_CAPACITY))
+        }
+        appendBufferedInput(context.nbt, tooltip)
+    }
+}
+
+private fun appendBarrelLiquidTooltip(
+    world: World,
+    tooltip: MutableList<String>,
+    liquid: FluidStack,
+) {
+    val fluidName = liquid.getFluid().name
+    val name =
+        if (fluidName == WITCH_WATER_NAME) {
+            inspectionText("ooen.witch_water")
+        } else {
+            liquid.localizedName
+        }
+    tooltip.add(inspectionText("ooen.barrel.liquid", name, liquid.amount))
+    val summonsMob = fluidName in extraSummoningFluids
+    if (
+        liquid.amount == BUCKET_VOLUME &&
+            world.difficultySetting == EnumDifficulty.PEACEFUL &&
+            summonsMob
+    ) {
+        tooltip.add(inspectionText("ooen.barrel.peaceful"))
+    }
 }

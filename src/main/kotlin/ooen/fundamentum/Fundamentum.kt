@@ -78,7 +78,6 @@ object Fundamentum {
         if (event.side.isClient) barrelRenderType = BarrelRenderer.register()
         BarrelMilking.registerFluid()
         registerFuelPieces()
-        GameRegistry.registerItem(crook, "crook")
         GameRegistry.registerItem(larva, "silkworm")
         val cookedSilkworm =
             CookedSilkworm()
@@ -93,13 +92,7 @@ object Fundamentum {
             InfestedLeafData::class.java,
             "ooen_fundamentum:infested_leaf",
         )
-        GameRegistry.addRecipe(
-            ShapedOreRecipe(ItemStack(crook), "SS", " S", " S", 'S', Items.stick)
-        )
-        CompressedCrook.register(crook)
-        BoneCrook.register()
-        registerMaterialCrooks()
-        registerCreatioCrooks()
+        Crooks.registerBase(crook)
         Ash.register()
         for (wood in VanillaWood.entries) {
             val barrel = CompostBarrel(wood).setCreativeTab(creativeTab)
@@ -125,7 +118,7 @@ object Fundamentum {
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun registerOptionalCrooks(event: FMLPostInitializationEvent) {
-        registerCreatioOptionalCrooks()
+        Crooks.registerOptional()
     }
 
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.

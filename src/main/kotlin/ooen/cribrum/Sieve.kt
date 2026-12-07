@@ -12,6 +12,7 @@ import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
+import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.potion.Potion
 import net.minecraft.util.IIcon
 import net.minecraft.world.IBlockAccess
@@ -19,8 +20,11 @@ import net.minecraft.world.World
 import net.minecraftforge.common.util.FakePlayer
 import net.minecraftforge.event.ForgeEventFactory
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.Action
+import ooen.BlockInspectionContext
+import ooen.InspectableBlock
 import ooen.client.OpenBlockRenderer.Surface
 import ooen.fundamentum.VanillaWood
+import ooen.inspectionText
 import ooen.processingWork
 
 internal const val COMPRESSED_SIEVE_ROLLS = 7
@@ -53,7 +57,29 @@ internal class Sieve(
     private val mesh: Item,
     private val wood: VanillaWood,
     private val compressedBase: ((ItemStack) -> ItemStack?)? = null,
-) : Block(Material.wood) {
+) : Block(Material.wood), InspectableBlock {
+    override fun writeInspectionData(context: BlockInspectionContext, tag: NBTTagCompound) {
+        tag.setInteger("OoenProgress", (context.tile as? SieveMeshData)?.progress ?: 0)
+    }
+
+    override fun appendInspectionTooltip(
+        context: BlockInspectionContext,
+        tooltip: MutableList<String>,
+    ) {
+        val data = context.tile as? SieveMeshData
+        val meshStack = data?.mesh
+        if (meshStack == null) {
+            tooltip.add(inspectionText("ooen.sieve.no_mesh"))
+        } else {
+            tooltip.add(inspectionText("ooen.sieve.mesh", meshStack.displayName))
+        }
+        data?.input?.let {
+            tooltip.add(inspectionText("ooen.tooltip.input", it.displayName))
+            val progress = context.nbt?.getInteger("OoenProgress") ?: data.progress
+            tooltip.add(inspectionText("ooen.sieve.progress", progress))
+        }
+    }
+
     private lateinit var meshIcons: List<IIcon>
     val compressed = compressedBase != null
 

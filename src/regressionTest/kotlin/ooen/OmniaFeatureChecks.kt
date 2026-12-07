@@ -16,8 +16,9 @@ import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import ooen.fundamentum.Ash
 import ooen.fundamentum.BarrelContents
-import ooen.fundamentum.BoneCrook
 import ooen.fundamentum.CompostBarrel
+import ooen.fundamentum.Crook
+import ooen.fundamentum.Crooks
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
@@ -79,7 +80,8 @@ private fun checkAsh() {
 }
 
 private fun checkBoneCrook() {
-    BoneCrook.register()
+    Crooks.registerBase()
+    val boneCrook = checkNotNull(GameRegistry.findItem("ooen_fundamentum", "bone_crook") as? Crook)
     val world = FeatureTestWorld()
     val grid =
         InventoryCrafting(
@@ -91,10 +93,10 @@ private fun checkBoneCrook() {
         )
     for (slot in listOf(0, 1, 4, 7)) grid.setInventorySlotContents(slot, ItemStack(Items.bone))
     val crook = checkNotNull(CraftingManager.getInstance().findMatchingRecipe(grid, world))
-    check(crook.item === BoneCrook && crook.maxDamage == 200)
-    check(BoneCrook.getDigSpeed(crook, Blocks.leaves, 0) == 8f)
-    check(BoneCrook.getDigSpeed(crook, Blocks.stone, 0) == 1f)
-    check(BoneCrook.getIsRepairable(crook, ItemStack(Items.bone)))
+    check(crook.item === boneCrook && crook.maxDamage == 200)
+    check(boneCrook.getDigSpeed(crook, Blocks.leaves, 0) == 8f)
+    check(boneCrook.getDigSpeed(crook, Blocks.stone, 0) == 1f)
+    check(boneCrook.getIsRepairable(crook, ItemStack(Items.bone)))
     val player = processingTestPlayer(world)
     player.inventory.setInventorySlotContents(0, crook)
     check(Fundamentum.useCrook(player) && crook.itemDamage == 1)
