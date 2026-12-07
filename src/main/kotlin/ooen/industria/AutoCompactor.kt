@@ -50,21 +50,24 @@ internal class AutoCompactorBlock(private val rationing: Boolean = false) :
         if (side == ForgeDirection.UP.ordinal) topIcon else super.getIcon(side, metadata)
 }
 
-internal open class AutoCompactorTile(id: String = COMPACTOR_ID) :
+internal open class AutoCompactorTile(
+    id: String = COMPACTOR_ID,
+    retainedInput: Int = 0,
+) :
     AutoMachineTile<AutoCompactorTile.Recipe>(
-        id,
-        usesTool = false,
-        energyCapacity = COMPACTOR_CAPACITY,
-        pausesWhenPowered = true,
-        workPerTickWithoutTool = WORK_PER_BATCH / COMPACTOR_TICKS,
+        MachineSpec(
+            id = id,
+            power = PowerSpec(PowerKind.RF, COMPACTOR_CAPACITY, COMPACTOR_ENERGY_PER_TICK),
+            redstone = RedstonePolicy.Fixed(RedstoneMode.LOW),
+            toolMode = ToolMode.BuiltIn(WORK_PER_BATCH / COMPACTOR_TICKS),
+            retainedInput = retainedInput,
+        )
     ) {
     class Recipe(val count: Int, val output: ItemStack)
 
     private class Lookup(val input: ItemStack, val recipe: Recipe?)
 
     private var lookup: Lookup? = null
-
-    override val baseEnergyPerTick: Int = COMPACTOR_ENERGY_PER_TICK
 
     override fun acceptsInput(stack: ItemStack): Boolean = findRecipe(stack, null) != null
 
@@ -103,9 +106,8 @@ internal open class AutoCompactorTile(id: String = COMPACTOR_ID) :
     }
 }
 
-internal class RationingAutoCompactorTile : AutoCompactorTile(RATIONING_COMPACTOR_ID) {
-    override val retainedInput: Int = 1
-}
+internal class RationingAutoCompactorTile :
+    AutoCompactorTile(RATIONING_COMPACTOR_ID, retainedInput = 1)
 
 private object RecipeContainer : Container() {
     override fun canInteractWith(player: EntityPlayer): Boolean = false

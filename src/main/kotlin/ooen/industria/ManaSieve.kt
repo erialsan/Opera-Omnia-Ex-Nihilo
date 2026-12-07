@@ -14,10 +14,15 @@ private const val MANA_CAPACITY = 1600
 private const val MANA_PER_TICK = 1
 
 internal class ManaSieveTile :
-    AutoSieveTile(MANA_SIEVE_ID, listOf(SieveUpgrade.COMPRESSION), MANA_CAPACITY), IManaReceiver {
-    override val usesMana: Boolean = true
-    override val baseEnergyPerTick: Int = MANA_PER_TICK
-
+    AutoSieveTile(
+        MachineSpec(
+            id = MANA_SIEVE_ID,
+            upgrades = listOf(SieveUpgrade.COMPRESSION),
+            power = PowerSpec(PowerKind.MANA, MANA_CAPACITY, MANA_PER_TICK),
+            redstone = RedstonePolicy.Fixed(RedstoneMode.IGNORE),
+        )
+    ),
+    IManaReceiver {
     override fun getCurrentMana(): Int = energy.stored
 
     override fun isFull(): Boolean = currentMana >= energy.capacity

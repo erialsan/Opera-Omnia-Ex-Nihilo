@@ -20,7 +20,6 @@ import net.minecraft.nbt.NBTTagList
 import net.minecraft.tileentity.TileEntity
 import net.minecraftforge.common.util.Constants.NBT
 import net.minecraftforge.common.util.ForgeDirection
-import ooen.processingWork
 
 internal const val INPUT_SLOT = 0
 internal const val TOOL_SLOT = 1
@@ -34,14 +33,20 @@ private const val FORTUNE_UPGRADE_ENERGY_PER_TICK = 20
 internal const val WORK_PER_BATCH = 400
 
 @Optional.Interface(modid = "CoFHCore", iface = "cofh.api.energy.IEnergyReceiver")
-internal abstract class AutoMachineTile<Recipe : Any>(
-    internal val id: String,
-    internal val upgrades: List<SieveUpgrade> = emptyList(),
-    internal val usesTool: Boolean = true,
-    energyCapacity: Int = ENERGY_CAPACITY,
-    private val pausesWhenPowered: Boolean = false,
-    private val workPerTickWithoutTool: Int = 0,
-) : TileEntity(), IEnergyReceiver, ISidedInventory, IGuiHolder<PosGuiData> {
+internal abstract class AutoMachineTile<Recipe : Any>(internal val spec: MachineSpec) :
+    TileEntity(), IEnergyReceiver, ISidedInventory, IGuiHolder<PosGuiData> {
+    internal val id: String
+        get() = spec.id
+
+    internal val upgrades: List<SieveUpgrade>
+        get() = spec.upgrades
+
+    internal val usesTool: Boolean
+        get() = spec.usesTool
+
+    internal val hasRedstoneControl: Boolean
+        get() = spec.hasRedstoneControl
+
     private class Batch(
         input: ItemStack,
         tool: ItemStack?,
@@ -58,10 +63,9 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         }
     }
 
-    protected val energy = MachineCharge(energyCapacity)
+    protected val energy = MachineCharge(spec.power.capacity)
     private val pending = ArrayDeque<ItemStack>()
     private var batch: Batch? = null
-    internal open val hasRedstoneControl = false
 
     internal var redstoneMode = RedstoneMode.IGNORE
         set(value) {
@@ -86,12 +90,6 @@ internal abstract class AutoMachineTile<Recipe : Any>(
     ): List<ItemStack>
 
     protected open fun inputCount(recipe: Recipe): Int = 1
-
-    protected open val baseEnergyPerTick: Int = ENERGY_PER_TICK
-
-    protected open val retainedInput: Int = 0
-
-    internal open val usesMana: Boolean = false
 
     internal fun upgradeSlot(index: Int): Int = OUTPUT_SLOTS.last + 1 + index
 
@@ -163,7 +161,11 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         if (worldObj.isRemote) return
         if (outputBlocked) flushOutput()
         if (outputBlocked) return
-        val mode = if (pausesWhenPowered) RedstoneMode.LOW else redstoneMode
+        val mode =
+            when (val policy = spec.redstone) {
+                RedstonePolicy.Configurable -> redstoneMode
+                is RedstonePolicy.Fixed -> policy.mode
+            }
         if (
             mode == RedstoneMode.IGNORE ||
                 worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord) ==
@@ -180,7 +182,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         val speed = upgradeLevel(SieveUpgrade.SPEED)
         val fortune = upgradeLevel(SieveUpgrade.FORTUNE)
         val energyCost =
-            baseEnergyPerTick +
+            spec.power.basePerTick +
                 SPEED_UPGRADE_ENERGY_PER_TICK * speed +
                 FORTUNE_UPGRADE_ENERGY_PER_TICK * fortune
         if (batch?.matches(input, tool, speed, fortune) == false) {
@@ -191,11 +193,10 @@ internal abstract class AutoMachineTile<Recipe : Any>(
         if (input == null || !hasTool || energy.stored < energyCost) return
         val recipe = findRecipe(input, tool) ?: return
         val count = inputCount(recipe)
-        if (input.stackSize >= count + retainedInput) {
+        if (input.stackSize >= count + spec.retainedInput) {
             val active = batch ?: Batch(input, tool, speed, fortune).also { batch = it }
             energy.stored -= energyCost
-            val workPerTick = tool?.let(::processingWork) ?: workPerTickWithoutTool
-            active.work += workPerTick * (1 + speed)
+            active.work += spec.toolMode.workPerTick(tool) * (1 + speed)
             if (active.work >= WORK_PER_BATCH) {
                 val drops = roll(recipe, worldObj.rand, tool)
                 slots.extractItem(INPUT_SLOT, count, false)
@@ -236,7 +237,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(
     ): ModularScreen = ModularScreen("ooen_industria", mainPanel)
 
     override fun canConnectEnergy(from: ForgeDirection?): Boolean =
-        !usesMana && from != null && from != ForgeDirection.UNKNOWN
+        spec.power.kind.acceptsRf && from != null && from != ForgeDirection.UNKNOWN
 
     override fun receiveEnergy(
         from: ForgeDirection?,
@@ -350,14 +351,13 @@ internal abstract class AutoMachineTile<Recipe : Any>(
                 RedstoneMode.entries.getOrNull(tag.getInteger("RedstoneMode"))
                     ?: RedstoneMode.IGNORE
         }
-        val savedInventory = tag.getCompoundTag("Inventory").copy() as NBTTagCompound
+        val savedInventory =
+            tag.getCompoundTag("Inventory").copy() as? NBTTagCompound ?: NBTTagCompound()
         savedInventory.setInteger("Size", inventory.slots)
         slots.deserializeNBT(savedInventory)
         val work = tag.getInteger("Work").coerceIn(0, WORK_PER_BATCH - 1)
         val input = ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingInput"))
-        val tool =
-            ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingTool"))
-                ?: ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingMesh"))
+        val tool = ItemStack.loadItemStackFromNBT(tag.getCompoundTag("ProcessingTool"))
         val hasTool = !usesTool || tool != null
         batch =
             if (work > 0 && input != null && hasTool) {
@@ -383,19 +383,6 @@ internal abstract class AutoMachineTile<Recipe : Any>(
             }
         }
     }
-}
-
-internal enum class RedstoneMode {
-    IGNORE,
-    HIGH,
-    LOW,
-}
-
-internal class MachineCharge(val capacity: Int) {
-    var stored: Int = 0
-        set(value) {
-            field = value.coerceIn(0, capacity)
-        }
 }
 
 private fun sameStack(

@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber") // Widget positions and sprite regions are fixed pixel coordinates.
+
 package ooen.industria
 
 import com.cleanroommc.modularui.api.drawable.IKey
@@ -16,7 +18,6 @@ import com.cleanroommc.modularui.widgets.slot.ItemSlot
 import com.cleanroommc.modularui.widgets.slot.ModularSlot
 import net.minecraftforge.common.util.ForgeDirection
 
-@Suppress("MagicNumber") // Widget positions and sprite regions are fixed pixel coordinates.
 internal fun autoMachinePanel(
     tile: AutoMachineTile<*>,
     sync: PanelSyncManager,
@@ -36,8 +37,7 @@ internal fun autoMachinePanel(
             .subAreaXYWH(7, 34, 18, 18)
             .build()
 
-    val energyBar =
-        machineEnergyBar(energy, tile.getMaxEnergyStored(ForgeDirection.UNKNOWN), tile.usesMana)
+    val energyBar = machineEnergyBar(energy, tile.spec.power.capacity, tile.spec.power.kind)
     val panel =
         ModularPanel.defaultPanel("ooen_${tile.id}", 176, 176)
             .child(IKey.lang(tile.inventoryName).asWidget().pos(8, 7))
@@ -82,7 +82,6 @@ internal fun autoMachinePanel(
     return panel
 }
 
-@Suppress("MagicNumber") // Widget positions and sizes are fixed pixel coordinates.
 private fun redstoneControl(tile: AutoMachineTile<*>, sync: PanelSyncManager): CycleButtonWidget {
     val modeValue =
         IntSyncValue(
@@ -103,17 +102,23 @@ private fun redstoneControl(tile: AutoMachineTile<*>, sync: PanelSyncManager): C
     return button
 }
 
-@Suppress("MagicNumber") // Widget positions and sprite regions are fixed pixel coordinates.
-private fun machineEnergyBar(energy: IntSyncValue, capacity: Int, mana: Boolean): ProgressWidget {
+private fun machineEnergyBar(
+    energy: IntSyncValue,
+    capacity: Int,
+    power: PowerKind,
+): ProgressWidget {
     // CoFHCore's 32×64 RF sprite contains the empty and full 16×42 bars side by side.
-    val rf = UITexture.fullImage("cofh", "textures/gui/elements/Energy.png")
     val energyBarHeight = 42
-    val energyBarTextureHeight = energyBarHeight / 64f
-    val empty =
-        if (mana) manaBarArea(152, 8) else rf.getSubArea(0f, 0f, 0.5f, energyBarTextureHeight)
-    val full =
-        if (mana) manaBarArea(191, 0) else rf.getSubArea(0.5f, 0f, 1f, energyBarTextureHeight)
-    val tooltipKey = if (mana) "ooen.industria.mana" else "ooen.industria.energy"
+    val (empty, full) =
+        when (power) {
+            PowerKind.RF -> {
+                val rf = UITexture.fullImage("cofh", "textures/gui/elements/Energy.png")
+                val heightRatio = energyBarHeight / 64f
+                rf.getSubArea(0f, 0f, 0.5f, heightRatio) to rf.getSubArea(0.5f, 0f, 1f, heightRatio)
+            }
+
+            PowerKind.MANA -> manaBarArea(152, 8) to manaBarArea(191, 0)
+        }
     return ProgressWidget()
         .texture(empty, full, energyBarHeight)
         .direction(ProgressWidget.Direction.UP)
@@ -121,11 +126,10 @@ private fun machineEnergyBar(energy: IntSyncValue, capacity: Int, mana: Boolean)
         .size(16, energyBarHeight)
         .pos(8, 28)
         .tooltipDynamic { tooltip ->
-            tooltip.addLine(IKey.lang(tooltipKey, energy.intValue, capacity))
+            tooltip.addLine(IKey.lang(power.guiTooltipKey, energy.intValue, capacity))
         }
 }
 
-@Suppress("MagicNumber") // Regions from the upstream Mana Sieve GUI.
 private fun manaBarArea(x: Int, y: Int): UITexture =
     UITexture.builder()
         .location("ooen_industria", "gui/mana_sieve")
@@ -133,7 +137,6 @@ private fun manaBarArea(x: Int, y: Int): UITexture =
         .subAreaXYWH(x, y, 16, 70)
         .build()
 
-@Suppress("MagicNumber") // Widget positions and sizes are fixed pixel coordinates.
 private fun machineProgressBar(outputBlocked: BooleanSyncValue): ProgressWidget =
     ProgressWidget()
         .texture(GuiTextures.PROGRESS_ARROW, 20)
