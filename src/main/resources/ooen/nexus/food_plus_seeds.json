@@ -1,3 +1,8 @@
 [
-  {"input": "minecraft:grass", "output": "ooen_nexus:fruit_tree_seeds", "percent": 1.6, "minimumMesh": "STRING"}
+  {
+    "input": "minecraft:grass",
+    "output": "ooen_nexus:fruit_tree_seeds",
+    "percent": 1.6,
+    "minimumMesh": "STRING"
+  }
 ]

@@ -4,7 +4,9 @@
   "package": "ooen.materia.mixin",
   "target": "@env(DEFAULT)",
   "compatibilityLevel": "JAVA_8",
-  "mixins": ["EnchantmentMixin"],
+  "mixins": [
+    "EnchantmentMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

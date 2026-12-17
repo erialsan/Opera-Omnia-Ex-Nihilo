@@ -22,14 +22,17 @@ IC2 または MineFactory Reloaded 導入時は、普通の土からゴムノキ
 
 ## 素材
 
-- 金以上のメッシュで砂を篩うと、Thaumcraft の結晶片や、Ars Magica 2 の宝石とビンテウムの粉が出ます。塵からは Project Red の Electrotine とビンテウムの粉、砕いたネザーラックからは Sunstone が出ます。
+- 金以上のメッシュで砂を篩うと、Thaumcraft の結晶片や、Ars Magica 2 の宝石とビンテウムの粉が出ます。塵からは Project Red の
+  Electrotine とビンテウムの粉、砕いたネザーラックからは Sunstone が出ます。
 - AE2 導入時は、塵からスカイストーンの粉などが出ます。溶岩入りの石の樽でスカイストーンにし、砕いて篩うとケルタスクォーツを得られます。金型は鉄ブロックと対応する素材で作れます。
 - AcademyCraft、Aura Cascade、Ars Magica 2 の素材や宝石は、対応する鉱石辞書のキーが使えます。
 
 ## Liquid Essence
 
-Ars Magica 2 導入時は、ウィッチウォーターで満たした樽に Vinteum Block を入れると Liquid Essence ができます。バケツや液体パイプで回収できます。Vinteum Torch は磁器るつぼの熱源になり、毎 tick 1 mB を溶かします。
+Ars Magica 2 導入時は、ウィッチウォーターで満たした樽に Vinteum Block を入れると Liquid Essence
+ができます。バケツや液体パイプで回収できます。Vinteum Torch は磁器るつぼの熱源になり、毎 tick 1 mB を溶かします。
 
 ## 電動工具
 
-Redstone Arsenal 導入時は、木のクロークと鉄ハンマーを電動工具に強化できます。手持ちでは工具本体の RF を使い、CoFH のキーで強化モードに切り替えます。電動ハンマーを自動ハンマーに入れると、機械の RF で動き、工具の幸運と効率強化が反映されます。
+Redstone Arsenal 導入時は、木のクロークと鉄ハンマーを電動工具に強化できます。手持ちでは工具本体の RF を使い、CoFH
+のキーで強化モードに切り替えます。電動ハンマーを自動ハンマーに入れると、機械の RF で動き、工具の幸運と効率強化が反映されます。

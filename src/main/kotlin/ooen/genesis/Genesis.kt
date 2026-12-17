@@ -5,7 +5,7 @@ import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.eventhandler.SubscribeEvent
 import cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent
-import java.util.Random
+import java.util.*
 import net.minecraft.block.Block
 import net.minecraft.entity.boss.EntityDragon
 import net.minecraft.entity.player.EntityPlayer

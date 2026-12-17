@@ -1,7 +1,37 @@
 [
-  {"input": "ooen_malleus:dust", "output": "appliedenergistics2:item.ItemMultiMaterial", "metadata": 45, "minimumMesh": "FLINT", "percent": 10},
-  {"input": "ooen_malleus:dust", "output": "appliedenergistics2:item.ItemMultiMaterial", "metadata": 2, "minimumMesh": "IRON", "percent": 15},
-  {"input": "ooen_malleus:dust", "output": "appliedenergistics2:item.ItemMultiMaterial", "metadata": 8, "minimumMesh": "DIAMOND", "percent": 3},
-  {"input": "ooen_nexus:crushed_sky_stone", "output": "appliedenergistics2:item.ItemMultiMaterial", "metadata": 0, "minimumMesh": "IRON", "percent": 70},
-  {"input": "ooen_nexus:crushed_sky_stone", "output": "appliedenergistics2:item.ItemMultiMaterial", "metadata": 1, "minimumMesh": "DIAMOND", "percent": 10}
+  {
+    "input": "ooen_malleus:dust",
+    "output": "appliedenergistics2:item.ItemMultiMaterial",
+    "metadata": 45,
+    "minimumMesh": "FLINT",
+    "percent": 10
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "output": "appliedenergistics2:item.ItemMultiMaterial",
+    "metadata": 2,
+    "minimumMesh": "IRON",
+    "percent": 15
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "output": "appliedenergistics2:item.ItemMultiMaterial",
+    "metadata": 8,
+    "minimumMesh": "DIAMOND",
+    "percent": 3
+  },
+  {
+    "input": "ooen_nexus:crushed_sky_stone",
+    "output": "appliedenergistics2:item.ItemMultiMaterial",
+    "metadata": 0,
+    "minimumMesh": "IRON",
+    "percent": 70
+  },
+  {
+    "input": "ooen_nexus:crushed_sky_stone",
+    "output": "appliedenergistics2:item.ItemMultiMaterial",
+    "metadata": 1,
+    "minimumMesh": "DIAMOND",
+    "percent": 10
+  }
 ]

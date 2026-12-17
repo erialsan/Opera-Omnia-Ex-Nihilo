@@ -1,7 +1,7 @@
 package ooen
 
 import cpw.mods.fml.common.registry.GameRegistry
-import java.util.Random
+import java.util.*
 import net.minecraft.entity.passive.EntityChicken
 import net.minecraft.entity.passive.EntityMooshroom
 import net.minecraft.entity.player.EntityPlayer
@@ -23,14 +23,7 @@ import ooen.cribrum.StringMesh
 import ooen.fundamentum.CompressedCrook
 import ooen.fundamentum.Crook
 import ooen.fundamentum.Fundamentum
-import ooen.industria.AutoHammerTile
-import ooen.industria.AutoSieveTile
-import ooen.industria.INPUT_SLOT
-import ooen.industria.ManaSieveTile
-import ooen.industria.OUTPUT_SLOTS
-import ooen.industria.RationingAutoCompactorTile
-import ooen.industria.SieveUpgrade
-import ooen.industria.TOOL_SLOT
+import ooen.industria.*
 import ooen.malleus.CrushingRecipes
 import ooen.malleus.Hammer
 import ooen.malleus.Sawdust
@@ -112,6 +105,7 @@ private fun checkWoodAndBaits() {
         GameRegistry.registerBlock(bait, "regression_${type.id}")
         return ItemStack(bait)
     }
+
     val cow = baitStack(BaitType.COW)
     val mooshroom = baitStack(BaitType.MOOSHROOM)
     val stick = ItemStack(Items.stick)

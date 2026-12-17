@@ -1,199 +1,1289 @@
 [
-  {"input": "minecraft:dirt", "percent": 70, "output": "minecraft:wheat_seeds", "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "percent": 35, "output": "minecraft:melon_seeds", "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "percent": 35, "output": "minecraft:pumpkin_seeds", "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "percent": 5, "output": "ooen_cribrum:grass_seeds", "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "percent": 5, "output": "ooen_cribrum:mycelium_spores", "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "percent": 5, "output": "ooen_cribrum:oak_seeds", "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "percent": 5, "output": "ooen_cribrum:spruce_seeds", "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "percent": 5, "output": "ooen_cribrum:birch_seeds", "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "percent": 5, "output": "ooen_cribrum:jungle_seeds", "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "percent": 5, "output": "ooen_cribrum:acacia_seeds", "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "percent": 5, "output": "ooen_cribrum:dark_oak_seeds", "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "percent": 5, "output": "ooen_cribrum:cactus_seeds", "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "percent": 5, "output": "ooen_cribrum:sugarcane_seeds", "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "percent": 5, "output": "ooen_cribrum:carrot_seeds", "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "percent": 5, "output": "ooen_cribrum:potato_seeds", "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "ore": "cropBeetroot", "percent": 5, "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "ore": "seedBeetroot", "percent": 5, "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "output": "ooen_cribrum:stone_pebble", "percent": 100, "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "output": "ooen_cribrum:stone_pebble", "percent": 100, "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "output": "ooen_cribrum:stone_pebble", "percent": 50, "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "output": "ooen_cribrum:stone_pebble", "percent": 50, "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "output": "ooen_cribrum:stone_pebble", "percent": 10, "minimumMesh": "STRING"},
-  {"input": "minecraft:dirt", "output": "ooen_cribrum:stone_pebble", "percent": 10, "minimumMesh": "STRING"},
-  {"input": "minecraft:leaves", "inputMetadata": 0, "output": "minecraft:sapling", "metadata": 0, "minimumMesh": "STRING", "percent": 20},
-  {"input": "minecraft:leaves", "inputMetadata": 0, "output": "minecraft:apple", "minimumMesh": "STRING", "percent": 5},
-  {"input": "minecraft:leaves", "inputMetadata": 0, "output": "minecraft:golden_apple", "minimumMesh": "STRING", "percent": 0.1},
-  {"input": "minecraft:leaves", "inputMetadata": 0, "output": "ooen_fundamentum:silkworm", "minimumMesh": "STRING", "percent": 2.5},
-  {"input": "minecraft:leaves", "inputMetadata": 1, "output": "minecraft:sapling", "metadata": 1, "minimumMesh": "STRING", "percent": 20},
-  {"input": "minecraft:leaves", "inputMetadata": 1, "output": "minecraft:apple", "minimumMesh": "STRING", "percent": 5},
-  {"input": "minecraft:leaves", "inputMetadata": 1, "output": "minecraft:golden_apple", "minimumMesh": "STRING", "percent": 0.1},
-  {"input": "minecraft:leaves", "inputMetadata": 1, "output": "ooen_fundamentum:silkworm", "minimumMesh": "STRING", "percent": 2.5},
-  {"input": "minecraft:leaves", "inputMetadata": 2, "output": "minecraft:sapling", "metadata": 2, "minimumMesh": "STRING", "percent": 20},
-  {"input": "minecraft:leaves", "inputMetadata": 2, "output": "minecraft:apple", "minimumMesh": "STRING", "percent": 5},
-  {"input": "minecraft:leaves", "inputMetadata": 2, "output": "minecraft:golden_apple", "minimumMesh": "STRING", "percent": 0.1},
-  {"input": "minecraft:leaves", "inputMetadata": 2, "output": "ooen_fundamentum:silkworm", "minimumMesh": "STRING", "percent": 2.5},
-  {"input": "minecraft:leaves", "inputMetadata": 3, "output": "minecraft:sapling", "metadata": 3, "minimumMesh": "STRING", "percent": 20},
-  {"input": "minecraft:leaves", "inputMetadata": 3, "output": "minecraft:apple", "minimumMesh": "STRING", "percent": 5},
-  {"input": "minecraft:leaves", "inputMetadata": 3, "output": "minecraft:golden_apple", "minimumMesh": "STRING", "percent": 0.1},
-  {"input": "minecraft:leaves", "inputMetadata": 3, "output": "ooen_fundamentum:silkworm", "minimumMesh": "STRING", "percent": 2.5},
-  {"input": "minecraft:leaves2", "inputMetadata": 0, "output": "minecraft:sapling", "metadata": 4, "minimumMesh": "STRING", "percent": 20},
-  {"input": "minecraft:leaves2", "inputMetadata": 0, "output": "minecraft:apple", "minimumMesh": "STRING", "percent": 5},
-  {"input": "minecraft:leaves2", "inputMetadata": 0, "output": "minecraft:golden_apple", "minimumMesh": "STRING", "percent": 0.1},
-  {"input": "minecraft:leaves2", "inputMetadata": 0, "output": "ooen_fundamentum:silkworm", "minimumMesh": "STRING", "percent": 2.5},
-  {"input": "minecraft:leaves2", "inputMetadata": 1, "output": "minecraft:sapling", "metadata": 5, "minimumMesh": "STRING", "percent": 20},
-  {"input": "minecraft:leaves2", "inputMetadata": 1, "output": "minecraft:apple", "minimumMesh": "STRING", "percent": 5},
-  {"input": "minecraft:leaves2", "inputMetadata": 1, "output": "minecraft:golden_apple", "minimumMesh": "STRING", "percent": 0.1},
-  {"input": "minecraft:leaves2", "inputMetadata": 1, "output": "ooen_fundamentum:silkworm", "minimumMesh": "STRING", "percent": 2.5},
-  {"input": "minecraft:gravel", "percent": 25, "output": "minecraft:flint", "minimumMesh": "STRING"},
-  {"input": "minecraft:gravel", "percent": 12.5, "output": "minecraft:coal", "minimumMesh": "FLINT"},
-  {"input": "minecraft:gravel", "percent": 5, "output": "minecraft:dye", "metadata": 4, "minimumMesh": "FLINT"},
-  {"input": "minecraft:gravel", "output": "minecraft:diamond", "minimumMesh": "IRON", "percent": 0.8},
-  {"input": "minecraft:gravel", "output": "minecraft:emerald", "minimumMesh": "IRON", "percent": 0.8},
-  {"input": "minecraft:sand", "percent": 3, "output": "minecraft:dye", "metadata": 3, "minimumMesh": "STRING"},
-  {"input": "minecraft:sand", "ore": "gemPrismarine", "percent": 2, "minimumMesh": "DIAMOND"},
-  {"input": "minecraft:soul_sand", "percent": 10, "output": "minecraft:nether_wart", "minimumMesh": "STRING"},
-  {"input": "minecraft:soul_sand", "percent": 100, "output": "minecraft:quartz", "minimumMesh": "FLINT"},
-  {"input": "minecraft:soul_sand", "output": "minecraft:quartz", "minimumMesh": "FLINT", "percent": 33},
-  {"input": "minecraft:soul_sand", "percent": 2, "output": "minecraft:ghast_tear", "minimumMesh": "DIAMOND"},
-  {"input": "ooen_malleus:dust", "percent": 20, "output": "minecraft:dye", "metadata": 15, "minimumMesh": "STRING"},
-  {"input": "ooen_malleus:dust", "percent": 7, "output": "minecraft:gunpowder", "minimumMesh": "STRING"},
-  {"input": "ooen_malleus:dust", "output": "minecraft:redstone", "minimumMesh": "IRON", "percent": 12.5},
-  {"input": "ooen_malleus:dust", "percent": 6.25, "output": "minecraft:glowstone_dust", "minimumMesh": "IRON"},
-  {"input": "ooen_malleus:dust", "percent": 5, "output": "minecraft:blaze_powder", "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "form": "SMALL_GRAVEL", "percent": 40, "minimumMesh": "FLINT"},
-  {"input": "minecraft:gravel", "form": "SMALL_GRAVEL", "percent": 25, "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "form": "SMALL_GRAVEL", "percent": 12, "minimumMesh": "GOLD"},
-  {"input": "minecraft:gravel", "form": "SMALL_GRAVEL", "percent": 6, "minimumMesh": "DIAMOND"},
-  {"input": "minecraft:sand", "form": "SMALL_SAND", "percent": 50, "minimumMesh": "FLINT"},
-  {"input": "minecraft:sand", "form": "SMALL_SAND", "percent": 35, "minimumMesh": "IRON"},
-  {"input": "minecraft:sand", "form": "SMALL_SAND", "percent": 16, "minimumMesh": "GOLD"},
-  {"input": "minecraft:sand", "form": "SMALL_SAND", "percent": 8, "minimumMesh": "DIAMOND"},
-  {"input": "ooen_malleus:dust", "form": "SMALL_POWDER", "percent": 65, "minimumMesh": "FLINT"},
-  {"input": "ooen_malleus:dust", "form": "SMALL_POWDER", "percent": 45, "minimumMesh": "IRON"},
-  {"input": "ooen_malleus:dust", "form": "SMALL_POWDER", "percent": 20, "minimumMesh": "GOLD"},
-  {"input": "ooen_malleus:dust", "form": "SMALL_POWDER", "percent": 10, "minimumMesh": "DIAMOND"},
-  {"input": "minecraft:sand", "ore": "crystalCertusQuartz", "percent": 12, "minimumMesh": "IRON"},
-  {"input": "minecraft:sand", "ore": "gemAquamarine", "percent": 8, "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "ore": "gemRuby", "percent": 8, "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "ore": "gemSapphire", "percent": 8, "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "ore": "gemGreenSapphire", "percent": 8, "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "ore": "gemAmethyst", "percent": 8, "minimumMesh": "IRON"},
-  {"input": "ooen_malleus:dust", "metal": "Draconium", "form": "DUST", "minimumMesh": "IRON", "percent": 1},
-  {"input": "ooen_malleus:crushed_netherrack", "metal": "Draconium", "form": "DUST", "minimumMesh": "IRON", "percent": 4},
-  {"input": "ooen_malleus:crushed_end_stone", "metal": "Draconium", "form": "DUST", "minimumMesh": "IRON", "percent": 15},
-  {"input": "minecraft:sand", "percent": 5, "ore": "shardAir", "minimumMesh": "GOLD"},
-  {"input": "minecraft:sand", "percent": 5, "ore": "shardFire", "minimumMesh": "GOLD"},
-  {"input": "minecraft:sand", "percent": 5, "ore": "shardWater", "minimumMesh": "GOLD"},
-  {"input": "minecraft:sand", "percent": 5, "ore": "shardEarth", "minimumMesh": "GOLD"},
-  {"input": "minecraft:sand", "percent": 5, "ore": "shardOrder", "minimumMesh": "GOLD"},
-  {"input": "minecraft:sand", "percent": 5, "ore": "shardEntropy", "minimumMesh": "GOLD"},
-  {"input": "minecraft:sand", "percent": 5, "ore": "gemChimerite", "minimumMesh": "GOLD"},
-  {"input": "minecraft:sand", "percent": 5, "ore": "gemBlueTopaz", "minimumMesh": "GOLD"},
-  {"input": "minecraft:sand", "percent": 5, "ore": "gemSunstone", "minimumMesh": "GOLD"},
-  {"input": "minecraft:sand", "percent": 5, "ore": "gemMoonstone", "minimumMesh": "GOLD"},
-  {"input": "minecraft:sand", "percent": 5, "ore": "dustVinteum", "minimumMesh": "GOLD"},
-  {"input": "ooen_malleus:dust", "percent": 10, "ore": "dustVinteum", "minimumMesh": "GOLD"},
-  {"input": "ooen_malleus:dust", "percent": 10, "ore": "dustElectrotine", "minimumMesh": "GOLD"},
-  {"input": "ooen_malleus:dust", "percent": 5, "ore": "dustSaltpeter", "minimumMesh": "GOLD"},
-  {"input": "ooen_malleus:dust", "percent": 5, "ore": "dustSulfur", "minimumMesh": "GOLD"},
-  {"input": "minecraft:gravel", "ore": "gemApatite", "minimumMesh": "STRING", "percent": 1},
-  {"input": "ooen_malleus:crushed_netherrack", "form": "SMALL_GRAVEL", "metal": "Cobalt", "percent": 2, "minimumMesh": "GOLD"},
-  {"input": "ooen_malleus:crushed_netherrack", "form": "SMALL_GRAVEL", "metal": "Ardite", "percent": 2, "minimumMesh": "GOLD"},
-  {"input": "ooen_malleus:crushed_netherrack", "percent": 5, "ore": "gemSunstone", "minimumMesh": "GOLD"},
-  {"input": "minecraft:sand", "percent": 3, "ore": "nuggetQuicksilver", "minimumMesh": "GOLD"},
-  {"input": "minecraft:sand", "percent": 3, "ore": "gemAmber", "minimumMesh": "GOLD"},
-  {"input": "minecraft:gravel", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Prometheum", "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "DeepIron", "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Infuscolium", "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Oureclase", "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "AstralSilver", "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Carmot", "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Mithril", "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Rubracium", "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Orichalcum", "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Adamantine", "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Atlarus", "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Zinc", "minimumMesh": "IRON"},
-  {"input": "ooen_malleus:crushed_netherrack", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Ignatius", "minimumMesh": "GOLD"},
-  {"input": "ooen_malleus:crushed_netherrack", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "ShadowIron", "minimumMesh": "GOLD"},
-  {"input": "ooen_malleus:crushed_netherrack", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Lemurite", "minimumMesh": "GOLD"},
-  {"input": "ooen_malleus:crushed_netherrack", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Midasium", "minimumMesh": "GOLD"},
-  {"input": "ooen_malleus:crushed_netherrack", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Vyroxeres", "minimumMesh": "GOLD"},
-  {"input": "ooen_malleus:crushed_netherrack", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Ceruclase", "minimumMesh": "GOLD"},
-  {"input": "ooen_malleus:crushed_netherrack", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Alduorite", "minimumMesh": "GOLD"},
-  {"input": "ooen_malleus:crushed_netherrack", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Kalendrite", "minimumMesh": "GOLD"},
-  {"input": "ooen_malleus:crushed_netherrack", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Vulcanite", "minimumMesh": "GOLD"},
-  {"input": "ooen_malleus:crushed_netherrack", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Sanguinite", "minimumMesh": "GOLD"},
-  {"input": "ooen_malleus:crushed_end_stone", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Eximite", "minimumMesh": "DIAMOND"},
-  {"input": "ooen_malleus:crushed_end_stone", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Meutoite", "minimumMesh": "DIAMOND"},
-  {"input": "minecraft:sand", "percent": 0.8, "ore": "dustSulfur", "minimumMesh": "IRON"},
-  {"input": "minecraft:sand", "percent": 0.8, "ore": "dustPhosphorus", "minimumMesh": "IRON"},
-  {"input": "minecraft:sand", "percent": 0.8, "ore": "dustSaltpeter", "minimumMesh": "IRON"},
-  {"input": "minecraft:gravel", "percent": 0.8, "form": "SMALL_GRAVEL", "metal": "Magnesium", "minimumMesh": "IRON"},
-  {"input": "minecraft:stone", "percent": 20, "ore": "stoneMarble", "minimumMesh": "FLINT"},
-  {"input": "minecraft:stone", "percent": 20, "ore": "stoneLimestone", "minimumMesh": "FLINT"},
-  {"input": "minecraft:sand","output": "minecraft:deadbush","percent": 8,"minimumMesh": "STRING"},
-  {"input": "minecraft:sand","output": "minecraft:cactus","percent": 13,"minimumMesh": "STRING"},
-  {"input": "minecraft:sand","output": "minecraft:gold_nugget","percent": 13,"minimumMesh": "STRING"},
-  {"input": "minecraft:sand","output": "minecraft:gold_nugget","percent": 16,"minimumMesh": "FLINT","inputMetadata": 1},
-  {"input": "minecraft:sand","output": "minecraft:gunpowder","percent": 8,"minimumMesh": "IRON","inputMetadata": 1},
-  {"input": "ooen_malleus:crushed_end_stone","output": "minecraft:ender_pearl","percent": 7,"minimumMesh": "STRING"},
-  {"input": "ooen_malleus:crushed_end_stone","output": "minecraft:ender_eye","percent": 2,"minimumMesh": "STRING"},
-  {"input": "ooen_malleus:crushed_netherrack","output": "minecraft:blaze_powder","percent": 10,"minimumMesh": "IRON"},
-  {"input": "ooen_malleus:crushed_netherrack","output": "minecraft:quartz","percent": 11,"minimumMesh": "FLINT"},
-  {"input": "ooen_malleus:crushed_netherrack","output": "minecraft:magma_cream","percent": 7,"minimumMesh": "IRON"},
-  {"input": "ooen_malleus:crushed_netherrack","output": "minecraft:gunpowder","percent": 10,"minimumMesh": "IRON"},
-  {"input": "ooen_malleus:crushed_netherrack","output": "minecraft:gold_nugget","percent": 8,"minimumMesh": "FLINT"},
-  {"input": "minecraft:sand","output": "etfuturum:prismarine_crystals","percent": 6,"minimumMesh": "IRON","optional": true},
-  {"input": "ooen_malleus:crushed_end_stone","output": "etfuturum:chorus_fruit","percent": 9,"minimumMesh": "STRING","optional": true},
-  {"input": "ooen_malleus:crushed_end_stone","output": "etfuturum:chorus_flower","percent": 4,"minimumMesh": "STRING","optional": true},
-  {"input": "etfuturum:moss_block","output": "minecraft:sapling","percent": 13,"minimumMesh": "STRING","metadata": 0,"optional": true},
-  {"input": "etfuturum:moss_block","output": "minecraft:sapling","percent": 11,"minimumMesh": "STRING","metadata": 1,"optional": true},
-  {"input": "etfuturum:moss_block","output": "minecraft:sapling","percent": 11,"minimumMesh": "STRING","metadata": 2,"optional": true},
-  {"input": "etfuturum:moss_block","output": "minecraft:sapling","percent": 11,"minimumMesh": "STRING","metadata": 3,"optional": true},
-  {"input": "etfuturum:moss_block","output": "minecraft:sapling","percent": 11,"minimumMesh": "STRING","metadata": 4,"optional": true},
-  {"input": "etfuturum:moss_block","output": "minecraft:sapling","percent": 11,"minimumMesh": "STRING","metadata": 5,"optional": true},
-  {"input": "etfuturum:moss_block","output": "minecraft:waterlily","percent": 4,"minimumMesh": "FLINT","optional": true},
-  {"input": "etfuturum:moss_block","output": "etfuturum:azalea","percent": 8,"minimumMesh": "STRING","optional": true},
-  {"input": "etfuturum:moss_block","output": "etfuturum:azalea","percent": 3,"minimumMesh": "FLINT","metadata": 1,"optional": true},
-  {"input": "etfuturum:moss_block","output": "etfuturum:glow_berries_item","percent": 4,"minimumMesh": "STRING","optional": true},
-  {"input": "etfuturum:moss_block","output": "etfuturum:sweet_berries","percent": 3,"minimumMesh": "FLINT","optional": true},
-  {"input": "ooen_malleus:crushed_blackstone","output": "etfuturum:ancient_debris","percent": 2,"minimumMesh": "STRING","optional": true},
-  {"input": "ooen_malleus:crushed_blackstone","output": "minecraft:gold_nugget","percent": 12,"minimumMesh": "IRON","optional": true},
-  {"input": "ooen_malleus:crushed_blackstone","output": "minecraft:quartz","percent": 9,"minimumMesh": "IRON","optional": true},
-  {"input": "ooen_malleus:crushed_blackstone","output": "minecraft:magma_cream","percent": 7,"minimumMesh": "IRON","optional": true},
-  {"input": "ooen_malleus:crushed_deepslate","output": "minecraft:diamond","percent": 3,"minimumMesh": "IRON","optional": true},
-  {"input": "ooen_malleus:crushed_deepslate","output": "minecraft:emerald","percent": 4,"minimumMesh": "IRON","optional": true},
-  {"input": "ooen_malleus:crushed_deepslate","output": "minecraft:dye","percent": 5,"minimumMesh": "IRON","optional": true,"metadata": 4},
-  {"input": "minecraft:dirt","output": "minecraft:flint","percent": 10,"minimumMesh": "STRING"},
-  {"input": "minecraft:dirt","output": "minecraft:gold_nugget","percent": 5,"minimumMesh": "FLINT"},
-  {"input": "minecraft:dirt","output": "minecraft:golden_apple","percent": 0.4,"minimumMesh": "DIAMOND"},
-  {"input": "minecraft:dirt","output": "minecraft:golden_carrot","percent": 3,"minimumMesh": "GOLD"},
-  {"input": "minecraft:dirt","output": "minecraft:poisonous_potato","percent": 3,"minimumMesh": "FLINT"},
-  {"input": "minecraft:gravel","output": "minecraft:gold_nugget","percent": 9,"minimumMesh": "FLINT"},
-  {"input": "minecraft:gravel","output": "ooen_cribrum:stone_pebble","percent": 40,"minimumMesh": "STRING"},
-  {"input": "minecraft:gravel","output": "etfuturum:pointed_dripstone","percent": 4,"minimumMesh": "IRON","optional": true},
-  {"input": "minecraft:sand","output": "minecraft:flint","percent": 20,"minimumMesh": "STRING"},
-  {"input": "minecraft:sand","output": "minecraft:cactus","percent": 13,"minimumMesh": "STRING","inputMetadata": 1},
-  {"input": "minecraft:sand","output": "minecraft:deadbush","percent": 8,"minimumMesh": "STRING","inputMetadata": 1},
-  {"input": "minecraft:sand","output": "minecraft:redstone","percent": 9,"minimumMesh": "IRON","inputMetadata": 1},
-  {"input": "ooen_malleus:dust","output": "minecraft:gold_nugget","percent": 13,"minimumMesh": "FLINT"},
-  {"input": "minecraft:soul_sand","output": "minecraft:bone","percent": 9,"minimumMesh": "FLINT"},
-  {"input": "minecraft:soul_sand","output": "minecraft:glowstone_dust","percent": 7,"minimumMesh": "IRON"},
-  {"input": "minecraft:soul_sand","output": "minecraft:gold_nugget","percent": 6,"minimumMesh": "FLINT"},
-  {"input": "minecraft:soul_sand","output": "minecraft:gunpowder","percent": 5,"minimumMesh": "IRON"},
-  {"input": "ooen_malleus:crushed_blackstone","output": "minecraft:dye","percent": 9,"minimumMesh": "STRING","optional": true},
-  {"input": "ooen_malleus:crushed_blackstone","output": "minecraft:gunpowder","percent": 12,"minimumMesh": "FLINT","optional": true},
-  {"input": "ooen_malleus:crushed_deepslate","output": "minecraft:gold_nugget","percent": 7,"minimumMesh": "FLINT","optional": true},
-  {"input": "minecraft:dirt","ore": "nuggetIron","percent": 8,"minimumMesh": "FLINT"},
-  {"input": "minecraft:sand","ore": "nuggetIron","percent": 8,"minimumMesh": "FLINT"},
-  {"input": "ooen_malleus:dust","ore": "nuggetIron","percent": 8,"minimumMesh": "FLINT"},
-  {"input": "minecraft:dirt","output": "etfuturum:bamboo","percent": 5,"minimumMesh": "STRING","optional": true},
-  {"input": "minecraft:dirt","output": "etfuturum:sweet_berries","percent": 4,"minimumMesh": "STRING","optional": true},
-  {"input": "minecraft:sand","output": "minecraft:reeds","percent": 8,"minimumMesh": "FLINT","requiresWater": true},
-  {"input": "minecraft:gravel","ore": "gemPrismarine","percent": 1,"minimumMesh": "FLINT","requiresWater": true},
-  {"input": "minecraft:dirt","output": "minecraft:brown_mushroom","percent": 5,"minimumMesh": "IRON"},
-  {"input": "minecraft:dirt","output": "minecraft:red_mushroom","percent": 5,"minimumMesh": "IRON"}
+  {
+    "input": "minecraft:dirt",
+    "percent": 70,
+    "output": "minecraft:wheat_seeds",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "percent": 35,
+    "output": "minecraft:melon_seeds",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "percent": 35,
+    "output": "minecraft:pumpkin_seeds",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "percent": 5,
+    "output": "ooen_cribrum:grass_seeds",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "percent": 5,
+    "output": "ooen_cribrum:mycelium_spores",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "percent": 5,
+    "output": "ooen_cribrum:oak_seeds",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "percent": 5,
+    "output": "ooen_cribrum:spruce_seeds",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "percent": 5,
+    "output": "ooen_cribrum:birch_seeds",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "percent": 5,
+    "output": "ooen_cribrum:jungle_seeds",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "percent": 5,
+    "output": "ooen_cribrum:acacia_seeds",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "percent": 5,
+    "output": "ooen_cribrum:dark_oak_seeds",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "percent": 5,
+    "output": "ooen_cribrum:cactus_seeds",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "percent": 5,
+    "output": "ooen_cribrum:sugarcane_seeds",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "percent": 5,
+    "output": "ooen_cribrum:carrot_seeds",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "percent": 5,
+    "output": "ooen_cribrum:potato_seeds",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "ore": "cropBeetroot",
+    "percent": 5,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "ore": "seedBeetroot",
+    "percent": 5,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "output": "ooen_cribrum:stone_pebble",
+    "percent": 100,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "output": "ooen_cribrum:stone_pebble",
+    "percent": 100,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "output": "ooen_cribrum:stone_pebble",
+    "percent": 50,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "output": "ooen_cribrum:stone_pebble",
+    "percent": 50,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "output": "ooen_cribrum:stone_pebble",
+    "percent": 10,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "output": "ooen_cribrum:stone_pebble",
+    "percent": 10,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:leaves",
+    "inputMetadata": 0,
+    "output": "minecraft:sapling",
+    "metadata": 0,
+    "minimumMesh": "STRING",
+    "percent": 20
+  },
+  {
+    "input": "minecraft:leaves",
+    "inputMetadata": 0,
+    "output": "minecraft:apple",
+    "minimumMesh": "STRING",
+    "percent": 5
+  },
+  {
+    "input": "minecraft:leaves",
+    "inputMetadata": 0,
+    "output": "minecraft:golden_apple",
+    "minimumMesh": "STRING",
+    "percent": 0.1
+  },
+  {
+    "input": "minecraft:leaves",
+    "inputMetadata": 0,
+    "output": "ooen_fundamentum:silkworm",
+    "minimumMesh": "STRING",
+    "percent": 2.5
+  },
+  {
+    "input": "minecraft:leaves",
+    "inputMetadata": 1,
+    "output": "minecraft:sapling",
+    "metadata": 1,
+    "minimumMesh": "STRING",
+    "percent": 20
+  },
+  {
+    "input": "minecraft:leaves",
+    "inputMetadata": 1,
+    "output": "minecraft:apple",
+    "minimumMesh": "STRING",
+    "percent": 5
+  },
+  {
+    "input": "minecraft:leaves",
+    "inputMetadata": 1,
+    "output": "minecraft:golden_apple",
+    "minimumMesh": "STRING",
+    "percent": 0.1
+  },
+  {
+    "input": "minecraft:leaves",
+    "inputMetadata": 1,
+    "output": "ooen_fundamentum:silkworm",
+    "minimumMesh": "STRING",
+    "percent": 2.5
+  },
+  {
+    "input": "minecraft:leaves",
+    "inputMetadata": 2,
+    "output": "minecraft:sapling",
+    "metadata": 2,
+    "minimumMesh": "STRING",
+    "percent": 20
+  },
+  {
+    "input": "minecraft:leaves",
+    "inputMetadata": 2,
+    "output": "minecraft:apple",
+    "minimumMesh": "STRING",
+    "percent": 5
+  },
+  {
+    "input": "minecraft:leaves",
+    "inputMetadata": 2,
+    "output": "minecraft:golden_apple",
+    "minimumMesh": "STRING",
+    "percent": 0.1
+  },
+  {
+    "input": "minecraft:leaves",
+    "inputMetadata": 2,
+    "output": "ooen_fundamentum:silkworm",
+    "minimumMesh": "STRING",
+    "percent": 2.5
+  },
+  {
+    "input": "minecraft:leaves",
+    "inputMetadata": 3,
+    "output": "minecraft:sapling",
+    "metadata": 3,
+    "minimumMesh": "STRING",
+    "percent": 20
+  },
+  {
+    "input": "minecraft:leaves",
+    "inputMetadata": 3,
+    "output": "minecraft:apple",
+    "minimumMesh": "STRING",
+    "percent": 5
+  },
+  {
+    "input": "minecraft:leaves",
+    "inputMetadata": 3,
+    "output": "minecraft:golden_apple",
+    "minimumMesh": "STRING",
+    "percent": 0.1
+  },
+  {
+    "input": "minecraft:leaves",
+    "inputMetadata": 3,
+    "output": "ooen_fundamentum:silkworm",
+    "minimumMesh": "STRING",
+    "percent": 2.5
+  },
+  {
+    "input": "minecraft:leaves2",
+    "inputMetadata": 0,
+    "output": "minecraft:sapling",
+    "metadata": 4,
+    "minimumMesh": "STRING",
+    "percent": 20
+  },
+  {
+    "input": "minecraft:leaves2",
+    "inputMetadata": 0,
+    "output": "minecraft:apple",
+    "minimumMesh": "STRING",
+    "percent": 5
+  },
+  {
+    "input": "minecraft:leaves2",
+    "inputMetadata": 0,
+    "output": "minecraft:golden_apple",
+    "minimumMesh": "STRING",
+    "percent": 0.1
+  },
+  {
+    "input": "minecraft:leaves2",
+    "inputMetadata": 0,
+    "output": "ooen_fundamentum:silkworm",
+    "minimumMesh": "STRING",
+    "percent": 2.5
+  },
+  {
+    "input": "minecraft:leaves2",
+    "inputMetadata": 1,
+    "output": "minecraft:sapling",
+    "metadata": 5,
+    "minimumMesh": "STRING",
+    "percent": 20
+  },
+  {
+    "input": "minecraft:leaves2",
+    "inputMetadata": 1,
+    "output": "minecraft:apple",
+    "minimumMesh": "STRING",
+    "percent": 5
+  },
+  {
+    "input": "minecraft:leaves2",
+    "inputMetadata": 1,
+    "output": "minecraft:golden_apple",
+    "minimumMesh": "STRING",
+    "percent": 0.1
+  },
+  {
+    "input": "minecraft:leaves2",
+    "inputMetadata": 1,
+    "output": "ooen_fundamentum:silkworm",
+    "minimumMesh": "STRING",
+    "percent": 2.5
+  },
+  {
+    "input": "minecraft:gravel",
+    "percent": 25,
+    "output": "minecraft:flint",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:gravel",
+    "percent": 12.5,
+    "output": "minecraft:coal",
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "minecraft:gravel",
+    "percent": 5,
+    "output": "minecraft:dye",
+    "metadata": 4,
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "minecraft:gravel",
+    "output": "minecraft:diamond",
+    "minimumMesh": "IRON",
+    "percent": 0.8
+  },
+  {
+    "input": "minecraft:gravel",
+    "output": "minecraft:emerald",
+    "minimumMesh": "IRON",
+    "percent": 0.8
+  },
+  {
+    "input": "minecraft:sand",
+    "percent": 3,
+    "output": "minecraft:dye",
+    "metadata": 3,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:sand",
+    "ore": "gemPrismarine",
+    "percent": 2,
+    "minimumMesh": "DIAMOND"
+  },
+  {
+    "input": "minecraft:soul_sand",
+    "percent": 10,
+    "output": "minecraft:nether_wart",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:soul_sand",
+    "percent": 100,
+    "output": "minecraft:quartz",
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "minecraft:soul_sand",
+    "output": "minecraft:quartz",
+    "minimumMesh": "FLINT",
+    "percent": 33
+  },
+  {
+    "input": "minecraft:soul_sand",
+    "percent": 2,
+    "output": "minecraft:ghast_tear",
+    "minimumMesh": "DIAMOND"
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "percent": 20,
+    "output": "minecraft:dye",
+    "metadata": 15,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "percent": 7,
+    "output": "minecraft:gunpowder",
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "output": "minecraft:redstone",
+    "minimumMesh": "IRON",
+    "percent": 12.5
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "percent": 6.25,
+    "output": "minecraft:glowstone_dust",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "percent": 5,
+    "output": "minecraft:blaze_powder",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "form": "SMALL_GRAVEL",
+    "percent": 40,
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "minecraft:gravel",
+    "form": "SMALL_GRAVEL",
+    "percent": 25,
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "form": "SMALL_GRAVEL",
+    "percent": 12,
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "minecraft:gravel",
+    "form": "SMALL_GRAVEL",
+    "percent": 6,
+    "minimumMesh": "DIAMOND"
+  },
+  {
+    "input": "minecraft:sand",
+    "form": "SMALL_SAND",
+    "percent": 50,
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "minecraft:sand",
+    "form": "SMALL_SAND",
+    "percent": 35,
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:sand",
+    "form": "SMALL_SAND",
+    "percent": 16,
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "minecraft:sand",
+    "form": "SMALL_SAND",
+    "percent": 8,
+    "minimumMesh": "DIAMOND"
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "form": "SMALL_POWDER",
+    "percent": 65,
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "form": "SMALL_POWDER",
+    "percent": 45,
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "form": "SMALL_POWDER",
+    "percent": 20,
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "form": "SMALL_POWDER",
+    "percent": 10,
+    "minimumMesh": "DIAMOND"
+  },
+  {
+    "input": "minecraft:sand",
+    "ore": "crystalCertusQuartz",
+    "percent": 12,
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:sand",
+    "ore": "gemAquamarine",
+    "percent": 8,
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "ore": "gemRuby",
+    "percent": 8,
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "ore": "gemSapphire",
+    "percent": 8,
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "ore": "gemGreenSapphire",
+    "percent": 8,
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "ore": "gemAmethyst",
+    "percent": 8,
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "metal": "Draconium",
+    "form": "DUST",
+    "minimumMesh": "IRON",
+    "percent": 1
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "metal": "Draconium",
+    "form": "DUST",
+    "minimumMesh": "IRON",
+    "percent": 4
+  },
+  {
+    "input": "ooen_malleus:crushed_end_stone",
+    "metal": "Draconium",
+    "form": "DUST",
+    "minimumMesh": "IRON",
+    "percent": 15
+  },
+  {
+    "input": "minecraft:sand",
+    "percent": 5,
+    "ore": "shardAir",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "minecraft:sand",
+    "percent": 5,
+    "ore": "shardFire",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "minecraft:sand",
+    "percent": 5,
+    "ore": "shardWater",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "minecraft:sand",
+    "percent": 5,
+    "ore": "shardEarth",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "minecraft:sand",
+    "percent": 5,
+    "ore": "shardOrder",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "minecraft:sand",
+    "percent": 5,
+    "ore": "shardEntropy",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "minecraft:sand",
+    "percent": 5,
+    "ore": "gemChimerite",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "minecraft:sand",
+    "percent": 5,
+    "ore": "gemBlueTopaz",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "minecraft:sand",
+    "percent": 5,
+    "ore": "gemSunstone",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "minecraft:sand",
+    "percent": 5,
+    "ore": "gemMoonstone",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "minecraft:sand",
+    "percent": 5,
+    "ore": "dustVinteum",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "percent": 10,
+    "ore": "dustVinteum",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "percent": 10,
+    "ore": "dustElectrotine",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "percent": 5,
+    "ore": "dustSaltpeter",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "percent": 5,
+    "ore": "dustSulfur",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "minecraft:gravel",
+    "ore": "gemApatite",
+    "minimumMesh": "STRING",
+    "percent": 1
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "form": "SMALL_GRAVEL",
+    "metal": "Cobalt",
+    "percent": 2,
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "form": "SMALL_GRAVEL",
+    "metal": "Ardite",
+    "percent": 2,
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "percent": 5,
+    "ore": "gemSunstone",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "minecraft:sand",
+    "percent": 3,
+    "ore": "nuggetQuicksilver",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "minecraft:sand",
+    "percent": 3,
+    "ore": "gemAmber",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "minecraft:gravel",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Prometheum",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "DeepIron",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Infuscolium",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Oureclase",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "AstralSilver",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Carmot",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Mithril",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Rubracium",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Orichalcum",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Adamantine",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Atlarus",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Zinc",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Ignatius",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "ShadowIron",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Lemurite",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Midasium",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Vyroxeres",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Ceruclase",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Alduorite",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Kalendrite",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Vulcanite",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Sanguinite",
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "ooen_malleus:crushed_end_stone",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Eximite",
+    "minimumMesh": "DIAMOND"
+  },
+  {
+    "input": "ooen_malleus:crushed_end_stone",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Meutoite",
+    "minimumMesh": "DIAMOND"
+  },
+  {
+    "input": "minecraft:sand",
+    "percent": 0.8,
+    "ore": "dustSulfur",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:sand",
+    "percent": 0.8,
+    "ore": "dustPhosphorus",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:sand",
+    "percent": 0.8,
+    "ore": "dustSaltpeter",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:gravel",
+    "percent": 0.8,
+    "form": "SMALL_GRAVEL",
+    "metal": "Magnesium",
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:stone",
+    "percent": 20,
+    "ore": "stoneMarble",
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "minecraft:stone",
+    "percent": 20,
+    "ore": "stoneLimestone",
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "minecraft:sand",
+    "output": "minecraft:deadbush",
+    "percent": 8,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:sand",
+    "output": "minecraft:cactus",
+    "percent": 13,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:sand",
+    "output": "minecraft:gold_nugget",
+    "percent": 13,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:sand",
+    "output": "minecraft:gold_nugget",
+    "percent": 16,
+    "minimumMesh": "FLINT",
+    "inputMetadata": 1
+  },
+  {
+    "input": "minecraft:sand",
+    "output": "minecraft:gunpowder",
+    "percent": 8,
+    "minimumMesh": "IRON",
+    "inputMetadata": 1
+  },
+  {
+    "input": "ooen_malleus:crushed_end_stone",
+    "output": "minecraft:ender_pearl",
+    "percent": 7,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "ooen_malleus:crushed_end_stone",
+    "output": "minecraft:ender_eye",
+    "percent": 2,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "output": "minecraft:blaze_powder",
+    "percent": 10,
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "output": "minecraft:quartz",
+    "percent": 11,
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "output": "minecraft:magma_cream",
+    "percent": 7,
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "output": "minecraft:gunpowder",
+    "percent": 10,
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "ooen_malleus:crushed_netherrack",
+    "output": "minecraft:gold_nugget",
+    "percent": 8,
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "minecraft:sand",
+    "output": "etfuturum:prismarine_crystals",
+    "percent": 6,
+    "minimumMesh": "IRON",
+    "optional": true
+  },
+  {
+    "input": "ooen_malleus:crushed_end_stone",
+    "output": "etfuturum:chorus_fruit",
+    "percent": 9,
+    "minimumMesh": "STRING",
+    "optional": true
+  },
+  {
+    "input": "ooen_malleus:crushed_end_stone",
+    "output": "etfuturum:chorus_flower",
+    "percent": 4,
+    "minimumMesh": "STRING",
+    "optional": true
+  },
+  {
+    "input": "etfuturum:moss_block",
+    "output": "minecraft:sapling",
+    "percent": 13,
+    "minimumMesh": "STRING",
+    "metadata": 0,
+    "optional": true
+  },
+  {
+    "input": "etfuturum:moss_block",
+    "output": "minecraft:sapling",
+    "percent": 11,
+    "minimumMesh": "STRING",
+    "metadata": 1,
+    "optional": true
+  },
+  {
+    "input": "etfuturum:moss_block",
+    "output": "minecraft:sapling",
+    "percent": 11,
+    "minimumMesh": "STRING",
+    "metadata": 2,
+    "optional": true
+  },
+  {
+    "input": "etfuturum:moss_block",
+    "output": "minecraft:sapling",
+    "percent": 11,
+    "minimumMesh": "STRING",
+    "metadata": 3,
+    "optional": true
+  },
+  {
+    "input": "etfuturum:moss_block",
+    "output": "minecraft:sapling",
+    "percent": 11,
+    "minimumMesh": "STRING",
+    "metadata": 4,
+    "optional": true
+  },
+  {
+    "input": "etfuturum:moss_block",
+    "output": "minecraft:sapling",
+    "percent": 11,
+    "minimumMesh": "STRING",
+    "metadata": 5,
+    "optional": true
+  },
+  {
+    "input": "etfuturum:moss_block",
+    "output": "minecraft:waterlily",
+    "percent": 4,
+    "minimumMesh": "FLINT",
+    "optional": true
+  },
+  {
+    "input": "etfuturum:moss_block",
+    "output": "etfuturum:azalea",
+    "percent": 8,
+    "minimumMesh": "STRING",
+    "optional": true
+  },
+  {
+    "input": "etfuturum:moss_block",
+    "output": "etfuturum:azalea",
+    "percent": 3,
+    "minimumMesh": "FLINT",
+    "metadata": 1,
+    "optional": true
+  },
+  {
+    "input": "etfuturum:moss_block",
+    "output": "etfuturum:glow_berries_item",
+    "percent": 4,
+    "minimumMesh": "STRING",
+    "optional": true
+  },
+  {
+    "input": "etfuturum:moss_block",
+    "output": "etfuturum:sweet_berries",
+    "percent": 3,
+    "minimumMesh": "FLINT",
+    "optional": true
+  },
+  {
+    "input": "ooen_malleus:crushed_blackstone",
+    "output": "etfuturum:ancient_debris",
+    "percent": 2,
+    "minimumMesh": "STRING",
+    "optional": true
+  },
+  {
+    "input": "ooen_malleus:crushed_blackstone",
+    "output": "minecraft:gold_nugget",
+    "percent": 12,
+    "minimumMesh": "IRON",
+    "optional": true
+  },
+  {
+    "input": "ooen_malleus:crushed_blackstone",
+    "output": "minecraft:quartz",
+    "percent": 9,
+    "minimumMesh": "IRON",
+    "optional": true
+  },
+  {
+    "input": "ooen_malleus:crushed_blackstone",
+    "output": "minecraft:magma_cream",
+    "percent": 7,
+    "minimumMesh": "IRON",
+    "optional": true
+  },
+  {
+    "input": "ooen_malleus:crushed_deepslate",
+    "output": "minecraft:diamond",
+    "percent": 3,
+    "minimumMesh": "IRON",
+    "optional": true
+  },
+  {
+    "input": "ooen_malleus:crushed_deepslate",
+    "output": "minecraft:emerald",
+    "percent": 4,
+    "minimumMesh": "IRON",
+    "optional": true
+  },
+  {
+    "input": "ooen_malleus:crushed_deepslate",
+    "output": "minecraft:dye",
+    "percent": 5,
+    "minimumMesh": "IRON",
+    "optional": true,
+    "metadata": 4
+  },
+  {
+    "input": "minecraft:dirt",
+    "output": "minecraft:flint",
+    "percent": 10,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:dirt",
+    "output": "minecraft:gold_nugget",
+    "percent": 5,
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "minecraft:dirt",
+    "output": "minecraft:golden_apple",
+    "percent": 0.4,
+    "minimumMesh": "DIAMOND"
+  },
+  {
+    "input": "minecraft:dirt",
+    "output": "minecraft:golden_carrot",
+    "percent": 3,
+    "minimumMesh": "GOLD"
+  },
+  {
+    "input": "minecraft:dirt",
+    "output": "minecraft:poisonous_potato",
+    "percent": 3,
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "minecraft:gravel",
+    "output": "minecraft:gold_nugget",
+    "percent": 9,
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "minecraft:gravel",
+    "output": "ooen_cribrum:stone_pebble",
+    "percent": 40,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:gravel",
+    "output": "etfuturum:pointed_dripstone",
+    "percent": 4,
+    "minimumMesh": "IRON",
+    "optional": true
+  },
+  {
+    "input": "minecraft:sand",
+    "output": "minecraft:flint",
+    "percent": 20,
+    "minimumMesh": "STRING"
+  },
+  {
+    "input": "minecraft:sand",
+    "output": "minecraft:cactus",
+    "percent": 13,
+    "minimumMesh": "STRING",
+    "inputMetadata": 1
+  },
+  {
+    "input": "minecraft:sand",
+    "output": "minecraft:deadbush",
+    "percent": 8,
+    "minimumMesh": "STRING",
+    "inputMetadata": 1
+  },
+  {
+    "input": "minecraft:sand",
+    "output": "minecraft:redstone",
+    "percent": 9,
+    "minimumMesh": "IRON",
+    "inputMetadata": 1
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "output": "minecraft:gold_nugget",
+    "percent": 13,
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "minecraft:soul_sand",
+    "output": "minecraft:bone",
+    "percent": 9,
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "minecraft:soul_sand",
+    "output": "minecraft:glowstone_dust",
+    "percent": 7,
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:soul_sand",
+    "output": "minecraft:gold_nugget",
+    "percent": 6,
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "minecraft:soul_sand",
+    "output": "minecraft:gunpowder",
+    "percent": 5,
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "ooen_malleus:crushed_blackstone",
+    "output": "minecraft:dye",
+    "percent": 9,
+    "minimumMesh": "STRING",
+    "optional": true
+  },
+  {
+    "input": "ooen_malleus:crushed_blackstone",
+    "output": "minecraft:gunpowder",
+    "percent": 12,
+    "minimumMesh": "FLINT",
+    "optional": true
+  },
+  {
+    "input": "ooen_malleus:crushed_deepslate",
+    "output": "minecraft:gold_nugget",
+    "percent": 7,
+    "minimumMesh": "FLINT",
+    "optional": true
+  },
+  {
+    "input": "minecraft:dirt",
+    "ore": "nuggetIron",
+    "percent": 8,
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "minecraft:sand",
+    "ore": "nuggetIron",
+    "percent": 8,
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "ooen_malleus:dust",
+    "ore": "nuggetIron",
+    "percent": 8,
+    "minimumMesh": "FLINT"
+  },
+  {
+    "input": "minecraft:dirt",
+    "output": "etfuturum:bamboo",
+    "percent": 5,
+    "minimumMesh": "STRING",
+    "optional": true
+  },
+  {
+    "input": "minecraft:dirt",
+    "output": "etfuturum:sweet_berries",
+    "percent": 4,
+    "minimumMesh": "STRING",
+    "optional": true
+  },
+  {
+    "input": "minecraft:sand",
+    "output": "minecraft:reeds",
+    "percent": 8,
+    "minimumMesh": "FLINT",
+    "requiresWater": true
+  },
+  {
+    "input": "minecraft:gravel",
+    "ore": "gemPrismarine",
+    "percent": 1,
+    "minimumMesh": "FLINT",
+    "requiresWater": true
+  },
+  {
+    "input": "minecraft:dirt",
+    "output": "minecraft:brown_mushroom",
+    "percent": 5,
+    "minimumMesh": "IRON"
+  },
+  {
+    "input": "minecraft:dirt",
+    "output": "minecraft:red_mushroom",
+    "percent": 5,
+    "minimumMesh": "IRON"
+  }
 ]

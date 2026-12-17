@@ -1,7 +1,7 @@
 package ooen.malleus
 
 import com.google.gson.JsonObject
-import java.util.Random
+import java.util.*
 import net.minecraft.block.Block
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack

@@ -1,3 +1,8 @@
 [
-  { "input": "appliedenergistics2:tile.BlockSkyStone", "inputMetadata": 0, "output": "ooen_nexus:crushed_sky_stone", "optional": true }
+  {
+    "input": "appliedenergistics2:tile.BlockSkyStone",
+    "inputMetadata": 0,
+    "output": "ooen_nexus:crushed_sky_stone",
+    "optional": true
+  }
 ]

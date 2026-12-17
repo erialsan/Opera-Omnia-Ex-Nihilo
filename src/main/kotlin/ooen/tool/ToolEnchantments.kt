@@ -1,6 +1,6 @@
 package ooen.tool
 
-import java.util.Random
+import java.util.*
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.enchantment.EnchantmentHelper
 import net.minecraft.init.Items

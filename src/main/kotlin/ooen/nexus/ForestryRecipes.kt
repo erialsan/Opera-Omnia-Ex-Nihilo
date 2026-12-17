@@ -6,7 +6,7 @@ import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import forestry.api.apiculture.BeeManager
 import forestry.api.apiculture.EnumBeeType
-import java.util.Random
+import java.util.*
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.client.renderer.texture.IIconRegister

@@ -1,6 +1,6 @@
 package ooen.industria
 
-import java.util.Random
+import java.util.*
 import net.minecraft.block.Block
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.enchantment.EnchantmentHelper

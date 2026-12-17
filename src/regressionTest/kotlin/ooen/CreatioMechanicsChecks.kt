@@ -2,7 +2,7 @@ package ooen
 
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
-import java.util.Random
+import java.util.*
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.init.Blocks
@@ -20,12 +20,7 @@ import ooen.cribrum.SieveMeshData
 import ooen.fundamentum.Crook
 import ooen.fundamentum.Crooks
 import ooen.fundamentum.VanillaWood
-import ooen.industria.rotation.CreatioRotaryMesh
-import ooen.industria.rotation.RotaryMachine
-import ooen.industria.rotation.RotaryMesh
-import ooen.industria.rotation.RotationAxis
-import ooen.industria.rotation.registerRotaryMachines
-import ooen.industria.rotation.rotaryPower
+import ooen.industria.rotation.*
 import ooen.malleus.CrushingRecipes
 import ooen.transmutatio.CrucibleHeat
 

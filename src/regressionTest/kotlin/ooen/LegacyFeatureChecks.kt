@@ -1,7 +1,7 @@
 package ooen
 
 import cpw.mods.fml.common.registry.GameRegistry
-import java.util.Random
+import java.util.*
 import net.minecraft.entity.monster.EntitySlime
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
@@ -14,21 +14,14 @@ import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
-import ooen.core.*
 import ooen.cribrum.StonePebble
 import ooen.cribrum.ThrownPebble
-import ooen.fundamentum.BARREL_INPUT
-import ooen.fundamentum.BARREL_OUTPUT
-import ooen.fundamentum.BarrelContents
-import ooen.fundamentum.CompostBarrel
-import ooen.fundamentum.Crooks
-import ooen.fundamentum.PlantInputs
-import ooen.fundamentum.VanillaWood
+import ooen.fundamentum.*
 import ooen.genesis.FortressChunkProvider
 import ooen.genesis.VoidDimensionSettings
 import ooen.malleus.CrushingRecipes
-import ooen.tool.*
-import ooen.vessel.*
+import ooen.vessel.VesselAlchemy
+import ooen.vessel.WITCH_WATER_NAME
 
 internal fun checkLegacyFeatures() {
     checkLegacyTools()

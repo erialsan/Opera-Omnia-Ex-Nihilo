@@ -2,86 +2,235 @@
   {
     "id": "compressed_cobblestone",
     "base": "minecraft:cobblestone",
-    "ores": ["compressed1xCobblestone", "compressedCobblestone1x"],
+    "ores": [
+      "compressed1xCobblestone",
+      "compressedCobblestone1x"
+    ],
     "legacy": [
-      { "block": "ExtraUtilities:cobblestone_compressed", "metadata": 0 },
-      { "block": "excompressum:compressed_dust", "metadata": 1 }
+      {
+        "block": "ExtraUtilities:cobblestone_compressed",
+        "metadata": 0
+      },
+      {
+        "block": "excompressum:compressed_dust",
+        "metadata": 1
+      }
     ]
   },
   {
     "id": "compressed_dirt",
     "base": "minecraft:dirt",
-    "ores": ["compressed1xDirt", "compressedDirt1x"],
+    "ores": [
+      "compressed1xDirt",
+      "compressedDirt1x"
+    ],
     "legacy": [
-      { "block": "ExtraUtilities:cobblestone_compressed", "metadata": 8 },
-      { "block": "excompressum:compressed_dust", "metadata": 4 }
+      {
+        "block": "ExtraUtilities:cobblestone_compressed",
+        "metadata": 8
+      },
+      {
+        "block": "excompressum:compressed_dust",
+        "metadata": 4
+      }
     ]
   },
   {
     "id": "compressed_gravel",
     "base": "minecraft:gravel",
-    "ores": ["compressed1xGravel", "compressedGravel1x"],
+    "ores": [
+      "compressed1xGravel",
+      "compressedGravel1x"
+    ],
     "legacy": [
-      { "block": "ExtraUtilities:cobblestone_compressed", "metadata": 12 },
-      { "block": "excompressum:compressed_dust", "metadata": 2 }
+      {
+        "block": "ExtraUtilities:cobblestone_compressed",
+        "metadata": 12
+      },
+      {
+        "block": "excompressum:compressed_dust",
+        "metadata": 2
+      }
     ]
   },
   {
     "id": "compressed_sand",
     "base": "minecraft:sand",
-    "ores": ["compressed1xSand", "compressedSand1x"],
+    "ores": [
+      "compressed1xSand",
+      "compressedSand1x"
+    ],
     "legacy": [
-      { "block": "ExtraUtilities:cobblestone_compressed", "metadata": 14 },
-      { "block": "excompressum:compressed_dust", "metadata": 3 }
+      {
+        "block": "ExtraUtilities:cobblestone_compressed",
+        "metadata": 14
+      },
+      {
+        "block": "excompressum:compressed_dust",
+        "metadata": 3
+      }
     ]
   },
   {
     "id": "compressed_dust",
     "base": "ooen_malleus:dust",
-    "ores": ["compressed1xDust", "compressedDust1x"]
+    "ores": [
+      "compressed1xDust",
+      "compressedDust1x"
+    ]
   },
   {
     "id": "compressed_soul_sand",
     "base": "minecraft:soul_sand",
-    "ores": ["compressed1xSoulsand", "compressed1xSoulSand", "compressedSoulSand1x", "compressedSoulsand1x"]
+    "ores": [
+      "compressed1xSoulsand",
+      "compressed1xSoulSand",
+      "compressedSoulSand1x",
+      "compressedSoulsand1x"
+    ]
   },
   {
     "id": "compressed_netherrack",
     "base": "minecraft:netherrack",
-    "ores": ["compressed1xNetherrack", "compressedNetherrack1x"],
-    "legacy": [{ "block": "excompressum:compressed_dust", "metadata": 7 }]
+    "ores": [
+      "compressed1xNetherrack",
+      "compressedNetherrack1x"
+    ],
+    "legacy": [
+      {
+        "block": "excompressum:compressed_dust",
+        "metadata": 7
+      }
+    ]
   },
   {
     "id": "compressed_end_stone",
     "base": "minecraft:end_stone",
-    "ores": ["compressed1xEndStone", "compressedEndStone1x"]
+    "ores": [
+      "compressed1xEndStone",
+      "compressedEndStone1x"
+    ]
   },
   {
     "id": "compressed_flint",
     "base": "minecraft:flint",
-    "ores": ["compressed1xFlint", "compressedFlint1x"],
-    "legacy": [{ "block": "excompressum:compressed_dust", "metadata": 5 }]
+    "ores": [
+      "compressed1xFlint",
+      "compressedFlint1x"
+    ],
+    "legacy": [
+      {
+        "block": "excompressum:compressed_dust",
+        "metadata": 5
+      }
+    ]
   },
   {
     "id": "compressed_nether_gravel",
     "base": "ooen_malleus:crushed_netherrack",
-    "ores": ["compressed1xNetherGravel", "compressedNetherGravel1x"],
-    "legacy": [{ "block": "excompressum:compressed_block", "metadata": 6 }]
+    "ores": [
+      "compressed1xNetherGravel",
+      "compressedNetherGravel1x"
+    ],
+    "legacy": [
+      {
+        "block": "excompressum:compressed_block",
+        "metadata": 6
+      }
+    ]
   },
   {
     "id": "compressed_ender_gravel",
     "base": "ooen_malleus:crushed_end_stone",
-    "ores": ["compressed1xEnderGravel", "compressedEnderGravel1x"],
-    "legacy": [{ "block": "excompressum:compressed_block", "metadata": 7 }]
+    "ores": [
+      "compressed1xEnderGravel",
+      "compressedEnderGravel1x"
+    ],
+    "legacy": [
+      {
+        "block": "excompressum:compressed_block",
+        "metadata": 7
+      }
+    ]
   },
-  {"id": "compressed_red_sand","base": "minecraft:sand","ores": ["compressed1xRedSand"],"metadata": 1},
-  {"id": "compressed_deepslate","base": "etfuturum:deepslate","ores": ["compressed1xDeepslate"],"optional": true},
-  {"id": "compressed_cobbled_deepslate","base": "etfuturum:cobbled_deepslate","ores": ["compressed1xCobbledDeepslate"],"optional": true},
-  {"id": "compressed_blackstone","base": "etfuturum:blackstone","ores": ["compressed1xBlackstone"],"optional": true},
-  {"id": "compressed_crushed_deepslate","base": "ooen_malleus:crushed_deepslate","ores": ["compressed1xCrushedDeepslate"],"optional": true},
-  {"id": "compressed_crushed_blackstone","base": "ooen_malleus:crushed_blackstone","ores": ["compressed1xCrushedBlackstone"],"optional": true},
-  {"id": "compressed_moss_block","base": "etfuturum:moss_block","ores": ["compressed1xMossBlock"],"optional": true},
-  {"id": "compressed_andesite","baseOre": "stoneAndesite","ores": ["compressed1xAndesite"],"optional": true},
-  {"id": "compressed_diorite","baseOre": "stoneDiorite","ores": ["compressed1xDiorite"],"optional": true},
-  {"id": "compressed_granite","baseOre": "stoneGranite","ores": ["compressed1xGranite"],"optional": true}
+  {
+    "id": "compressed_red_sand",
+    "base": "minecraft:sand",
+    "ores": [
+      "compressed1xRedSand"
+    ],
+    "metadata": 1
+  },
+  {
+    "id": "compressed_deepslate",
+    "base": "etfuturum:deepslate",
+    "ores": [
+      "compressed1xDeepslate"
+    ],
+    "optional": true
+  },
+  {
+    "id": "compressed_cobbled_deepslate",
+    "base": "etfuturum:cobbled_deepslate",
+    "ores": [
+      "compressed1xCobbledDeepslate"
+    ],
+    "optional": true
+  },
+  {
+    "id": "compressed_blackstone",
+    "base": "etfuturum:blackstone",
+    "ores": [
+      "compressed1xBlackstone"
+    ],
+    "optional": true
+  },
+  {
+    "id": "compressed_crushed_deepslate",
+    "base": "ooen_malleus:crushed_deepslate",
+    "ores": [
+      "compressed1xCrushedDeepslate"
+    ],
+    "optional": true
+  },
+  {
+    "id": "compressed_crushed_blackstone",
+    "base": "ooen_malleus:crushed_blackstone",
+    "ores": [
+      "compressed1xCrushedBlackstone"
+    ],
+    "optional": true
+  },
+  {
+    "id": "compressed_moss_block",
+    "base": "etfuturum:moss_block",
+    "ores": [
+      "compressed1xMossBlock"
+    ],
+    "optional": true
+  },
+  {
+    "id": "compressed_andesite",
+    "baseOre": "stoneAndesite",
+    "ores": [
+      "compressed1xAndesite"
+    ],
+    "optional": true
+  },
+  {
+    "id": "compressed_diorite",
+    "baseOre": "stoneDiorite",
+    "ores": [
+      "compressed1xDiorite"
+    ],
+    "optional": true
+  },
+  {
+    "id": "compressed_granite",
+    "baseOre": "stoneGranite",
+    "ores": [
+      "compressed1xGranite"
+    ],
+    "optional": true
+  }
 ]

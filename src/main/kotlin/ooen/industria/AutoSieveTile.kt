@@ -1,6 +1,6 @@
 package ooen.industria
 
-import java.util.Random
+import java.util.*
 import net.minecraft.item.ItemStack
 import ooen.compressio.CompressedBlocks
 import ooen.cribrum.COMPRESSED_SIEVE_ROLLS

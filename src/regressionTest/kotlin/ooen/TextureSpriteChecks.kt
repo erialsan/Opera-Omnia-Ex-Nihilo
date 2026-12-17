@@ -133,6 +133,7 @@ private fun checkOreSprite(
             image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
         }
     }
+
     val base = readLayer("")
     val template = readLayer("_template")
     check(pixels.indices.any { template[it] ushr 24 > 0 && pixels[it] != base[it] })

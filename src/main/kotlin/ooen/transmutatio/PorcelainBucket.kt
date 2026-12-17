@@ -16,12 +16,8 @@ import net.minecraft.util.MovingObjectPosition
 import net.minecraft.util.MovingObjectPosition.MovingObjectType
 import net.minecraft.world.World
 import net.minecraftforge.event.entity.player.FillBucketEvent
-import net.minecraftforge.fluids.Fluid
-import net.minecraftforge.fluids.FluidContainerRegistry
+import net.minecraftforge.fluids.*
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
-import net.minecraftforge.fluids.FluidRegistry
-import net.minecraftforge.fluids.FluidStack
-import net.minecraftforge.fluids.IFluidBlock
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.MILK_FLUID_NAME
 import ooen.vessel.EmptyBucketItem

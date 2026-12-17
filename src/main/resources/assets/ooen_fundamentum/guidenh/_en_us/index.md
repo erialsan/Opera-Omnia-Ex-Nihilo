@@ -7,7 +7,8 @@ navigation:
 
 # Opera Omnia Ex Nihilo
 
-Start with one block of dirt and an oak tree. This guide takes you from your first tools to sieves, crucibles, and automated machines.
+Start with one block of dirt and an oak tree. This guide takes you from your first tools to sieves, crucibles, and
+automated machines.
 
 - [Your first island and tools](./start.md) covers the crook, silkworms, and compost.
 - [Sieving and ore processing](./sieving.md) covers meshes, drops, hammers, and smelting.
