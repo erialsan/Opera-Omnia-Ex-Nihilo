@@ -98,7 +98,7 @@ private class WitchWaterBucketSprite(name: String) : TextureAtlasSprite(name) {
     private fun readAnimation(
         resource: IResource,
         location: ResourceLocation,
-    ): AnimationMetadataSection =
+    ): AnimationMetadataSection? =
         try {
             resource.getMetadata("animation") as? AnimationMetadataSection
         } catch (exception: RuntimeException) {
