@@ -51,7 +51,13 @@ internal class CreatioRotaryMesh(mesh: RotaryMesh) {
         }
     }
 
-    fun drawAxle(tessellator: Tessellator, x: Int, y: Int, z: Int, axis: RotationAxis) {
+    fun drawAxle(
+        tessellator: Tessellator,
+        x: Int,
+        y: Int,
+        z: Int,
+        axis: RotationAxis,
+    ) {
         val alongX = axis == RotationAxis.X
         for (group in model.groupObjects) {
             val icon = materialIcon(group.name)

@@ -172,8 +172,11 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable, InspectableB
             if (Fundamentum.useCrook(player)) {
                 if (world.rand.nextFloat() < progress / 100f) world.rand.nextInt(3) else 0
             } else {
-                if (world.rand.nextFloat() < progress / STRING_CHANCE_DIVISOR_WITHOUT_CROOK) 1
-                else 0
+                if (world.rand.nextFloat() < progress / STRING_CHANCE_DIVISOR_WITHOUT_CROOK) {
+                    1
+                } else {
+                    0
+                }
             }
         if (count > 0) dropBlockAsItem(world, x, y, z, ItemStack(Items.string, count))
     }

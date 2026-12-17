@@ -174,7 +174,10 @@ object Malleus {
         )
     }
 
-    private fun registerBackportedCrushedRock(base: String, tint: Int) {
+    private fun registerBackportedCrushedRock(
+        base: String,
+        tint: Int,
+    ) {
         if (Block.blockRegistry.containsKey("etfuturum:$base")) {
             registerCrushedRock("crushed_$base", tint)
         }
@@ -216,8 +219,11 @@ object Malleus {
         val player = event.harvester ?: return
         if (!event.world.isRemote && !player.capabilities.isCreativeMode) {
             val tool = player.currentEquippedItem ?: return
-            if (tool.item == ChickenStick) ChickenStick.harvest(event)
-            else applyCrushing(event, player, tool)
+            if (tool.item == ChickenStick) {
+                ChickenStick.harvest(event)
+            } else {
+                applyCrushing(event, player, tool)
+            }
         }
     }
 }

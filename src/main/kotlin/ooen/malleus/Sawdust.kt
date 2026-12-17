@@ -25,7 +25,10 @@ internal object Sawdust : Item() {
         GameRegistry.addShapelessRecipe(ItemStack(external), ItemStack(this))
     }
 
-    fun isLog(block: Block, metadata: Int?): Boolean {
+    fun isLog(
+        block: Block,
+        metadata: Int?,
+    ): Boolean {
         val item = Item.getItemFromBlock(block) ?: return false
         val logs = OreDictionary.getOres("logWood", false)
         val species = metadata?.let(block::damageDropped)

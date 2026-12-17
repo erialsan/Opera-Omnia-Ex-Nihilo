@@ -53,7 +53,11 @@ internal object CompressedCrook :
         target: EntityLivingBase,
     ): Boolean = push(stack, player, target)
 
-    private fun push(stack: ItemStack, player: EntityPlayer, target: Entity): Boolean {
+    private fun push(
+        stack: ItemStack,
+        player: EntityPlayer,
+        target: Entity,
+    ): Boolean {
         val dx = target.posX - player.posX
         val dz = target.posZ - player.posZ
         val distance = sqrt(dx * dx + dz * dz)

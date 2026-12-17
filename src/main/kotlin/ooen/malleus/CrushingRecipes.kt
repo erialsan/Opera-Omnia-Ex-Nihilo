@@ -72,7 +72,10 @@ internal object CrushingRecipes {
         metadata: Int?,
     ): ItemStack? = matchingOutputs(input, metadata).firstOrNull()?.stack?.copy()
 
-    private fun matchingOutputs(input: Block, metadata: Int?): List<CrushingDrop> {
+    private fun matchingOutputs(
+        input: Block,
+        metadata: Int?,
+    ): List<CrushingDrop> {
         val matching =
             byInput[input].orEmpty().filter {
                 metadata == null || it.metadata == null || it.metadata == metadata
@@ -149,11 +152,17 @@ internal class CrushingDrop(
     private val chance: Float,
     private val fortuneChance: Float,
 ) {
-    fun rolls(random: Random, fortune: Int): Boolean =
+    fun rolls(
+        random: Random,
+        fortune: Int,
+    ): Boolean =
         chance >= 1f || random.nextFloat() < chance + fortuneChance * fortune.coerceAtLeast(0)
 }
 
-private fun crushingOutput(row: JsonObject, location: String): CrushingDrop? =
+private fun crushingOutput(
+    row: JsonObject,
+    location: String,
+): CrushingDrop? =
     crushingOutputStack(row, location)?.let { stack ->
         val chance = row.get("chance")?.asFloat ?: 1f
         val fortuneChance = row.get("fortuneChance")?.asFloat ?: 0f
@@ -166,7 +175,10 @@ private fun crushingOutput(row: JsonObject, location: String): CrushingDrop? =
         CrushingDrop(stack, chance, fortuneChance)
     }
 
-private fun crushingOutputStack(row: JsonObject, location: String): ItemStack? {
+private fun crushingOutputStack(
+    row: JsonObject,
+    location: String,
+): ItemStack? {
     val outputId = row.get("output")?.asString
     val ore = row.get("ore")?.asString
     require((outputId == null) != (ore == null)) { "$location: specify one output item or ore key" }
@@ -188,10 +200,15 @@ private fun crushingOutputStack(row: JsonObject, location: String): ItemStack? {
     return item?.let { ItemStack(it, quantity, metadata ?: 0) }
 }
 
-private fun woodRecipe(block: Block, metadata: Int): CrushingRecipe? =
-    if (Sawdust.isLog(block, metadata))
+private fun woodRecipe(
+    block: Block,
+    metadata: Int,
+): CrushingRecipe? =
+    if (Sawdust.isLog(block, metadata)) {
         CrushingRecipe(ItemStack(Sawdust), CrushingRecipe.Kind.SAWDUST)
-    else null
+    } else {
+        null
+    }
 
 internal class CrushingRecipe(
     private val output: ItemStack,
@@ -211,14 +228,23 @@ internal class CrushingRecipe(
     ): List<ItemStack> {
         val quantity =
             when (kind) {
-                Kind.NORMAL -> output.stackSize
-                Kind.COMPRESSED -> COMPRESSION_AMOUNT
-                Kind.ORE ->
+                Kind.NORMAL -> {
+                    output.stackSize
+                }
+
+                Kind.COMPRESSED -> {
+                    COMPRESSION_AMOUNT
+                }
+
+                Kind.ORE -> {
                     (BASE_ORE_FRAGMENTS + random.nextInt(2)) * fortuneMultiplier(random, fortune)
-                Kind.SAWDUST ->
+                }
+
+                Kind.SAWDUST -> {
                     BASE_SAWDUST +
                         random.nextInt(SAWDUST_VARIATION) +
                         random.nextInt(fortune.coerceAtLeast(0) + 1)
+                }
             }
         return buildList {
             addStackCopies(output, quantity)

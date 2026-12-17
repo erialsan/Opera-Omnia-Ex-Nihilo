@@ -27,8 +27,11 @@ internal fun registerThaumcraftNode(
         ResearchItem(node.key, THAUMCRAFT_RESEARCH_CATEGORY, cost, node.column, node.row, 0, icon)
             .setPages(
                 *Array(recipes.size + 1) { index ->
-                    if (index == 0) ResearchPage("ooen.research.${node.key}")
-                    else recipes[index - 1]
+                    if (index == 0) {
+                        ResearchPage("ooen.research.${node.key}")
+                    } else {
+                        recipes[index - 1]
+                    }
                 }
             )
             .setParents(node.parent)

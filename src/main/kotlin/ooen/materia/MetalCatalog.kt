@@ -48,7 +48,10 @@ internal object MetalCatalog {
             (materialStacks(metal, MetalForm.INGOT).any() ||
                 materialStacks(metal, MetalForm.DUST).any())
 
-    private fun materialStacks(metal: String, form: MetalForm): Sequence<ItemStack> {
+    private fun materialStacks(
+        metal: String,
+        form: MetalForm,
+    ): Sequence<ItemStack> {
         val aliases =
             if (Loader.isModLoaded("jaopca")) JaopcaMetals.alternativeNames(metal) else emptyList()
         val matches = stacks(sequenceOf(metal) + aliases.asSequence(), form)

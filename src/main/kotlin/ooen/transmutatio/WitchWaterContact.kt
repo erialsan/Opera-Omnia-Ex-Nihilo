@@ -118,8 +118,11 @@ internal object WitchWaterContact {
         sourceTag: Lazy<NBTTagCompound>,
     ): Boolean {
         if (rule.entity != null && rule.entity != name) return false
-        if (entity is EntityHorse && (entity.riddenByEntity != null || entity.ridingEntity != null))
+        if (
+            entity is EntityHorse && (entity.riddenByEntity != null || entity.ridingEntity != null)
+        ) {
             return false
+        }
         return rule.group?.isInstance(entity) != false &&
             rule.match.all { (key, value) ->
                 if (value.asJsonPrimitive.isBoolean) {

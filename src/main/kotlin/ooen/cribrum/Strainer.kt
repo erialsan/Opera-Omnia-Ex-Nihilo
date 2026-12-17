@@ -157,8 +157,9 @@ internal class StrainerContents : ProcessingInventory("tile.ooen.strainer.name",
             world.isRemote ||
                 world.totalWorldTime % 20 != 0L ||
                 !world.hasWaterSource(xCoord, yCoord + 1, zCoord)
-        )
+        ) {
             return
+        }
         val slot = (0 until sizeInventory).firstOrNull { getStackInSlot(it) == null } ?: return
         if (--secondsUntilCatch > 0) {
             markDirty()

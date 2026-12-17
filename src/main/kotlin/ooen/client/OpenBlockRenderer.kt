@@ -142,7 +142,10 @@ private constructor(
             val translucent = block.renderBlockPass != 0
             val useConstantAlpha = !translucent && surface.blend != null
 
-            fun draw(layer: Surface, opacity: Float) {
+            fun draw(
+                layer: Surface,
+                opacity: Float,
+            ) {
                 tessellator.startDrawingQuads()
                 tessellator.setBrightness(brightness)
                 drawSurface(renderer, block, x, y, z, layer, opacity)
@@ -265,11 +268,21 @@ private constructor(
         val blend: Blend? = null,
     ) {
         companion object {
-            fun transition(from: Surface, to: Surface, progress: Int): Surface =
+            fun transition(
+                from: Surface,
+                to: Surface,
+                progress: Int,
+            ): Surface =
                 when {
-                    progress <= 0 -> from
-                    progress >= 100 -> to
-                    else ->
+                    progress <= 0 -> {
+                        from
+                    }
+
+                    progress >= 100 -> {
+                        to
+                    }
+
+                    else -> {
                         Surface(
                             from.icon,
                             from.height,
@@ -277,11 +290,15 @@ private constructor(
                             from.doubleSided,
                             Blend(to, progress / 100f),
                         )
+                    }
                 }
         }
     }
 
-    class Blend(val target: Surface, val opacity: Float)
+    class Blend(
+        val target: Surface,
+        val opacity: Float,
+    )
 
     class Part(
         private val minX: Double,

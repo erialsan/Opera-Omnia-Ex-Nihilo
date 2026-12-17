@@ -17,7 +17,10 @@ internal fun registerFuelPieces() {
     }
 }
 
-private fun registerFuelPiece(id: String, coalMetadata: Int): Item {
+private fun registerFuelPiece(
+    id: String,
+    coalMetadata: Int,
+): Item {
     val piece =
         Item()
             .setUnlocalizedName("ooen.$id")

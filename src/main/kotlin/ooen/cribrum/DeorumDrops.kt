@@ -10,7 +10,11 @@ import net.minecraft.item.ItemStack
 import ooen.core.concreteOreStacks
 import ooen.fundamentum.Fundamentum
 
-private data class PebbleMaterial(val name: String, val color: Int, val ore: String? = null)
+private data class PebbleMaterial(
+    val name: String,
+    val color: Int,
+    val ore: String? = null,
+)
 
 @Suppress("MagicNumber") // RGB tints for the shared pebble sprite.
 private val materials =
@@ -39,7 +43,10 @@ private fun registerStonePebble(material: PebbleMaterial) {
     val pebble =
         object : Item() {
                 @SideOnly(Side.CLIENT)
-                override fun getColorFromItemStack(stack: ItemStack, pass: Int): Int = color
+                override fun getColorFromItemStack(
+                    stack: ItemStack,
+                    pass: Int,
+                ): Int = color
             }
             .setUnlocalizedName("ooen.$id")
             .setTextureName("ooen_cribrum:stone_pebble")
@@ -50,7 +57,9 @@ private fun registerStonePebble(material: PebbleMaterial) {
         when (name) {
             "deepslate",
             "blackstone" -> GameRegistry.findBlock("ooen_malleus", "crushed_$name")
+
             "basalt" -> GameRegistry.findBlock("ooen_malleus", "crushed_netherrack")
+
             else -> Blocks.dirt
         } ?: return
     SieveRecipes.addDrops(

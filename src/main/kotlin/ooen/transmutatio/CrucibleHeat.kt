@@ -94,8 +94,11 @@ internal object CrucibleHeat {
                     .flatMap { OreDictionary.getOres(it, false).asSequence() }
                     .map {
                         Block.getBlockFromItem(it.item) to
-                            (if (it.itemDamage == OreDictionary.WILDCARD_VALUE) 0
-                            else it.itemDamage)
+                            (if (it.itemDamage == OreDictionary.WILDCARD_VALUE) {
+                                0
+                            } else {
+                                it.itemDamage
+                            })
                     })
             .distinct()
 

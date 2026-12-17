@@ -123,8 +123,11 @@ object Genesis {
                 world.provider.dimensionId == -1 &&
                 generatorType == ChunkProviderHell::class.java -> {
                 chunks.currentChunkProvider =
-                    if (settings.netherFortresses) FortressChunkProvider(world)
-                    else VoidChunkProvider(world, BiomeGenBase.hell)
+                    if (settings.netherFortresses) {
+                        FortressChunkProvider(world)
+                    } else {
+                        VoidChunkProvider(world, BiomeGenBase.hell)
+                    }
             }
 
             settings.voidEnd &&
@@ -158,7 +161,10 @@ object Genesis {
         data.setTag(EntityPlayer.PERSISTED_NBT_TAG, persisted)
     }
 
-    private fun giveStarterItem(player: EntityPlayerMP, item: ItemStack): Boolean {
+    private fun giveStarterItem(
+        player: EntityPlayerMP,
+        item: ItemStack,
+    ): Boolean {
         if (player.inventory.addItemStackToInventory(item)) return true
         val dropped = player.dropPlayerItemWithRandomChoice(item, false) ?: return false
         dropped.delayBeforeCanPickup = 0

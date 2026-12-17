@@ -88,13 +88,17 @@ internal class CompressedMobs(config: Configuration) {
         if (compressed && playerKill) releaseMobs(mob, id)
     }
 
-    private fun releaseMobs(mob: EntityLiving, id: String) {
+    private fun releaseMobs(
+        mob: EntityLiving,
+        id: String,
+    ) {
         val world = mob.worldObj
         mob.entityData.setByte(STATE, DECOMPRESSED)
         repeat(count) {
             val child = EntityList.createEntityByName(id, world) as? EntityLiving ?: return
-            if (child is EntityAgeable && mob is EntityAgeable)
+            if (child is EntityAgeable && mob is EntityAgeable) {
                 child.growingAge = mob.growingAge.coerceAtMost(0)
+            }
             if (child is EntityZombie && mob is EntityZombie) child.setChild(mob.isChild)
             if (child is EntitySkeleton && mob is EntitySkeleton) {
                 child.skeletonType = mob.skeletonType
@@ -103,8 +107,9 @@ internal class CompressedMobs(config: Configuration) {
                     ItemStack(if (child.skeletonType == 1) Items.stone_sword else Items.bow),
                 )
             }
-            if (child is EntityPigZombie)
+            if (child is EntityPigZombie) {
                 child.setCurrentItemOrArmor(0, ItemStack(Items.golden_sword))
+            }
             child.entityData.setByte(STATE, ORDINARY)
             child.setLocationAndAngles(
                 mob.posX,

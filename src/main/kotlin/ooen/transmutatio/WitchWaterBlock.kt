@@ -191,23 +191,41 @@ private fun World.fabricaeRock(): ItemStack {
     return ore?.let { concreteOreStacks(it).firstOrNull() } ?: ItemStack(Blocks.cobblestone)
 }
 
-private fun World.witchWaterMix(neighbor: Block, source: Boolean, flowing: Boolean): ItemStack? =
+private fun World.witchWaterMix(
+    neighbor: Block,
+    source: Boolean,
+    flowing: Boolean,
+): ItemStack? =
     when (neighbor) {
         Blocks.water,
-        Blocks.flowing_water ->
-            if (!flowing) null
-            else if (Transmutatio.fabricaeFluidGenerators) fabricaeSoil()
-            else ItemStack(Blocks.dirt, 1, rand.nextInt(3))
+        Blocks.flowing_water -> {
+            if (!flowing) {
+                null
+            } else if (Transmutatio.fabricaeFluidGenerators) {
+                fabricaeSoil()
+            } else {
+                ItemStack(Blocks.dirt, 1, rand.nextInt(3))
+            }
+        }
+
         Blocks.lava,
-        Blocks.flowing_lava ->
+        Blocks.flowing_lava -> {
             when {
                 Transmutatio.fabricaeFluidGenerators -> fabricaeRock()
                 source -> ItemStack(Blocks.obsidian)
                 else -> ItemStack(Blocks.netherrack)
             }
-        else ->
+        }
+
+        else -> {
             if ((neighbor as? FabricaeFluidBlock)?.fluidType?.name == BLOOD_FLUID_NAME) {
-                if (rand.nextInt(BLOOD_BLOCK_WEIGHT) == 0) ItemStack(Blocks.netherrack)
-                else ItemStack(Blocks.sand, 1, RED_SAND)
-            } else null
+                if (rand.nextInt(BLOOD_BLOCK_WEIGHT) == 0) {
+                    ItemStack(Blocks.netherrack)
+                } else {
+                    ItemStack(Blocks.sand, 1, RED_SAND)
+                }
+            } else {
+                null
+            }
+        }
     }

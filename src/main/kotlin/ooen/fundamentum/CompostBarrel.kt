@@ -139,7 +139,10 @@ internal class CompostBarrel(
 
     override fun damageDropped(metadata: Int): Int = if (coloredItem) metadata else 0
 
-    override fun writeInspectionData(context: BlockInspectionContext, tag: NBTTagCompound) {
+    override fun writeInspectionData(
+        context: BlockInspectionContext,
+        tag: NBTTagCompound,
+    ) {
         val contents = context.tile as? BarrelContents ?: return
         writeBufferedInput(tag, contents.getStackInSlot(BARREL_INPUT))
     }
@@ -158,13 +161,22 @@ internal class CompostBarrel(
                 }
             }
 
-            is BarrelState.Brewing ->
+            is BarrelState.Brewing -> {
                 tooltip.add(inspectionText("ooen.barrel.brewing", state.progress))
-            is BarrelState.Solid ->
+            }
+
+            is BarrelState.Solid -> {
                 tooltip.add(inspectionText("ooen.tooltip.output", state.product.displayName))
-            is BarrelState.Liquid -> appendBarrelLiquidTooltip(context.world, tooltip, state.fluid)
-            is BarrelState.Curdling ->
+            }
+
+            is BarrelState.Liquid -> {
                 appendBarrelLiquidTooltip(context.world, tooltip, state.fluid)
+            }
+
+            is BarrelState.Curdling -> {
+                appendBarrelLiquidTooltip(context.world, tooltip, state.fluid)
+            }
+
             is BarrelState.Composting -> {
                 if (state.fill == COMPOST_CAPACITY) {
                     tooltip.add(inspectionText("ooen.barrel.working"))
@@ -173,8 +185,9 @@ internal class CompostBarrel(
                 }
             }
 
-            BarrelState.Empty ->
+            BarrelState.Empty -> {
                 tooltip.add(inspectionText("ooen.barrel.fill", 0, COMPOST_CAPACITY))
+            }
         }
         appendBufferedInput(context.nbt, tooltip)
     }

@@ -76,18 +76,26 @@ private enum class Category(
 
     val machines: List<Item> by lazy {
         when (this) {
-            BARREL ->
+            BARREL -> {
                 Block.blockRegistry
                     .filterIsInstance<CompostBarrel>()
                     .mapNotNull(Item::getItemFromBlock)
+            }
+
             FIRED_CRUCIBLE,
-            CRUCIBLE_HEAT -> listOfNotNull(GameRegistry.findItem(modId, FIRED_CRUCIBLE.id))
-            SIEVE ->
+            CRUCIBLE_HEAT -> {
+                listOfNotNull(GameRegistry.findItem(modId, FIRED_CRUCIBLE.id))
+            }
+
+            SIEVE -> {
                 VanillaWood.entries.mapNotNull { GameRegistry.findItem(modId, id + it.suffix) } +
                     listOfNotNull(GameRegistry.findItem("ooen_industria", "auto_sieve"))
+            }
+
             WOODEN_CRUCIBLE,
-            COMPRESSED_SIEVE ->
+            COMPRESSED_SIEVE -> {
                 VanillaWood.entries.mapNotNull { GameRegistry.findItem(modId, id + it.suffix) }
+            }
         }
     }
 }
@@ -127,7 +135,10 @@ internal class Output(
     fun matches(other: ItemStack): Boolean = stackMatches(stack, other)
 }
 
-private fun stackMatches(stack: ItemStack, other: ItemStack): Boolean =
+private fun stackMatches(
+    stack: ItemStack,
+    other: ItemStack,
+): Boolean =
     if (stack.item is ItemFluidDisplay) {
         StackInfo.getFluid(stack)?.getFluid() == StackInfo.getFluid(other)?.getFluid()
     } else {
@@ -242,14 +253,30 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
 
     private fun rows(): List<Row> =
         when (category) {
-            Category.BARREL -> barrelRows(hasHeatResistantBarrel = hasHeatResistantBarrel)
-            Category.WOODEN_CRUCIBLE ->
+            Category.BARREL -> {
+                barrelRows(hasHeatResistantBarrel = hasHeatResistantBarrel)
+            }
+
+            Category.WOODEN_CRUCIBLE -> {
                 crucibleRows(wooden = true) +
                     barrelRows(waterOnly = true, hasHeatResistantBarrel = hasHeatResistantBarrel)
-            Category.FIRED_CRUCIBLE -> crucibleRows(wooden = false)
-            Category.CRUCIBLE_HEAT -> crucibleHeatRows(category.machines.firstOrNull())
-            Category.SIEVE -> sieveRows(compressed = false)
-            Category.COMPRESSED_SIEVE -> sieveRows(compressed = true)
+            }
+
+            Category.FIRED_CRUCIBLE -> {
+                crucibleRows(wooden = false)
+            }
+
+            Category.CRUCIBLE_HEAT -> {
+                crucibleHeatRows(category.machines.firstOrNull())
+            }
+
+            Category.SIEVE -> {
+                sieveRows(compressed = false)
+            }
+
+            Category.COMPRESSED_SIEVE -> {
+                sieveRows(compressed = true)
+            }
         }
 
     @Suppress("MagicNumber") // Recipe grid position in pixels.
@@ -283,8 +310,10 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
     ) : CachedRecipe() {
         val details = row.details
         val layout = row.layout
+
         @Suppress("MagicNumber") // Space for the label below the final material row.
         val gridLabelY = 10 + ((row.inputs.size + OUTPUT_COLUMNS - 1) / OUTPUT_COLUMNS) * 18
+
         @Suppress("MagicNumber") // Bottom padding and compact recipe height in pixels.
         val height =
             when (layout) {
@@ -325,23 +354,31 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
         }
         val highlighted =
             when (layout) {
-                Layout.INPUT_GRID ->
-                    if (selected == null) emptySet()
-                    else
+                Layout.INPUT_GRID -> {
+                    if (selected == null) {
+                        emptySet()
+                    } else {
                         inputSlots
                             .filterIndexed { index, _ ->
                                 stackMatches(row.inputs[index].first(), selected)
                             }
                             .toSet()
+                    }
+                }
 
-                Layout.OUTPUT_GRID ->
-                    if (result == null) emptySet()
-                    else
+                Layout.OUTPUT_GRID -> {
+                    if (result == null) {
+                        emptySet()
+                    } else {
                         outputSlots
                             .filterIndexed { index, _ -> outputs[index].matches(result) }
                             .toSet()
+                    }
+                }
 
-                Layout.COMPACT -> emptySet()
+                Layout.COMPACT -> {
+                    emptySet()
+                }
             }
 
         override fun getIngredients(): List<PositionedStack> = inputSlots
@@ -392,8 +429,11 @@ private fun sieveRows(compressed: Boolean): List<Row> = buildList {
         val drops = if (compressed) SieveRecipes.dropsFor(input) else recipes
         for ((requiresWater, conditionDrops) in drops.groupBy { it.requiresWater }) {
             val condition =
-                if (requiresWater) StatCollector.translateToLocal("ooen.nei.sieve.requires_water")
-                else ""
+                if (requiresWater) {
+                    StatCollector.translateToLocal("ooen.nei.sieve.requires_water")
+                } else {
+                    ""
+                }
             val description =
                 listOf(details, condition).filter(String::isNotEmpty).joinToString(" / ")
             for (tier in tiers) {

@@ -36,8 +36,11 @@ object Industria {
         registerRotaryMachines(event.side)
         val hasRf = Loader.isModLoaded("CoFHCore")
         val hasMana = Loader.isModLoaded("Botania")
-        if (hasRf) SieveUpgrade.entries.forEach(SieveUpgrade::register)
-        else if (hasMana) SieveUpgrade.COMPRESSION.register()
+        if (hasRf) {
+            SieveUpgrade.entries.forEach(SieveUpgrade::register)
+        } else if (hasMana) {
+            SieveUpgrade.COMPRESSION.register()
+        }
         if (hasRf) registerRfMachines(event)
         if (hasMana) registerManaSieve(event.side)
     }

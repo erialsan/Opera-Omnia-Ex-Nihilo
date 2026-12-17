@@ -11,8 +11,10 @@ import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.world.World
 
-internal abstract class ProcessingVessel(name: String, slots: Int) :
-    ProcessingInventory(name, slots) {
+internal abstract class ProcessingVessel(
+    name: String,
+    slots: Int,
+) : ProcessingInventory(name, slots) {
     private val levels = mutableMapOf<Int, Int>()
 
     fun level(enchantment: Enchantment): Int = levels[enchantment.effectId] ?: 0
@@ -20,7 +22,10 @@ internal abstract class ProcessingVessel(name: String, slots: Int) :
     val efficiencyMultiplier: Int
         get() = 1 + level(Enchantment.efficiency)
 
-    fun applyEnchantments(stack: ItemStack, supported: List<Enchantment>) {
+    fun applyEnchantments(
+        stack: ItemStack,
+        supported: List<Enchantment>,
+    ) {
         levels.clear()
         for (enchantment in supported) {
             val id = enchantment.effectId

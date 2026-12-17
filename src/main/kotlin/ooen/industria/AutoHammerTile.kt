@@ -45,6 +45,9 @@ internal class AutoHammerTile :
         return recipe.roll(random, fortune)
     }
 
-    private fun crushingRecipe(stack: ItemStack, compressed: Boolean): CrushingRecipe? =
+    private fun crushingRecipe(
+        stack: ItemStack,
+        compressed: Boolean,
+    ): CrushingRecipe? =
         CrushingRecipes.find(Block.getBlockFromItem(stack.item), stack.itemDamage, compressed)
 }

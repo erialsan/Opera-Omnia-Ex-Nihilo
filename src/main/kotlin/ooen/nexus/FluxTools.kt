@@ -206,6 +206,9 @@ private class FluxHammer :
         block: Block,
         metadata: Int,
     ): Float =
-        if (CrushingRecipes.canCrush(block, compressed = false, metadata)) poweredSpeed(stack)
-        else 1f
+        if (CrushingRecipes.canCrush(block, compressed = false, metadata)) {
+            poweredSpeed(stack)
+        } else {
+            1f
+        }
 }

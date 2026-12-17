@@ -46,8 +46,10 @@ internal class AutoCompactorBlock(private val rationing: Boolean = false) :
     }
 
     @SideOnly(Side.CLIENT)
-    override fun getIcon(side: Int, metadata: Int): IIcon =
-        if (side == ForgeDirection.UP.ordinal) topIcon else super.getIcon(side, metadata)
+    override fun getIcon(
+        side: Int,
+        metadata: Int,
+    ): IIcon = if (side == ForgeDirection.UP.ordinal) topIcon else super.getIcon(side, metadata)
 }
 
 internal open class AutoCompactorTile(
@@ -63,9 +65,15 @@ internal open class AutoCompactorTile(
             retainedInput = retainedInput,
         )
     ) {
-    class Recipe(val count: Int, val output: ItemStack)
+    class Recipe(
+        val count: Int,
+        val output: ItemStack,
+    )
 
-    private class Lookup(val input: ItemStack, val recipe: Recipe?)
+    private class Lookup(
+        val input: ItemStack,
+        val recipe: Recipe?,
+    )
 
     private var lookup: Lookup? = null
 
@@ -73,10 +81,16 @@ internal open class AutoCompactorTile(
 
     override fun inputCount(recipe: Recipe): Int = recipe.count
 
-    override fun roll(recipe: Recipe, random: Random, tool: ItemStack?): List<ItemStack> =
-        listOf(recipe.output.copy())
+    override fun roll(
+        recipe: Recipe,
+        random: Random,
+        tool: ItemStack?,
+    ): List<ItemStack> = listOf(recipe.output.copy())
 
-    override fun findRecipe(input: ItemStack, tool: ItemStack?): Recipe? {
+    override fun findRecipe(
+        input: ItemStack,
+        tool: ItemStack?,
+    ): Recipe? {
         if (input.hasTagCompound() || input.item.hasContainerItem(input)) return null
         val world = worldObj ?: return null
         val cached = lookup
@@ -88,7 +102,11 @@ internal open class AutoCompactorTile(
         return recipe
     }
 
-    private fun findGridRecipe(sample: ItemStack, side: Int, world: World): Recipe? {
+    private fun findGridRecipe(
+        sample: ItemStack,
+        side: Int,
+        world: World,
+    ): Recipe? {
         val count = side * side
         if (sample.maxStackSize < count) return null
         val grid = InventoryCrafting(RecipeContainer, side, side)

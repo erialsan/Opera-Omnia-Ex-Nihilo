@@ -60,7 +60,10 @@ internal class CrucibleContents :
     private fun hasFullWater(crucible: Crucible): Boolean =
         crucible.isWooden && pending == 0 && fluidAmount == BUCKET_VOLUME
 
-    private fun waterReaction(crucible: Crucible, stack: ItemStack): VesselAlchemy.Reaction? {
+    private fun waterReaction(
+        crucible: Crucible,
+        stack: ItemStack,
+    ): VesselAlchemy.Reaction? {
         if (!hasFullWater(crucible) || fluid !== FluidRegistry.WATER) return null
         return VesselAlchemy.find(
             FluidStack(FluidRegistry.WATER, fluidAmount),
@@ -82,7 +85,10 @@ internal class CrucibleContents :
         return if (reaction != null) craft(reaction, stack.itemDamage) else melt(crucible, stack)
     }
 
-    private fun melt(crucible: Crucible, stack: ItemStack): Boolean {
+    private fun melt(
+        crucible: Crucible,
+        stack: ItemStack,
+    ): Boolean {
         val output = crucible.inputOutput(stack) ?: return false
         if (
             total + output.amount > crucible.capacity || (total > 0 && fluid != output.getFluid())
@@ -95,7 +101,10 @@ internal class CrucibleContents :
         return true
     }
 
-    private fun craft(reaction: VesselAlchemy.Reaction, metadata: Int): Boolean {
+    private fun craft(
+        reaction: VesselAlchemy.Reaction,
+        metadata: Int,
+    ): Boolean {
         val liquid = reaction.liquid
         if (liquid != null) {
             moltenFluid = liquid
@@ -114,7 +123,10 @@ internal class CrucibleContents :
         setInventorySlotContents(CRUCIBLE_OUTPUT, output)
     }
 
-    override fun setInventorySlotContents(slot: Int, stack: ItemStack?) {
+    override fun setInventorySlotContents(
+        slot: Int,
+        stack: ItemStack?,
+    ) {
         super.setInventorySlotContents(slot, stack)
         if (slot == CRUCIBLE_OUTPUT) changes(sync = true)
     }

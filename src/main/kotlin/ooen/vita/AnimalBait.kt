@@ -43,7 +43,10 @@ internal fun groupAnimalBaits(items: MutableList<ItemStack>) {
 }
 
 internal class AnimalBait(private val type: BaitType) : Block(Material.ground), InspectableBlock {
-    override fun writeInspectionData(context: BlockInspectionContext, tag: NBTTagCompound) {
+    override fun writeInspectionData(
+        context: BlockInspectionContext,
+        tag: NBTTagCompound,
+    ) {
         tag.setString("OoenHabitat", habitatStatus(context.world, context.x, context.y, context.z))
     }
 
@@ -250,11 +253,17 @@ private class HabitatSurvey(private val habitat: Habitat) {
                             world.getBlockMetadata(x, scanY, z) == VanillaWood.JUNGLE.metadata
                     }
 
-                    Habitat.WATER -> isWater
+                    Habitat.WATER -> {
+                        isWater
+                    }
 
-                    Habitat.COLD -> block == Blocks.snow || block == Blocks.snow_layer
+                    Habitat.COLD -> {
+                        block == Blocks.snow || block == Blocks.snow_layer
+                    }
 
-                    Habitat.MYCELIUM -> block == Blocks.mycelium
+                    Habitat.MYCELIUM -> {
+                        block == Blocks.mycelium
+                    }
                 }
             if (matchesHabitat) matchingBlocks++
         }

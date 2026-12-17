@@ -65,11 +65,19 @@ class AngryChicken(world: World) : EntityMob(world) {
 
     override fun getDeathSound(): String = "mob.chicken.hurt"
 
-    override fun func_145780_a(x: Int, y: Int, z: Int, block: Block) {
+    override fun func_145780_a(
+        x: Int,
+        y: Int,
+        z: Int,
+        block: Block,
+    ) {
         playSound("mob.chicken.step", STEP_VOLUME, 1f)
     }
 
-    override fun dropFewItems(recentlyHit: Boolean, looting: Int) {
+    override fun dropFewItems(
+        recentlyHit: Boolean,
+        looting: Int,
+    ) {
         repeat(rand.nextInt(3) + rand.nextInt(1 + looting)) { dropItem(Items.feather, 1) }
         dropItem(if (isBurning) Items.cooked_chicken else Items.chicken, 1)
         entityDropItem(ChickenStick.angryDrop(), 0f)
@@ -85,7 +93,13 @@ internal object AngryChickenRenderer : RenderLiving(ModelChicken(), SHADOW_SIZE)
 
     override fun getEntityTexture(entity: Entity): ResourceLocation = texture
 
-    override fun handleRotationFloat(entity: EntityLivingBase, partialTick: Float): Float =
-        if (entity.onGround) 0f
-        else (MathHelper.sin((entity.ticksExisted + partialTick) * 2f) + 1f) / 2f
+    override fun handleRotationFloat(
+        entity: EntityLivingBase,
+        partialTick: Float,
+    ): Float =
+        if (entity.onGround) {
+            0f
+        } else {
+            (MathHelper.sin((entity.ticksExisted + partialTick) * 2f) + 1f) / 2f
+        }
 }

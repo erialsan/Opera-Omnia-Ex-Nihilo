@@ -82,7 +82,10 @@ internal fun autoMachinePanel(
     return panel
 }
 
-private fun redstoneControl(tile: AutoMachineTile<*>, sync: PanelSyncManager): CycleButtonWidget {
+private fun redstoneControl(
+    tile: AutoMachineTile<*>,
+    sync: PanelSyncManager,
+): CycleButtonWidget {
     val modeValue =
         IntSyncValue(
             { tile.redstoneMode.ordinal },
@@ -117,7 +120,9 @@ private fun machineEnergyBar(
                 rf.getSubArea(0f, 0f, 0.5f, heightRatio) to rf.getSubArea(0.5f, 0f, 1f, heightRatio)
             }
 
-            PowerKind.MANA -> manaBarArea(152, 8) to manaBarArea(191, 0)
+            PowerKind.MANA -> {
+                manaBarArea(152, 8) to manaBarArea(191, 0)
+            }
         }
     return ProgressWidget()
         .texture(empty, full, energyBarHeight)
@@ -130,7 +135,10 @@ private fun machineEnergyBar(
         }
 }
 
-private fun manaBarArea(x: Int, y: Int): UITexture =
+private fun manaBarArea(
+    x: Int,
+    y: Int,
+): UITexture =
     UITexture.builder()
         .location("ooen_industria", "gui/mana_sieve")
         .imageSize(256, 256)

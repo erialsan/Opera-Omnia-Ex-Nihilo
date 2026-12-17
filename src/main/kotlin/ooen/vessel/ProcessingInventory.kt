@@ -93,8 +93,9 @@ internal abstract class ProcessingInventory(
             collecting = true
             try {
                 val remaining = player.collectBlockOutput(worldObj, xCoord, yCoord, zCoord, stack)
-                if (remaining?.stackSize != stack.stackSize)
+                if (remaining?.stackSize != stack.stackSize) {
                     setInventorySlotContents(slot, remaining)
+                }
             } finally {
                 collecting = false
             }
@@ -140,8 +141,14 @@ internal fun <Tank> Tank.useProcessingInput(
             true
         }
 
-        player.useFluidContainer(held, this, ForgeDirection.getOrientation(side)) -> true
-        !accepts(held) -> false
+        player.useFluidContainer(held, this, ForgeDirection.getOrientation(side)) -> {
+            true
+        }
+
+        !accepts(held) -> {
+            false
+        }
+
         else -> {
             if (!worldObj.isRemote && insert(held) && !player.capabilities.isCreativeMode) {
                 held.stackSize--

@@ -18,7 +18,11 @@ import net.minecraft.world.World
 private const val SILVERFISH_RARITY = 64
 
 internal class StonePebble : Item() {
-    override fun onItemRightClick(stack: ItemStack, world: World, player: EntityPlayer): ItemStack {
+    override fun onItemRightClick(
+        stack: ItemStack,
+        world: World,
+        player: EntityPlayer,
+    ): ItemStack {
         if (!world.isRemote && world.spawnEntityInWorld(ThrownPebble(world, player))) {
             if (!player.capabilities.isCreativeMode) stack.stackSize--
             world.playSoundAtEntity(player, "random.bow", 0.5f, 1f)

@@ -14,7 +14,10 @@ internal object PlantInputs {
     private val items = mutableMapOf<Item, MutableSet<Int>>()
     private val ores = mutableSetOf<String>()
 
-    private data class Compost(val units: Int, val product: ItemStack?)
+    private data class Compost(
+        val units: Int,
+        val product: ItemStack?,
+    )
 
     private var compostOnly = emptyMap<Item, Compost>()
 
@@ -32,8 +35,9 @@ internal object PlantInputs {
                     val row = element.asJsonObject
                     val id = row.get("item").asString
                     val item = Item.itemRegistry.getObject(id) as? Item
-                    if (item == null && row.get("optional")?.asBoolean == true)
+                    if (item == null && row.get("optional")?.asBoolean == true) {
                         return@mapNotNull null
+                    }
                     val units = row.get("units")?.asBigDecimal?.intValueExact() ?: 1
                     require(units in 1..COMPOST_CAPACITY) { "Invalid compost amount for $id" }
                     val product =

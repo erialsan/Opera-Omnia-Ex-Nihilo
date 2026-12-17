@@ -63,13 +63,20 @@ internal abstract class RotaryMachine(id: String) :
     fun interact(player: EntityPlayer): Boolean {
         val held = player.currentEquippedItem
         return when {
-            held == null -> collect(player)
-            !accepts(held) -> false
+            held == null -> {
+                collect(player)
+            }
+
+            !accepts(held) -> {
+                false
+            }
+
             else -> {
                 if (!worldObj.isRemote) {
                     val remainder = store(held, INPUT..INPUT)
-                    if (!player.capabilities.isCreativeMode)
+                    if (!player.capabilities.isCreativeMode) {
                         held.stackSize = remainder?.stackSize ?: 0
+                    }
                 }
                 true
             }
@@ -84,17 +91,28 @@ internal abstract class RotaryMachine(id: String) :
     }
 
     override fun getAccessibleSlotsFromSide(side: Int): IntArray =
-        if (side == ForgeDirection.DOWN.ordinal) outputSlots.toList().toIntArray()
-        else intArrayOf(INPUT)
+        if (side == ForgeDirection.DOWN.ordinal) {
+            outputSlots.toList().toIntArray()
+        } else {
+            intArrayOf(INPUT)
+        }
 
-    override fun isItemValidForSlot(slot: Int, stack: ItemStack): Boolean =
-        slot == INPUT && accepts(stack)
+    override fun isItemValidForSlot(
+        slot: Int,
+        stack: ItemStack,
+    ): Boolean = slot == INPUT && accepts(stack)
 
-    override fun canInsertItem(slot: Int, stack: ItemStack, side: Int): Boolean =
-        side != ForgeDirection.DOWN.ordinal && isItemValidForSlot(slot, stack)
+    override fun canInsertItem(
+        slot: Int,
+        stack: ItemStack,
+        side: Int,
+    ): Boolean = side != ForgeDirection.DOWN.ordinal && isItemValidForSlot(slot, stack)
 
-    override fun canExtractItem(slot: Int, stack: ItemStack, side: Int): Boolean =
-        side == ForgeDirection.DOWN.ordinal && slot in outputSlots
+    override fun canExtractItem(
+        slot: Int,
+        stack: ItemStack,
+        side: Int,
+    ): Boolean = side == ForgeDirection.DOWN.ordinal && slot in outputSlots
 
     protected fun consumeInput() {
         decrStackSize(INPUT, 1)
@@ -111,7 +129,10 @@ internal abstract class RotaryMachine(id: String) :
         return true
     }
 
-    private fun store(stack: ItemStack, slots: IntRange): ItemStack? {
+    private fun store(
+        stack: ItemStack,
+        slots: IntRange,
+    ): ItemStack? {
         var remaining = stack.stackSize
         for (slot in slots) {
             val current = getStackInSlot(slot)
@@ -119,8 +140,9 @@ internal abstract class RotaryMachine(id: String) :
                 current != null &&
                     (!current.isItemEqual(stack) ||
                         !ItemStack.areItemStackTagsEqual(current, stack))
-            )
+            ) {
                 continue
+            }
             val existing = current?.stackSize ?: 0
             val moved = minOf(remaining, minOf(stack.maxStackSize, inventoryStackLimit) - existing)
             if (moved > 0) {

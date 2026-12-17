@@ -17,7 +17,11 @@ internal open class AutoSieveTile(
             upgrades = SieveUpgrade.entries,
         )
 ) : AutoMachineTile<AutoSieveTile.Recipe>(spec) {
-    class Recipe(val input: SieveRecipes.Input, val tier: MeshTier, val batches: Int)
+    class Recipe(
+        val input: SieveRecipes.Input,
+        val tier: MeshTier,
+        val batches: Int,
+    )
 
     override fun acceptsInput(stack: ItemStack): Boolean =
         SieveRecipes.acceptsInput(baseInput(stack))

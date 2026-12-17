@@ -57,7 +57,10 @@ private fun machineCrushingRecipes(): List<MachineCrushingRecipe> =
         )
     }
 
-private fun registerMaceratorRecipe(recipe: MachineCrushingRecipe, replace: Boolean) {
+private fun registerMaceratorRecipe(
+    recipe: MachineCrushingRecipe,
+    replace: Boolean,
+) {
     val manager = Recipes.macerator ?: return
     val existing = manager.recipes.keys.filter { it.matches(recipe.input) }
     if (existing.isNotEmpty() && !replace) return
@@ -65,7 +68,10 @@ private fun registerMaceratorRecipe(recipe: MachineCrushingRecipe, replace: Bool
     manager.addRecipe(RecipeInputItemStack(recipe.input.copy()), null, recipe.output.copy())
 }
 
-private fun registerPulverizerRecipe(recipe: MachineCrushingRecipe, replace: Boolean) {
+private fun registerPulverizerRecipe(
+    recipe: MachineCrushingRecipe,
+    replace: Boolean,
+) {
     if (PulverizerManager.recipeExists(recipe.input)) {
         if (!replace || !PulverizerManager.removeRecipe(recipe.input)) return
     }
@@ -78,19 +84,28 @@ private fun registerPulverizerRecipe(recipe: MachineCrushingRecipe, replace: Boo
     )
 }
 
-private fun registerSagMillRecipe(recipe: MachineCrushingRecipe, replace: Boolean) {
+private fun registerSagMillRecipe(
+    recipe: MachineCrushingRecipe,
+    replace: Boolean,
+) {
     val manager = CrusherRecipeManager.getInstance()
     val existing = manager.getRecipeForInput(recipe.input)
     if (existing != null && (!replace || !manager.recipes.removeIf { it === existing })) return
     manager.addRecipe(recipe.input.copy(), CRUSHING_ENERGY, recipe.output.copy())
 }
 
-private fun registerMekanismCrusherRecipe(recipe: MachineCrushingRecipe, replace: Boolean) {
+private fun registerMekanismCrusherRecipe(
+    recipe: MachineCrushingRecipe,
+    replace: Boolean,
+) {
     if (!replace && RecipeHandler.Recipe.CRUSHER.containsRecipe(recipe.input)) return
     RecipeHandler.addCrusherRecipe(recipe.input.copy(), recipe.output.copy())
 }
 
-private fun registerEngineeringCrusherRecipe(recipe: MachineCrushingRecipe, replace: Boolean) {
+private fun registerEngineeringCrusherRecipe(
+    recipe: MachineCrushingRecipe,
+    replace: Boolean,
+) {
     val existing = EngineeringCrusherRecipe.findRecipe(recipe.input)
     if (existing != null) {
         if (!replace) return

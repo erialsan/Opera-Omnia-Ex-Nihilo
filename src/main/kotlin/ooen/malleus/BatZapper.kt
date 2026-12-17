@@ -42,7 +42,11 @@ internal object BatZapper : Item() {
         )
     }
 
-    override fun onItemRightClick(stack: ItemStack, world: World, player: EntityPlayer): ItemStack {
+    override fun onItemRightClick(
+        stack: ItemStack,
+        world: World,
+        player: EntityPlayer,
+    ): ItemStack {
         zap(stack, player, player.posX, player.posY, player.posZ)
         return stack
     }

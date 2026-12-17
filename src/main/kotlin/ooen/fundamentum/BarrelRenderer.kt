@@ -38,35 +38,45 @@ internal object BarrelRenderer {
         fun heightFor(fraction: Double): Double = FLOOR_TOP + (FILL_TOP - FLOOR_TOP) * fraction
 
         return when (val state = barrel.state) {
-            BarrelState.Empty -> null
-            is BarrelState.Solid -> productSurface(state.product, FILL_TOP)
-            is BarrelState.Liquid ->
+            BarrelState.Empty -> {
+                null
+            }
+
+            is BarrelState.Solid -> {
+                productSurface(state.product, FILL_TOP)
+            }
+
+            is BarrelState.Liquid -> {
                 liquidSurface(
                     state.fluid.getFluid(),
                     null,
                     heightFor(state.fluid.amount / BUCKET_VOLUME.toDouble()),
                 )
+            }
 
-            is BarrelState.Brewing ->
+            is BarrelState.Brewing -> {
                 liquidSurface(
                     state.fluid.getFluid(),
                     state.progress,
                     heightFor(state.fluid.amount / BUCKET_VOLUME.toDouble()),
                 )
+            }
 
-            is BarrelState.Curdling ->
+            is BarrelState.Curdling -> {
                 liquidSurface(
                     state.fluid.getFluid(),
                     null,
                     heightFor(state.fluid.amount / BUCKET_VOLUME.toDouble()),
                 )
+            }
 
-            is BarrelState.Summoning ->
+            is BarrelState.Summoning -> {
                 liquidSurface(
                     state.fluid.getFluid(),
                     null,
                     heightFor(state.fluid.amount / BUCKET_VOLUME.toDouble()),
                 )
+            }
 
             is BarrelState.Composting -> {
                 val height = heightFor(state.fill / COMPOST_CAPACITY.toDouble())

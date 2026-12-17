@@ -66,7 +66,10 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
         val axis = RotationAxis.from(tile.blockMetadata)
         renderAt(x + HALF_BLOCK, y + HALF_BLOCK, z + HALF_BLOCK) {
             when (part) {
-                RotaryPart.WHEEL -> drawShaft(RotaryMesh.WHEEL, axis, angle)
+                RotaryPart.WHEEL -> {
+                    drawShaft(RotaryMesh.WHEEL, axis, angle)
+                }
+
                 RotaryPart.GRINDER -> {
                     drawShaft(RotaryMesh.GRINDER_SHAFT, axis, angle)
                     withMatrix {
@@ -75,6 +78,7 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
                     }
                     draw(RotaryMesh.GRINDER_HOUSING)
                 }
+
                 RotaryPart.SIFTER -> {
                     drawShaft(RotaryMesh.SIFTER_SHAFT, axis, angle)
                     draw(RotaryMesh.SIFTER_HOUSING)
@@ -92,19 +96,28 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
                         }
                     }
                 }
-                RotaryPart.AXLE -> Unit
+
+                RotaryPart.AXLE -> {
+                    Unit
+                }
             }
         }
     }
 
-    private fun drawShaft(id: RotaryMesh, axis: RotationAxis, angle: Float) = withMatrix {
+    private fun drawShaft(
+        id: RotaryMesh,
+        axis: RotationAxis,
+        angle: Float,
+    ) = withMatrix {
         if (axis == RotationAxis.X) GL11.glRotatef(QUARTER_TURN, 0f, 1f, 0f)
         GL11.glRotatef(angle, 0f, 0f, 1f)
         draw(id)
     }
 
-    override fun handleRenderType(item: ItemStack, type: ItemRenderType): Boolean =
-        type != ItemRenderType.FIRST_PERSON_MAP
+    override fun handleRenderType(
+        item: ItemStack,
+        type: ItemRenderType,
+    ): Boolean = type != ItemRenderType.FIRST_PERSON_MAP
 
     override fun shouldUseRenderHelper(
         type: ItemRenderType,
@@ -112,7 +125,11 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
         helper: ItemRendererHelper,
     ): Boolean = true
 
-    override fun renderItem(type: ItemRenderType, item: ItemStack, vararg data: Any) {
+    override fun renderItem(
+        type: ItemRenderType,
+        item: ItemStack,
+        vararg data: Any,
+    ) {
         val part = (Block.getBlockFromItem(item.item) as? RotaryBlock)?.part ?: return
         val id =
             when (part) {
@@ -125,6 +142,7 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
             when (type) {
                 ItemRenderType.EQUIPPED,
                 ItemRenderType.EQUIPPED_FIRST_PERSON -> HALF_BLOCK
+
                 else -> 0.0
             }
         renderAt(offset, offset, offset) {
@@ -143,7 +161,12 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
         tessellator.draw()
     }
 
-    private inline fun renderAt(x: Double, y: Double, z: Double, action: () -> Unit) = withMatrix {
+    private inline fun renderAt(
+        x: Double,
+        y: Double,
+        z: Double,
+        action: () -> Unit,
+    ) = withMatrix {
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT or GL11.GL_CURRENT_BIT)
         try {
             Minecraft.getMinecraft().textureManager.bindTexture(TextureMap.locationBlocksTexture)

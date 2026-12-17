@@ -120,8 +120,11 @@ internal class SieveMeshData : SyncedTileEntity() {
             }
         input = if (mesh == null) null else readStack("Input")
         progress =
-            if (input == null) 0
-            else tag.getInteger("Progress").coerceIn(0, SIFT_COMPLETE_PROGRESS - 1)
+            if (input == null) {
+                0
+            } else {
+                tag.getInteger("Progress").coerceIn(0, SIFT_COMPLETE_PROGRESS - 1)
+            }
         pendingOutput.clear()
         val outputs = tag.getTagList("PendingOutput", NBT.TAG_COMPOUND)
         for (index in 0..<outputs.tagCount()) {

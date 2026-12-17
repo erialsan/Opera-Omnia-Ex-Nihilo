@@ -57,8 +57,10 @@ internal class RotaryBlock(val part: RotaryPart) : Block(part.material) {
 
     override fun hasTileEntity(metadata: Int): Boolean = part != RotaryPart.AXLE
 
-    override fun createTileEntity(world: World, metadata: Int): TileEntity? =
-        if (part == RotaryPart.WHEEL) RotaryWheel() else part.machine?.invoke()
+    override fun createTileEntity(
+        world: World,
+        metadata: Int,
+    ): TileEntity? = if (part == RotaryPart.WHEEL) RotaryWheel() else part.machine?.invoke()
 
     override fun onBlockPlaced(
         world: World,
@@ -88,8 +90,12 @@ internal class RotaryBlock(val part: RotaryPart) : Block(part.material) {
         world.setBlockMetadataWithNotify(x, y, z, axis, 3)
     }
 
-    override fun setBlockBoundsBasedOnState(world: IBlockAccess, x: Int, y: Int, z: Int) =
-        setBoundsFor(RotationAxis.from(world.getBlockMetadata(x, y, z)))
+    override fun setBlockBoundsBasedOnState(
+        world: IBlockAccess,
+        x: Int,
+        y: Int,
+        z: Int,
+    ) = setBoundsFor(RotationAxis.from(world.getBlockMetadata(x, y, z)))
 
     override fun getCollisionBoundingBoxFromPool(
         world: World,
@@ -110,12 +116,16 @@ internal class RotaryBlock(val part: RotaryPart) : Block(part.material) {
                 val z = if (axis == RotationAxis.Z) WHEEL_EDGE else 0f
                 setBlockBounds(x, 0f, z, 1f - x, 1f, 1f - z)
             }
+
             RotaryPart.AXLE -> {
                 val x = if (axis == RotationAxis.Z) AXLE_EDGE else 0f
                 val z = if (axis == RotationAxis.X) AXLE_EDGE else 0f
                 setBlockBounds(x, AXLE_EDGE, z, 1f - x, 1f - AXLE_EDGE, 1f - z)
             }
-            else -> setBlockBounds(0f, 0f, 0f, 1f, 1f, 1f)
+
+            else -> {
+                setBlockBounds(0f, 0f, 0f, 1f, 1f, 1f)
+            }
         }
     }
 
@@ -134,7 +144,14 @@ internal class RotaryBlock(val part: RotaryPart) : Block(part.material) {
         return machine.interact(player)
     }
 
-    override fun breakBlock(world: World, x: Int, y: Int, z: Int, block: Block, metadata: Int) {
+    override fun breakBlock(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        block: Block,
+        metadata: Int,
+    ) {
         val machine = world.getTileEntity(x, y, z) as? RotaryMachine
         if (!world.isRemote && machine != null) {
             for (slot in 0 until machine.sizeInventory) {

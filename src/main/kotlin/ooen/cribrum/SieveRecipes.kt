@@ -104,7 +104,10 @@ internal object SieveRecipes {
                 .groupBy({ it.first }, { it.second })
     }
 
-    fun acceptsInput(stack: ItemStack, hasWater: Boolean = false): Boolean {
+    fun acceptsInput(
+        stack: ItemStack,
+        hasWater: Boolean = false,
+    ): Boolean {
         val input = Input.fromStack(stack) ?: return false
         return dropsFor(input).any { drop ->
             (hasWater || !drop.requiresWater) && drop.chances.keys.any(MeshTier::isAvailable)

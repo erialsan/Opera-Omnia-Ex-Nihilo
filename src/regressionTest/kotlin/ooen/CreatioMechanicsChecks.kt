@@ -124,10 +124,12 @@ private fun checkRotarySifter() {
     }
     world.setBlock(-1, 64, 2, Blocks.water)
     machine.setInventorySlotContents(0, ItemStack(raw, 2))
-    for (slot in 1 until machine.sizeInventory) machine.setInventorySlotContents(
-        slot,
-        ItemStack(Blocks.stone, 64),
-    )
+    for (slot in 1 until machine.sizeInventory) {
+        machine.setInventorySlotContents(
+            slot,
+            ItemStack(Blocks.stone, 64),
+        )
+    }
     world.runMachine(machine, 0, 440)
     check(machine.getStackInSlot(0) == null)
     val connected = listOf(0, 1).map { world.getTileEntity(it, 65, 0) as SieveMeshData }
@@ -153,7 +155,11 @@ private fun FeatureTestWorld.setupRotaryMachine(id: String): RotaryMachine {
     return getTileEntity(0, 64, 0) as RotaryMachine
 }
 
-private fun FeatureTestWorld.runMachine(machine: RotaryMachine, first: Int, last: Int) {
+private fun FeatureTestWorld.runMachine(
+    machine: RotaryMachine,
+    first: Int,
+    last: Int,
+) {
     for (tick in first..last) {
         func_82738_a(tick.toLong())
         machine.updateEntity()

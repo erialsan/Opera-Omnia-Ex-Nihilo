@@ -118,7 +118,10 @@ internal class Crucible(private val wood: VanillaWood?) :
         return wood.log.getIcon(2, wood.logMetadata)
     }
 
-    override fun writeInspectionData(context: BlockInspectionContext, tag: NBTTagCompound) {
+    override fun writeInspectionData(
+        context: BlockInspectionContext,
+        tag: NBTTagCompound,
+    ) {
         val contents = context.tile as? CrucibleContents ?: return
         writeBufferedInput(tag, contents.getStackInSlot(CRUCIBLE_INPUT))
     }

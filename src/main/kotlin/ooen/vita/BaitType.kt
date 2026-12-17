@@ -97,14 +97,20 @@ internal enum class BaitType(
     fun registerRecipe(bait: AnimalBait) {
         val ingredients =
             when (this) {
-                PARROT ->
+                PARROT -> {
                     listOf(ItemStack(Items.dye, 1, DYE_RED), ItemStack(Items.dye, 1, DYE_GREEN))
-                FOX ->
+                }
+
+                FOX -> {
                     listOf(
                         ingredient(GameRegistry.findItem("etfuturum", "rabbit") ?: first),
                         ingredient(GameRegistry.findItem("etfuturum", "sweet_berries") ?: second),
                     )
-                else -> listOf(ingredient(first), ingredient(second))
+                }
+
+                else -> {
+                    listOf(ingredient(first), ingredient(second))
+                }
             }
         val (first, second) = ingredients
         GameRegistry.addRecipe(ShapelessOreRecipe(ItemStack(bait), first, second))

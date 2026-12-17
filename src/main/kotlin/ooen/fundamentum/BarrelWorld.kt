@@ -160,44 +160,79 @@ internal class ForgeBarrelWorld(
     }
 }
 
-private fun seepageResult(fluid: Fluid, block: Block, metadata: Int): Seepage? =
+private fun seepageResult(
+    fluid: Fluid,
+    block: Block,
+    metadata: Int,
+): Seepage? =
     when (fluid.name) {
-        WITCH_WATER_NAME -> witchWaterSeepage(block, metadata)
-        BLOOD_FLUID_NAME ->
+        WITCH_WATER_NAME -> {
+            witchWaterSeepage(block, metadata)
+        }
+
+        BLOOD_FLUID_NAME -> {
             when (block) {
                 Blocks.cobblestone -> Seepage(Blocks.netherrack, cost = LIGHT_SEEPAGE)
                 Blocks.gravel -> crushedNetherSeepage(LIGHT_SEEPAGE / 2)
                 else -> null
             }
-        FluidRegistry.WATER.name ->
+        }
+
+        FluidRegistry.WATER.name -> {
             when {
-                block === Blocks.cobblestone -> Seepage(Blocks.mossy_cobblestone)
-                block === Blocks.stonebrick && metadata == 0 ->
+                block === Blocks.cobblestone -> {
+                    Seepage(Blocks.mossy_cobblestone)
+                }
+
+                block === Blocks.stonebrick && metadata == 0 -> {
                     Seepage(Blocks.stonebrick, MOSSY_STONE_BRICK_METADATA)
-                else -> null
+                }
+
+                else -> {
+                    null
+                }
             }
-        else -> null
+        }
+
+        else -> {
+            null
+        }
     }
 
-private fun witchWaterSeepage(block: Block, metadata: Int): Seepage? =
+private fun witchWaterSeepage(
+    block: Block,
+    metadata: Int,
+): Seepage? =
     when (block) {
         Blocks.grass -> Seepage(Blocks.mycelium)
+
         Blocks.dirt -> dirtSeepage(metadata)
+
         Blocks.sand -> Seepage(Blocks.soul_sand, cost = HEAVY_SEEPAGE)
+
         Blocks.red_flower,
         Blocks.yellow_flower -> Seepage(Blocks.brown_mushroom, cost = HEAVY_SEEPAGE)
+
         Blocks.gravel -> crushedNetherSeepage(LIGHT_SEEPAGE)
+
         else -> null
     }
 
 private fun dirtSeepage(metadata: Int): Seepage? =
     when (metadata) {
-        2 -> Seepage(Blocks.mycelium, cost = HEAVY_SEEPAGE)
-        1 ->
+        2 -> {
+            Seepage(Blocks.mycelium, cost = HEAVY_SEEPAGE)
+        }
+
+        1 -> {
             GameRegistry.findBlock("etfuturum", "soul_soil")?.let {
                 Seepage(it, cost = HEAVY_SEEPAGE)
             }
-        else -> null
+        }
+
+        else -> {
+            null
+        }
     }
 
 private fun crushedNetherSeepage(cost: Int): Seepage? =

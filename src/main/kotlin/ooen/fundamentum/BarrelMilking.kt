@@ -69,7 +69,10 @@ internal object BarrelMilking {
             else -> null
         }
 
-    private fun bleed(entity: EntityLivingBase, barrel: BarrelContents): Boolean {
+    private fun bleed(
+        entity: EntityLivingBase,
+        barrel: BarrelContents,
+    ): Boolean {
         val level = barrel.level(Enchantment.thorns)
         val blood = FluidRegistry.getFluid(BLOOD_FLUID_NAME)?.takeIf { level > 0 } ?: return false
         val amount =

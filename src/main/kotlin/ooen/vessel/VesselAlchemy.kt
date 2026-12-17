@@ -92,12 +92,18 @@ internal object VesselAlchemy {
         )
 
     sealed interface Result {
-        data class Solid(val stack: ItemStack, val copyMetadata: Boolean) : Result
+        data class Solid(
+            val stack: ItemStack,
+            val copyMetadata: Boolean,
+        ) : Result
 
         data class Liquid(val fluid: Fluid) : Result
     }
 
-    data class Mob(val name: String, val singleSpawn: Boolean)
+    data class Mob(
+        val name: String,
+        val singleSpawn: Boolean,
+    )
 
     class Reaction(
         val fluid: Fluid,
@@ -253,7 +259,11 @@ internal object VesselAlchemy {
             )
         }
 
-    private fun readResult(row: JsonObject, path: String, inputId: String): Result? {
+    private fun readResult(
+        row: JsonObject,
+        path: String,
+        inputId: String,
+    ): Result? {
         val outputId = row.get("output")?.asString
         val outputFluidName = row.get("outputFluid")?.asString
         require((outputId == null) != (outputFluidName == null)) {
@@ -310,7 +320,11 @@ internal fun World.mixFluidAbove(
     }
 }
 
-internal fun World.countNearbyMycelium(x: Int, y: Int, z: Int): Int {
+internal fun World.countNearbyMycelium(
+    x: Int,
+    y: Int,
+    z: Int,
+): Int {
     var nearbyMycelium = 0
     for (nearX in x - 2..x + 2) {
         for (nearZ in z - 2..z + 2) {
@@ -322,7 +336,11 @@ internal fun World.countNearbyMycelium(x: Int, y: Int, z: Int): Int {
     return nearbyMycelium
 }
 
-internal fun World.maybeGrowMushroom(x: Int, y: Int, z: Int) {
+internal fun World.maybeGrowMushroom(
+    x: Int,
+    y: Int,
+    z: Int,
+) {
     if (rand.nextDouble() >= WITCH_WATER_MUSHROOM_CHANCE) return
     for (targetX in x - 1..x + 1) {
         for (targetZ in z - 1..z + 1) {
@@ -381,19 +399,34 @@ internal fun fluidInBlock(block: Block): Fluid? =
     when (block) {
         Blocks.water,
         Blocks.flowing_water -> FluidRegistry.WATER
+
         Blocks.lava,
         Blocks.flowing_lava -> FluidRegistry.LAVA
+
         else -> (block as? IFluidBlock)?.fluid
     }
 
 internal fun vesselContainerRemainder(stack: ItemStack): ItemStack? =
     when {
-        stack.item === Items.milk_bucket -> ItemStack(Items.bucket)
-        stack.item === Items.mushroom_stew -> ItemStack(Items.bowl)
-        stack.item is ItemBucketMilk ->
+        stack.item === Items.milk_bucket -> {
+            ItemStack(Items.bucket)
+        }
+
+        stack.item === Items.mushroom_stew -> {
+            ItemStack(Items.bowl)
+        }
+
+        stack.item is ItemBucketMilk -> {
             stack.item.getContainerItem(stack) ?: ItemStack(Items.bucket)
-        stack.item.hasContainerItem(stack) -> stack.item.getContainerItem(stack)
-        else -> null
+        }
+
+        stack.item.hasContainerItem(stack) -> {
+            stack.item.getContainerItem(stack)
+        }
+
+        else -> {
+            null
+        }
     }
 
 internal fun ItemStack.isVesselRemainder(): Boolean =

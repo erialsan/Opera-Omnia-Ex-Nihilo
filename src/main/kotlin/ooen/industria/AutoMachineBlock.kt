@@ -16,7 +16,10 @@ internal open class AutoMachineBlock(
     id: String,
     private val createTile: () -> AutoMachineTile<*>,
 ) : Block(Material.iron), InspectableBlock {
-    override fun writeInspectionData(context: BlockInspectionContext, tag: NBTTagCompound) {
+    override fun writeInspectionData(
+        context: BlockInspectionContext,
+        tag: NBTTagCompound,
+    ) {
         val machine = context.tile as? AutoMachineTile<*> ?: return
         tag.setInteger("OoenEnergy", machine.getEnergyStored(ForgeDirection.UNKNOWN))
         tag.setString("OoenPowerKey", machine.spec.power.kind.wailaTooltipKey)

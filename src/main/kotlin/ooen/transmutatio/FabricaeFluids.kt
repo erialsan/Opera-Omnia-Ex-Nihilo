@@ -69,7 +69,10 @@ internal class FabricaeFluidBlock(
     }
 
     @SideOnly(Side.CLIENT)
-    override fun getIcon(side: Int, metadata: Int): IIcon = if (side < 2) blockIcon else flowIcon
+    override fun getIcon(
+        side: Int,
+        metadata: Int,
+    ): IIcon = if (side < 2) blockIcon else flowIcon
 }
 
 internal fun registerFabricaeFluids(): Map<Block, Item> {
@@ -80,7 +83,10 @@ internal fun registerFabricaeFluids(): Map<Block, Item> {
     )
 }
 
-private fun registerFluid(id: String, fluidName: String): Pair<Block, Item> {
+private fun registerFluid(
+    id: String,
+    fluidName: String,
+): Pair<Block, Item> {
     val fluid = Fluid(fluidName).setUnlocalizedName("ooen.$id")
     FluidRegistry.registerFluid(fluid)
     val block = FabricaeFluidBlock(fluid, id)

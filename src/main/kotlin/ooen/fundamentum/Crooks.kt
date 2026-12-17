@@ -44,8 +44,10 @@ private class CatalogCrook(
     speed: Float,
     private val repairMaterial: ItemStack,
 ) : Crook(durability, speed) {
-    override fun getIsRepairable(tool: ItemStack, ingredient: ItemStack): Boolean =
-        OreDictionary.itemMatches(repairMaterial, ingredient, false)
+    override fun getIsRepairable(
+        tool: ItemStack,
+        ingredient: ItemStack,
+    ): Boolean = OreDictionary.itemMatches(repairMaterial, ingredient, false)
 }
 
 internal object Crooks {
@@ -151,7 +153,10 @@ internal object Crooks {
         material: ItemStack,
     ): Crook = CatalogCrook(durability, speed, material).also { registerItem(it, id) }
 
-    private fun registerItem(item: Item, id: String) {
+    private fun registerItem(
+        item: Item,
+        id: String,
+    ) {
         item
             .setUnlocalizedName("ooen.$id")
             .setTextureName("ooen_fundamentum:$id")
@@ -159,7 +164,10 @@ internal object Crooks {
         GameRegistry.registerItem(item, id)
     }
 
-    private fun registerRecipe(item: Item, material: Any) {
+    private fun registerRecipe(
+        item: Item,
+        material: Any,
+    ) {
         GameRegistry.addRecipe(ShapedOreRecipe(ItemStack(item), "MM", " M", " M", 'M', material))
     }
 }

@@ -22,20 +22,38 @@ internal enum class RotationAxis(
     }
 }
 
-internal fun World.wheelTorque(x: Int, y: Int, z: Int, axis: RotationAxis): Int {
+internal fun World.wheelTorque(
+    x: Int,
+    y: Int,
+    z: Int,
+    axis: RotationAxis,
+): Int {
     fun liquid(sign: Int): Int {
         val sideX = x + sign * axis.perpendicularX
         val sideZ = z + sign * axis.perpendicularZ
-        return if (blockExists(sideX, y, sideZ) && getBlock(sideX, y, sideZ).material.isLiquid) 1
-        else 0
+        return if (blockExists(sideX, y, sideZ) && getBlock(sideX, y, sideZ).material.isLiquid) {
+            1
+        } else {
+            0
+        }
     }
     return liquid(-1) - liquid(1)
 }
 
-internal fun World.rotaryPower(x: Int, y: Int, z: Int, axis: RotationAxis): Int =
-    shaftPower(x, y, z, axis, -1) + shaftPower(x, y, z, axis, 1)
+internal fun World.rotaryPower(
+    x: Int,
+    y: Int,
+    z: Int,
+    axis: RotationAxis,
+): Int = shaftPower(x, y, z, axis, -1) + shaftPower(x, y, z, axis, 1)
 
-private fun World.shaftPower(x: Int, y: Int, z: Int, axis: RotationAxis, direction: Int): Int {
+private fun World.shaftPower(
+    x: Int,
+    y: Int,
+    z: Int,
+    axis: RotationAxis,
+    direction: Int,
+): Int {
     var torque = 0
     for (step in 1..SHAFT_REACH) {
         val shaftX = x + step * direction * axis.dx
@@ -46,7 +64,12 @@ private fun World.shaftPower(x: Int, y: Int, z: Int, axis: RotationAxis, directi
     return torque
 }
 
-private fun World.transmittingBlock(x: Int, y: Int, z: Int, axis: RotationAxis): RotaryBlock? {
+private fun World.transmittingBlock(
+    x: Int,
+    y: Int,
+    z: Int,
+    axis: RotationAxis,
+): RotaryBlock? {
     if (!blockExists(x, y, z)) return null
     return (getBlock(x, y, z) as? RotaryBlock)?.takeIf {
         it.conducts && RotationAxis.from(getBlockMetadata(x, y, z)) == axis

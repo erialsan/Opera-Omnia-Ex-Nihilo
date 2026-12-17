@@ -61,21 +61,35 @@ internal fun crucibleHeatRows(crucible: Item?): List<Row> {
             val fluid =
                 when (block) {
                     Blocks.lava,
-                    Blocks.flowing_lava -> FluidRegistry.LAVA
-                    else ->
+                    Blocks.flowing_lava -> {
+                        FluidRegistry.LAVA
+                    }
+
+                    else -> {
                         (block as? IFluidBlock)?.fluid ?: FluidRegistry.lookupFluidForBlock(block)
+                    }
                 }
             val source = heatSourceStack(block, metadata, fluid)
             val name =
                 when {
-                    block === Blocks.fire || source == null -> block.localizedName
-                    fluid != null && CrucibleHeat.rate(block, 0) != CrucibleHeat.rate(block, 1) ->
+                    block === Blocks.fire || source == null -> {
+                        block.localizedName
+                    }
+
+                    fluid != null && CrucibleHeat.rate(block, 0) != CrucibleHeat.rate(block, 1) -> {
                         StatCollector.translateToLocalFormatted(
-                            if (metadata == 0) "ooen.nei.crucible.source_fluid"
-                            else "ooen.nei.crucible.flowing_fluid",
+                            if (metadata == 0) {
+                                "ooen.nei.crucible.source_fluid"
+                            } else {
+                                "ooen.nei.crucible.flowing_fluid"
+                            },
                             fluid.getLocalizedName(FluidStack(fluid, BUCKET_VOLUME)),
                         )
-                    else -> source.displayName
+                    }
+
+                    else -> {
+                        source.displayName
+                    }
                 }
             Row(
                 listOfNotNull(source?.let(::listOf)),
@@ -87,10 +101,21 @@ internal fun crucibleHeatRows(crucible: Item?): List<Row> {
         .toList()
 }
 
-private fun heatSourceStack(block: Block, metadata: Int, fluid: Fluid?): ItemStack? =
+private fun heatSourceStack(
+    block: Block,
+    metadata: Int,
+    fluid: Fluid?,
+): ItemStack? =
     when {
-        block === Blocks.fire -> ItemStack(Items.flint_and_steel)
-        fluid != null ->
+        block === Blocks.fire -> {
+            ItemStack(Items.flint_and_steel)
+        }
+
+        fluid != null -> {
             bucket(fluid) ?: ItemFluidDisplay.createStack(FluidStack(fluid, BUCKET_VOLUME))
-        else -> Item.getItemFromBlock(block)?.let { ItemStack(it, 1, metadata) }
+        }
+
+        else -> {
+            Item.getItemFromBlock(block)?.let { ItemStack(it, 1, metadata) }
+        }
     }

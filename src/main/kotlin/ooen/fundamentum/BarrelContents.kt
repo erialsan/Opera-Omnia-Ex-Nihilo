@@ -49,12 +49,18 @@ internal sealed interface BarrelState {
 
     data class Liquid(val fluid: FluidStack) : BarrelState
 
-    data class Brewing(val fluid: FluidStack, val ticks: Int) : BarrelState {
+    data class Brewing(
+        val fluid: FluidStack,
+        val ticks: Int,
+    ) : BarrelState {
         val progress: Int
             get() = VesselAlchemy.witchWaterProgress(ticks) ?: 0
     }
 
-    data class Curdling(val fluid: FluidStack, val ticks: Int) : BarrelState
+    data class Curdling(
+        val fluid: FluidStack,
+        val ticks: Int,
+    ) : BarrelState
 
     data class Summoning(
         val fluid: FluidStack,
@@ -76,9 +82,15 @@ private sealed interface BarrelMode {
 
     class Liquid(var fluid: FluidStack) : BarrelMode
 
-    class Brewing(val fluid: FluidStack, var ticks: Int) : BarrelMode
+    class Brewing(
+        val fluid: FluidStack,
+        var ticks: Int,
+    ) : BarrelMode
 
-    class Curdling(val fluid: FluidStack, var ticks: Int) : BarrelMode
+    class Curdling(
+        val fluid: FluidStack,
+        var ticks: Int,
+    ) : BarrelMode
 
     class Summoning(
         val fluid: FluidStack,
@@ -101,18 +113,33 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
                 return BarrelState.Solid(it)
             }
             return when (val current = mode) {
-                BarrelMode.Empty -> BarrelState.Empty
-                is BarrelMode.Composting ->
+                BarrelMode.Empty -> {
+                    BarrelState.Empty
+                }
+
+                is BarrelMode.Composting -> {
                     BarrelState.Composting(current.fill, current.ticksRemaining, current.product)
-                is BarrelMode.Liquid -> BarrelState.Liquid(current.fluid.copy())
-                is BarrelMode.Brewing -> BarrelState.Brewing(current.fluid.copy(), current.ticks)
-                is BarrelMode.Curdling -> BarrelState.Curdling(current.fluid.copy(), current.ticks)
-                is BarrelMode.Summoning ->
+                }
+
+                is BarrelMode.Liquid -> {
+                    BarrelState.Liquid(current.fluid.copy())
+                }
+
+                is BarrelMode.Brewing -> {
+                    BarrelState.Brewing(current.fluid.copy(), current.ticks)
+                }
+
+                is BarrelMode.Curdling -> {
+                    BarrelState.Curdling(current.fluid.copy(), current.ticks)
+                }
+
+                is BarrelMode.Summoning -> {
                     BarrelState.Summoning(
                         current.fluid.copy(),
                         current.doll.copy(),
                         current.remainingSeconds,
                     )
+                }
             }
         }
 
@@ -129,9 +156,13 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         get() =
             when (val current = mode) {
                 is BarrelMode.Liquid -> current.fluid.copy()
+
                 is BarrelMode.Brewing -> current.fluid.copy()
+
                 is BarrelMode.Curdling -> current.fluid.copy()
+
                 is BarrelMode.Summoning -> current.fluid.copy()
+
                 BarrelMode.Empty,
                 is BarrelMode.Composting -> null
             }
@@ -183,15 +214,28 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
     fun accepts(stack: ItemStack): Boolean {
         if (product != null || stack.stackSize <= 0) return false
         return when (val current = mode) {
-            BarrelMode.Empty -> PlantInputs.acceptsCompost(stack)
-            is BarrelMode.Composting ->
+            BarrelMode.Empty -> {
+                PlantInputs.acceptsCompost(stack)
+            }
+
+            is BarrelMode.Composting -> {
                 current.fill < COMPOST_CAPACITY &&
                     PlantInputs.acceptsCompost(stack) &&
                     current.product.isItemEqual(PlantInputs.compostProduct(stack))
-            is BarrelMode.Liquid -> acceptsLiquidInput(current.fluid, stack)
-            is BarrelMode.Curdling -> acceptsLiquidInput(current.fluid, stack)
+            }
+
+            is BarrelMode.Liquid -> {
+                acceptsLiquidInput(current.fluid, stack)
+            }
+
+            is BarrelMode.Curdling -> {
+                acceptsLiquidInput(current.fluid, stack)
+            }
+
             is BarrelMode.Brewing,
-            is BarrelMode.Summoning -> false
+            is BarrelMode.Summoning -> {
+                false
+            }
         }
     }
 
@@ -213,14 +257,25 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
                 true
             }
 
-            is BarrelMode.Liquid -> processLiquidInput(current.fluid, stack)
-            is BarrelMode.Curdling -> processLiquidInput(current.fluid, stack)
+            is BarrelMode.Liquid -> {
+                processLiquidInput(current.fluid, stack)
+            }
+
+            is BarrelMode.Curdling -> {
+                processLiquidInput(current.fluid, stack)
+            }
+
             is BarrelMode.Brewing,
-            is BarrelMode.Summoning -> false
+            is BarrelMode.Summoning -> {
+                false
+            }
         }
     }
 
-    private fun processLiquidInput(fluid: FluidStack, stack: ItemStack): Boolean {
+    private fun processLiquidInput(
+        fluid: FluidStack,
+        stack: ItemStack,
+    ): Boolean {
         if (fluid.amount < BUCKET_VOLUME) return false
         return if (stack.item is SummoningDoll) {
             val world = barrelWorld
@@ -280,8 +335,11 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         if (getStackInSlot(BARREL_INPUT) == null) world.collectRain(this)
         when (val active = mode) {
             is BarrelMode.Brewing -> startOrAdvanceBrewing(world, active.fluid, active.ticks)
+
             is BarrelMode.Curdling -> tickLiquidActive(world, active.fluid, active.ticks)
+
             is BarrelMode.Liquid -> tickLiquidActive(world, active.fluid, curdleTicks = 0)
+
             BarrelMode.Empty,
             is BarrelMode.Composting,
             is BarrelMode.Summoning -> Unit
@@ -303,7 +361,11 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         }
     }
 
-    private fun tickLiquidActive(world: BarrelWorld, current: FluidStack, curdleTicks: Int) {
+    private fun tickLiquidActive(
+        world: BarrelWorld,
+        current: FluidStack,
+        curdleTicks: Int,
+    ) {
         val fluid = current.getFluid()
         val mixed = if (current.amount >= BUCKET_VOLUME) world.mixFluidAbove(fluid) else null
         val reacted =
@@ -314,10 +376,21 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
                     true
                 }
 
-                current.amount < BUCKET_VOLUME -> false
-                fluid === FluidRegistry.WATER && startOrAdvanceBrewing(world, current, 0) -> true
-                fluid.name == MILK_FLUID_NAME -> tickCurdling(world, current, curdleTicks)
-                else -> false
+                current.amount < BUCKET_VOLUME -> {
+                    false
+                }
+
+                fluid === FluidRegistry.WATER && startOrAdvanceBrewing(world, current, 0) -> {
+                    true
+                }
+
+                fluid.name == MILK_FLUID_NAME -> {
+                    tickCurdling(world, current, curdleTicks)
+                }
+
+                else -> {
+                    false
+                }
             }
         if (!reacted && (getBlockType() as? CompostBarrel)?.canSeep == true) {
             val drained = world.applySeepage(current.copy())
@@ -402,13 +475,20 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
             return false
         }
         return when (val current = mode) {
-            BarrelMode.Empty -> true
-            is BarrelMode.Liquid ->
+            BarrelMode.Empty -> {
+                true
+            }
+
+            is BarrelMode.Liquid -> {
                 current.fluid.getFluid() == fluid && current.fluid.amount < BUCKET_VOLUME
+            }
+
             is BarrelMode.Composting,
             is BarrelMode.Brewing,
             is BarrelMode.Curdling,
-            is BarrelMode.Summoning -> false
+            is BarrelMode.Summoning -> {
+                false
+            }
         }
     }
 
@@ -470,7 +550,10 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         sync()
     }
 
-    private fun tickSummon(world: BarrelWorld, summoning: BarrelMode.Summoning) {
+    private fun tickSummon(
+        world: BarrelWorld,
+        summoning: BarrelMode.Summoning,
+    ) {
         val doll = summoning.doll.item as? SummoningDoll ?: return
         if (--summoning.ticksUntilCheck > 0) return
         summoning.ticksUntilCheck = 20
@@ -507,7 +590,10 @@ private fun drainableFluid(mode: BarrelMode): FluidStack? =
         else -> null
     }
 
-private fun acceptsLiquidInput(fluid: FluidStack, stack: ItemStack): Boolean {
+private fun acceptsLiquidInput(
+    fluid: FluidStack,
+    stack: ItemStack,
+): Boolean {
     if (fluid.amount < BUCKET_VOLUME) return false
     val summoningDoll = stack.item as? SummoningDoll
     return if (summoningDoll != null) {
@@ -520,7 +606,10 @@ private fun acceptsLiquidInput(fluid: FluidStack, stack: ItemStack): Boolean {
 private fun writeBarrelMode(mode: BarrelMode): NBTTagCompound =
     NBTTagCompound().apply {
         when (mode) {
-            BarrelMode.Empty -> setString("State", "empty")
+            BarrelMode.Empty -> {
+                setString("State", "empty")
+            }
+
             is BarrelMode.Composting -> {
                 setString("State", "composting")
                 setInteger("CompostFill", mode.fill)

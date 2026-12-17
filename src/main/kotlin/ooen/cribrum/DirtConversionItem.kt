@@ -25,7 +25,10 @@ internal class DirtConversionItem(
     }
 
     @SideOnly(Side.CLIENT)
-    override fun getColorFromItemStack(stack: ItemStack, pass: Int): Int = color
+    override fun getColorFromItemStack(
+        stack: ItemStack,
+        pass: Int,
+    ): Int = color
 
     override fun onItemUse(
         stack: ItemStack,

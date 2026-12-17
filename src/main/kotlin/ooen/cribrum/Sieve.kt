@@ -58,7 +58,10 @@ internal class Sieve(
     private val wood: VanillaWood,
     private val compressedBase: ((ItemStack) -> ItemStack?)? = null,
 ) : Block(Material.wood), InspectableBlock {
-    override fun writeInspectionData(context: BlockInspectionContext, tag: NBTTagCompound) {
+    override fun writeInspectionData(
+        context: BlockInspectionContext,
+        tag: NBTTagCompound,
+    ) {
         tag.setInteger("OoenProgress", (context.tile as? SieveMeshData)?.progress ?: 0)
     }
 
@@ -432,7 +435,11 @@ private fun meshData(
 internal fun SieveMeshData.hasWaterAbove(): Boolean =
     worldObj.hasWaterSource(xCoord, yCoord + 1, zCoord)
 
-internal fun World.hasWaterSource(x: Int, y: Int, z: Int): Boolean {
+internal fun World.hasWaterSource(
+    x: Int,
+    y: Int,
+    z: Int,
+): Boolean {
     if (y >= height) return false
     val water = getBlock(x, y, z)
     return (water === Blocks.water || water === Blocks.flowing_water) &&

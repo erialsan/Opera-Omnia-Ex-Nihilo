@@ -172,8 +172,9 @@ internal object RegressionTests {
             val output = row.asJsonObject.get("output")?.asString ?: continue
             if (!output.startsWith("ooen_cribrum:")) continue
             val id = output.substringAfter(':')
-            if (GameRegistry.findItem("ooen_cribrum", id) == null)
+            if (GameRegistry.findItem("ooen_cribrum", id) == null) {
                 GameRegistry.registerItem(Item(), id)
+            }
         }
         setActiveMod(controller, "ooen_compressio")
         ooen.compressio.CompressedBlocks.register()
@@ -634,7 +635,10 @@ internal object RegressionTests {
                 requireNotNull(
                     GameRegistry.findItem("ooen_materia", "small_${metal.lowercase()}_ore_gravel")
                 )
-            val (input, drop) = drops.single { it.second.outputs.single().item === fragment }
+            val (input, drop) =
+                drops.single {
+                    it.second.outputs.single().item === fragment
+                }
             check(input == SieveRecipes.Input(Blocks.gravel))
             check(drop.outputs.single().stackSize == 1 && drop.chances[MeshTier.IRON] == 0.8)
         }
@@ -813,7 +817,10 @@ internal object RegressionTests {
         check(NBTTagCompound().also(curing::writeToNBT).getInteger("CuringTicks") == 1400)
     }
 
-    private fun checkSubItemsWithoutTab(block: Block, metadata: IntRange) {
+    private fun checkSubItemsWithoutTab(
+        block: Block,
+        metadata: IntRange,
+    ) {
         val item = Item.getItemFromBlock(block)
         val stacks = mutableListOf<ItemStack>()
         // NEI enumerates ItemBlock variants without a creative tab.

@@ -12,7 +12,11 @@ import net.minecraftforge.event.terraingen.PopulateChunkEvent
 internal class FortressChunkProvider(private val world: World) :
     ChunkProviderHell(world, world.seed) {
     // ChunkProviderHell still records vanilla fortress starts and handles fortress-specific spawns.
-    override fun func_147419_a(x: Int, z: Int, blocks: Array<Block?>) {}
+    override fun func_147419_a(
+        x: Int,
+        z: Int,
+        blocks: Array<Block?>,
+    ) {}
 
     override fun replaceBiomeBlocks(
         x: Int,
@@ -22,7 +26,11 @@ internal class FortressChunkProvider(private val world: World) :
         biomes: Array<BiomeGenBase>,
     ) {}
 
-    override fun populate(provider: IChunkProvider, x: Int, z: Int) {
+    override fun populate(
+        provider: IChunkProvider,
+        x: Int,
+        z: Int,
+    ) {
         val random = Random(world.seed)
         val xSalt = random.nextLong() or 1L
         val zSalt = random.nextLong() or 1L

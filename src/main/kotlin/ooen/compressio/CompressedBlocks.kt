@@ -113,10 +113,16 @@ internal object CompressedBlocks {
                 (metadata == null || stack.item.getMetadata(stack.itemDamage) == metadata)
         }
 
-    fun variants(base: Block, metadata: Int): List<ItemStack> =
+    fun variants(
+        base: Block,
+        metadata: Int,
+    ): List<ItemStack> =
         variantStacks(base, metadata).map { stack -> stack.copy().apply { stackSize = 1 } }.toList()
 
-    private fun variantStacks(base: Block, metadata: Int?): Sequence<ItemStack> =
+    private fun variantStacks(
+        base: Block,
+        metadata: Int?,
+    ): Sequence<ItemStack> =
         definitions
             .asSequence()
             .filter { it.baseBlock == base && (metadata == null || it.base.itemDamage == metadata) }

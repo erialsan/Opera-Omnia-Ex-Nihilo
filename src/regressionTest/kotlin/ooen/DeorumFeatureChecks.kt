@@ -618,7 +618,11 @@ internal class FeatureTestWorld(provider: WorldProvider = WorldProviderSurface()
     var blockUpdates = 0
         private set
 
-    override fun markBlockForUpdate(x: Int, y: Int, z: Int) {
+    override fun markBlockForUpdate(
+        x: Int,
+        y: Int,
+        z: Int,
+    ) {
         blockUpdates++
         super.markBlockForUpdate(x, y, z)
     }

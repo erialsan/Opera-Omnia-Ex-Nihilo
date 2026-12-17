@@ -28,8 +28,9 @@ internal object CrucibleRenderer {
             val height = BASE + (FULL_HEIGHT - BASE) * fraction
             val fluid = contents.fluid
             val brewing = contents.witchWaterProgress
-            if (brewing != null)
+            if (brewing != null) {
                 return@registerContents BarrelRenderer.brewingSurface(brewing, height)
+            }
 
             val solidBlock = if (block.isWooden) Blocks.leaves else Blocks.cobblestone
             val solidColor =

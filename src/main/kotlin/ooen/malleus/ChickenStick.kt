@@ -35,23 +35,41 @@ internal object ChickenStick : Item() {
         setFull3D()
     }
 
-    private fun recipe(block: Block, metadata: Int): CrushingRecipe? {
+    private fun recipe(
+        block: Block,
+        metadata: Int,
+    ): CrushingRecipe? {
         if (metadata != 0) return null
         return when (block) {
             Blocks.cobblestone,
             Blocks.gravel,
             Blocks.sand -> CrushingRecipes.find(block, metadata, false)
+
             else -> null
         }
     }
 
-    override fun canHarvestBlock(block: Block, stack: ItemStack): Boolean = recipe(block, 0) != null
+    override fun canHarvestBlock(
+        block: Block,
+        stack: ItemStack,
+    ): Boolean = recipe(block, 0) != null
 
-    override fun getDigSpeed(stack: ItemStack, block: Block, metadata: Int): Float =
-        if (recipe(block, metadata) != null) CHICKEN_STICK_DIG_SPEED
-        else super.getDigSpeed(stack, block, metadata)
+    override fun getDigSpeed(
+        stack: ItemStack,
+        block: Block,
+        metadata: Int,
+    ): Float =
+        if (recipe(block, metadata) != null) {
+            CHICKEN_STICK_DIG_SPEED
+        } else {
+            super.getDigSpeed(stack, block, metadata)
+        }
 
-    override fun onItemRightClick(stack: ItemStack, world: World, player: EntityPlayer): ItemStack {
+    override fun onItemRightClick(
+        stack: ItemStack,
+        world: World,
+        player: EntityPlayer,
+    ): ItemStack {
         cluck(player)
         return stack
     }
@@ -66,8 +84,10 @@ internal object ChickenStick : Item() {
     }
 
     @SideOnly(Side.CLIENT)
-    override fun hasEffect(stack: ItemStack, pass: Int): Boolean =
-        stack.tagCompound?.getBoolean(ANGRY_STICK) == true
+    override fun hasEffect(
+        stack: ItemStack,
+        pass: Int,
+    ): Boolean = stack.tagCompound?.getBoolean(ANGRY_STICK) == true
 
     fun angryDrop(): ItemStack =
         ItemStack(this).apply {
@@ -118,7 +138,10 @@ internal object ChickenStickEvents {
         }
     }
 
-    private fun replaceChicken(chicken: EntityChicken, player: EntityPlayer): Boolean {
+    private fun replaceChicken(
+        chicken: EntityChicken,
+        player: EntityPlayer,
+    ): Boolean {
         val world = chicken.worldObj
         val angry = AngryChicken(world)
         angry.setLocationAndAngles(

@@ -57,7 +57,12 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val spec: Machine
         val input = input.copy().apply { stackSize = 1 }
         val tool = tool?.copy()?.apply { stackSize = 1 }
 
-        fun matches(input: ItemStack?, tool: ItemStack?, speed: Int, fortune: Int): Boolean {
+        fun matches(
+            input: ItemStack?,
+            tool: ItemStack?,
+            speed: Int,
+            fortune: Int,
+        ): Boolean {
             val sameStacks = sameStack(this.input, input) && sameStack(this.tool, tool)
             return sameStacks && this.speed == speed && this.fortune == fortune
         }
