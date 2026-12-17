@@ -36,6 +36,11 @@ style:
       - '360'
   ReturnCount:
     excludeGuardClauses: true
+  WildcardImport:
+    excludeImports:
+      - 'java.util.*'
+      - 'net.minecraftforge.fluids.*'
+      - 'ooen.vessel.*'
 complexity:
   TooManyFunctions:
     ignoreOverridden: true

@@ -1,7 +1,11 @@
 package ooen.transmutatio
 
 import com.google.gson.JsonObject
-import net.minecraft.entity.*
+import net.minecraft.entity.EntityAgeable
+import net.minecraft.entity.EntityList
+import net.minecraft.entity.EntityLiving
+import net.minecraft.entity.EntityLivingBase
+import net.minecraft.entity.SharedMonsterAttributes
 import net.minecraft.entity.monster.EntityZombie
 import net.minecraft.entity.passive.EntityAnimal
 import net.minecraft.entity.passive.EntityHorse

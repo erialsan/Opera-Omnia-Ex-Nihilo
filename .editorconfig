@@ -21,6 +21,10 @@ indent_size = 2
 [*.{lang,md}]
 trim_trailing_whitespace = false
 
+[*.{kt,kts}]
+ij_kotlin_name_count_to_use_star_import = 2147483647
+ij_kotlin_name_count_to_use_star_import_for_members = 2147483647
+
 # Gradle writes generated source and Spotless copies here.
 [build/**]
 ktlint_standard = disabled

@@ -3,7 +3,15 @@ package ooen.vita
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.entity.EntityList
 import net.minecraft.entity.EntityLiving
-import net.minecraft.entity.passive.*
+import net.minecraft.entity.passive.EntityChicken
+import net.minecraft.entity.passive.EntityCow
+import net.minecraft.entity.passive.EntityHorse
+import net.minecraft.entity.passive.EntityMooshroom
+import net.minecraft.entity.passive.EntityOcelot
+import net.minecraft.entity.passive.EntityPig
+import net.minecraft.entity.passive.EntitySheep
+import net.minecraft.entity.passive.EntitySquid
+import net.minecraft.entity.passive.EntityWolf
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.Item
@@ -11,7 +19,11 @@ import net.minecraft.item.ItemStack
 import net.minecraft.world.World
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapelessOreRecipe
-import ooen.vita.BaitType.Habitat.*
+import ooen.vita.BaitType.Habitat.COLD
+import ooen.vita.BaitType.Habitat.GRASS
+import ooen.vita.BaitType.Habitat.JUNGLE
+import ooen.vita.BaitType.Habitat.MYCELIUM
+import ooen.vita.BaitType.Habitat.WATER
 
 private const val DYE_RED = 1
 private const val DYE_GREEN = 2
