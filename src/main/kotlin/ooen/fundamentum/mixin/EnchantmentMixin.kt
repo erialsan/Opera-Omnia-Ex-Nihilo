@@ -1,4 +1,4 @@
-package ooen.materia.mixin
+package ooen.fundamentum.mixin
 
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.item.ItemStack

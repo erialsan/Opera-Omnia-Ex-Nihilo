@@ -2,8 +2,8 @@
 	"modListVersion": 2,
 	"modList": [{
 		"modid": "${modId}",
-		"name": "${modName}",
-		"description": "Material mapping and processing forms for Opera Omnia Ex Nihilo.",
+		"name": "${modName}: Fundamentum",
+		"description": "Early SkyBlock tools and composting.",
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}",
 		"url": "",
@@ -18,9 +18,9 @@
 		"dependants": [],
 		"useDependencyInformation": false
 	}, {
-		"modid": "ooen_fundamentum",
-		"name": "Opera Omnia Ex Nihilo: Fundamentum",
-		"description": "Early SkyBlock tools and composting.",
+		"modid": "ooen_materia",
+		"name": "Opera Omnia Ex Nihilo: Materia",
+		"description": "Material mapping and processing forms for Opera Omnia Ex Nihilo.",
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}"
 	}, {

@@ -31,7 +31,7 @@ internal object RegressionTestLauncher {
                 loader.addClassLoaderExclusion("org.spongepowered.asm.")
                 GlobalProperties.put(GlobalProperties.Keys.INIT, MixinBootstrap.VERSION)
                 MixinEnvironment.init(MixinEnvironment.Phase.DEFAULT)
-                Mixins.addConfiguration("mixins.ooen_materia.json")
+                Mixins.addConfiguration("mixins.ooen_fundamentum.json")
                 MixinService.getService().beginPhase()
                 loader.loadClass("ooen.RegressionTests").getMethod("run").invoke(null)
             } catch (exception: InvocationTargetException) {
