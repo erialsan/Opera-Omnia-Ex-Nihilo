@@ -137,6 +137,7 @@ internal object RegressionTests {
         checkCreatioOptionalRecipes()
         setActiveMod(controller, "ooen_industria")
         checkRotaryMachines()
+        checkForgivingVoid()
         println("Passed Forge regression checks.")
     }
 

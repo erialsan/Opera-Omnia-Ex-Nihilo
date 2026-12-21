@@ -109,6 +109,13 @@ Genesis の Void World は、Ex Deorum の初期スポーン時の植樹と、Le
 1.7.10
 向けに実装した。 [Ex Deorum のスポーン処理](https://github.com/thedarkcolour/ExDeorum/blob/1.21.1/src/main/java/thedarkcolour/exdeorum/event/EventHandler.java) · [YUNoMakeGoodMap のワールドタイプ](https://github.com/LexManos/YUNoMakeGoodMap/blob/master/src/main/java/net/minecraftforge/lex/yunomakegoodmap/VoidWorldType.java)
 
+## 奈落救済
+
+Genesis の奈落救済（Forgiving Void）は、BlayTheNinth の **Forgiving Void** `1.12` ブランチ（MIT ライセンス）の挙動と設定項目を参照し、Kotlin
+と Minecraft 1.7.10 向けに実装した。参照元の著作権表示と MIT
+ライセンス本文を [ForgivingVoid-MIT.txt](../src/main/resources/META-INF/licenses/ForgivingVoid-MIT.txt)
+として JAR に同梱する。 [Forgiving Void 1.12 のソース](https://github.com/TwelveIterations/ForgivingVoid/tree/17116f2309c8bf807deb270a51163f894a5a69cc) · [MIT ライセンス](https://github.com/TwelveIterations/ForgivingVoid/blob/17116f2309c8bf807deb270a51163f894a5a69cc/LICENSE)
+
 ## テクスチャ
 
 ### GNU GPL v3

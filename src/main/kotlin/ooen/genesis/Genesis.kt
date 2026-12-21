@@ -106,9 +106,14 @@ object Genesis {
                 "oak",
                 "Tree at the Void World spawn: oak, birch or spruce.",
             )
+        val forgivingVoid = ForgivingVoid(config)
         if (config.hasChanged()) config.save()
         MinecraftForge.EVENT_BUS.register(this)
         FMLCommonHandler.instance().bus().register(this)
+        if (forgivingVoid.enabled) {
+            MinecraftForge.EVENT_BUS.register(forgivingVoid)
+            FMLCommonHandler.instance().bus().register(forgivingVoid)
+        }
     }
 
     @SubscribeEvent

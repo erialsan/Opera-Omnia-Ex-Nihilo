@@ -11,6 +11,8 @@ description: サバイバルでクロークを使い、糸と土を作り、篩�
 
 空洞ネザーにネザー要塞を生成するには、新規ワールドを作る前に `config/ooen_genesis.cfg` で `world.netherFortresses` を有効にする。既定値は無効。要塞の設定もワールドに保存される。
 
+Genesis には既定で奈落救済（Forgiving Void）が含まれ、ワールドタイプを問わず Y = -32 より下へ落ちたプレイヤーを盲目付きで Y = 300 へ戻す。着地時は既定で19ダメージ（体力満タンならハート0.5残し）を受け、水・クモの巣・はしご・飛行で回避できる。有効・無効、発動高度、落下高度、ダメージ量、致死防止、対象ディメンションは `config/ooen_genesis.cfg` の `forgivingVoid` で変更できる。
+
 専用サーバーでは、新規ワールドの `server.properties` で `level-type=ooen_void` を指定する。一般プレイヤーも開始地点で採掘・建築できるようにするには、`spawn-protection=0` を指定する。
 
 同梱の Fundamentum と Cribrum で、木材と葉から小麦の種まで進める。通常のサバイバルワールドでも以下の手順を試せる。
