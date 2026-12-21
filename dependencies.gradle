@@ -65,7 +65,7 @@ dependencies {
         runtimeOnlyNonPublishable(rfg.deobf(cofhCore)) { transitive = false }
     }
     devOnlyNonPublishable("com.github.GTNewHorizons:NotEnoughItems:2.9.35-GTNH:dev")
-    runtimeOnlyNonPublishable("com.github.GTNewHorizons:Angelica:2.2.58:dev")
+    runtimeOnlyNonPublishable("com.github.GTNewHorizons:Angelica:2.2.59:dev")
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:CoreTweaks:0.3.6.1-GTNH:dev")
     runtimeOnlyNonPublishable(rfg.deobf("maven.modrinth:6su8A6OH:A2m3mnBQ")) // BugTorch 1.3.1
     runtimeOnlyNonPublishable(rfg.deobf("maven.modrinth:xTJanN3v:pHrxpfYF")) // ArchaicFix 0.8.0
