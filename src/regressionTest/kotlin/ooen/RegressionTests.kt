@@ -139,6 +139,7 @@ internal object RegressionTests {
         checkRotaryMachines()
         checkForgivingVoid()
         checkUnifiedConfigs()
+        checkDataSystem()
         println("Passed Forge regression checks.")
     }
 

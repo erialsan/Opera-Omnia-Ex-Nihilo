@@ -1,0 +1,23 @@
+// Common OOEN item/fluid aliases and reusable condition presets.
+// Pipe '|' selects the first candidate that resolves in the current modpack.
+{
+  "aliases": {
+    "stick": "ore:stickWood | minecraft:stick",
+    "porcelain": "ooen_transmutatio:porcelain_clay",
+    "end_crystal": "ore:endCrystal | minecraft:ghast_tear",
+    "slime_block": "etfuturum:slime | minecraft:slime_ball*9",
+    "seed_oil": "fluid:seedoil | fluid:seed.oil | fluid:seed_oil",
+    "honey": "fluid:for.honey | fluid:honey",
+  },
+  "conditions": {
+    "etfuturum": { "modLoaded": "etfuturum" },
+    "ae2": { "modLoaded": "appliedenergistics2" },
+    "botania": { "modLoaded": "Botania" },
+    "forestry": { "modLoaded": "Forestry" },
+    "thermal_foundation": { "modLoaded": "ThermalFoundation" },
+    "thermal_expansion": { "modLoaded": "ThermalExpansion" },
+    "thaumcraft": { "modLoaded": "Thaumcraft" },
+    "tconstruct": { "modLoaded": "TConstruct" },
+    "blood_magic": { "modLoaded": "AWWayofTime" },
+  },
+}
