@@ -4,7 +4,6 @@ import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
 import net.minecraft.block.Block
 import net.minecraft.entity.player.EntityPlayer
-import net.minecraft.item.ItemStack
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
@@ -38,24 +37,7 @@ internal fun World.setBlockMetadataWithNotify(
 
 internal fun World.setBlockToAir(pos: IBlockPos): Boolean = setBlockToAir(pos.x, pos.y, pos.z)
 
-internal fun World.markBlockForUpdate(pos: IBlockPos) = markBlockForUpdate(pos.x, pos.y, pos.z)
-
-internal fun World.scheduleBlockUpdate(
-    pos: IBlockPos,
-    block: Block,
-    delay: Int,
-) = scheduleBlockUpdate(pos.x, pos.y, pos.z, block, delay)
-
-internal fun World.canLightningStrikeAt(pos: IBlockPos): Boolean =
-    canLightningStrikeAt(pos.x, pos.y, pos.z)
-
 internal fun World.canMineBlock(
     player: EntityPlayer,
     pos: IBlockPos,
 ): Boolean = canMineBlock(player, pos.x, pos.y, pos.z)
-
-internal fun EntityPlayer.canPlayerEdit(
-    pos: IBlockPos,
-    side: Int,
-    stack: ItemStack,
-): Boolean = canPlayerEdit(pos.x, pos.y, pos.z, side, stack)

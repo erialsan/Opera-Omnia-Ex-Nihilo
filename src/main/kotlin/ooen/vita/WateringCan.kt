@@ -24,7 +24,6 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.ItemFluidContainer
 import ooen.core.blockExists
 import ooen.core.canMineBlock
-import ooen.core.canPlayerEdit
 import ooen.core.getBlock
 import ooen.core.getBlockMetadata
 import ooen.core.setBlockMetadataWithNotify
@@ -144,7 +143,7 @@ internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME
         val stack: ItemStack,
     ) {
         fun canEdit(pos: IBlockPos): Boolean =
-            world.canMineBlock(player, pos) && player.canPlayerEdit(pos, 1, stack)
+            world.canMineBlock(player, pos) && player.canPlayerEdit(pos.x, pos.y, pos.z, 1, stack)
 
         fun waterColumn(pos: IBlockPos): Boolean {
             if (!world.blockExists(pos)) return false

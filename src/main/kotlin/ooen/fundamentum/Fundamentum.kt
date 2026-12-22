@@ -215,13 +215,24 @@ private class Silkworm(private val leaves: InfestedLeaves) : Item() {
         hitZ: Float,
     ): Boolean {
         val pos = BlockPos(x, y, z)
-        if (!player.canPlayerEdit(x, y, z, side, stack) || !leaves.canInfest(world, pos)) {
-            return false
+        return when {
+            !player.canPlayerEdit(x, y, z, side, stack) || !leaves.canInfest(world, pos) -> {
+                false
+            }
+
+            world.isRemote -> {
+                true
+            }
+
+            !leaves.infest(world, pos) -> {
+                false
+            }
+
+            else -> {
+                if (!player.capabilities.isCreativeMode) stack.stackSize--
+                true
+            }
         }
-        if (world.isRemote) return true
-        if (!leaves.infest(world, pos)) return false
-        if (!player.capabilities.isCreativeMode) stack.stackSize--
-        return true
     }
 }
 

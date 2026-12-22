@@ -19,7 +19,6 @@ import net.minecraft.world.World
 import net.minecraftforge.event.entity.player.FillBucketEvent
 import net.minecraftforge.fluids.*
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
-import ooen.core.blockExists
 import ooen.core.getBlock
 import ooen.core.getBlockMetadata
 import ooen.fundamentum.Fundamentum
@@ -168,11 +167,11 @@ internal class PorcelainBucket(
         y: Int,
         z: Int,
     ): Boolean {
-        val pos = BlockPos(x, y, z)
-        if (isEmpty || pos.y !in 0..<world.height || !world.blockExists(pos)) return false
+        if (isEmpty || y !in 0..<world.height || !world.blockExists(x, y, z)) return false
         if (liquid === Blocks.flowing_water && world.provider.isHellWorld) {
             return super.tryPlaceContainedLiquid(world, x, y, z)
         }
+        val pos = BlockPos(x, y, z)
         val target = world.getBlock(pos)
         return when {
             target.material.isSolid -> false

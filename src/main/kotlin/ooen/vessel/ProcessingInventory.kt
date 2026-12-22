@@ -12,12 +12,11 @@ import net.minecraftforge.fluids.IFluidHandler
 import ooen.core.blockPos
 import ooen.core.collectBlockOutput
 import ooen.core.getTileEntity
-import ooen.core.markBlockForUpdate
 
 internal abstract class SyncedTileEntity : TileEntity() {
     protected fun sync() {
         markDirty()
-        worldObj?.markBlockForUpdate(blockPos())
+        worldObj?.markBlockForUpdate(xCoord, yCoord, zCoord)
     }
 
     override fun getDescriptionPacket(): S35PacketUpdateTileEntity =

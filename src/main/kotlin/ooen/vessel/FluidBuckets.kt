@@ -11,7 +11,6 @@ import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.IFluidHandler
-import ooen.core.canLightningStrikeAt
 import ooen.core.isAirBlock
 import ooen.core.setBlock
 
@@ -70,7 +69,7 @@ internal fun collectRainWater(
     if (world.totalWorldTime % RAIN_COLLECTION_INTERVAL != 0L || !world.isRaining) return
     if (
         world.provider.canDoRainSnowIce(world.getChunkFromBlockCoords(pos.x, pos.z)) &&
-            world.canLightningStrikeAt(pos.up())
+            world.canLightningStrikeAt(pos.x, pos.y + 1, pos.z)
     ) {
         tank.fill(ForgeDirection.UP, FluidStack(FluidRegistry.WATER, RAIN_WATER_PER_INTERVAL), true)
     }

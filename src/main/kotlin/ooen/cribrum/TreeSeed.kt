@@ -9,7 +9,6 @@ import net.minecraft.item.ItemStack
 import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
 import ooen.core.canMineBlock
-import ooen.core.canPlayerEdit
 import ooen.core.getBlock
 import ooen.core.isAirBlock
 import ooen.core.setBlock
@@ -94,6 +93,6 @@ internal fun canEditPlantingColumn(
     val side = ForgeDirection.UP.ordinal
     val canMine = world.canMineBlock(player, soil) && world.canMineBlock(player, above)
     return canMine &&
-        player.canPlayerEdit(soil, side, stack) &&
-        player.canPlayerEdit(above, side, stack)
+        player.canPlayerEdit(soil.x, soil.y, soil.z, side, stack) &&
+        player.canPlayerEdit(above.x, above.y, above.z, side, stack)
 }

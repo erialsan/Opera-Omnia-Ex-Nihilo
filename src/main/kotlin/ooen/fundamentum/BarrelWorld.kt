@@ -15,7 +15,6 @@ import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import ooen.core.blockExists
-import ooen.core.canLightningStrikeAt
 import ooen.core.getBlock
 import ooen.core.getBlockMetadata
 import ooen.core.getTileEntity
@@ -141,7 +140,8 @@ internal class ForgeBarrelWorld(
             seepageResult(fluid, world.getBlock(target), world.getBlockMetadata(target)) ?: return 0
         if (replacement.cost > available) return 0
         val chance = SEEPAGE_CHANCE_PER_TICK * available / BUCKET_VOLUME
-        val raining = world.isRaining && world.canLightningStrikeAt(target.up())
+        val raining =
+            world.isRaining && world.canLightningStrikeAt(target.x, target.y + 1, target.z)
         val tickChance = if (raining) chance * RAIN_SEEPAGE_MULTIPLIER else chance
         val intervalChance = 1.0 - (1.0 - tickChance).pow(SEEPAGE_INTERVAL.toInt())
         val applied =

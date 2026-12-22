@@ -24,7 +24,6 @@ import ooen.core.blockPos
 import ooen.core.getBlock
 import ooen.core.getBlockMetadata
 import ooen.core.getTileEntity
-import ooen.core.markBlockForUpdate
 import ooen.core.setBlock
 import ooen.core.setBlockMetadataWithNotify
 import ooen.vessel.BlockInspectionContext
@@ -265,7 +264,7 @@ internal class InfestedLeafData : SyncedTileEntity() {
         sourceMetadata = metadata
         elapsed = 0
         markDirty()
-        worldObj.markBlockForUpdate(blockPos())
+        worldObj.markBlockForUpdate(xCoord, yCoord, zCoord)
     }
 
     override fun updateEntity() {
@@ -279,7 +278,7 @@ internal class InfestedLeafData : SyncedTileEntity() {
             if (progress >= 100) {
                 world.setBlockMetadataWithNotify(pos, MATURE, 3)
             } else {
-                world.markBlockForUpdate(pos)
+                world.markBlockForUpdate(pos.x, pos.y, pos.z)
                 if (
                     progress > FundamentumConfig.infestedLeaves.spreadMinPercent &&
                         progress % SPREAD_INTERVAL_PERCENT == 0
