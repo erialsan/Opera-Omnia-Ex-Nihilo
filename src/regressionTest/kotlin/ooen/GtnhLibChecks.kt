@@ -281,8 +281,13 @@ private fun checkJsonBlockModels() {
             val textures = JsonParser().parse(modelRaw).asJsonObject.getAsJsonObject("textures")
             for ((_, texValue) in textures.entrySet()) {
                 val tex = texValue.asString
-                val texDomain = tex.substringBefore(':')
-                val texPath = tex.substringAfter(':')
+                // GTNHLib's JSONModel.getParticle() strips "^minecraft:" while TextureMap keys do
+                // not.
+                check(!tex.startsWith("minecraft:")) {
+                    "Omit 'minecraft:' prefix in $modelId texture '$tex' so GTNHLib particle lookup matches"
+                }
+                val texDomain = if (':' in tex) tex.substringBefore(':') else "minecraft"
+                val texPath = if (':' in tex) tex.substringAfter(':') else tex
                 if (texDomain.startsWith("ooen_")) {
                     checkNotNull(
                         RegressionTests::class

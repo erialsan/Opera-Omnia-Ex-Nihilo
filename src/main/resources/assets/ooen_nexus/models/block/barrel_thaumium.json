@@ -1,7 +1,7 @@
 {
   "parent": "ooen_fundamentum:block/barrel_base",
   "textures": {
-    "all": "minecraft:blocks/iron_block",
-    "particle": "minecraft:blocks/iron_block"
+    "all": "blocks/iron_block",
+    "particle": "blocks/iron_block"
   }
 }

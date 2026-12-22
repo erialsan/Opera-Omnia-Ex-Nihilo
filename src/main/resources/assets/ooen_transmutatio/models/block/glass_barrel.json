@@ -1,7 +1,7 @@
 {
   "parent": "ooen_fundamentum:block/glass_barrel_base",
   "textures": {
-    "all": "minecraft:blocks/glass",
-    "particle": "minecraft:blocks/glass"
+    "all": "blocks/glass",
+    "particle": "blocks/glass"
   }
 }

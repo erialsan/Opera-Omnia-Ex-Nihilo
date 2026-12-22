@@ -1,7 +1,7 @@
 {
   "parent": "ooen_fundamentum:block/barrel_base",
   "textures": {
-    "all": "minecraft:blocks/planks_jungle",
-    "particle": "minecraft:blocks/planks_jungle"
+    "all": "blocks/planks_jungle",
+    "particle": "blocks/planks_jungle"
   }
 }

@@ -1,8 +1,8 @@
 {
   "parent": "ooen_cribrum:block/strainer_base",
   "textures": {
-    "side": "minecraft:blocks/log_acacia",
-    "end": "minecraft:blocks/log_acacia_top",
-    "particle": "minecraft:blocks/log_acacia"
+    "side": "blocks/log_acacia",
+    "end": "blocks/log_acacia_top",
+    "particle": "blocks/log_acacia"
   }
 }
