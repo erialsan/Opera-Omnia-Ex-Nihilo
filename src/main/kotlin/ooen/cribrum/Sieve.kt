@@ -1,5 +1,7 @@
 package ooen.cribrum
 
+import com.gtnewhorizon.gtnhlib.api.IBlockWithOutlineShape
+import com.gtnewhorizon.gtnhlib.api.OutlineShape
 import com.gtnewhorizon.gtnhlib.blockstate.core.BlockProperty
 import com.gtnewhorizon.gtnhlib.blockstate.core.BlockPropertyTrait
 import cpw.mods.fml.common.eventhandler.Event.Result
@@ -14,6 +16,7 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.potion.Potion
+import net.minecraft.util.AxisAlignedBB
 import net.minecraft.util.IIcon
 import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
@@ -30,6 +33,80 @@ import ooen.vessel.inspectionText
 internal val COMPRESSED_SIEVE_ROLLS: Int
     get() = CribrumConfig.sieve.compressedSieveRolls
 private const val SIEVE_HARDNESS = 1.5f
+internal const val SIEVE_INNER_MIN = 1.0 / 16
+internal const val SIEVE_INNER_MAX = 15.0 / 16
+private const val SIEVE_NEAR_LEG_END = 2.0 / 16
+private const val SIEVE_FAR_LEG_START = 14.0 / 16
+private const val SIEVE_RIM_BASE = 11.0 / 16
+internal const val SIEVE_MESH_HEIGHT = 13.5 / 16
+
+internal val SIEVE_FRAME: List<AxisAlignedBB> =
+    listOf(
+        AxisAlignedBB.getBoundingBox(
+            SIEVE_INNER_MIN,
+            0.0,
+            SIEVE_INNER_MIN,
+            SIEVE_NEAR_LEG_END,
+            1.0,
+            SIEVE_NEAR_LEG_END,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            SIEVE_FAR_LEG_START,
+            0.0,
+            SIEVE_INNER_MIN,
+            SIEVE_INNER_MAX,
+            1.0,
+            SIEVE_NEAR_LEG_END,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            SIEVE_INNER_MIN,
+            0.0,
+            SIEVE_FAR_LEG_START,
+            SIEVE_NEAR_LEG_END,
+            1.0,
+            SIEVE_INNER_MAX,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            SIEVE_FAR_LEG_START,
+            0.0,
+            SIEVE_FAR_LEG_START,
+            SIEVE_INNER_MAX,
+            1.0,
+            SIEVE_INNER_MAX,
+        ),
+        AxisAlignedBB.getBoundingBox(0.0, SIEVE_RIM_BASE, 0.0, 1.0, 1.0, SIEVE_INNER_MIN),
+        AxisAlignedBB.getBoundingBox(0.0, SIEVE_RIM_BASE, SIEVE_INNER_MAX, 1.0, 1.0, 1.0),
+        AxisAlignedBB.getBoundingBox(
+            0.0,
+            SIEVE_RIM_BASE,
+            SIEVE_INNER_MIN,
+            SIEVE_INNER_MIN,
+            1.0,
+            SIEVE_INNER_MAX,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            SIEVE_INNER_MAX,
+            SIEVE_RIM_BASE,
+            SIEVE_INNER_MIN,
+            1.0,
+            1.0,
+            SIEVE_INNER_MAX,
+        ),
+    )
+
+// Include a clickable mesh plane so right-clicking the open center still targets the sieve.
+private val SIEVE_OUTLINE: OutlineShape =
+    OutlineShape.of(
+        SIEVE_FRAME +
+            AxisAlignedBB.getBoundingBox(
+                SIEVE_INNER_MIN,
+                SIEVE_MESH_HEIGHT,
+                SIEVE_INNER_MIN,
+                SIEVE_INNER_MAX,
+                SIEVE_MESH_HEIGHT,
+                SIEVE_INNER_MAX,
+            )
+    )
 
 internal object SieveStage : BlockProperty<String> {
     override fun getName(): String = "stage"
@@ -58,7 +135,7 @@ internal class Sieve(
     private val mesh: Item,
     private val wood: VanillaWood,
     private val compressedBase: ((ItemStack) -> ItemStack?)? = null,
-) : Block(Material.wood), InspectableBlock {
+) : Block(Material.wood), InspectableBlock, IBlockWithOutlineShape {
     override fun writeInspectionData(
         context: BlockInspectionContext,
         tag: NBTTagCompound,
@@ -99,6 +176,13 @@ internal class Sieve(
     override fun renderAsNormalBlock(): Boolean = false
 
     override fun getRenderType(): Int = Cribrum.sieveRenderType
+
+    override fun getOutlineShape(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): OutlineShape = SIEVE_OUTLINE
 
     override fun canSilkHarvest(): Boolean = false
 

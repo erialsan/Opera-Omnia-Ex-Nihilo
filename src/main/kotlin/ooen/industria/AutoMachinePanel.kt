@@ -16,6 +16,7 @@ import com.cleanroommc.modularui.widgets.ProgressWidget
 import com.cleanroommc.modularui.widgets.SlotGroupWidget
 import com.cleanroommc.modularui.widgets.slot.ItemSlot
 import com.cleanroommc.modularui.widgets.slot.ModularSlot
+import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil
 import net.minecraftforge.common.util.ForgeDirection
 
 internal fun autoMachinePanel(
@@ -131,7 +132,13 @@ private fun machineEnergyBar(
         .size(16, energyBarHeight)
         .pos(8, 28)
         .tooltipDynamic { tooltip ->
-            tooltip.addLine(IKey.lang(power.guiTooltipKey, energy.intValue, capacity))
+            tooltip.addLine(
+                IKey.lang(
+                    power.guiTooltipKey,
+                    NumberFormatUtil.formatNumber(energy.intValue),
+                    NumberFormatUtil.formatNumber(capacity),
+                )
+            )
         }
 }
 

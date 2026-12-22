@@ -1,5 +1,8 @@
 package ooen.industria.rotation
 
+import com.gtnewhorizon.gtnhlib.blockstate.properties.AxisBlockProperty.AbstractAxisBlockProperty
+import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry
+import com.gtnewhorizon.gtnhlib.geometry.Axis
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import net.minecraft.block.Block
@@ -159,7 +162,27 @@ internal class RotaryBlock(val part: RotaryPart) : Block(part.material) {
     }
 }
 
+internal object RotaryAxisProperty : AbstractAxisBlockProperty("axis") {
+    override fun isValidAxis(value: Axis): Boolean = value == Axis.X || value == Axis.Z
+
+    override fun needsExisting(): Boolean = false
+
+    override fun getMeta(
+        value: Axis,
+        existing: Int,
+    ): Int =
+        when (value) {
+            Axis.X -> RotationAxis.X.ordinal
+            Axis.Z -> RotationAxis.Z.ordinal
+            else -> existing
+        }
+
+    override fun getValue(meta: Int): Axis =
+        if (RotationAxis.from(meta) == RotationAxis.X) Axis.X else Axis.Z
+}
+
 internal fun registerRotaryMachines(side: Side) {
+    BlockPropertyRegistry.registerProperty(RotaryBlock::class.java, RotaryAxisProperty)
     val parts =
         RotaryPart.entries.associateWith { part ->
             RotaryBlock(part).also { GameRegistry.registerBlock(it, part.id) }

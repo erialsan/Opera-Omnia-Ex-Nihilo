@@ -1,5 +1,6 @@
 package ooen.vita
 
+import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import java.util.*
@@ -190,8 +191,8 @@ internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME
             EnumChatFormatting.GRAY.toString() +
                 StatCollector.translateToLocalFormatted(
                     "ooen.watering_can.water",
-                    waterAmount(stack),
-                    capacity,
+                    NumberFormatUtil.formatNumber(waterAmount(stack)),
+                    NumberFormatUtil.formatFluid(capacity),
                 )
         )
         tooltip.add(

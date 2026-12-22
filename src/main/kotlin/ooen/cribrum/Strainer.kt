@@ -1,5 +1,7 @@
 package ooen.cribrum
 
+import com.gtnewhorizon.gtnhlib.api.IBlockWithOutlineShape
+import com.gtnewhorizon.gtnhlib.api.OutlineShape
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -9,11 +11,11 @@ import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
+import net.minecraft.util.AxisAlignedBB
 import net.minecraft.util.IIcon
 import net.minecraft.world.World
 import net.minecraftforge.common.FishingHooks
 import ooen.client.OpenBlockRenderer
-import ooen.client.OpenBlockRenderer.Part
 import ooen.client.OpenBlockRenderer.Surface
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
@@ -27,6 +29,63 @@ private const val CATCH_SLOTS = 8
 private const val FISH_WEIGHT = 85
 private const val JUNK_WEIGHT = 10
 private const val STRAINER_HARDNESS = 1.5f
+private const val STRAINER_POST_WIDTH = 2.0 / 16
+private const val STRAINER_FAR_POST = 1.0 - STRAINER_POST_WIDTH
+private const val STRAINER_BASKET_BOTTOM = 3.0 / 16
+private const val STRAINER_BASKET_TOP = 14.0 / 16
+
+private val STRAINER_FRAME: List<AxisAlignedBB> =
+    listOf(
+        AxisAlignedBB.getBoundingBox(0.0, 0.0, 0.0, STRAINER_POST_WIDTH, 1.0, STRAINER_POST_WIDTH),
+        AxisAlignedBB.getBoundingBox(STRAINER_FAR_POST, 0.0, 0.0, 1.0, 1.0, STRAINER_POST_WIDTH),
+        AxisAlignedBB.getBoundingBox(0.0, 0.0, STRAINER_FAR_POST, STRAINER_POST_WIDTH, 1.0, 1.0),
+        AxisAlignedBB.getBoundingBox(STRAINER_FAR_POST, 0.0, STRAINER_FAR_POST, 1.0, 1.0, 1.0),
+        AxisAlignedBB.getBoundingBox(
+            STRAINER_POST_WIDTH,
+            STRAINER_BASKET_BOTTOM,
+            0.0,
+            STRAINER_FAR_POST,
+            STRAINER_BASKET_TOP,
+            STRAINER_POST_WIDTH,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            STRAINER_POST_WIDTH,
+            STRAINER_BASKET_BOTTOM,
+            STRAINER_FAR_POST,
+            STRAINER_FAR_POST,
+            STRAINER_BASKET_TOP,
+            1.0,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            0.0,
+            STRAINER_BASKET_BOTTOM,
+            STRAINER_POST_WIDTH,
+            STRAINER_POST_WIDTH,
+            STRAINER_BASKET_TOP,
+            STRAINER_FAR_POST,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            STRAINER_FAR_POST,
+            STRAINER_BASKET_BOTTOM,
+            STRAINER_POST_WIDTH,
+            1.0,
+            STRAINER_BASKET_TOP,
+            STRAINER_FAR_POST,
+        ),
+    )
+
+private val STRAINER_OUTLINE: OutlineShape =
+    OutlineShape.of(
+        STRAINER_FRAME +
+            AxisAlignedBB.getBoundingBox(
+                STRAINER_POST_WIDTH,
+                STRAINER_BASKET_BOTTOM,
+                STRAINER_POST_WIDTH,
+                STRAINER_FAR_POST,
+                STRAINER_BASKET_BOTTOM,
+                STRAINER_FAR_POST,
+            )
+    )
 
 internal fun registerStrainers() {
     GameRegistry.registerTileEntity(StrainerContents::class.java, "ooen_cribrum:strainer")
@@ -37,7 +96,8 @@ internal fun registerStrainers() {
     }
 }
 
-internal class Strainer(private val wood: VanillaWood) : Block(Material.wood) {
+internal class Strainer(private val wood: VanillaWood) :
+    Block(Material.wood), IBlockWithOutlineShape {
     init {
         setBlockName("ooen.strainer${wood.suffix}")
         setHardness(STRAINER_HARDNESS)
@@ -49,6 +109,13 @@ internal class Strainer(private val wood: VanillaWood) : Block(Material.wood) {
     override fun renderAsNormalBlock(): Boolean = false
 
     override fun getRenderType(): Int = Cribrum.strainerRenderType
+
+    override fun getOutlineShape(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): OutlineShape = STRAINER_OUTLINE
 
     override fun hasTileEntity(metadata: Int): Boolean = true
 
@@ -179,30 +246,20 @@ internal class StrainerContents : ProcessingInventory("tile.ooen.strainer.name",
 
 @SideOnly(Side.CLIENT)
 internal object StrainerRenderer {
-    private const val POST_WIDTH = 2.0 / 16
-    private const val FAR_POST = 1.0 - POST_WIDTH
-    private const val BASKET_BOTTOM = 3.0 / 16
-    private const val BASKET_TOP = 14.0 / 16
     private lateinit var net: IIcon
-
-    private val frame =
-        listOf(
-            Part(0.0, 0.0, 0.0, POST_WIDTH, 1.0, POST_WIDTH),
-            Part(FAR_POST, 0.0, 0.0, 1.0, 1.0, POST_WIDTH),
-            Part(0.0, 0.0, FAR_POST, POST_WIDTH, 1.0, 1.0),
-            Part(FAR_POST, 0.0, FAR_POST, 1.0, 1.0, 1.0),
-            Part(POST_WIDTH, BASKET_BOTTOM, 0.0, FAR_POST, BASKET_TOP, POST_WIDTH),
-            Part(POST_WIDTH, BASKET_BOTTOM, FAR_POST, FAR_POST, BASKET_TOP, 1.0),
-            Part(0.0, BASKET_BOTTOM, POST_WIDTH, POST_WIDTH, BASKET_TOP, FAR_POST),
-            Part(FAR_POST, BASKET_BOTTOM, POST_WIDTH, 1.0, BASKET_TOP, FAR_POST),
-        )
 
     fun registerIcons(register: IIconRegister) {
         net = registerMeshIcon(register, "minecraft:wool_colored_white", MeshTier.STRING)
     }
 
     fun register(): Int =
-        OpenBlockRenderer.register(frame, POST_WIDTH, FAR_POST) { _, _, _, _, _, _ ->
-            Surface(net, BASKET_BOTTOM, doubleSided = true)
+        OpenBlockRenderer.register(STRAINER_FRAME, STRAINER_POST_WIDTH, STRAINER_FAR_POST) {
+            _,
+            _,
+            _,
+            _,
+            _,
+            _ ->
+            Surface(net, STRAINER_BASKET_BOTTOM, doubleSided = true)
         }
 }

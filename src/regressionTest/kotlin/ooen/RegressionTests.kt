@@ -144,6 +144,7 @@ internal object RegressionTests {
         checkDataSystem()
         checkCompactRegistries()
         checkRecipeSystem()
+        checkGtnhLibIntegrations()
         println("Passed Forge regression checks.")
     }
 

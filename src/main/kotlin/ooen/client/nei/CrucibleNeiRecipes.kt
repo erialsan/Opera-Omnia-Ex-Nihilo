@@ -2,6 +2,7 @@ package ooen.client.nei
 
 import codechicken.nei.PositionedStack
 import codechicken.nei.item.ItemFluidDisplay
+import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil
 import net.minecraft.block.Block
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
@@ -40,7 +41,11 @@ internal fun crucibleRows(wooden: Boolean): List<Row> {
         .flatMap { (liquid, stacks) ->
             val (fluid, amount) = liquid
             val output = ItemFluidDisplay.createStack(FluidStack(fluid, amount))
-            val details = StatCollector.translateToLocalFormatted("ooen.nei.crucible.yield", amount)
+            val details =
+                StatCollector.translateToLocalFormatted(
+                    "ooen.nei.crucible.yield",
+                    NumberFormatUtil.formatFluid(amount),
+                )
             stacks.chunked(OUTPUTS_PER_PAGE).map { page ->
                 Row(
                     page.map(::listOf),
@@ -94,7 +99,11 @@ internal fun crucibleHeatRows(crucible: Item?): List<Row> {
             Row(
                 listOfNotNull(source?.let(::listOf)),
                 ItemStack(crucible),
-                StatCollector.translateToLocalFormatted("ooen.nei.crucible.heat_rate", name, rate),
+                StatCollector.translateToLocalFormatted(
+                    "ooen.nei.crucible.heat_rate",
+                    name,
+                    NumberFormatUtil.formatFluid(rate),
+                ),
             )
         }
         .distinctBy { it.inputs.flatten().map(::stackKey) to it.details }

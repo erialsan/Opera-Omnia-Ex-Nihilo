@@ -1,5 +1,8 @@
 package ooen.fundamentum
 
+import com.gtnewhorizon.gtnhlib.api.IBlockWithOutlineShape
+import com.gtnewhorizon.gtnhlib.api.OutlineShape
+import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
@@ -13,6 +16,7 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.tileentity.TileEntity
+import net.minecraft.util.AxisAlignedBB
 import net.minecraft.util.IIcon
 import net.minecraft.world.EnumDifficulty
 import net.minecraft.world.World
@@ -27,6 +31,57 @@ internal val COMPOST_TICKS: Int
     get() = FundamentumConfig.barrel.compostTicks
 private const val WOOD_BARREL_HARDNESS = 1.5f
 private const val GLASS_BARREL_HARDNESS = 0.7f
+private const val BARREL_OUTER_MIN = 2.0 / 16
+private const val BARREL_OUTER_MAX = 14.0 / 16
+internal const val BARREL_INNER_MIN = 3.0 / 16
+internal const val BARREL_INNER_MAX = 13.0 / 16
+internal const val BARREL_FLOOR_TOP = 2.0 / 16
+
+internal val BARREL_PARTS: List<AxisAlignedBB> =
+    listOf(
+        AxisAlignedBB.getBoundingBox(
+            BARREL_OUTER_MIN,
+            0.0,
+            BARREL_OUTER_MIN,
+            BARREL_OUTER_MAX,
+            BARREL_FLOOR_TOP,
+            BARREL_OUTER_MAX,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            BARREL_OUTER_MIN,
+            BARREL_FLOOR_TOP,
+            BARREL_OUTER_MIN,
+            BARREL_OUTER_MAX,
+            1.0,
+            BARREL_INNER_MIN,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            BARREL_OUTER_MIN,
+            BARREL_FLOOR_TOP,
+            BARREL_INNER_MAX,
+            BARREL_OUTER_MAX,
+            1.0,
+            BARREL_OUTER_MAX,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            BARREL_OUTER_MIN,
+            BARREL_FLOOR_TOP,
+            BARREL_INNER_MIN,
+            BARREL_INNER_MIN,
+            1.0,
+            BARREL_INNER_MAX,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            BARREL_INNER_MAX,
+            BARREL_FLOOR_TOP,
+            BARREL_INNER_MIN,
+            BARREL_OUTER_MAX,
+            1.0,
+            BARREL_INNER_MAX,
+        ),
+    )
+
+private val BARREL_OUTLINE: OutlineShape = OutlineShape.of(BARREL_PARTS)
 
 internal enum class BarrelMaterial(val blockMaterial: Material) {
     WOOD(Material.wood),
@@ -40,7 +95,7 @@ internal class CompostBarrel(
     private val surface: Pair<Block, Int>? = null,
     private val kind: BarrelMaterial =
         if (wood == null) BarrelMaterial.STONE else BarrelMaterial.WOOD,
-) : EnchantableVesselBlock(kind.blockMaterial), InspectableBlock {
+) : EnchantableVesselBlock(kind.blockMaterial), InspectableBlock, IBlockWithOutlineShape {
     val acceptsHotFluids: Boolean
         get() = kind != BarrelMaterial.WOOD
 
@@ -75,6 +130,13 @@ internal class CompostBarrel(
     override fun renderAsNormalBlock(): Boolean = false
 
     override fun getRenderType(): Int = Fundamentum.barrelRenderType
+
+    override fun getOutlineShape(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): OutlineShape = BARREL_OUTLINE
 
     @SideOnly(Side.CLIENT)
     override fun getRenderBlockPass(): Int = if (kind == BarrelMaterial.GLASS) 1 else 0
@@ -201,7 +263,9 @@ private fun appendBarrelLiquidTooltip(
         } else {
             liquid.localizedName
         }
-    tooltip.add(inspectionText("ooen.barrel.liquid", name, liquid.amount))
+    tooltip.add(
+        inspectionText("ooen.barrel.liquid", name, NumberFormatUtil.formatFluid(liquid.amount))
+    )
     val summonsMob = fluidName in extraSummoningFluids
     if (
         liquid.amount == BUCKET_VOLUME &&

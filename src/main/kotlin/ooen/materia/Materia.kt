@@ -1,5 +1,7 @@
 package ooen.materia
 
+import com.gtnewhorizon.gtnhlib.blockstate.properties.IntegerBlockProperty
+import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager
 import cpw.mods.fml.common.Loader
 import cpw.mods.fml.common.Mod
@@ -40,6 +42,10 @@ object Materia {
             MateriaConfig.metalWhitelist = defaultMetalWhitelist()
         }
         OoenConfigRegistry.register("materia", MateriaConfig::class.java)
+        BlockPropertyRegistry.registerProperty(
+            OreBlock::class.java,
+            IntegerBlockProperty.meta("form").map(listOf("gravel", "sand", "powder")),
+        )
         config = ConfigurationManager.getConfig(MateriaConfig::class.java)
         registeredMetals = configureMateriaMetals(config)
         val category = config.getCategory(MATERIALS_CATEGORY)

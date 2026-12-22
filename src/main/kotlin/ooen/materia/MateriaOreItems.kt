@@ -1,5 +1,6 @@
 package ooen.materia
 
+import com.gtnewhorizon.gtnhlib.api.IBlockWithCustomSound
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -121,7 +122,7 @@ internal class OreFragment(
 internal class OreBlock(
     val metal: String,
     private val color: Int,
-) : Block(Material.sand) {
+) : Block(Material.sand), IBlockWithCustomSound {
     private var oreIcons: List<IIcon> = emptyList()
 
     init {
@@ -144,6 +145,18 @@ internal class OreBlock(
             GRAVEL_HARDNESS
         } else {
             blockHardness
+        }
+
+    override fun getSound(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): SoundType =
+        if (form(world.getBlockMetadata(x, y, z)) == MetalForm.GRAVEL) {
+            soundTypeGravel
+        } else {
+            soundTypeSand
         }
 
     override fun damageDropped(metadata: Int): Int = metadata

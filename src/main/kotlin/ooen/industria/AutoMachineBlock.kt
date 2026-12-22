@@ -1,6 +1,7 @@
 package ooen.industria
 
 import com.cleanroommc.modularui.factory.GuiFactories
+import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.entity.player.EntityPlayer
@@ -38,8 +39,8 @@ internal open class AutoMachineBlock(
         tooltip.add(
             inspectionText(
                 powerKey,
-                tag.getInteger("OoenEnergy"),
-                tag.getInteger("OoenMaxEnergy"),
+                NumberFormatUtil.formatNumber(tag.getInteger("OoenEnergy")),
+                NumberFormatUtil.formatNumber(tag.getInteger("OoenMaxEnergy")),
             )
         )
         if (tag.getBoolean("OoenOutputBlocked")) {

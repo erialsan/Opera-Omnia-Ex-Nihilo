@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.RenderBlocks
 import net.minecraft.client.renderer.texture.TextureMap
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer
 import net.minecraft.tileentity.TileEntity
+import net.minecraft.util.AxisAlignedBB
 import net.minecraft.util.IIcon
 import net.minecraft.world.IBlockAccess
 import org.lwjgl.opengl.EXTBlendColor.GL_CONSTANT_ALPHA_EXT
@@ -27,7 +28,7 @@ private const val CONTENTS_INSET = 0.001
 internal class OpenBlockRenderer
 private constructor(
     private val id: Int,
-    private val parts: List<Part>,
+    private val parts: List<AxisAlignedBB>,
     private val innerMin: Double,
     private val innerMax: Double,
     private val visibleContentsBottom: Double?,
@@ -50,7 +51,14 @@ private constructor(
         renderer.renderAllFaces = true
         try {
             for (part in parts) {
-                part.applyTo(renderer)
+                renderer.setRenderBounds(
+                    part.minX,
+                    part.minY,
+                    part.minZ,
+                    part.maxX,
+                    part.maxY,
+                    part.maxZ,
+                )
                 renderer.renderStandardBlock(block, x, y, z)
             }
             val metadata = world.getBlockMetadata(x, y, z)
@@ -202,7 +210,14 @@ private constructor(
         val origin = -0.5
         tessellator.startDrawingQuads()
         for (part in parts) {
-            part.applyTo(renderer)
+            renderer.setRenderBounds(
+                part.minX,
+                part.minY,
+                part.minZ,
+                part.maxX,
+                part.maxY,
+                part.maxZ,
+            )
             tessellator.setNormal(0f, -1f, 0f)
             renderer.renderFaceYNeg(block, origin, origin, origin, wood)
             tessellator.setNormal(0f, 1f, 0f)
@@ -222,7 +237,7 @@ private constructor(
 
     companion object {
         fun <T : TileEntity> registerContents(
-            parts: List<Part>,
+            parts: List<AxisAlignedBB>,
             innerBounds: ClosedFloatingPointRange<Double>,
             tileClass: Class<T>,
             visibleContentsBottom: Double? = null,
@@ -246,7 +261,7 @@ private constructor(
         }
 
         fun register(
-            parts: List<Part>,
+            parts: List<AxisAlignedBB>,
             innerMin: Double,
             innerMax: Double,
             visibleContentsBottom: Double? = null,
@@ -299,17 +314,4 @@ private constructor(
         val target: Surface,
         val opacity: Float,
     )
-
-    class Part(
-        private val minX: Double,
-        private val minY: Double,
-        private val minZ: Double,
-        private val maxX: Double,
-        private val maxY: Double,
-        private val maxZ: Double,
-    ) {
-        fun applyTo(renderer: RenderBlocks) {
-            renderer.setRenderBounds(minX, minY, minZ, maxX, maxY, maxZ)
-        }
-    }
 }

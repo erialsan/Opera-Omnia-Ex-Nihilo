@@ -1,5 +1,8 @@
 package ooen.transmutatio
 
+import com.gtnewhorizon.gtnhlib.api.IBlockWithOutlineShape
+import com.gtnewhorizon.gtnhlib.api.OutlineShape
+import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.material.Material
@@ -9,6 +12,7 @@ import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.tileentity.TileEntity
+import net.minecraft.util.AxisAlignedBB
 import net.minecraft.util.IIcon
 import net.minecraft.world.World
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
@@ -22,9 +26,127 @@ private const val WOOD_CRUCIBLE_HARDNESS = 1.5f
 internal const val PLANT_WATER_YIELD = BUCKET_VOLUME / 4
 private val WOOD_CRUCIBLE_RATE: Int
     get() = TransmutatioConfig.crucible.woodenMeltRate
+internal const val CRUCIBLE_INNER_MIN = 2.0 / 16
+internal const val CRUCIBLE_INNER_MAX = 14.0 / 16
+private const val CRUCIBLE_NEAR_FOOT_END = 4.0 / 16
+private const val CRUCIBLE_FAR_FOOT_START = 12.0 / 16
+private const val CRUCIBLE_FOOT_HEIGHT = 3.0 / 16
+internal const val CRUCIBLE_BASE = 4.0 / 16
+
+internal val CRUCIBLE_PARTS: List<AxisAlignedBB> =
+    listOf(
+        AxisAlignedBB.getBoundingBox(
+            0.0,
+            CRUCIBLE_FOOT_HEIGHT,
+            0.0,
+            1.0,
+            1.0,
+            CRUCIBLE_INNER_MIN,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            0.0,
+            CRUCIBLE_FOOT_HEIGHT,
+            CRUCIBLE_INNER_MAX,
+            1.0,
+            1.0,
+            1.0,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            0.0,
+            CRUCIBLE_FOOT_HEIGHT,
+            CRUCIBLE_INNER_MIN,
+            CRUCIBLE_INNER_MIN,
+            1.0,
+            CRUCIBLE_INNER_MAX,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            CRUCIBLE_INNER_MAX,
+            CRUCIBLE_FOOT_HEIGHT,
+            CRUCIBLE_INNER_MIN,
+            1.0,
+            1.0,
+            CRUCIBLE_INNER_MAX,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            CRUCIBLE_INNER_MIN,
+            CRUCIBLE_FOOT_HEIGHT,
+            CRUCIBLE_INNER_MIN,
+            CRUCIBLE_INNER_MAX,
+            CRUCIBLE_BASE,
+            CRUCIBLE_INNER_MAX,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            0.0,
+            0.0,
+            0.0,
+            CRUCIBLE_NEAR_FOOT_END,
+            CRUCIBLE_FOOT_HEIGHT,
+            CRUCIBLE_INNER_MIN,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            0.0,
+            0.0,
+            CRUCIBLE_INNER_MIN,
+            CRUCIBLE_INNER_MIN,
+            CRUCIBLE_FOOT_HEIGHT,
+            CRUCIBLE_NEAR_FOOT_END,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            CRUCIBLE_FAR_FOOT_START,
+            0.0,
+            0.0,
+            1.0,
+            CRUCIBLE_FOOT_HEIGHT,
+            CRUCIBLE_INNER_MIN,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            CRUCIBLE_INNER_MAX,
+            0.0,
+            CRUCIBLE_INNER_MIN,
+            1.0,
+            CRUCIBLE_FOOT_HEIGHT,
+            CRUCIBLE_NEAR_FOOT_END,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            0.0,
+            0.0,
+            CRUCIBLE_INNER_MAX,
+            CRUCIBLE_NEAR_FOOT_END,
+            CRUCIBLE_FOOT_HEIGHT,
+            1.0,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            0.0,
+            0.0,
+            CRUCIBLE_FAR_FOOT_START,
+            CRUCIBLE_INNER_MIN,
+            CRUCIBLE_FOOT_HEIGHT,
+            CRUCIBLE_INNER_MAX,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            CRUCIBLE_FAR_FOOT_START,
+            0.0,
+            CRUCIBLE_INNER_MAX,
+            1.0,
+            CRUCIBLE_FOOT_HEIGHT,
+            1.0,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            CRUCIBLE_INNER_MAX,
+            0.0,
+            CRUCIBLE_FAR_FOOT_START,
+            1.0,
+            CRUCIBLE_FOOT_HEIGHT,
+            CRUCIBLE_INNER_MAX,
+        ),
+    )
+
+private val CRUCIBLE_OUTLINE: OutlineShape = OutlineShape.of(CRUCIBLE_PARTS)
 
 internal class Crucible(private val wood: VanillaWood?) :
-    EnchantableVesselBlock(if (wood == null) Material.rock else Material.wood), InspectableBlock {
+    EnchantableVesselBlock(if (wood == null) Material.rock else Material.wood),
+    InspectableBlock,
+    IBlockWithOutlineShape {
     val isWooden = wood != null
     val capacity: Int
         get() =
@@ -54,6 +176,13 @@ internal class Crucible(private val wood: VanillaWood?) :
     override fun renderAsNormalBlock(): Boolean = false
 
     override fun getRenderType(): Int = Transmutatio.crucibleRenderType
+
+    override fun getOutlineShape(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): OutlineShape = CRUCIBLE_OUTLINE
 
     override fun hasTileEntity(metadata: Int): Boolean = true
 
@@ -139,14 +268,25 @@ internal class Crucible(private val wood: VanillaWood?) :
             contents.fluid?.let {
                 val name = it.getLocalizedName(FluidStack(it, 1))
                 tooltip.add(
-                    inspectionText("ooen.crucible.liquid", name, contents.fluidAmount, capacity)
+                    inspectionText(
+                        "ooen.crucible.liquid",
+                        name,
+                        NumberFormatUtil.formatNumber(contents.fluidAmount),
+                        NumberFormatUtil.formatFluid(capacity),
+                    )
                 )
             }
         }
         contents.witchWaterProgress?.let { tooltip.add(inspectionText("ooen.barrel.brewing", it)) }
         if (contents.pending > 0) {
             val heatRate = rate(context.world, context.x, context.y, context.z)
-            tooltip.add(inspectionText("ooen.crucible.pending", contents.pending, heatRate))
+            tooltip.add(
+                inspectionText(
+                    "ooen.crucible.pending",
+                    NumberFormatUtil.formatFluid(contents.pending),
+                    NumberFormatUtil.formatFluid(heatRate),
+                )
+            )
         }
         appendBufferedInput(context.nbt, tooltip)
     }

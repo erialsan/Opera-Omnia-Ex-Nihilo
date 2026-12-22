@@ -2,6 +2,7 @@ package ooen.nexus
 
 import cofh.api.energy.ItemEnergyContainer
 import cofh.api.item.IEmpowerableItem
+import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -178,7 +179,10 @@ private abstract class FluxTool(
         tooltip: MutableList<String>,
         advanced: Boolean,
     ) {
-        tooltip.add("${getEnergyStored(stack)} / ${getMaxEnergyStored(stack)} RF")
+        tooltip.add(
+            "${NumberFormatUtil.formatNumber(getEnergyStored(stack))} / " +
+                "${NumberFormatUtil.formatNumber(getMaxEnergyStored(stack))} RF"
+        )
         if (isEmpowered(stack)) {
             tooltip.add(StatCollector.translateToLocal("ooen.flux_tool.empowered"))
         }

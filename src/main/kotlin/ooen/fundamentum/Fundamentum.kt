@@ -1,5 +1,7 @@
 package ooen.fundamentum
 
+import com.gtnewhorizon.gtnhlib.blockstate.properties.BooleanBlockProperty
+import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPostInitializationEvent
@@ -78,6 +80,10 @@ object Fundamentum {
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         OoenConfigRegistry.register("fundamentum", FundamentumConfig::class.java)
+        BlockPropertyRegistry.registerProperty(
+            InfestedLeaves::class.java,
+            BooleanBlockProperty.flag("mature", 1),
+        )
         crook.maxDamage =
             (WOODEN_CROOK_DURABILITY * FundamentumConfig.crook.durabilityMultiplier)
                 .toInt()
