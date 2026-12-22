@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "color=white": {
+      "model": "ooen_transmutatio:block/stained_glass_barrel_white"
+    },
+    "color=orange": {
+      "model": "ooen_transmutatio:block/stained_glass_barrel_orange"
+    },
+    "color=magenta": {
+      "model": "ooen_transmutatio:block/stained_glass_barrel_magenta"
+    },
+    "color=light_blue": {
+      "model": "ooen_transmutatio:block/stained_glass_barrel_light_blue"
+    },
+    "color=yellow": {
+      "model": "ooen_transmutatio:block/stained_glass_barrel_yellow"
+    },
+    "color=lime": {
+      "model": "ooen_transmutatio:block/stained_glass_barrel_lime"
+    },
+    "color=pink": {
+      "model": "ooen_transmutatio:block/stained_glass_barrel_pink"
+    },
+    "color=gray": {
+      "model": "ooen_transmutatio:block/stained_glass_barrel_gray"
+    },
+    "color=silver": {
+      "model": "ooen_transmutatio:block/stained_glass_barrel_silver"
+    },
+    "color=cyan": {
+      "model": "ooen_transmutatio:block/stained_glass_barrel_cyan"
+    },
+    "color=purple": {
+      "model": "ooen_transmutatio:block/stained_glass_barrel_purple"
+    },
+    "color=blue": {
+      "model": "ooen_transmutatio:block/stained_glass_barrel_blue"
+    },
+    "color=brown": {
+      "model": "ooen_transmutatio:block/stained_glass_barrel_brown"
+    },
+    "color=green": {
+      "model": "ooen_transmutatio:block/stained_glass_barrel_green"
+    },
+    "color=red": {
+      "model": "ooen_transmutatio:block/stained_glass_barrel_red"
+    },
+    "color=black": {
+      "model": "ooen_transmutatio:block/stained_glass_barrel_black"
+    }
+  }
+}

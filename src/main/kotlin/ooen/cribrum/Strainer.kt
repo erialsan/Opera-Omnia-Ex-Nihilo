@@ -254,13 +254,11 @@ internal object StrainerRenderer {
     }
 
     fun register(): Int =
-        OpenBlockRenderer.register(STRAINER_FRAME, STRAINER_POST_WIDTH, STRAINER_FAR_POST) {
-            _,
-            _,
-            _,
-            _,
-            _,
-            _ ->
+        OpenBlockRenderer.registerContents(
+            STRAINER_FRAME,
+            STRAINER_POST_WIDTH..STRAINER_FAR_POST,
+            StrainerContents::class.java,
+        ) {
             Surface(net, STRAINER_BASKET_BOTTOM, doubleSided = true)
         }
 }

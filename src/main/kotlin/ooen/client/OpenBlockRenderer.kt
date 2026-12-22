@@ -1,5 +1,6 @@
 package ooen.client
 
+import com.gtnewhorizon.gtnhlib.client.model.loading.ModelRegistry
 import com.gtnewhorizon.gtnhlib.client.renderer.TessellatorManager
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.api.util.ColorARGB
 import cpw.mods.fml.client.registry.ClientRegistry
@@ -32,7 +33,6 @@ private constructor(
     private val innerMin: Double,
     private val innerMax: Double,
     private val visibleContentsBottom: Double?,
-    private val surfaceAt: ((Block, IBlockAccess, Int, Int, Int, Int) -> Surface?)? = null,
 ) : ISimpleBlockRenderingHandler {
     override fun getRenderId(): Int = id
 
@@ -61,10 +61,6 @@ private constructor(
                 )
                 renderer.renderStandardBlock(block, x, y, z)
             }
-            val metadata = world.getBlockMetadata(x, y, z)
-            val surface = surfaceAt?.invoke(block, world, x, y, z, metadata) ?: return true
-            TessellatorManager.get().setBrightness(block.getMixedBrightnessForBlock(world, x, y, z))
-            drawSurface(renderer, block, x.toDouble(), y.toDouble(), z.toDouble(), surface)
             return true
         } finally {
             renderer.renderAllFaces = renderAllFaces
@@ -236,6 +232,10 @@ private constructor(
     }
 
     companion object {
+        fun registerModels(modid: String) {
+            ModelRegistry.registerModid(modid)
+        }
+
         fun <T : TileEntity> registerContents(
             parts: List<AxisAlignedBB>,
             innerBounds: ClosedFloatingPointRange<Double>,
@@ -256,20 +256,6 @@ private constructor(
             ClientRegistry.bindTileEntitySpecialRenderer(
                 tileClass,
                 renderer.ContentsRenderer(tileClass, surfaceFor),
-            )
-            return id
-        }
-
-        fun register(
-            parts: List<AxisAlignedBB>,
-            innerMin: Double,
-            innerMax: Double,
-            visibleContentsBottom: Double? = null,
-            surfaceAt: (Block, IBlockAccess, Int, Int, Int, Int) -> Surface?,
-        ): Int {
-            val id = RenderingRegistry.getNextAvailableRenderId()
-            RenderingRegistry.registerBlockHandler(
-                OpenBlockRenderer(id, parts, innerMin, innerMax, visibleContentsBottom, surfaceAt)
             )
             return id
         }

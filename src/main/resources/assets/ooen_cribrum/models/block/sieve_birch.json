@@ -1,0 +1,8 @@
+{
+  "parent": "ooen_cribrum:block/sieve_base",
+  "textures": {
+    "side": "minecraft:blocks/planks_birch",
+    "end": "minecraft:blocks/planks_birch",
+    "particle": "minecraft:blocks/planks_birch"
+  }
+}

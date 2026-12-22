@@ -12,8 +12,9 @@ import ooen.fundamentum.BarrelRenderer
 
 @SideOnly(Side.CLIENT)
 internal object CrucibleRenderer {
-    fun register(): Int =
-        OpenBlockRenderer.registerContents(
+    fun register(): Int {
+        OpenBlockRenderer.registerModels("ooen_transmutatio")
+        return OpenBlockRenderer.registerContents(
             CRUCIBLE_PARTS,
             CRUCIBLE_INNER_MIN..CRUCIBLE_INNER_MAX,
             CrucibleContents::class.java,
@@ -46,6 +47,7 @@ internal object CrucibleRenderer {
                 Surface.transition(solid, melted, contents.fluidAmount * 100 / contents.total)
             }
         }
+    }
 
     private const val FULL_HEIGHT = 15.0 / 16
 }

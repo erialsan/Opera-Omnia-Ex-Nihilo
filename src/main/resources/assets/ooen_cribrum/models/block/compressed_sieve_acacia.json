@@ -1,0 +1,8 @@
+{
+  "parent": "ooen_cribrum:block/sieve_base",
+  "textures": {
+    "side": "minecraft:blocks/log_acacia",
+    "end": "minecraft:blocks/log_acacia_top",
+    "particle": "minecraft:blocks/log_acacia"
+  }
+}

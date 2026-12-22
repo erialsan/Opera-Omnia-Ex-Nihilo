@@ -12,6 +12,7 @@ import net.minecraft.entity.EntityList
 import net.minecraft.init.Items
 import net.minecraftforge.fluids.FluidRegistry
 import ooen.Tags
+import ooen.client.OpenBlockRenderer
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
 import ooen.core.data.DataDirectory
@@ -50,10 +51,10 @@ object Nexus {
     @Mod.InstanceFactory
     private fun modInstance(): Nexus = this
 
-    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         OoenConfigRegistry.register("nexus", NexusConfig::class.java)
+        if (event.side.isClient) OpenBlockRenderer.registerModels("ooen_nexus")
         registerRecipeResources()
         FMLInterModComms.sendMessage("Waila", "register", "ooen.nexus.WailaTooltips.register")
         if (NexusConfig.enableRedstoneArsenal && Loader.isModLoaded(REDSTONE_ARSENAL)) {

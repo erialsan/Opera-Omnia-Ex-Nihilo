@@ -1,15 +1,26 @@
 package ooen
 
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonParser
 import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import com.gtnewhorizon.gtnhlib.blockstate.properties.BooleanBlockProperty
 import com.gtnewhorizon.gtnhlib.blockstate.properties.IntegerBlockProperty
 import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry
+import com.gtnewhorizon.gtnhlib.client.model.loading.ModelDeserializer
+import com.gtnewhorizon.gtnhlib.client.model.loading.ResourceLoc
+import com.gtnewhorizon.gtnhlib.client.model.state.StateDeserializer
+import com.gtnewhorizon.gtnhlib.client.model.state.StateModelMap
+import com.gtnewhorizon.gtnhlib.client.model.unbaked.JSONModel
 import com.gtnewhorizon.gtnhlib.geometry.Axis
 import com.gtnewhorizon.gtnhlib.geometry.DirectionTransform
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatConfig
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil
+import cpw.mods.fml.common.registry.GameRegistry
+import java.io.InputStreamReader
 import net.minecraft.block.Block
 import net.minecraft.init.Items
+import net.minecraft.item.Item
+import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.util.StringTranslate
 import net.minecraft.util.Vec3
@@ -32,6 +43,7 @@ import ooen.materia.OreBlock
 import ooen.transmutatio.Crucible
 import ooen.transmutatio.CrucibleContents
 import ooen.transmutatio.EndCake
+import ooen.transmutatio.STAINED_GLASS_COLORS
 import ooen.vessel.BlockInspectionContext
 
 internal fun checkGtnhLibIntegrations() {
@@ -39,6 +51,7 @@ internal fun checkGtnhLibIntegrations() {
     checkOreBlockCustomSound(world)
     checkOutlineShapes(world)
     checkBlockProperties()
+    checkJsonBlockModels()
     checkNumberFormatting(world)
 }
 
@@ -171,6 +184,106 @@ private fun checkBlockProperties() {
     BlockPropertyRegistry.registerProperty(EndCake::class.java, IntegerBlockProperty.meta("bites"))
     val cake = EndCake(false)
     check(BlockPropertyRegistry.getBlockState(cake, 3).getPropertyValue<Int>("bites") == 3)
+
+    val stained = checkNotNull(GameRegistry.findBlock("ooen_transmutatio", "stained_glass_barrel"))
+    check(
+        BlockPropertyRegistry.getBlockState(stained, 0).getPropertyValue<String>("color") == "white"
+    )
+    check(
+        BlockPropertyRegistry.getBlockState(stained, 8).getPropertyValue<String>("color") ==
+            "silver"
+    )
+    check(
+        BlockPropertyRegistry.getBlockState(stained, 15).getPropertyValue<String>("color") ==
+            "black"
+    )
+    val stainedItem = checkNotNull(Item.getItemFromBlock(stained))
+    check(
+        BlockPropertyRegistry.getBlockState(ItemStack(stainedItem, 1, 14))
+            .getPropertyValue<String>("color") == "red"
+    )
+}
+
+private fun checkJsonBlockModels() {
+    val gson =
+        GsonBuilder()
+            .registerTypeAdapter(StateModelMap::class.java, StateDeserializer())
+            .registerTypeAdapter(JSONModel::class.java, ModelDeserializer())
+            .create()
+    val modelCache = mutableMapOf<ResourceLoc.ModelLoc, JSONModel>()
+
+    fun loadModel(loc: ResourceLoc.ModelLoc): JSONModel =
+        modelCache.getOrPut(loc) {
+            val resource = "/assets/${loc.owner()}/models/${loc.path()}.json"
+            val stream =
+                requireNotNull(RegressionTests::class.java.getResourceAsStream(resource)) {
+                    "Missing JSON model resource: $resource"
+                }
+            stream.use { gson.fromJson(InputStreamReader(it), JSONModel::class.java) }
+        }
+
+    val woodSuffixes = listOf("", "_spruce", "_birch", "_jungle", "_acacia", "_dark_oak")
+    val blockstates = buildList {
+        woodSuffixes.forEach { add("ooen_fundamentum" to "barrel$it") }
+        add("ooen_transmutatio" to "stone_barrel")
+        add("ooen_transmutatio" to "glass_barrel")
+        add("ooen_transmutatio" to "stained_glass_barrel")
+        add("ooen_transmutatio" to "fired_crucible")
+        woodSuffixes.forEach { add("ooen_transmutatio" to "wooden_crucible$it") }
+        woodSuffixes.forEach { add("ooen_cribrum" to "sieve$it") }
+        woodSuffixes.forEach { add("ooen_cribrum" to "compressed_sieve$it") }
+        woodSuffixes.forEach { add("ooen_cribrum" to "strainer$it") }
+        add("ooen_nexus" to "barrel_thaumium")
+    }
+
+    for ((domain, id) in blockstates) {
+        val statePath = "/assets/$domain/blockstates/$id.json"
+        val raw =
+            requireNotNull(RegressionTests::class.java.getResourceAsStream(statePath)) {
+                    "Missing blockstate resource: $statePath"
+                }
+                .bufferedReader()
+                .use { it.readText() }
+        checkNotNull(gson.fromJson(raw, StateModelMap::class.java)) {
+            "Failed to deserialize blockstate: $statePath"
+        }
+        val variants = JsonParser().parse(raw).asJsonObject.getAsJsonObject("variants")
+        check(variants.entrySet().isNotEmpty()) { "Empty variants in $statePath" }
+        if (id == "stained_glass_barrel") {
+            check(variants.entrySet().size == STAINED_GLASS_COLORS.size)
+        }
+        for ((_, entry) in variants.entrySet()) {
+            val modelId = entry.asJsonObject.get("model").asString
+            val resolved =
+                loadModel(ResourceLoc.ModelLoc.fromStr(modelId)).resolveParents(::loadModel)
+            check(resolved is JSONModel) { "Failed to resolve parents for $modelId" }
+            val modelRaw =
+                requireNotNull(
+                        RegressionTests::class
+                            .java
+                            .getResourceAsStream(
+                                "/assets/${modelId.substringBefore(':')}/models/${modelId.substringAfter(':')}.json"
+                            )
+                    )
+                    .bufferedReader()
+                    .use { it.readText() }
+            val textures = JsonParser().parse(modelRaw).asJsonObject.getAsJsonObject("textures")
+            for ((_, texValue) in textures.entrySet()) {
+                val tex = texValue.asString
+                val texDomain = tex.substringBefore(':')
+                val texPath = tex.substringAfter(':')
+                if (texDomain.startsWith("ooen_")) {
+                    checkNotNull(
+                        RegressionTests::class
+                            .java
+                            .getResourceAsStream("/assets/$texDomain/textures/$texPath.png")
+                    ) {
+                        "Missing texture referenced by $modelId: $tex"
+                    }
+                }
+            }
+        }
+    }
 }
 
 private fun checkNumberFormatting(world: FeatureTestWorld) {

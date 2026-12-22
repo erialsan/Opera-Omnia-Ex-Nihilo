@@ -1,0 +1,7 @@
+{
+  "parent": "ooen_transmutatio:block/crucible_base",
+  "textures": {
+    "all": "ooen_transmutatio:blocks/fired_crucible",
+    "particle": "ooen_transmutatio:blocks/fired_crucible"
+  }
+}

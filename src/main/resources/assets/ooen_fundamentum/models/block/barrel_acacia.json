@@ -1,0 +1,7 @@
+{
+  "parent": "ooen_fundamentum:block/barrel_base",
+  "textures": {
+    "all": "minecraft:blocks/planks_acacia",
+    "particle": "minecraft:blocks/planks_acacia"
+  }
+}

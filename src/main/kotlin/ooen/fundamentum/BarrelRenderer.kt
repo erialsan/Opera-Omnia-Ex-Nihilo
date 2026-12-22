@@ -24,14 +24,16 @@ internal object BarrelRenderer {
         BarrelMilking.registerIcons(register)
     }
 
-    fun register(): Int =
-        OpenBlockRenderer.registerContents(
+    fun register(): Int {
+        OpenBlockRenderer.registerModels("ooen_fundamentum")
+        return OpenBlockRenderer.registerContents(
             BARREL_PARTS,
             BARREL_INNER_MIN..BARREL_INNER_MAX,
             BarrelContents::class.java,
             BARREL_FLOOR_TOP,
             ::contentsSurface,
         )
+    }
 
     private fun contentsSurface(barrel: BarrelContents): Surface? {
         fun heightFor(fraction: Double): Double =
