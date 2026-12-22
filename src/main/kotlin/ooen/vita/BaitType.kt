@@ -19,6 +19,10 @@ import net.minecraft.item.ItemStack
 import net.minecraft.world.World
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapelessOreRecipe
+import ooen.core.data.Condition
+import ooen.core.data.ConditionEvaluator
+import ooen.core.data.DataDirectory
+import ooen.core.data.StreamingJson
 import ooen.vita.BaitType.Habitat.COLD
 import ooen.vita.BaitType.Habitat.GRASS
 import ooen.vita.BaitType.Habitat.JUNGLE
@@ -32,7 +36,7 @@ internal enum class BaitType(
     val id: String,
     private val first: Item,
     private val second: Item,
-    val habitat: Habitat = GRASS,
+    defaultHabitat: Habitat = GRASS,
     private val factory: ((World) -> EntityLiving)? = null,
     val texture: String = id,
 ) {
@@ -68,6 +72,12 @@ internal enum class BaitType(
     FOX("fox_bait", Items.chicken, Items.apple, texture = "wolf_bait"),
     TURTLE("turtle_bait", Items.wheat_seeds, Items.reeds, texture = "squid_bait");
 
+    var habitat: Habitat = defaultHabitat
+        private set
+
+    private var customEntityId: String? = null
+    private var disabledByData = false
+
     enum class Habitat {
         GRASS,
         JUNGLE,
@@ -90,11 +100,54 @@ internal enum class BaitType(
             .firstOrNull()
     }
 
-    fun isAvailable(): Boolean = factory != null || entityId != null
+    fun isAvailable(): Boolean =
+        !disabledByData && (customEntityId != null || factory != null || entityId != null)
 
-    fun createAnimal(world: World): EntityLiving? =
-        factory?.invoke(world)
+    fun createAnimal(world: World): EntityLiving? {
+        if (disabledByData) return null
+        customEntityId?.let {
+            return EntityList.createEntityByName(it, world) as? EntityLiving
+        }
+        return factory?.invoke(world)
             ?: entityId?.let { EntityList.createEntityByName(it, world) as? EntityLiving }
+    }
+
+    companion object {
+        fun loadCustomizations() {
+            val byId = entries.associateBy { it.id }
+            for (source in
+                DataDirectory.directorySources(
+                    "registries/baits",
+                    listOf("/ooen/defaults/registries/baits.json"),
+                )) {
+                StreamingJson.forEachObjectInArray(source) { _, reader ->
+                    var id: String? = null
+                    var disabled = false
+                    var conditions: List<Condition> = emptyList()
+                    var habitat: Habitat? = null
+                    var entity: String? = null
+                    while (reader.hasNext()) {
+                        when (reader.nextName()) {
+                            "id" -> id = reader.nextString()
+                            "disabled" -> disabled = reader.nextBoolean()
+                            "conditions" ->
+                                conditions = ConditionEvaluator.readConditionList(reader)
+                            "habitat" -> habitat = Habitat.valueOf(reader.nextString())
+                            "entity" -> entity = reader.nextString()
+                            else -> reader.skipValue()
+                        }
+                    }
+                    if (conditions.isNotEmpty() && !ConditionEvaluator.evaluateAll(conditions)) {
+                        return@forEachObjectInArray
+                    }
+                    val target = id?.let(byId::get) ?: return@forEachObjectInArray
+                    target.disabledByData = disabled
+                    habitat?.let { target.habitat = it }
+                    if (entity != null) target.customEntityId = entity
+                }
+            }
+        }
+    }
 
     fun registerRecipe(bait: AnimalBait) {
         val ingredients =

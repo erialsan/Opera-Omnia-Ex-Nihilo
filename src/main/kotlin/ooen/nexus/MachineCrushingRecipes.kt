@@ -8,10 +8,14 @@ import ic2.api.recipe.RecipeInputItemStack
 import ic2.api.recipe.Recipes
 import mekanism.common.recipe.RecipeHandler
 import net.minecraft.block.Block
-import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
-import ooen.core.BundledJson
-import ooen.core.concreteOreStacks
+import ooen.core.data.Condition
+import ooen.core.data.ConditionEvaluator
+import ooen.core.data.DataDirectory
+import ooen.core.data.RefResolver
+import ooen.core.data.StagedRegistry
+import ooen.core.data.StreamingJson
+import ooen.core.data.StreamingJson.nextIntExact
 import ooen.malleus.CrushingRecipes
 
 private const val CRUSHING_ENERGY = 3200
@@ -38,24 +42,64 @@ internal fun registerMachineCrushingRecipes(replace: Boolean) {
     }
 }
 
-private fun machineCrushingRecipes(): List<MachineCrushingRecipe> =
-    BundledJson.readArray("/ooen/nexus/machine_crushing.json").map { element ->
-        val row = element.asJsonObject
-        val id = row.get("input").asString
-        val block = requireNotNull(Block.getBlockFromName(id)) { "Unknown crushing input $id" }
-        val output = requireNotNull(CrushingRecipes.output(block, 0)) { "No hammer recipe for $id" }
-        val bonus =
-            row.get("thermalBonus")?.asString?.let { bonusId ->
-                val item = Item.itemRegistry.getObject(bonusId) as? Item
-                ItemStack(requireNotNull(item) { "Unknown pulverizer bonus $bonusId" })
-            } ?: row.get("thermalBonusOre")?.asString?.let { concreteOreStacks(it).firstOrNull() }
-        MachineCrushingRecipe(
-            ItemStack(block),
-            output,
-            bonus?.copy()?.apply { stackSize = 1 },
-            row.get("bonusChance")?.asInt ?: 0,
-        )
+private fun machineCrushingRecipes(): List<MachineCrushingRecipe> {
+    val staged = StagedRegistry<MachineCrushingRecipe>()
+    for (source in
+        DataDirectory.directorySources(
+            "registries/machine_crushing",
+            listOf("/ooen/nexus/machine_crushing.json"),
+        )) {
+        StreamingJson.forEachObjectInArray(source) { _, reader ->
+            var id: String? = null
+            var disabled = false
+            var conditions: List<Condition> = emptyList()
+            var inputRef: String? = null
+            var bonusRef: String? = null
+            var bonusOre: String? = null
+            var bonusChance = 0
+            while (reader.hasNext()) {
+                when (reader.nextName()) {
+                    "id" -> id = reader.nextString()
+                    "disabled" -> disabled = reader.nextBoolean()
+                    "conditions" -> conditions = ConditionEvaluator.readConditionList(reader)
+                    "input" -> inputRef = reader.nextString()
+                    "thermalBonus" -> bonusRef = reader.nextString()
+                    "thermalBonusOre" -> bonusOre = reader.nextString()
+                    "bonusChance" -> bonusChance = reader.nextIntExact()
+                    else -> reader.skipValue()
+                }
+            }
+            if (disabled) {
+                staged.disable(id)
+                return@forEachObjectInArray
+            }
+            if (conditions.isNotEmpty() && !ConditionEvaluator.evaluateAll(conditions)) {
+                return@forEachObjectInArray
+            }
+            val rawInput = requireNotNull(inputRef) { "Missing field: input" }
+            val block =
+                requireNotNull(Block.getBlockFromName(rawInput)) {
+                    "Unknown crushing input $rawInput"
+                }
+            val output =
+                requireNotNull(CrushingRecipes.output(block, 0)) {
+                    "No hammer recipe for $rawInput"
+                }
+            val bonus =
+                bonusRef?.let { ref ->
+                    requireNotNull(RefResolver.resolveItem(ref)) {
+                            "Unknown pulverizer bonus $ref"
+                        }
+                        .toItemStack(1)
+                } ?: bonusOre?.let { RefResolver.resolveItem("ore:$it")?.toItemStack(1) }
+            staged.put(
+                id,
+                MachineCrushingRecipe(ItemStack(block), output, bonus, bonusChance),
+            )
+        }
     }
+    return staged.activeValues()
+}
 
 private fun registerMaceratorRecipe(
     recipe: MachineCrushingRecipe,

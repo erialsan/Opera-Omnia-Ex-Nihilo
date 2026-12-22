@@ -1,0 +1,49 @@
+// Fluid-on-top mixing rules for barrels and wooden crucibles.
+// Add new entries or disable/override existing ones by id.
+[
+  {
+    "id": "ooen:fluid_mixing/barrel_water_lava_stone",
+    "vesselFluid": "water",
+    "aboveFluid": "lava",
+    "output": "minecraft:stone",
+    "vesselKind": "BARREL"
+  },
+  {
+    "id": "ooen:fluid_mixing/wooden_crucible_water_lava_cobblestone",
+    "vesselFluid": "water",
+    "aboveFluid": "lava",
+    "output": "minecraft:cobblestone",
+    "vesselKind": "WOODEN_CRUCIBLE"
+  },
+  {
+    "id": "ooen:fluid_mixing/barrel_lava_water_obsidian",
+    "vesselFluid": "lava",
+    "aboveFluid": "water",
+    "output": "minecraft:obsidian",
+    "vesselKind": "BARREL"
+  },
+  {
+    "id": "ooen:fluid_mixing/barrel_water_brine_ice",
+    "vesselFluid": "water",
+    "aboveFluid": "ooen_brine",
+    "output": "minecraft:ice",
+    "vesselKind": "BARREL"
+  },
+  {
+    "id": "ooen:fluid_mixing/barrel_witch_water_lava_netherrack",
+    "vesselFluid": "witch_water",
+    "aboveFluid": "lava",
+    "output": "minecraft:netherrack",
+    "consumesAboveSource": true,
+    "vesselKind": "BARREL"
+  },
+  {
+    "id": "ooen:fluid_mixing/barrel_lava_witch_water_blackstone",
+    "vesselFluid": "lava",
+    "aboveFluid": "witch_water",
+    "output": "etfuturum:blackstone",
+    "consumesAboveSource": true,
+    "vesselKind": "BARREL",
+    "required": false
+  }
+]

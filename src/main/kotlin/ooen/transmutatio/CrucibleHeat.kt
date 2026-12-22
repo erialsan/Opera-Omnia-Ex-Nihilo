@@ -1,12 +1,22 @@
 package ooen.transmutatio
 
+import java.util.IdentityHashMap
 import net.minecraft.block.Block
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.IFluidBlock
 import net.minecraftforge.oredict.OreDictionary
-import ooen.core.BundledJson
+import ooen.core.data.Condition
+import ooen.core.data.ConditionEvaluator
+import ooen.core.data.DataDirectory
+import ooen.core.data.DataSource
+import ooen.core.data.META_MASK_ALL
+import ooen.core.data.RefResolver
+import ooen.core.data.StagedRegistry
+import ooen.core.data.StreamingJson
+import ooen.core.data.StreamingJson.nextIntExact
+import ooen.core.data.firstMeta
 
 private val FLUID_TEMPERATURE_PER_HEAT: Int
     get() = TransmutatioConfig.crucible.fluidTemperaturePerHeat
@@ -14,55 +24,159 @@ private val FLUID_TEMPERATURE_PER_HEAT: Int
 internal object CrucibleHeat {
     private const val RESOURCE = "/ooen/transmutatio/crucible_heat_sources.json"
     private val recipeResources = mutableListOf(RESOURCE)
-    private val blocks = mutableMapOf<Block, Int>()
-    private val blockVariants = mutableMapOf<Pair<Block, Int>, Int>()
-    private val fluids = mutableMapOf<String, Int>()
-    private val ores = mutableMapOf<String, Int>()
+
+    private class OreHeat(
+        val oreId: Int,
+        val oreName: String,
+        val rate: Int,
+    )
+
+    private sealed interface HeatEntry {
+        val rate: Int
+
+        data class BlockRate(val block: Block, val metadata: Int?, override val rate: Int) :
+            HeatEntry
+
+        data class FluidRate(val fluid: String, override val rate: Int) : HeatEntry
+
+        data class OreRate(val ore: String, override val rate: Int) : HeatEntry
+    }
+
+    private var blocks = IdentityHashMap<Block, Int>()
+    private var blockVariants = IdentityHashMap<Block, IntArray>()
+    private var fluids = hashMapOf<String, Int>()
+    private var ores = emptyArray<OreHeat>()
 
     fun addRecipeResource(path: String) {
-        recipeResources.add(path)
+        if (path !in recipeResources) recipeResources.add(path)
     }
 
     fun load() {
-        blocks.clear()
-        blockVariants.clear()
-        fluids.clear()
-        ores.clear()
-        recipeResources.forEach(::readSources)
+        val staged = StagedRegistry<HeatEntry>()
+        for (source in
+            DataDirectory.directorySources("registries/crucible_heat", recipeResources)) {
+            readSource(source, staged)
+        }
+        val nextBlocks = IdentityHashMap<Block, Int>()
+        val nextVariants = IdentityHashMap<Block, IntArray>()
+        val nextFluids = hashMapOf<String, Int>()
+        val nextOres = linkedMapOf<String, Int>()
+        for (entry in staged.activeValues()) {
+            when (entry) {
+                is HeatEntry.BlockRate -> {
+                    val meta = entry.metadata
+                    if (meta == null) {
+                        nextBlocks[entry.block] = entry.rate
+                    } else {
+                        val table = nextVariants.getOrPut(entry.block) { IntArray(16) }
+                        table[meta] = entry.rate
+                    }
+                }
+
+                is HeatEntry.FluidRate -> {
+                    nextFluids[entry.fluid] = entry.rate
+                }
+
+                is HeatEntry.OreRate -> {
+                    nextOres[entry.ore] = entry.rate
+                }
+            }
+        }
+        blocks = nextBlocks
+        blockVariants = nextVariants
+        fluids = nextFluids
+        ores =
+            nextOres.entries
+                .map { (name, rate) -> OreHeat(OreDictionary.getOreID(name), name, rate) }
+                .toTypedArray()
+        RefResolver.logMemoryStats(
+            "crucible_heat",
+            mapOf(
+                "blocks" to blocks.size,
+                "variants" to blockVariants.size,
+                "fluids" to fluids.size,
+                "ores" to ores.size,
+            ),
+        )
     }
 
-    private fun readSources(path: String) {
-        for (element in BundledJson.readArray(path)) {
-            val row = element.asJsonObject
-            val rate = row.get("mbPerTick").asBigDecimal.intValueExact()
-            require(rate > 0) { "$path: mbPerTick must be positive" }
-            require(listOf("block", "fluid", "ore").count(row::has) == 1) {
-                "$path: specify one block, fluid, or ore"
-            }
-            if (row.has("block")) {
-                val id = row.get("block").asString
-                if (
-                    !Block.blockRegistry.containsKey(id) && row.get("optional")?.asBoolean == true
-                ) {
-                    continue
+    private fun readSource(
+        source: DataSource,
+        staged: StagedRegistry<HeatEntry>,
+    ) {
+        StreamingJson.forEachObjectInArray(source) { _, reader ->
+            var id: String? = null
+            var disabled = false
+            var optional = false
+            var required: Boolean? = null
+            var conditions: List<Condition> = emptyList()
+            var rate: Int? = null
+            var blockRef: String? = null
+            var metadata: Int? = null
+            var fluid: String? = null
+            var ore: String? = null
+
+            while (reader.hasNext()) {
+                when (reader.nextName()) {
+                    "id" -> id = reader.nextString()
+                    "disabled" -> disabled = reader.nextBoolean()
+                    "optional" -> optional = reader.nextBoolean()
+                    "required" -> required = reader.nextBoolean()
+                    "conditions" -> conditions = ConditionEvaluator.readConditionList(reader)
+                    "mbPerTick" -> rate = reader.nextIntExact()
+                    "block" -> blockRef = reader.nextString()
+                    "metadata" -> metadata = reader.nextIntExact()
+                    "fluid" -> fluid = reader.nextString().removePrefix("fluid:")
+                    "ore" -> ore = reader.nextString()
+                    else -> reader.skipValue()
                 }
-                require(Block.blockRegistry.containsKey(id)) { "$path: unknown block $id" }
-                val block = Block.blockRegistry.getObject(id) as Block
-                val metadata = row.get("metadata")?.asBigDecimal?.intValueExact()
-                val previous =
-                    if (metadata == null) {
-                        blocks.put(block, rate)
-                    } else {
-                        require(metadata in 0..15) { "$path: invalid block metadata $metadata" }
-                        blockVariants.put(block to metadata, rate)
+            }
+            if (disabled) {
+                staged.disable(id)
+                return@forEachObjectInArray
+            }
+            if (conditions.isNotEmpty() && !ConditionEvaluator.evaluateAll(conditions)) {
+                return@forEachObjectInArray
+            }
+            val isOptional = optional || required == false
+            val mbPerTick = requireNotNull(rate) { "Missing field: mbPerTick" }
+            require(mbPerTick > 0) { "mbPerTick must be positive" }
+            require(listOf(blockRef != null, fluid != null, ore != null).count { it } == 1) {
+                "Specify one block, fluid, or ore"
+            }
+            when {
+                blockRef != null -> {
+                    if (metadata != null) {
+                        require(metadata in 0..15) { "Invalid block metadata $metadata" }
                     }
-                require(previous == null) { "$path: duplicate block $id metadata $metadata" }
-            } else if (row.has("fluid")) {
-                val fluid = row.get("fluid").asString
-                require(fluids.put(fluid, rate) == null) { "$path: duplicate fluid $fluid" }
-            } else {
-                val ore = row.get("ore").asString
-                require(ores.put(ore, rate) == null) { "$path: duplicate ore $ore" }
+                    val resolved =
+                        if ('@' in blockRef || '|' in blockRef || blockRef.startsWith('$')) {
+                            RefResolver.resolveBlock(blockRef)
+                        } else if (Block.blockRegistry.containsKey(blockRef)) {
+                            (Block.blockRegistry.getObject(blockRef) as? Block)?.let {
+                                it to META_MASK_ALL
+                            }
+                        } else {
+                            null
+                        }
+                    if (resolved == null) {
+                        if (isOptional) return@forEachObjectInArray
+                        throw IllegalArgumentException("Unknown block: $blockRef")
+                    }
+                    val explicitMeta =
+                        metadata
+                            ?: if (resolved.second == META_MASK_ALL) null
+                            else resolved.second.firstMeta()
+                    staged.put(id, HeatEntry.BlockRate(resolved.first, explicitMeta, mbPerTick))
+                }
+
+                fluid != null -> {
+                    staged.put(id, HeatEntry.FluidRate(fluid, mbPerTick))
+                }
+
+                ore != null -> {
+                    staged.put(id, HeatEntry.OreRate(ore, mbPerTick))
+                }
             }
         }
     }
@@ -70,17 +184,24 @@ internal object CrucibleHeat {
     fun rate(
         block: Block,
         metadata: Int,
-    ): Int =
-        blockVariants[block to metadata]
-            ?: blocks[block]
+    ): Int {
+        if (metadata in 0..15) {
+            val variantRate = blockVariants[block]?.get(metadata) ?: 0
+            if (variantRate > 0) return variantRate
+        }
+        return blocks[block]
             ?: fluidRate(block)
             ?: oreRate(block, metadata).takeIf { it > 0 }
             ?: fluidTemperatureRate(block)
+    }
 
     fun sources(): Sequence<Pair<Block, Int>> =
-        (blockVariants.keys.asSequence() +
+        (blockVariants.entries.asSequence().flatMap { (block, table) ->
+                (0..15).asSequence().filter { table[it] > 0 }.map { block to it }
+            } +
                 blocks.keys.asSequence().mapNotNull { block ->
-                    (0..15).firstOrNull { block to it !in blockVariants }?.let { block to it }
+                    val table = blockVariants[block]
+                    (0..15).firstOrNull { table == null || table[it] == 0 }?.let { block to it }
                 } +
                 fluids.keys.asSequence().mapNotNull { name ->
                     FluidRegistry.getFluid(name)?.block?.let { it to 0 }
@@ -90,9 +211,9 @@ internal object CrucibleHeat {
                     .asSequence()
                     .filter { it.temperature >= FLUID_TEMPERATURE_PER_HEAT }
                     .mapNotNull { it.block?.let { block -> block to 0 } } +
-                ores.keys
+                ores
                     .asSequence()
-                    .flatMap { OreDictionary.getOres(it, false).asSequence() }
+                    .flatMap { OreDictionary.getOres(it.oreName, false).asSequence() }
                     .map {
                         Block.getBlockFromItem(it.item) to
                             (if (it.itemDamage == OreDictionary.WILDCARD_VALUE) {
@@ -117,9 +238,16 @@ internal object CrucibleHeat {
         block: Block,
         metadata: Int,
     ): Int {
+        if (ores.isEmpty()) return 0
         val item = Item.getItemFromBlock(block) ?: return 0
-        return OreDictionary.getOreIDs(ItemStack(item, 1, metadata)).maxOfOrNull { id ->
-            ores[OreDictionary.getOreName(id)] ?: 0
-        } ?: 0
+        val ids = OreDictionary.getOreIDs(ItemStack(item, 1, metadata))
+        if (ids.isEmpty()) return 0
+        var best = 0
+        for (entry in ores) {
+            for (id in ids) {
+                if (id == entry.oreId && entry.rate > best) best = entry.rate
+            }
+        }
+        return best
     }
 }

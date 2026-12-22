@@ -1,0 +1,14 @@
+// Attribute overrides for registered summoning dolls.
+// Edit "fluids" or "entity" for any registered doll, or set "disabled": true to block barrel summoning.
+[
+  {
+    "id": "ooen_vita:blazing_doll",
+    "fluids": ["lava"],
+    "entity": "Blaze"
+  },
+  {
+    "id": "ooen_vita:creeping_doll",
+    "fluids": ["witch_water"],
+    "entity": "Enderman"
+  }
+]

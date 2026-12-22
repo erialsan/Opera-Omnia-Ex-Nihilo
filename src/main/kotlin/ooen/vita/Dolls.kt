@@ -5,6 +5,11 @@ import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.ShapedOreRecipe
+import ooen.core.data.Condition
+import ooen.core.data.ConditionEvaluator
+import ooen.core.data.DataDirectory
+import ooen.core.data.StreamingJson
+import ooen.core.data.StreamingJson.nextStringList
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.SummoningDoll
 import ooen.fundamentum.extraSummoningFluids
@@ -86,5 +91,48 @@ internal object Dolls {
                 Items.nether_wart,
             )
         )
+    }
+
+    fun loadCustomizations() {
+        for (source in
+            DataDirectory.directorySources(
+                "registries/dolls",
+                listOf("/ooen/defaults/registries/dolls.json"),
+            )) {
+            StreamingJson.forEachObjectInArray(source) { _, reader ->
+                var id: String? = null
+                var disabled = false
+                var conditions: List<Condition> = emptyList()
+                var fluids: List<String>? = null
+                var entity: String? = null
+                while (reader.hasNext()) {
+                    when (reader.nextName()) {
+                        "id" -> id = reader.nextString()
+                        "disabled" -> disabled = reader.nextBoolean()
+                        "conditions" -> conditions = ConditionEvaluator.readConditionList(reader)
+                        "fluids" -> fluids = reader.nextStringList()
+                        "entity" -> entity = reader.nextString()
+                        else -> reader.skipValue()
+                    }
+                }
+                if (conditions.isNotEmpty() && !ConditionEvaluator.evaluateAll(conditions)) {
+                    return@forEachObjectInArray
+                }
+                val itemId = id ?: return@forEachObjectInArray
+                val doll =
+                    Item.itemRegistry.getObject(itemId) as? SummoningDoll
+                        ?: return@forEachObjectInArray
+                if (disabled) {
+                    doll.fluids = emptySet()
+                } else {
+                    fluids?.let {
+                        val set = it.toSet()
+                        doll.fluids = set
+                        extraSummoningFluids.addAll(set)
+                    }
+                    entity?.let { doll.entityName = it }
+                }
+            }
+        }
     }
 }

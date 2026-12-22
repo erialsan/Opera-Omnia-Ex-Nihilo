@@ -119,6 +119,8 @@ object Vita {
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun enableAvailableItems(event: FMLLoadCompleteEvent) {
+        BaitType.loadCustomizations()
+        Dolls.loadCustomizations()
         for ((type, bait) in baits) {
             if (!type.isAvailable()) continue
             bait.setCreativeTab(Fundamentum.creativeTab)

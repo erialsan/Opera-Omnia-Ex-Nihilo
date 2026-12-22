@@ -1,6 +1,7 @@
 package ooen.transmutatio
 
-import com.google.gson.JsonObject
+import com.google.gson.stream.JsonReader
+import com.google.gson.stream.JsonToken
 import net.minecraft.entity.EntityAgeable
 import net.minecraft.entity.EntityList
 import net.minecraft.entity.EntityLiving
@@ -17,57 +18,47 @@ import net.minecraft.potion.Potion
 import net.minecraft.potion.PotionEffect
 import net.minecraft.util.DamageSource
 import net.minecraft.world.World
-import ooen.core.BundledJson
+import ooen.core.data.Condition
+import ooen.core.data.ConditionEvaluator
+import ooen.core.data.DataDirectory
+import ooen.core.data.DataSource
+import ooen.core.data.RefResolver
+import ooen.core.data.StagedRegistry
+import ooen.core.data.StreamingJson
+import ooen.core.data.StreamingJson.nextDoubleFinite
+import ooen.core.data.StreamingJson.nextFloatFinite
+import ooen.core.data.StreamingJson.nextIntExact
+import ooen.core.data.StreamingJson.nextStringList
 
 internal object WitchWaterContact {
     private const val RESOURCE = "/ooen/transmutatio/witch_water_contact.json"
     private const val REFRESH_INTERVAL = 20
     private const val MAX_POTION_LEVEL = Byte.MAX_VALUE + 1
-    private lateinit var rules: List<Rule>
+
+    // Compiled NBT predicate/mutation: zero Gson JsonElement retention at runtime.
+    private class NbtField(
+        val key: String,
+        val isBool: Boolean,
+        val intValue: Int,
+    ) {
+        val boolValue: Boolean
+            get() = intValue != 0
+    }
 
     private class Rule(
-        row: JsonObject,
-        potions: Map<String, Potion>,
+        val entity: String?,
+        val group: Class<out EntityLivingBase>?,
+        val match: Array<NbtField>,
+        val targets: Array<String>,
+        val tags: Array<NbtField>,
+        val copy: Array<String>,
+        val heldItem: Item?,
+        val attackDamage: Double?,
+        val damage: Float?,
+        val effects: Array<PotionEffect>,
     ) {
-        val entity = row.get("entity")?.asString
-        val group =
-            when (val group = row.get("group")?.asString) {
-                null -> null
-                "animal" -> EntityAnimal::class.java
-                "player" -> EntityPlayer::class.java
-                else -> error("$RESOURCE: unknown group $group")
-            }
-        val match = row.getAsJsonObject("match")?.entrySet().orEmpty()
-        val targets = row.getAsJsonArray("transform")?.map { it.asString }.orEmpty()
-        val tags = row.getAsJsonObject("set")?.entrySet().orEmpty()
-        val copy = row.getAsJsonArray("copy")?.map { it.asString }.orEmpty()
-        val heldItem =
-            row.get("heldItem")?.asString?.let { name ->
-                requireNotNull(Item.itemRegistry.getObject(name) as? Item) {
-                    "$RESOURCE: unknown held item $name"
-                }
-            }
-        val attackDamage = row.get("attackDamage")?.asDouble
-        val damage = row.get("damage")?.asFloat
-        val effects =
-            row.getAsJsonArray("effects")
-                ?.map { element ->
-                    val effect = element.asJsonObject
-                    val name = effect.get("potion").asString
-                    val potion = requireNotNull(potions[name]) { "$RESOURCE: unknown potion $name" }
-                    val ticks = effect.get("ticks").asBigDecimal.intValueExact()
-                    val level = effect.get("level").asBigDecimal.intValueExact()
-                    require(ticks > 0 && level in 1..MAX_POTION_LEVEL) {
-                        "$RESOURCE: invalid effect $effect"
-                    }
-                    PotionEffect(potion.id, ticks, level - 1)
-                }
-                .orEmpty()
-
         init {
-            require((entity == null) != (group == null)) {
-                "$RESOURCE: specify one entity or group"
-            }
+            require((entity == null) != (group == null)) { "Specify one entity or group" }
             require(
                 listOf(
                         targets.isNotEmpty() || tags.isNotEmpty(),
@@ -76,24 +67,169 @@ internal object WitchWaterContact {
                     )
                     .count { it } == 1
             ) {
-                "$RESOURCE: specify one transformation, damage, or potion effect list"
+                "Specify one transformation, damage, or potion effect list"
             }
-            require(damage == null || (damage.isFinite() && damage > 0)) {
-                "$RESOURCE: invalid damage"
-            }
-            for ((key, value) in match + tags) {
-                val primitive = value.asJsonPrimitive
-                require(primitive.isBoolean || primitive.isNumber) {
-                    "$RESOURCE: invalid NBT field $key"
-                }
-                if (primitive.isNumber) primitive.asBigDecimal.intValueExact()
-            }
+            require(damage == null || (damage.isFinite() && damage > 0)) { "Invalid damage" }
         }
     }
 
+    private var byEntity = emptyMap<String, Array<Rule>>()
+    private var groupRules = emptyArray<Rule>()
+
     fun load() {
         val potions = Potion.potionTypes.filterNotNull().associateBy(Potion::getName)
-        rules = BundledJson.readArray(RESOURCE).map { Rule(it.asJsonObject, potions) }
+        val staged = StagedRegistry<Rule>()
+        for (source in
+            DataDirectory.directorySources("registries/witch_water_contact", listOf(RESOURCE))) {
+            readSource(source, potions, staged)
+        }
+        val entityMap = hashMapOf<String, MutableList<Rule>>()
+        val groups = mutableListOf<Rule>()
+        for (rule in staged.activeValues()) {
+            if (rule.entity != null) {
+                entityMap.getOrPut(rule.entity, ::mutableListOf).add(rule)
+            } else {
+                groups.add(rule)
+            }
+        }
+        byEntity = entityMap.mapValues { it.value.toTypedArray() }
+        groupRules = groups.toTypedArray()
+        RefResolver.logMemoryStats(
+            "witch_water_contact",
+            mapOf("entities" to byEntity.size, "groupRules" to groupRules.size),
+        )
+    }
+
+    private fun readSource(
+        source: DataSource,
+        potions: Map<String, Potion>,
+        staged: StagedRegistry<Rule>,
+    ) {
+        StreamingJson.forEachObjectInArray(source) { _, reader ->
+            var id: String? = null
+            var disabled = false
+            var conditions: List<Condition> = emptyList()
+            var entity: String? = null
+            var group: Class<out EntityLivingBase>? = null
+            var match = emptyArray<NbtField>()
+            var targets = emptyArray<String>()
+            var tags = emptyArray<NbtField>()
+            var copy = emptyArray<String>()
+            var heldItem: Item? = null
+            var attackDamage: Double? = null
+            var damage: Float? = null
+            var effects = emptyArray<PotionEffect>()
+
+            while (reader.hasNext()) {
+                when (reader.nextName()) {
+                    "id" -> id = reader.nextString()
+                    "disabled" -> disabled = reader.nextBoolean()
+                    "conditions" -> conditions = ConditionEvaluator.readConditionList(reader)
+                    "entity" -> entity = reader.nextString()
+                    "group" -> {
+                        val name = reader.nextString()
+                        group =
+                            when (name) {
+                                "animal" -> EntityAnimal::class.java
+                                "player" -> EntityPlayer::class.java
+                                else -> throw IllegalArgumentException("Unknown group: $name")
+                            }
+                    }
+                    "match" -> match = readNbtFields(reader)
+                    "transform" -> targets = reader.nextStringList().toTypedArray()
+                    "set" -> tags = readNbtFields(reader)
+                    "copy" -> copy = reader.nextStringList().toTypedArray()
+                    "heldItem" -> {
+                        val ref = reader.nextString()
+                        heldItem =
+                            requireNotNull(RefResolver.resolveItem(ref)?.item) {
+                                "Unknown held item: $ref"
+                            }
+                    }
+                    "attackDamage" -> attackDamage = reader.nextDoubleFinite()
+                    "damage" -> damage = reader.nextFloatFinite()
+                    "effects" -> effects = readEffects(reader, potions)
+                    else -> reader.skipValue()
+                }
+            }
+            if (disabled) {
+                staged.disable(id)
+                return@forEachObjectInArray
+            }
+            if (conditions.isNotEmpty() && !ConditionEvaluator.evaluateAll(conditions)) {
+                return@forEachObjectInArray
+            }
+            staged.put(
+                id,
+                Rule(
+                    entity = entity,
+                    group = group,
+                    match = match,
+                    targets = targets,
+                    tags = tags,
+                    copy = copy,
+                    heldItem = heldItem,
+                    attackDamage = attackDamage,
+                    damage = damage,
+                    effects = effects,
+                ),
+            )
+        }
+    }
+
+    private fun readNbtFields(reader: JsonReader): Array<NbtField> {
+        val list = mutableListOf<NbtField>()
+        reader.beginObject()
+        while (reader.hasNext()) {
+            val key = reader.nextName()
+            when (reader.peek()) {
+                JsonToken.BOOLEAN -> {
+                    list.add(NbtField(key, isBool = true, if (reader.nextBoolean()) 1 else 0))
+                }
+
+                JsonToken.NUMBER -> {
+                    list.add(NbtField(key, isBool = false, reader.nextIntExact()))
+                }
+
+                else -> {
+                    reader.skipValue()
+                    throw IllegalArgumentException("Invalid NBT field: $key")
+                }
+            }
+        }
+        reader.endObject()
+        return list.toTypedArray()
+    }
+
+    private fun readEffects(
+        reader: JsonReader,
+        potions: Map<String, Potion>,
+    ): Array<PotionEffect> {
+        val list = mutableListOf<PotionEffect>()
+        reader.beginArray()
+        while (reader.hasNext()) {
+            reader.beginObject()
+            var name: String? = null
+            var ticks: Int? = null
+            var level: Int? = null
+            while (reader.hasNext()) {
+                when (reader.nextName()) {
+                    "potion" -> name = reader.nextString()
+                    "ticks" -> ticks = reader.nextIntExact()
+                    "level" -> level = reader.nextIntExact()
+                    else -> reader.skipValue()
+                }
+            }
+            reader.endObject()
+            val potionName = requireNotNull(name) { "Missing potion name" }
+            val potion = requireNotNull(potions[potionName]) { "Unknown potion: $potionName" }
+            val t = requireNotNull(ticks) { "Missing ticks for $potionName" }
+            val lv = requireNotNull(level) { "Missing level for $potionName" }
+            require(t > 0 && lv in 1..MAX_POTION_LEVEL) { "Invalid effect $potionName ($t, $lv)" }
+            list.add(PotionEffect(potion.id, t, lv - 1))
+        }
+        reader.endArray()
+        return list.toTypedArray()
     }
 
     fun apply(
@@ -102,11 +238,17 @@ internal object WitchWaterContact {
     ) {
         val name = EntityList.getEntityString(entity)
         val sourceTag = lazy { NBTTagCompound().also(entity::writeEntityToNBT) }
-        for (rule in rules) {
-            if (
-                matches(rule, entity, name, sourceTag) && applyRule(rule, world, entity, sourceTag)
-            ) {
-                break
+        val specific = name?.let(byEntity::get)
+        if (specific != null) {
+            for (rule in specific) {
+                if (matches(rule, entity, sourceTag) && applyRule(rule, world, entity, sourceTag)) {
+                    return
+                }
+            }
+        }
+        for (rule in groupRules) {
+            if (matches(rule, entity, sourceTag) && applyRule(rule, world, entity, sourceTag)) {
+                return
             }
         }
     }
@@ -114,23 +256,24 @@ internal object WitchWaterContact {
     private fun matches(
         rule: Rule,
         entity: EntityLivingBase,
-        name: String?,
         sourceTag: Lazy<NBTTagCompound>,
     ): Boolean {
-        if (rule.entity != null && rule.entity != name) return false
         if (
             entity is EntityHorse && (entity.riddenByEntity != null || entity.ridingEntity != null)
         ) {
             return false
         }
-        return rule.group?.isInstance(entity) != false &&
-            rule.match.all { (key, value) ->
-                if (value.asJsonPrimitive.isBoolean) {
-                    sourceTag.value.getBoolean(key) == value.asBoolean
+        if (rule.group != null && !rule.group.isInstance(entity)) return false
+        for (field in rule.match) {
+            val matched =
+                if (field.isBool) {
+                    sourceTag.value.getBoolean(field.key) == field.boolValue
                 } else {
-                    sourceTag.value.getInteger(key) == value.asInt
+                    sourceTag.value.getInteger(field.key) == field.intValue
                 }
-            }
+            if (!matched) return false
+        }
+        return true
     }
 
     private fun applyRule(
@@ -197,11 +340,11 @@ internal object WitchWaterContact {
         for (key in rule.copy) {
             sourceTag.value.getTag(key)?.copy()?.let { target.setTag(key, it) }
         }
-        for ((key, value) in rule.tags) {
-            if (value.asJsonPrimitive.isBoolean) {
-                target.setBoolean(key, value.asBoolean)
+        for (field in rule.tags) {
+            if (field.isBool) {
+                target.setBoolean(field.key, field.boolValue)
             } else {
-                target.setInteger(key, value.asInt)
+                target.setInteger(field.key, field.intValue)
             }
         }
     }

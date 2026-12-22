@@ -15,7 +15,8 @@ import net.minecraft.util.StatCollector
 import net.minecraft.world.World
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
-import ooen.core.BundledJson
+import ooen.core.data.DataDirectory
+import ooen.core.data.StreamingJson
 import ooen.fundamentum.Fundamentum
 
 // The 2×2 ore recipe combines four fragments into one block.
@@ -33,10 +34,24 @@ internal object MateriaOreItems {
         )
 
     fun register(registeredMetals: List<String>) {
-        val colors =
-            BundledJson.readArray("/ooen/materia/metal_colors.json").associate { entry ->
-                val row = entry.asJsonObject
-                row.get("metal").asString to row.get("rgb").asString.toInt(16)
+        val colors = hashMapOf<String, Int>()
+        DataDirectory.singleSource(
+                "registries/metal_colors.json",
+                "/ooen/materia/metal_colors.json",
+            )
+            ?.let { source ->
+                StreamingJson.forEachObjectInArray(source) { _, reader ->
+                    var metal: String? = null
+                    var rgb: Int? = null
+                    while (reader.hasNext()) {
+                        when (reader.nextName()) {
+                            "metal" -> metal = reader.nextString()
+                            "rgb" -> rgb = reader.nextString().toInt(16)
+                            else -> reader.skipValue()
+                        }
+                    }
+                    if (metal != null && rgb != null) colors[metal] = rgb
+                }
             }
         val active = MetalCatalog.names().toSet()
         for (metal in registeredMetals) {

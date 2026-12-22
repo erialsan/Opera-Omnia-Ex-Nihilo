@@ -26,6 +26,8 @@ import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
+import ooen.core.data.DataDirectory
+import ooen.core.data.RefResolver
 import ooen.core.registerNeiMetadata
 import ooen.tool.PoweredHarvestTool
 import ooen.tool.TinkersHarvestModifier
@@ -131,6 +133,8 @@ object Fundamentum {
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun loadData(event: FMLLoadCompleteEvent) {
+        DataDirectory.ensureAllDefaults()
+        RefResolver.loadAliases()
         PlantInputs.load()
         BarrelMilking.registerBucket()
     }

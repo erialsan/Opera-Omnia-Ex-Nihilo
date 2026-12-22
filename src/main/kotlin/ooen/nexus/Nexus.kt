@@ -14,6 +14,7 @@ import net.minecraftforge.fluids.FluidRegistry
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
+import ooen.core.data.DataDirectory
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.TreeSeed
 import ooen.fundamentum.PlantInputs
@@ -122,6 +123,34 @@ object Nexus {
         PlantInputs.addRecipeResource("/ooen/nexus/plant_inputs.json")
         CrucibleHeat.addRecipeResource("/ooen/nexus/crucible_heat_sources.json")
         CrucibleInputs.addMetalFluidAliases("/ooen/nexus/molten_fluid_aliases.json")
+        DataDirectory.registerDefault(
+            "registries/sieve/nexus_sieve_drops.json",
+            "/ooen/nexus/sieve_drops.json",
+        )
+        DataDirectory.registerDefault(
+            "registries/crushing/nexus_crushing.json",
+            "/ooen/nexus/crushing_recipes.json",
+        )
+        DataDirectory.registerDefault(
+            "registries/barrel_reactions/nexus_barrel_reactions.json",
+            "/ooen/nexus/barrel_reactions.json",
+        )
+        DataDirectory.registerDefault(
+            "registries/plant_inputs/nexus_plant_inputs.json",
+            "/ooen/nexus/plant_inputs.json",
+        )
+        DataDirectory.registerDefault(
+            "registries/crucible_heat/nexus_crucible_heat.json",
+            "/ooen/nexus/crucible_heat_sources.json",
+        )
+        DataDirectory.registerDefault(
+            "registries/molten_fluid_aliases/nexus_molten_fluid_aliases.json",
+            "/ooen/nexus/molten_fluid_aliases.json",
+        )
+        DataDirectory.registerDefault(
+            "registries/machine_crushing/machine_crushing.json",
+            "/ooen/nexus/machine_crushing.json",
+        )
     }
 
     private fun registerRubberSeeds() {

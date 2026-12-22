@@ -460,7 +460,7 @@ private fun sieveOutputs(
     chanceKey: String,
 ): List<Output> {
     val rolls = drops.flatMap { drop ->
-        val chance = drop.chances[tier] ?: return@flatMap emptyList()
+        val chance = drop.chanceFor(tier) ?: return@flatMap emptyList()
         // A successful roll picks one entry, including repeated entries of the same item.
         drop.outputs.groupBy(::stackKey).values.map { copies ->
             copies.first() to (chance / 100.0 * copies.size / drop.outputs.size)

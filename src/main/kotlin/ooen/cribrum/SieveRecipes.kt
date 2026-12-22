@@ -1,10 +1,10 @@
 package ooen.cribrum
 
 import com.google.gson.JsonArray
-import com.google.gson.JsonElement
-import com.google.gson.JsonObject
-import com.gtnewhorizon.gtnhlib.util.ItemUtil
-import java.util.*
+import com.google.gson.stream.JsonReader
+import com.google.gson.stream.JsonToken
+import java.util.IdentityHashMap
+import java.util.Random
 import net.minecraft.block.Block
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.enchantment.EnchantmentHelper
@@ -12,9 +12,22 @@ import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
-import ooen.core.BundledJson
 import ooen.core.addStackCopies
-import ooen.core.concreteOreStacks
+import ooen.core.data.CompactStack
+import ooen.core.data.Condition
+import ooen.core.data.ConditionEvaluator
+import ooen.core.data.DataDirectory
+import ooen.core.data.DataSource
+import ooen.core.data.META_MASK_ALL
+import ooen.core.data.RefResolver
+import ooen.core.data.StagedRegistry
+import ooen.core.data.StreamingJson
+import ooen.core.data.StreamingJson.nextDoubleFinite
+import ooen.core.data.StreamingJson.nextIntExact
+import ooen.core.data.StreamingJson.nextStringList
+import ooen.core.data.firstMeta
+import ooen.core.data.matchesMeta
+import ooen.core.data.metaMask
 import ooen.materia.MetalCatalog
 import ooen.materia.MetalForm
 import ooen.tool.fortuneMultiplier
@@ -22,8 +35,6 @@ import ooen.tool.fortuneMultiplier
 internal object SieveRecipes {
     private const val RESOURCE = "/ooen/cribrum/sieve_drops.json"
     private const val METAL_TIERS = "/ooen/cribrum/metal_tiers.json"
-    private val tierMultiplier: Double
-        get() = CribrumConfig.sieve.meshTierMultiplier
 
     // Vanilla fish metadata, repeated in proportion to each catch's weight.
     private val fishByRoll = intArrayOf(0, 0, 0, 1, 1, 2, 3)
@@ -36,73 +47,214 @@ internal object SieveRecipes {
             fun fromStack(stack: ItemStack): Input? =
                 stack
                     .takeIf { it.stackSize > 0 }
-                    ?.let {
-                        Input(Block.getBlockFromItem(it.item), it.itemDamage)
-                    }
+                    ?.let { Input(Block.getBlockFromItem(it.item), it.itemDamage) }
         }
     }
 
-    class Drop(
-        val outputs: List<ItemStack>,
-        minimumMesh: MeshTier,
-        percent: Double,
-        val requiresWater: Boolean = false,
+    // Compact drop representation: no per-drop LinkedHashMap or redundant List<ItemStack>.
+    class Drop
+    private constructor(
+        internal val metaMask: Short,
+        private val minTierOrdinal: Byte,
+        private val basePercent: Double,
+        private val customChances: DoubleArray?,
+        val requiresWater: Boolean,
+        private val singleOutput: CompactStack?,
+        private val multiOutputs: Array<CompactStack>?,
     ) {
-        init {
+        constructor(
+            outputs: List<ItemStack>,
+            minimumMesh: MeshTier,
+            percent: Double,
+            requiresWater: Boolean = false,
+            metaMask: Short = META_MASK_ALL,
+            customChances: DoubleArray? = null,
+        ) : this(
+            metaMask = metaMask,
+            minTierOrdinal = minimumMesh.ordinal.toByte(),
+            basePercent = percent,
+            customChances = customChances,
+            requiresWater = requiresWater,
+            singleOutput = if (outputs.size == 1) CompactStack.from(outputs[0]) else null,
+            multiOutputs =
+                if (outputs.size > 1) Array(outputs.size) { CompactStack.from(outputs[it]) }
+                else null,
+        ) {
             require(percent > 0.0 && percent <= 100.0) { "Base drop chance must be in (0, 100]" }
         }
 
-        val chances = buildMap {
-            var chance = percent
-            for (mesh in MeshTier.progression.dropWhile { it != minimumMesh }) {
-                put(mesh, chance)
-                chance = (chance * tierMultiplier).coerceAtMost(100.0)
+        val outputs: List<ItemStack>
+            get() =
+                when {
+                    singleOutput != null -> listOf(singleOutput.toItemStack())
+                    multiOutputs != null -> multiOutputs.map(CompactStack::toItemStack)
+                    else -> emptyList()
+                }
+
+        fun chanceFor(tier: MeshTier): Double? {
+            if (customChances != null) {
+                val c = customChances[tier.ordinal]
+                return if (c > 0.0) c else null
+            }
+            val start = MeshTier.progression.indexOfFirst { it.ordinal == minTierOrdinal.toInt() }
+            val current = MeshTier.progression.indexOf(tier)
+            if (start < 0 || current < start) return null
+            val mult = CribrumConfig.sieve.meshTierMultiplier
+            var chance = basePercent
+            repeat(current - start) { chance = (chance * mult).coerceAtMost(100.0) }
+            return chance
+        }
+
+        val chances: Map<MeshTier, Double>
+            get() = buildMap {
+                for (mesh in MeshTier.progression) {
+                    chanceFor(mesh)?.let { put(mesh, it) }
+                }
+            }
+
+        internal fun pickOutput(random: Random): CompactStack? =
+            singleOutput ?: multiOutputs?.let { it[random.nextInt(it.size)] }
+
+        companion object {
+            internal fun compact(
+                compactOutputs: List<CompactStack>,
+                minimumMesh: MeshTier,
+                percent: Double,
+                requiresWater: Boolean,
+                metaMask: Short,
+                customChances: DoubleArray? = null,
+            ): Drop {
+                require(percent > 0.0 && percent <= 100.0) {
+                    "Base drop chance must be in (0, 100]"
+                }
+                return Drop(
+                    metaMask = metaMask,
+                    minTierOrdinal = minimumMesh.ordinal.toByte(),
+                    basePercent = percent,
+                    customChances = customChances,
+                    requiresWater = requiresWater,
+                    singleOutput = if (compactOutputs.size == 1) compactOutputs[0] else null,
+                    multiOutputs =
+                        if (compactOutputs.size > 1) compactOutputs.toTypedArray() else null,
+                )
             }
         }
     }
 
     private val recipeResources = mutableListOf(RESOURCE)
     private val additionalDrops = mutableMapOf<Input, MutableList<Drop>>()
-    private lateinit var drops: Map<Input, List<Drop>>
+    private var byBlock: IdentityHashMap<Block, Array<Drop>> = IdentityHashMap()
 
-    fun entries(): Map<Input, List<Drop>> = drops
+    fun entries(): Map<Input, List<Drop>> = buildMap {
+        val grouped = linkedMapOf<Input, MutableList<Drop>>()
+        for ((block, blockDrops) in byBlock) {
+            for (drop in blockDrops) {
+                val meta =
+                    if (drop.metaMask == META_MASK_ALL) {
+                        OreDictionary.WILDCARD_VALUE
+                    } else {
+                        drop.metaMask.firstMeta()
+                    }
+                grouped.getOrPut(Input(block, meta), ::mutableListOf).add(drop)
+            }
+        }
+        putAll(grouped)
+    }
 
     fun addRecipeResource(path: String) {
-        recipeResources.add(path)
+        if (path !in recipeResources) recipeResources.add(path)
     }
 
     fun addDrops(
         input: Input,
         recipes: List<Drop>,
     ) {
-        additionalDrops.getOrPut(input, ::mutableListOf).addAll(recipes)
+        val mask =
+            if (input.metadata == OreDictionary.WILDCARD_VALUE) {
+                META_MASK_ALL
+            } else {
+                metaMask(input.metadata)
+            }
+        val wrapped = recipes.map { drop ->
+            if (drop.metaMask == mask) {
+                drop
+            } else {
+                Drop(
+                    drop.outputs,
+                    MeshTier.entries.first { drop.chanceFor(it) != null },
+                    drop.chances.values.first(),
+                    drop.requiresWater,
+                    mask,
+                )
+            }
+        }
+        additionalDrops.getOrPut(input, ::mutableListOf).addAll(wrapped)
     }
 
     fun dropsFor(input: Input): List<Drop> {
-        val exact = drops[input].orEmpty()
-        if (input.metadata == OreDictionary.WILDCARD_VALUE) return exact
-        val wildcard = drops[Input(input.block, OreDictionary.WILDCARD_VALUE)]
-        return if (wildcard == null) exact else exact + wildcard
+        val list = byBlock[input.block] ?: return emptyList()
+        val wildcard = input.metadata == OreDictionary.WILDCARD_VALUE
+        val result = ArrayList<Drop>(list.size)
+        for (drop in list) {
+            if (
+                (wildcard && drop.metaMask == META_MASK_ALL) ||
+                    (!wildcard && drop.metaMask.matchesMeta(input.metadata))
+            ) {
+                result.add(drop)
+            }
+        }
+        return result
     }
 
     fun load() {
-        val metalTiers = buildMap {
-            for (element in BundledJson.readArray(METAL_TIERS)) {
-                val row = element.asJsonObject
-                val tier = MeshTier.valueOf(row.get("minimumMesh").asString)
-                for (metal in row.getAsJsonArray("metals")) {
-                    require(put(metal.asString, tier) == null) {
-                        "$METAL_TIERS: duplicate metal ${metal.asString}"
-                    }
+        val metalTiers = readMetalTiers()
+        val metalsByTier = MetalCatalog.names().groupBy { metalTiers[it] ?: MeshTier.IRON }
+        val staged = StagedRegistry<Pair<Block, Drop>>()
+        val sources = DataDirectory.directorySources("registries/sieve", recipeResources)
+        for (source in sources) {
+            readSieveSource(source, metalsByTier, staged)
+        }
+        val grouped = IdentityHashMap<Block, MutableList<Drop>>()
+        for ((block, drop) in staged.activeValues()) {
+            grouped.getOrPut(block, ::mutableListOf).add(drop)
+        }
+        for ((input, recipes) in additionalDrops) {
+            grouped.getOrPut(input.block, ::mutableListOf).addAll(recipes)
+        }
+        val compiled = IdentityHashMap<Block, Array<Drop>>(grouped.size)
+        for ((block, list) in grouped) {
+            compiled[block] = list.toTypedArray()
+        }
+        byBlock = compiled
+        RefResolver.logMemoryStats(
+            "sieve",
+            mapOf("blocks" to compiled.size, "drops" to compiled.values.sumOf { it.size }),
+        )
+    }
+
+    private fun readMetalTiers(): Map<String, MeshTier> {
+        val source =
+            DataDirectory.singleSource("registries/sieve_metal_tiers.json", METAL_TIERS)
+                ?: return emptyMap()
+        val map = hashMapOf<String, MeshTier>()
+        StreamingJson.forEachObjectInArray(source) { location, reader ->
+            var tier: MeshTier? = null
+            var metals: List<String> = emptyList()
+            while (reader.hasNext()) {
+                when (reader.nextName()) {
+                    "minimumMesh" -> tier = MeshTier.valueOf(reader.nextString())
+                    "metals" -> metals = reader.nextStringList()
+                    else -> reader.skipValue()
+                }
+            }
+            val resolvedTier = requireNotNull(tier) { "Missing field: minimumMesh" }
+            for (metal in metals) {
+                require(map.put(metal, resolvedTier) == null) {
+                    "$location: duplicate metal $metal"
                 }
             }
         }
-        val metalsByTier = MetalCatalog.names().groupBy { metalTiers[it] ?: MeshTier.IRON }
-        drops =
-            recipeResources
-                .flatMap { readSieveDrops(it, BundledJson.readArray(it), metalsByTier) }
-                .plus(additionalDrops.flatMap { (input, recipes) -> recipes.map { input to it } })
-                .groupBy({ it.first }, { it.second })
+        return map
     }
 
     fun acceptsInput(
@@ -111,7 +263,8 @@ internal object SieveRecipes {
     ): Boolean {
         val input = Input.fromStack(stack) ?: return false
         return dropsFor(input).any { drop ->
-            (hasWater || !drop.requiresWater) && drop.chances.keys.any(MeshTier::isAvailable)
+            (hasWater || !drop.requiresWater) &&
+                MeshTier.progression.any { it.isAvailable() && drop.chanceFor(it) != null }
         }
     }
 
@@ -120,7 +273,9 @@ internal object SieveRecipes {
         tier: MeshTier,
         hasWater: Boolean = false,
     ): Input? = input.takeIf {
-        dropsFor(it).any { drop -> tier in drop.chances && (hasWater || !drop.requiresWater) }
+        dropsFor(it).any { drop ->
+            drop.chanceFor(tier) != null && (hasWater || !drop.requiresWater)
+        }
     }
 
     fun roll(
@@ -164,16 +319,11 @@ internal object SieveRecipes {
         fortune: Int,
     ): List<ItemStack> = buildList {
         for (drop in drops) {
-            val chance = drop.chances[tier] ?: continue
+            val chance = drop.chanceFor(tier) ?: continue
             repeat(fortuneMultiplier(random, fortune)) {
                 if (chance == 100.0 || random.nextDouble() * 100 < chance) {
-                    val output =
-                        if (drop.outputs.size == 1) {
-                            drop.outputs.first()
-                        } else {
-                            drop.outputs[random.nextInt(drop.outputs.size)]
-                        }
-                    addStackCopies(output, output.stackSize)
+                    val picked = drop.pickOutput(random) ?: continue
+                    addStackCopies(picked.toItemStack(), picked.stackSize)
                 }
             }
         }
@@ -184,90 +334,241 @@ internal fun readSieveDrops(
     path: String,
     entries: JsonArray,
     metalsByTier: Map<MeshTier, List<String>>,
-): List<Pair<SieveRecipes.Input, SieveRecipes.Drop>> = entries.mapIndexedNotNull { index, element ->
-    try {
-        val row = element.asJsonObject
-        val inputId = row.requireField("input").asString
-        if (!Block.blockRegistry.containsKey(inputId) && row.get("optional")?.asBoolean == true) {
-            return@mapIndexedNotNull null
-        }
-        require(Block.blockRegistry.containsKey(inputId)) { "Unknown input block: $inputId" }
-        val input =
-            requireNotNull(Block.blockRegistry.getObject(inputId) as? Block) {
-                "Invalid input block: $inputId"
-            }
-        require(Item.getItemFromBlock(input) != null) { "Input block has no item: $inputId" }
-        val minimum = MeshTier.valueOf(row.requireField("minimumMesh").asString)
-        val percent = row.requireField("percent").asDouble
-        val outputs = resolveOutputs(row, metalsByTier[minimum].orEmpty())
-        if (outputs.isEmpty()) return@mapIndexedNotNull null
-        val metadata = row.get("inputMetadata")?.asBigDecimal?.intValueExact() ?: 0
-        require(metadata in 0..15) { "Invalid input metadata: $metadata" }
-        SieveRecipes.Input(input, metadata) to
-            SieveRecipes.Drop(
-                outputs,
-                minimum,
-                percent,
-                row.get("requiresWater")?.asBoolean == true,
-            )
-    } catch (exception: IllegalArgumentException) {
-        throw invalidSieveDrop(path, index, exception)
-    } catch (exception: IllegalStateException) {
-        throw invalidSieveDrop(path, index, exception)
-    } catch (exception: UnsupportedOperationException) {
-        throw invalidSieveDrop(path, index, exception)
-    } catch (exception: ArithmeticException) {
-        throw invalidSieveDrop(path, index, exception)
+): List<Pair<SieveRecipes.Input, SieveRecipes.Drop>> {
+    val staged = StagedRegistry<Pair<Block, SieveRecipes.Drop>>()
+    val json = entries.toString()
+    readSieveSource(
+        DataSource(path) { json.byteInputStream() },
+        metalsByTier,
+        staged,
+        strictOverride = true,
+    )
+    return staged.activeValues().map { (block, drop) ->
+        val meta =
+            if (drop.metaMask == META_MASK_ALL) OreDictionary.WILDCARD_VALUE
+            else drop.metaMask.firstMeta()
+        SieveRecipes.Input(block, meta) to drop
     }
 }
 
-private fun invalidSieveDrop(
-    path: String,
-    index: Int,
-    cause: RuntimeException,
-): IllegalArgumentException =
-    IllegalArgumentException("$path, entry ${index + 1}: ${cause.message}", cause)
+private fun readSieveSource(
+    source: DataSource,
+    metalsByTier: Map<MeshTier, List<String>>,
+    staged: StagedRegistry<Pair<Block, SieveRecipes.Drop>>,
+    strictOverride: Boolean? = null,
+) {
+    StreamingJson.forEachObjectInArray(source, strictOverride) { _, reader ->
+        var id: String? = null
+        var disabled = false
+        var optional = false
+        var required: Boolean? = null
+        var conditions: List<Condition> = emptyList()
+        var inputRef: String? = null
+        var inputMeta: Int? = null
+        var minimumMesh: String? = null
+        var percent: Double? = null
+        var requiresWater = false
+        var form: String? = null
+        var metal: String? = null
+        var ore: String? = null
+        var outputRef: String? = null
+        var outputMeta: Int? = null
+        var preferredItem: String? = null
+        var preferredMeta: Int? = null
+        var customChances: DoubleArray? = null
 
-private fun JsonObject.requireField(name: String): JsonElement =
-    requireNotNull(get(name)) { "Missing field: $name" }
-
-private fun resolveOutputs(
-    row: JsonObject,
-    metals: List<String>,
-): List<ItemStack> =
-    when {
-        row.has("form") -> {
-            val form = MetalForm.valueOf(row.get("form").asString)
-            val outputMetals = row.get("metal")?.asString?.let(::listOf) ?: metals
-            outputMetals.mapNotNull { MetalCatalog.candidates(it, form).firstOrNull() }
+        while (reader.hasNext()) {
+            when (reader.nextName()) {
+                "id" -> id = reader.nextString()
+                "disabled" -> disabled = reader.nextBoolean()
+                "optional" -> optional = reader.nextBoolean()
+                "required" -> required = reader.nextBoolean()
+                "conditions" -> conditions = ConditionEvaluator.readConditionList(reader)
+                "input" -> inputRef = requireNonNullString(reader, "input")
+                "inputMetadata" -> inputMeta = reader.nextIntExact()
+                "minimumMesh" -> minimumMesh = requireNonNullString(reader, "minimumMesh")
+                "percent" -> percent = reader.nextDoubleFinite()
+                "requiresWater" -> requiresWater = reader.nextBoolean()
+                "form" -> form = reader.nextString()
+                "metal" -> metal = reader.nextString()
+                "ore" -> ore = reader.nextString()
+                "output" -> outputRef = requireNonNullString(reader, "output")
+                "metadata" -> outputMeta = reader.nextIntExact()
+                "preferredOutput" -> {
+                    val (pItem, pMeta) = readPreferredOutput(reader)
+                    preferredItem = pItem
+                    preferredMeta = pMeta
+                }
+                "chances" -> customChances = readCustomChances(reader)
+                else -> reader.skipValue()
+            }
         }
 
-        row.has("ore") -> {
-            oreOutput(row.get("ore").asString)
+        if (disabled) {
+            staged.disable(id)
+            return@forEachObjectInArray
+        }
+        if (conditions.isNotEmpty() && !ConditionEvaluator.evaluateAll(conditions)) {
+            return@forEachObjectInArray
+        }
+
+        val isOptional = optional || required == false
+        val rawInput = requireNotNull(inputRef) { "Missing field: input" }
+        val resolvedInput =
+            resolveSieveInput(rawInput, inputMeta, isOptional) ?: return@forEachObjectInArray
+        val (block, mask) = resolvedInput
+
+        val minimum = MeshTier.valueOf(requireNotNull(minimumMesh) { "Missing field: minimumMesh" })
+        val chance = requireNotNull(percent) { "Missing field: percent" }
+        val outputs =
+            resolveSieveOutputs(
+                form = form,
+                metal = metal,
+                ore = ore,
+                outputRef = outputRef,
+                outputMeta = outputMeta,
+                preferredItem = preferredItem,
+                preferredMeta = preferredMeta,
+                isOptional = isOptional,
+                metals = metalsByTier[minimum].orEmpty(),
+            )
+        if (outputs.isEmpty()) return@forEachObjectInArray
+
+        staged.put(
+            id,
+            block to
+                SieveRecipes.Drop.compact(
+                    compactOutputs = outputs,
+                    minimumMesh = minimum,
+                    percent = chance,
+                    requiresWater = requiresWater,
+                    metaMask = mask,
+                    customChances = customChances,
+                ),
+        )
+    }
+}
+
+private fun requireNonNullString(
+    reader: JsonReader,
+    field: String,
+): String {
+    if (reader.peek() == JsonToken.NULL) {
+        reader.nextNull()
+        throw UnsupportedOperationException("Null field: $field")
+    }
+    return reader.nextString()
+}
+
+private fun readPreferredOutput(reader: JsonReader): Pair<String, Int?> {
+    var item: String? = null
+    var meta: Int? = null
+    reader.beginObject()
+    while (reader.hasNext()) {
+        when (reader.nextName()) {
+            "item" -> item = reader.nextString()
+            "metadata" -> meta = reader.nextIntExact()
+            else -> reader.skipValue()
+        }
+    }
+    reader.endObject()
+    return requireNotNull(item) { "Missing field: item" } to meta
+}
+
+private fun readCustomChances(reader: JsonReader): DoubleArray {
+    val chances = DoubleArray(MeshTier.entries.size)
+    reader.beginObject()
+    while (reader.hasNext()) {
+        val tier = MeshTier.valueOf(reader.nextName())
+        val value = reader.nextDoubleFinite()
+        require(value > 0.0 && value <= 100.0) { "Invalid chance for $tier: $value" }
+        chances[tier.ordinal] = value
+    }
+    reader.endObject()
+    return chances
+}
+
+private fun resolveSieveInput(
+    rawInput: String,
+    inputMeta: Int?,
+    isOptional: Boolean,
+): Pair<Block, Short>? {
+    if (inputMeta != null) require(inputMeta in 0..15) { "Invalid input metadata: $inputMeta" }
+    val resolved =
+        if ('@' in rawInput || '|' in rawInput || rawInput.startsWith('$')) {
+            RefResolver.resolveBlock(rawInput)
+        } else {
+            val block =
+                if (Block.blockRegistry.containsKey(rawInput)) {
+                    Block.blockRegistry.getObject(rawInput) as? Block
+                } else {
+                    null
+                }
+            block?.let { it to metaMask(inputMeta ?: 0) }
+        }
+    if (resolved == null) {
+        if (isOptional) return null
+        throw IllegalArgumentException("Unknown input block: $rawInput")
+    }
+    require(Item.getItemFromBlock(resolved.first) != null) {
+        "Input block has no item: $rawInput"
+    }
+    val finalMask = if (inputMeta != null) metaMask(inputMeta) else resolved.second
+    return resolved.first to finalMask
+}
+
+private fun resolveSieveOutputs(
+    form: String?,
+    metal: String?,
+    ore: String?,
+    outputRef: String?,
+    outputMeta: Int?,
+    preferredItem: String?,
+    preferredMeta: Int?,
+    isOptional: Boolean,
+    metals: List<String>,
+): List<CompactStack> {
+    if (outputMeta != null) {
+        require(outputMeta in 0..<OreDictionary.WILDCARD_VALUE) {
+            "Invalid metadata: $outputMeta"
+        }
+    }
+    if (preferredMeta != null) {
+        require(preferredMeta in 0..<OreDictionary.WILDCARD_VALUE) {
+            "Invalid metadata: $preferredMeta"
+        }
+    }
+    return when {
+        form != null -> {
+            val resolvedForm = MetalForm.valueOf(form)
+            val outputMetals = metal?.let(::listOf) ?: metals
+            outputMetals.mapNotNull { m ->
+                MetalCatalog.candidates(m, resolvedForm).firstOrNull()?.let(CompactStack::from)
+            }
+        }
+
+        ore != null -> {
+            listOfNotNull(RefResolver.resolveItem("ore:$ore"))
         }
 
         else -> {
-            val preferred =
-                row.getAsJsonObject("preferredOutput")?.let { candidate ->
-                    val id = candidate.requireField("item").asString
-                    val item = Item.itemRegistry.getObject(id) as? Item
-                    item?.let { ItemStack(it, 1, outputMetadata(candidate)) }
-                }
-            val outputId = row.requireField("output").asString
-            val metadata = outputMetadata(row)
-            val item = Item.itemRegistry.getObject(outputId) as? Item
-            require(item != null || preferred != null || row.get("optional")?.asBoolean == true) {
-                "Unknown output item: $outputId"
+            val preferred = preferredItem?.let { id ->
+                val ref = if (preferredMeta != null && '@' !in id) "$id@$preferredMeta" else id
+                RefResolver.resolveItem(ref)
             }
-            listOfNotNull(preferred ?: item?.let { ItemStack(it, 1, metadata) })
+            if (preferred != null) return listOf(preferred)
+            val rawOutput = requireNotNull(outputRef) { "Missing field: output" }
+            val ref =
+                if (outputMeta != null && '@' !in rawOutput && !rawOutput.startsWith("metal:")) {
+                    "$rawOutput@$outputMeta"
+                } else {
+                    rawOutput
+                }
+            val resolved = RefResolver.resolveItems(ref, metals)
+            if (resolved.isEmpty() && !isOptional) {
+                throw IllegalArgumentException("Unknown output item: $rawOutput")
+            }
+            resolved
         }
     }
-
-private fun oreOutput(ore: String): List<ItemStack> =
-    listOfNotNull(ItemUtil.copyAmount(1, concreteOreStacks(ore).firstOrNull()))
-
-private fun outputMetadata(row: JsonObject): Int {
-    val metadata = row.get("metadata")?.asBigDecimal?.intValueExact() ?: 0
-    require(metadata in 0..<OreDictionary.WILDCARD_VALUE) { "Invalid metadata: $metadata" }
-    return metadata
 }

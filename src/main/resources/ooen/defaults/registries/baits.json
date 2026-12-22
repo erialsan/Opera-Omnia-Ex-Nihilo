@@ -1,0 +1,21 @@
+// Attribute overrides for existing animal baits (habitat: GRASS, JUNGLE, WATER, COLD, MYCELIUM).
+// Optional "entity" overrides the spawned EntityList ID; "disabled": true prevents spawning.
+[
+  { "id": "wolf_bait", "habitat": "GRASS" },
+  { "id": "ocelot_bait", "habitat": "JUNGLE" },
+  { "id": "cow_bait", "habitat": "GRASS" },
+  { "id": "pig_bait", "habitat": "GRASS" },
+  { "id": "chicken_bait", "habitat": "GRASS" },
+  { "id": "sheep_bait", "habitat": "GRASS" },
+  { "id": "squid_bait", "habitat": "WATER" },
+  { "id": "horse_bait", "habitat": "GRASS" },
+  { "id": "donkey_bait", "habitat": "GRASS" },
+  { "id": "mooshroom_bait", "habitat": "MYCELIUM" },
+  { "id": "rabbit_bait", "habitat": "GRASS" },
+  { "id": "polar_bear_bait", "habitat": "COLD" },
+  { "id": "llama_bait", "habitat": "GRASS" },
+  { "id": "parrot_bait", "habitat": "JUNGLE" },
+  { "id": "cat_bait", "habitat": "GRASS" },
+  { "id": "fox_bait", "habitat": "GRASS" },
+  { "id": "turtle_bait", "habitat": "WATER" }
+]
