@@ -10,9 +10,8 @@ import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
 import ooen.core.concreteOreStacks
 import ooen.core.data.CompactStack
-import ooen.core.data.Condition
-import ooen.core.data.ConditionEvaluator
 import ooen.core.data.DataDirectory
+import ooen.core.data.EntryHeader
 import ooen.core.data.RefResolver
 import ooen.core.data.StagedRegistry
 import ooen.core.data.StreamingJson
@@ -25,7 +24,7 @@ internal const val COMPRESSION_AMOUNT = 9
 internal object CompressedBlocks {
     private const val RESOURCE = "/ooen/compressio/compressed_blocks.json"
 
-    private class Definition(
+    internal class Definition(
         val id: String,
         val base: CompactStack,
         val oreKeys: Array<String>,
@@ -59,83 +58,15 @@ internal object CompressedBlocks {
         for (source in
             DataDirectory.directorySources("registries/compressed_blocks", listOf(RESOURCE))) {
             StreamingJson.forEachObjectInArray(source) { _, reader ->
-                var id: String? = null
-                var disabled = false
-                var optional = false
-                var required: Boolean? = null
-                var conditions: List<Condition> = emptyList()
-                var baseId: String? = null
-                var baseOre: String? = null
-                var metadata = 0
-                var oreKeys: List<String> = emptyList()
-                var legacy = emptyList<Pair<String, Int>>()
-
-                while (reader.hasNext()) {
-                    when (reader.nextName()) {
-                        "id" -> id = reader.nextString()
-                        "disabled" -> disabled = reader.nextBoolean()
-                        "optional" -> optional = reader.nextBoolean()
-                        "required" -> required = reader.nextBoolean()
-                        "conditions" -> conditions = ConditionEvaluator.readConditionList(reader)
-                        "base" -> baseId = reader.nextString()
-                        "baseOre" -> baseOre = reader.nextString()
-                        "metadata" -> metadata = reader.nextIntExact()
-                        "ores" -> oreKeys = reader.nextStringList()
-                        "legacy" -> legacy = readLegacyBlocks(reader)
-                        else -> reader.skipValue()
-                    }
+                val row = CompressedBlockRow().also { it.read(reader) }
+                if (row.header.disabled) {
+                    staged.disable(row.header.id)
+                } else if (row.header.shouldLoad()) {
+                    row.toDefinition()?.let { staged.put(it.id, it) }
                 }
-                if (disabled) {
-                    staged.disable(id)
-                    return@forEachObjectInArray
-                }
-                if (conditions.isNotEmpty() && !ConditionEvaluator.evaluateAll(conditions)) {
-                    return@forEachObjectInArray
-                }
-                val isOptional = optional || required == false
-                require((baseId == null) != (baseOre == null)) { "Specify a base item or ore" }
-                val base =
-                    if (baseId != null) {
-                        val ref =
-                            if (metadata != 0 && '@' !in baseId) "$baseId@$metadata" else baseId
-                        RefResolver.resolveItem(ref)
-                    } else {
-                        RefResolver.resolveItem("ore:${requireNotNull(baseOre)}")
-                    }
-                if (base == null) {
-                    if (isOptional) return@forEachObjectInArray
-                    throw IllegalArgumentException("Unknown item ${baseId ?: baseOre}")
-                }
-                require(oreKeys.isNotEmpty()) { "Missing OreDictionary key for $baseId" }
-                val blockId = requireNotNull(id) { "Missing field: id" }
-                staged.put(
-                    blockId,
-                    Definition(blockId, base, oreKeys.toTypedArray(), legacy.toTypedArray()),
-                )
             }
         }
         return staged.activeValues().toTypedArray().also { definitions = it }
-    }
-
-    private fun readLegacyBlocks(reader: JsonReader): List<Pair<String, Int>> {
-        val list = mutableListOf<Pair<String, Int>>()
-        reader.beginArray()
-        while (reader.hasNext()) {
-            reader.beginObject()
-            var block: String? = null
-            var meta = 0
-            while (reader.hasNext()) {
-                when (reader.nextName()) {
-                    "block" -> block = reader.nextString()
-                    "metadata" -> meta = reader.nextIntExact()
-                    else -> reader.skipValue()
-                }
-            }
-            reader.endObject()
-            list.add(requireNotNull(block) { "Missing legacy block id" } to meta)
-        }
-        reader.endArray()
-        return list
     }
 
     fun register() {
@@ -194,6 +125,78 @@ internal object CompressedBlocks {
             .filter { it.baseBlock == base && (metadata == null || it.base.metadata == metadata) }
             .flatMap(Definition::stacks)
             .distinctBy { it.item to it.itemDamage }
+}
+
+private class CompressedBlockRow {
+    val header = EntryHeader()
+    var baseId: String? = null
+    var baseOre: String? = null
+    var metadata = 0
+    var oreKeys: List<String> = emptyList()
+    var legacy: List<Pair<String, Int>> = emptyList()
+
+    fun read(reader: JsonReader) {
+        while (reader.hasNext()) {
+            val name = reader.nextName()
+            if (header.tryReadField(name, reader)) continue
+            when (name) {
+                "base" -> baseId = reader.nextString()
+                "baseOre" -> baseOre = reader.nextString()
+                "metadata" -> metadata = reader.nextIntExact()
+                "ores" -> oreKeys = reader.nextStringList()
+                "legacy" -> legacy = readLegacyBlocks(reader)
+                else -> reader.skipValue()
+            }
+        }
+    }
+
+    fun toDefinition(): CompressedBlocks.Definition? {
+        require((baseId == null) != (baseOre == null)) { "Specify a base item or ore" }
+        val base = resolveBase()
+        if (base == null) {
+            require(header.isOptional) { "Unknown item ${baseId ?: baseOre}" }
+            return null
+        }
+        require(oreKeys.isNotEmpty()) { "Missing OreDictionary key for $baseId" }
+        val blockId = requireNotNull(header.id) { "Missing field: id" }
+        return CompressedBlocks.Definition(
+            blockId,
+            base,
+            oreKeys.toTypedArray(),
+            legacy.toTypedArray(),
+        )
+    }
+
+    private fun resolveBase(): CompactStack? {
+        val id = baseId
+        return if (id != null) {
+            val ref = if (metadata != 0 && '@' !in id) "$id@$metadata" else id
+            RefResolver.resolveItem(ref)
+        } else {
+            RefResolver.resolveItem("ore:${requireNotNull(baseOre)}")
+        }
+    }
+
+    private fun readLegacyBlocks(reader: JsonReader): List<Pair<String, Int>> {
+        val list = mutableListOf<Pair<String, Int>>()
+        reader.beginArray()
+        while (reader.hasNext()) {
+            reader.beginObject()
+            var block: String? = null
+            var meta = 0
+            while (reader.hasNext()) {
+                when (reader.nextName()) {
+                    "block" -> block = reader.nextString()
+                    "metadata" -> meta = reader.nextIntExact()
+                    else -> reader.skipValue()
+                }
+            }
+            reader.endObject()
+            list.add(requireNotNull(block) { "Missing legacy block id" } to meta)
+        }
+        reader.endArray()
+        return list
+    }
 }
 
 private class CompressedBlock(

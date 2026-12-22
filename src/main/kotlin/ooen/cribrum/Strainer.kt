@@ -7,7 +7,6 @@ import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.entity.player.EntityPlayer
-import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.util.IIcon
@@ -35,16 +34,6 @@ internal fun registerStrainers() {
         val id = "strainer${wood.suffix}"
         val strainer = Strainer(wood).setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerBlock(strainer, id)
-        GameRegistry.addShapedRecipe(
-            ItemStack(strainer),
-            "LSL",
-            "SSS",
-            "LSL",
-            'L',
-            ItemStack(wood.log, 1, wood.logMetadata),
-            'S',
-            Items.string,
-        )
     }
 }
 

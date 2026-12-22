@@ -7,7 +7,6 @@ import net.minecraft.item.Item
 import net.minecraft.item.Item.ToolMaterial
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
-import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.core.concreteOreStacks
 
 private const val STONE_CROOK_DURABILITY = 128
@@ -23,7 +22,6 @@ private const val CLAY_CROOK_SPEED = 4f
 private const val STONE_VARIANT_SPEED = 6f
 private const val BONE_CROOK_SPEED = 8f
 private const val BLAZE_CROOK_SPEED = 8f
-private const val FIRING_XP = 0.1f
 
 private data class CrookSpec(
     val id: String,
@@ -113,21 +111,17 @@ internal object Crooks {
     fun registerBase(woodenCrook: Item? = null) {
         if (woodenCrook != null) {
             GameRegistry.registerItem(woodenCrook, "crook")
-            registerRecipe(woodenCrook, Items.stick)
-            CompressedCrook.register(woodenCrook)
+            CompressedCrook.register()
         }
         for (spec in baseSpecs) {
             if (isRegistered(spec.id)) continue
             val material = spec.material()
-            val crook = registerCrook(spec.id, spec.durability, spec.speed, material)
-            if (spec.craftable) registerRecipe(crook, material)
+            registerCrook(spec.id, spec.durability, spec.speed, material)
         }
         if (!isRegistered("unfired_clay_crook")) {
-            val clay = GameRegistry.findItem("ooen_fundamentum", "clay_crook") ?: return
+            if (GameRegistry.findItem("ooen_fundamentum", "clay_crook") == null) return
             val unfired = Item().setMaxStackSize(1)
             registerItem(unfired, "unfired_clay_crook")
-            registerRecipe(unfired, Items.clay_ball)
-            GameRegistry.addSmelting(unfired, ItemStack(clay), FIRING_XP)
         }
     }
 
@@ -137,9 +131,7 @@ internal object Crooks {
                 GameRegistry.findItem("etfuturum", spec.etFuturumItem)?.let(::ItemStack)
                     ?: concreteOreStacks(spec.ore).firstOrNull()
                     ?: continue
-            val crook =
-                registerCrook(spec.id, STONE_VARIANT_DURABILITY, STONE_VARIANT_SPEED, material)
-            registerRecipe(crook, material)
+            registerCrook(spec.id, STONE_VARIANT_DURABILITY, STONE_VARIANT_SPEED, material)
         }
     }
 
@@ -162,12 +154,5 @@ internal object Crooks {
             .setTextureName("ooen_fundamentum:$id")
             .setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerItem(item, id)
-    }
-
-    private fun registerRecipe(
-        item: Item,
-        material: Any,
-    ) {
-        GameRegistry.addRecipe(ShapedOreRecipe(ItemStack(item), "MM", " M", " M", 'M', material))
     }
 }

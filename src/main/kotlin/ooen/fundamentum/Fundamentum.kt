@@ -12,7 +12,6 @@ import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.creativetab.CreativeTabs
 import net.minecraft.entity.player.EntityPlayer
-import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemFood
@@ -22,7 +21,6 @@ import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.event.AnvilUpdateEvent
 import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent
 import net.minecraftforge.oredict.OreDictionary
-import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
@@ -94,7 +92,6 @@ object Fundamentum {
                 .setTextureName("ooen_fundamentum:cooked_silkworm")
                 .setCreativeTab(creativeTab)
         GameRegistry.registerItem(cookedSilkworm, "cooked_silkworm")
-        GameRegistry.addSmelting(larva, ItemStack(cookedSilkworm), SILKWORM_SMELTING_XP)
         GameRegistry.registerTileEntity(BarrelContents::class.java, "ooen_fundamentum:barrel")
         GameRegistry.registerBlock(infestedLeaves.setCreativeTab(creativeTab), "infested_leaves")
         GameRegistry.registerTileEntity(
@@ -106,18 +103,6 @@ object Fundamentum {
         for (wood in VanillaWood.entries) {
             val barrel = CompostBarrel(wood).setCreativeTab(creativeTab)
             GameRegistry.registerBlock(barrel, VesselItem::class.java, "barrel${wood.suffix}")
-            GameRegistry.addRecipe(
-                ShapedOreRecipe(
-                    ItemStack(barrel),
-                    "P P",
-                    "P P",
-                    "PSP",
-                    'P',
-                    ItemStack(Blocks.planks, 1, wood.metadata),
-                    'S',
-                    ItemStack(Blocks.wooden_slab, 1, wood.metadata),
-                )
-            )
         }
         if (event.side.isClient) registerNeiMetadata("ooen_fundamentum", "barrel")
         MinecraftForge.EVENT_BUS.register(this)
@@ -232,7 +217,6 @@ private class Silkworm(private val leaves: InfestedLeaves) : Item() {
     }
 }
 
-private const val SILKWORM_SMELTING_XP = 0.7f
 private const val COOKED_SILKWORM_SATURATION = 0.6f
 internal const val WOODEN_CROOK_DURABILITY = 64
 internal const val CROOK_LEAF_DIG_SPEED = 4f

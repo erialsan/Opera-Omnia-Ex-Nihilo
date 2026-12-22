@@ -15,16 +15,11 @@ import ooen.materia.MetalCatalog
 import ooen.materia.MetalForm
 import org.apache.logging.log4j.LogManager
 
+private const val BYTES_PER_MIB = 1024L * 1024L
+
 internal object RefResolver {
     private val logger = LogManager.getLogger("ooen_data")
     private val aliases = hashMapOf<String, String>()
-
-    fun registerAlias(
-        name: String,
-        target: String,
-    ) {
-        aliases[name] = target
-    }
 
     fun loadAliases() {
         aliases.clear()
@@ -34,7 +29,7 @@ internal object RefResolver {
             reader.beginObject()
             while (reader.hasNext()) {
                 when (reader.nextName()) {
-                    "aliases" -> readAliasMap(reader)
+                    "aliases" -> readAliasMap(reader, aliases)
                     "conditions" -> readConditionPresets(reader)
                     else -> reader.skipValue()
                 }
@@ -54,67 +49,18 @@ internal object RefResolver {
     ) {
         if (!FundamentumConfig.data.logMemoryStats) return
         val rt = Runtime.getRuntime()
-        val usedMb = (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024)
+        val usedMb = (rt.totalMemory() - rt.freeMemory()) / BYTES_PER_MIB
         logger.info("OOEN data [{}]: counts={} usedHeap={}MiB", phase, counts, usedMb)
-    }
-
-    private fun readAliasMap(reader: JsonReader) {
-        reader.beginObject()
-        while (reader.hasNext()) {
-            aliases[reader.nextName()] = reader.nextString()
-        }
-        reader.endObject()
-    }
-
-    private fun readConditionPresets(reader: JsonReader) {
-        reader.beginObject()
-        while (reader.hasNext()) {
-            val name = reader.nextName()
-            ConditionEvaluator.registerPreset(name, ConditionEvaluator.readCondition(reader))
-        }
-        reader.endObject()
-    }
-
-    // Expands $alias references and splits pipe-delimited fallbacks left-to-right.
-    fun expandCandidates(
-        expression: String,
-        visiting: MutableSet<String> = mutableSetOf(),
-    ): List<String> = buildList {
-        for (rawPart in expression.split('|')) {
-            val part = rawPart.trim()
-            if (part.isEmpty()) continue
-            if (part.startsWith('$')) {
-                val (aliasName, countOverride) = splitCount(part.substring(1))
-                require(visiting.add(aliasName)) { "Circular alias reference: \$$aliasName" }
-                val target = aliases[aliasName]
-                if (target != null) {
-                    for (expanded in expandCandidates(target, visiting)) {
-                        add(
-                            if (countOverride != null && '*' !in expanded) {
-                                "$expanded*$countOverride"
-                            } else {
-                                expanded
-                            }
-                        )
-                    }
-                }
-                visiting.remove(aliasName)
-            } else {
-                add(part)
-            }
-        }
     }
 
     fun resolveItem(
         expression: String,
         nbtJson: String? = null,
     ): CompactStack? {
-        val nbt = nbtJson?.let(::parseNbt)
-        for (candidate in expandCandidates(expression)) {
-            val stack = resolveSingleItem(candidate, nbt)
-            if (stack != null) return stack
+        val nbt = nbtJson?.let(RefLookup::parseNbt)
+        return expandCandidates(expression, aliases).firstNotNullOfOrNull {
+            RefLookup.resolveSingleItem(it, nbt)
         }
-        return null
     }
 
     fun resolveItems(
@@ -122,71 +68,113 @@ internal object RefResolver {
         tierMetals: List<String> = emptyList(),
         nbtJson: String? = null,
     ): List<CompactStack> {
-        val nbt = nbtJson?.let(::parseNbt)
-        for (candidate in expandCandidates(expression)) {
-            if (candidate.startsWith("metal:")) {
-                val resolved = resolveMetalItems(candidate, tierMetals)
-                if (resolved.isNotEmpty()) return resolved
-                continue
+        val nbt = nbtJson?.let(RefLookup::parseNbt)
+        return expandCandidates(expression, aliases)
+            .firstNotNullOfOrNull { candidate ->
+                val resolved =
+                    if (candidate.startsWith("metal:")) {
+                        RefLookup.resolveMetalItems(candidate, tierMetals)
+                    } else {
+                        listOfNotNull(RefLookup.resolveSingleItem(candidate, nbt))
+                    }
+                resolved.takeIf(List<CompactStack>::isNotEmpty)
             }
-            val single = resolveSingleItem(candidate, nbt)
-            if (single != null) return listOf(single)
-        }
-        return emptyList()
+            .orEmpty()
     }
 
-    fun resolveBlock(expression: String): Pair<Block, Short>? {
-        for (candidate in expandCandidates(expression)) {
-            val (noCount, _) = splitCount(candidate)
-            val stripped = noCount.removePrefix("block:").removePrefix("item:")
-            val (id, metaPart) = splitMeta(stripped)
-            if (!Block.blockRegistry.containsKey(id)) continue
-            val block = Block.blockRegistry.getObject(id) as? Block ?: continue
-            if (block === Blocks.air) continue
-            val mask =
-                when (metaPart) {
-                    null -> metaMask(0)
-                    "*" -> META_MASK_ALL
-                    else -> metaMask(metaPart.toInt())
-                }
-            return block to mask
-        }
-        return null
-    }
+    fun resolveBlock(expression: String): Pair<Block, Short>? =
+        expandCandidates(expression, aliases).firstNotNullOfOrNull(RefLookup::resolveSingleBlock)
 
-    fun resolveFluid(expression: String): Fluid? {
-        for (candidate in expandCandidates(expression)) {
-            val name = candidate.removePrefix("fluid:")
-            val fluid = FluidRegistry.getFluid(name)
-            if (fluid != null) return fluid
+    fun resolveFluid(expression: String): Fluid? =
+        expandCandidates(expression, aliases).firstNotNullOfOrNull { candidate ->
+            FluidRegistry.getFluid(candidate.removePrefix("fluid:"))
         }
-        return null
-    }
 
     // Returns either an OreDictionary key (String) or an ItemStack for
     // ShapedOreRecipe/ShapelessOreRecipe.
-    fun resolveIngredient(expression: String): Any? {
-        for (candidate in expandCandidates(expression)) {
-            val (body, _) = splitCount(candidate)
-            if (body.startsWith("ore:")) {
-                val oreName = body.removePrefix("ore:")
-                if (concreteOreStacks(oreName).any()) return oreName
-                continue
+    fun resolveIngredient(expression: String): Any? =
+        expandCandidates(expression, aliases)
+            .firstNotNullOfOrNull(RefLookup::resolveSingleIngredient)
+}
+
+private fun readAliasMap(
+    reader: JsonReader,
+    aliases: MutableMap<String, String>,
+) {
+    reader.beginObject()
+    while (reader.hasNext()) aliases[reader.nextName()] = reader.nextString()
+    reader.endObject()
+}
+
+private fun readConditionPresets(reader: JsonReader) {
+    reader.beginObject()
+    while (reader.hasNext()) {
+        val name = reader.nextName()
+        ConditionEvaluator.registerPreset(name, ConditionEvaluator.readCondition(reader))
+    }
+    reader.endObject()
+}
+
+private fun expandCandidates(
+    expression: String,
+    aliases: Map<String, String>,
+    visiting: MutableSet<String> = mutableSetOf(),
+): List<String> = buildList {
+    for (rawPart in expression.split('|')) {
+        val part = rawPart.trim()
+        if (part.isEmpty()) continue
+        if (part.startsWith('$')) {
+            val (aliasName, countOverride) = RefLookup.splitCount(part.substring(1))
+            require(visiting.add(aliasName)) { "Circular alias reference: \$$aliasName" }
+            aliases[aliasName]?.let { target ->
+                for (expanded in expandCandidates(target, aliases, visiting)) {
+                    add(
+                        if (countOverride != null && '*' !in expanded) {
+                            "$expanded*$countOverride"
+                        } else {
+                            expanded
+                        }
+                    )
+                }
             }
-            val stack = resolveSingleItem(candidate, nbt = null)
-            if (stack != null) return stack.toItemStack()
+            visiting.remove(aliasName)
+        } else {
+            add(part)
         }
-        return null
+    }
+}
+
+private object RefLookup {
+    fun resolveSingleBlock(candidate: String): Pair<Block, Short>? {
+        val (noCount, _) = splitCount(candidate)
+        val stripped = noCount.removePrefix("block:").removePrefix("item:")
+        val (id, metaPart) = splitMeta(stripped)
+        val block =
+            if (Block.blockRegistry.containsKey(id)) {
+                (Block.blockRegistry.getObject(id) as? Block)?.takeUnless { it === Blocks.air }
+            } else {
+                null
+            } ?: return null
+        val mask =
+            when (metaPart) {
+                null -> metaMask(0)
+                "*" -> META_MASK_ALL
+                else -> metaMask(metaPart.toInt())
+            }
+        return block to mask
     }
 
-    fun resolveOreName(expression: String): String? {
-        for (candidate in expandCandidates(expression)) {
-            if (candidate.startsWith("ore:")) return candidate.removePrefix("ore:")
+    fun resolveSingleIngredient(candidate: String): Any? {
+        val (body, _) = splitCount(candidate)
+        return if (body.startsWith("ore:")) {
+            val oreName = body.removePrefix("ore:")
+            oreName.takeIf { concreteOreStacks(it).any() }
+        } else {
+            resolveSingleItem(candidate, nbt = null)?.toItemStack()
         }
-        return null
     }
 
-    private fun resolveSingleItem(
+    fun resolveSingleItem(
         candidate: String,
         nbt: NBTTagCompound?,
     ): CompactStack? {
@@ -194,14 +182,14 @@ internal object RefResolver {
         val amount = (count ?: 1).also { require(it in 1..64) { "Invalid stack count: $it" } }
         return when {
             body.startsWith("ore:") -> {
-                val ore = body.removePrefix("ore:")
-                val stack = concreteOreStacks(ore).firstOrNull() ?: return null
-                CompactStack(
-                    item = stack.item,
-                    meta = stack.itemDamage.toShort(),
-                    count = amount.toByte(),
-                    nbt = nbt ?: (stack.tagCompound?.copy() as? NBTTagCompound),
-                )
+                concreteOreStacks(body.removePrefix("ore:")).firstOrNull()?.let { stack ->
+                    CompactStack(
+                        item = stack.item,
+                        meta = stack.itemDamage.toShort(),
+                        count = amount.toByte(),
+                        nbt = nbt ?: (stack.tagCompound?.copy() as? NBTTagCompound),
+                    )
+                }
             }
 
             body.startsWith("metal:") -> {
@@ -209,32 +197,38 @@ internal object RefResolver {
             }
 
             else -> {
-                val stripped = body.removePrefix("item:").removePrefix("block:")
-                val (id, metaPart) = splitMeta(stripped)
-                val item =
-                    (Item.itemRegistry.getObject(id) as? Item)
-                        ?: (Block.blockRegistry.getObject(id) as? Block)?.let(
-                            Item::getItemFromBlock
-                        )
-                        ?: return null
-                val meta =
-                    when (metaPart) {
-                        null -> 0
-                        "*" -> OreDictionary.WILDCARD_VALUE
-                        else -> {
-                            val parsed = metaPart.toInt()
-                            require(parsed in 0..<OreDictionary.WILDCARD_VALUE) {
-                                "Invalid item metadata: $parsed"
-                            }
-                            parsed
-                        }
-                    }
-                CompactStack(item, meta.toShort(), amount.toByte(), nbt)
+                resolveRegistryItem(body, amount, nbt)
             }
         }
     }
 
-    private fun resolveMetalItems(
+    private fun resolveRegistryItem(
+        body: String,
+        amount: Int,
+        nbt: NBTTagCompound?,
+    ): CompactStack? {
+        val stripped = body.removePrefix("item:").removePrefix("block:")
+        val (id, metaPart) = splitMeta(stripped)
+        val item =
+            (Item.itemRegistry.getObject(id) as? Item)
+                ?: (Block.blockRegistry.getObject(id) as? Block)?.let(Item::getItemFromBlock)
+                ?: return null
+        val meta =
+            when (metaPart) {
+                null -> 0
+                "*" -> OreDictionary.WILDCARD_VALUE
+                else -> {
+                    metaPart.toInt().also {
+                        require(it in 0..<OreDictionary.WILDCARD_VALUE) {
+                            "Invalid item metadata: $it"
+                        }
+                    }
+                }
+            }
+        return CompactStack(item, meta.toShort(), amount.toByte(), nbt)
+    }
+
+    fun resolveMetalItems(
         candidate: String,
         tierMetals: List<String>,
     ): List<CompactStack> {
@@ -252,22 +246,19 @@ internal object RefResolver {
         }
     }
 
-    private fun splitCount(ref: String): Pair<String, Int?> {
+    fun splitCount(ref: String): Pair<String, Int?> {
         val star = ref.lastIndexOf('*')
-        if (star <= 0) return ref to null
-        // Distinguish "@*" wildcard metadata from "*count".
-        if (ref[star - 1] == '@') return ref to null
-        val count = ref.substring(star + 1).toIntOrNull() ?: return ref to null
-        return ref.substring(0, star) to count
+        val count =
+            if (star > 0 && ref[star - 1] != '@') ref.substring(star + 1).toIntOrNull() else null
+        return if (count == null) ref to null else ref.substring(0, star) to count
     }
 
     private fun splitMeta(ref: String): Pair<String, String?> {
         val at = ref.lastIndexOf('@')
-        if (at < 0) return ref to null
-        return ref.substring(0, at) to ref.substring(at + 1)
+        return if (at < 0) ref to null else ref.substring(0, at) to ref.substring(at + 1)
     }
 
-    private fun parseNbt(raw: String): NBTTagCompound =
+    fun parseNbt(raw: String): NBTTagCompound =
         requireNotNull(JsonToNBT.func_150315_a(raw) as? NBTTagCompound) {
             "Expected compound NBT tag: $raw"
         }

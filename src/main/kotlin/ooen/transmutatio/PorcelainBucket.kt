@@ -28,10 +28,10 @@ private const val PORCELAIN_LAVA_BUCKET_BURN_TICKS = 20_000
 internal const val PORCELAIN_SMELTING_XP = 0.1f
 
 internal fun registerPorcelainBuckets(
-    porcelain: Item,
+    @Suppress("UnusedParameter") porcelain: Item,
     witchWater: Fluid,
 ) {
-    val unfired = registerBucket(Item(), "unfired_porcelain_bucket", "unfired_bucket")
+    registerBucket(Item(), "unfired_porcelain_bucket", "unfired_bucket")
     val bucket = PorcelainBucket(Blocks.air)
     registerBucket(bucket.setMaxStackSize(16), "porcelain_bucket", "clay_bucket_base")
     bucket.milk = registerBucket(PorcelainMilkBucket(bucket), "porcelain_milk_bucket")
@@ -67,8 +67,6 @@ internal fun registerPorcelainBuckets(
     filled("porcelain_water_bucket", Blocks.flowing_water, FluidRegistry.WATER)
     filled("porcelain_lava_bucket", Blocks.flowing_lava, FluidRegistry.LAVA)
     filled("porcelain_witch_water_bucket", witchWater.block, witchWater)
-    GameRegistry.addShapedRecipe(ItemStack(unfired), "P P", " P ", 'P', porcelain)
-    GameRegistry.addSmelting(unfired, ItemStack(bucket), PORCELAIN_SMELTING_XP)
 }
 
 private fun registerBucket(

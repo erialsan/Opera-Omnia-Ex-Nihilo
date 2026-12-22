@@ -14,6 +14,7 @@ import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.BlockFluidClassic
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidRegistry
+import ooen.core.data.RecipeSystem
 import ooen.cribrum.MeshTier
 import ooen.cribrum.Sieve
 import ooen.cribrum.SieveMeshData
@@ -27,6 +28,7 @@ import ooen.transmutatio.CrucibleHeat
 internal fun checkCreatioCrooks() {
     Crooks.registerBase()
     Crooks.registerOptional()
+    RecipeSystem.loadFile("recipes/fundamentum.json")
     check(GameRegistry.findItem("ooen_fundamentum", "purpur_crook") == null)
     check(GameRegistry.findItem("ooen_fundamentum", "prismarine_crook") == null)
     val raw = checkNotNull(GameRegistry.findItem("ooen_fundamentum", "unfired_clay_crook"))

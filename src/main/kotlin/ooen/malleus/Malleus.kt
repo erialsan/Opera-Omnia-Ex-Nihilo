@@ -23,8 +23,6 @@ import net.minecraft.world.World
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.event.AnvilUpdateEvent
 import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent
-import net.minecraftforge.oredict.OreDictionary
-import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
@@ -129,42 +127,15 @@ object Malleus {
         for ((tier, variants) in hammers) registerHammers(variants, tier.material)
         val smasher = OreSmasher()
         GameRegistry.registerItem(smasher, "ore_smasher")
-        GameRegistry.addShapelessRecipe(
-            ItemStack(smasher),
-            hammers.getValue(ToolTier.DIAMOND).first(),
-            Blocks.crafting_table,
-        )
     }
 
     private fun registerHammers(
         variants: List<Hammer>,
         material: String?,
     ) {
-        val (hammer, compressed) = variants
         for (variant in variants) GameRegistry.registerItem(variant, variant.registryId)
-        GameRegistry.addShapedRecipe(
-            ItemStack(compressed),
-            "HHH",
-            "HHH",
-            "HHH",
-            'H',
-            hammer,
-        )
         if (material == null) return
         for (variant in variants) variant.setCreativeTab(Fundamentum.creativeTab)
-        GameRegistry.addRecipe(
-            ShapedOreRecipe(
-                    ItemStack(hammer),
-                    " M ",
-                    " SM",
-                    "S  ",
-                    'M',
-                    material,
-                    'S',
-                    "stickWood",
-                )
-                .setMirrored(false)
-        )
     }
 
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
@@ -172,18 +143,6 @@ object Malleus {
     fun registerDeorumRecipes(event: FMLPostInitializationEvent) {
         registerBackportedCrushedRock("deepslate", DEEPSLATE_TINT)
         registerBackportedCrushedRock("blackstone", BLACKSTONE_TINT)
-        GameRegistry.addRecipe(
-            ItemStack(Blocks.sponge),
-            "WSW",
-            "SLS",
-            "WSW",
-            'W',
-            ItemStack(Blocks.wool, 1, OreDictionary.WILDCARD_VALUE),
-            'S',
-            Sawdust,
-            'L',
-            Items.slime_ball,
-        )
     }
 
     private fun registerBackportedCrushedRock(

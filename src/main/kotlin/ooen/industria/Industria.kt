@@ -6,15 +6,10 @@ import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.block.Block
-import net.minecraft.init.Blocks
-import net.minecraft.init.Items
-import net.minecraft.item.ItemStack
-import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
 import ooen.fundamentum.Fundamentum
-import ooen.fundamentum.VanillaWood
 import ooen.industria.rotation.registerRotaryMachines
 
 @Mod(
@@ -64,11 +59,6 @@ object Industria {
             AutoSieveRenderer.register(sieve, AutoSieveTile::class.java)
             AutoHammerRenderer.register(hammer, AutoHammerTile::class.java)
         }
-        for (wood in VanillaWood.entries) {
-            val manual = GameRegistry.findBlock("ooen_cribrum", "sieve${wood.suffix}") ?: continue
-            registerRecipe(sieve, manual)
-        }
-        registerRecipe(hammer, Blocks.piston)
     }
 
     private fun registerCompactors(compactor: Block) {
@@ -83,32 +73,6 @@ object Industria {
             RationingAutoCompactorTile::class.java,
             "ooen_industria:$RATIONING_COMPACTOR_ID",
         )
-        GameRegistry.addRecipe(
-            ShapedOreRecipe(
-                ItemStack(compactor),
-                "CIC",
-                "IBI",
-                "CIC",
-                'C',
-                Blocks.crafting_table,
-                'I',
-                "ingotIron",
-                'B',
-                "blockIron",
-            )
-        )
-        GameRegistry.addRecipe(
-            ShapedOreRecipe(
-                ItemStack(rationing),
-                " G ",
-                "GCG",
-                " G ",
-                'G',
-                "ingotGold",
-                'C',
-                compactor,
-            )
-        )
     }
 
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
@@ -118,25 +82,5 @@ object Industria {
         val sieve = GameRegistry.findBlock("ooen_industria", "auto_sieve") ?: return
         val hammer = GameRegistry.findBlock("ooen_industria", "auto_hammer") ?: return
         registerMachineIntegrationRecipes(sieve, hammer)
-    }
-
-    private fun registerRecipe(
-        machine: Block,
-        center: Block,
-    ) {
-        GameRegistry.addShapedRecipe(
-            ItemStack(machine),
-            "IRI",
-            "ISI",
-            "IHI",
-            'I',
-            Items.iron_ingot,
-            'R',
-            Items.redstone,
-            'S',
-            center,
-            'H',
-            Blocks.hopper,
-        )
     }
 }

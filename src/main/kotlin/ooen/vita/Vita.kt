@@ -1,7 +1,6 @@
 package ooen.vita
 
 import cpw.mods.fml.common.Mod
-import cpw.mods.fml.common.event.FMLInitializationEvent
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.registry.GameRegistry
@@ -13,7 +12,6 @@ import net.minecraft.item.ItemStack
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
-import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
@@ -98,33 +96,12 @@ object Vita {
 
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
-    fun registerRecipes(event: FMLInitializationEvent) {
-        for ((tier, can) in wateringCans) {
-            val material = tier.material ?: continue
-            GameRegistry.addRecipe(
-                ShapedOreRecipe(
-                    ItemStack(can),
-                    "M  ",
-                    "MMS",
-                    " MM",
-                    'M',
-                    material,
-                    'S',
-                    "stickWood",
-                )
-            )
-        }
-    }
-
-    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
-    @Mod.EventHandler
     fun enableAvailableItems(event: FMLLoadCompleteEvent) {
         BaitType.loadCustomizations()
         Dolls.loadCustomizations()
         for ((type, bait) in baits) {
             if (!type.isAvailable()) continue
             bait.setCreativeTab(Fundamentum.creativeTab)
-            type.registerRecipe(bait)
         }
         if (netheriteIngots().isNotEmpty()) {
             wateringCans.getValue(ToolTier.NETHERITE).setCreativeTab(Fundamentum.creativeTab)

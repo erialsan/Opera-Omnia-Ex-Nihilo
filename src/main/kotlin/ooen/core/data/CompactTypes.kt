@@ -6,6 +6,7 @@ import net.minecraft.nbt.NBTTagCompound
 import net.minecraftforge.oredict.OreDictionary
 
 internal const val META_MASK_ALL: Short = -1
+private const val UNSIGNED_SHORT_MASK = 0xFFFF
 
 internal fun metaMask(metadata: Int): Short {
     require(metadata in 0..15) { "Invalid block metadata: $metadata" }
@@ -17,7 +18,7 @@ internal fun Short.matchesMeta(metadata: Int): Boolean =
 
 internal fun Short.firstMeta(): Int {
     if (this == META_MASK_ALL) return 0
-    val bits = toInt() and 0xFFFF
+    val bits = toInt() and UNSIGNED_SHORT_MASK
     for (meta in 0..15) {
         if ((bits and (1 shl meta)) != 0) return meta
     }
@@ -32,7 +33,7 @@ internal class CompactStack(
     val nbt: NBTTagCompound? = null,
 ) {
     val metadata: Int
-        get() = meta.toInt() and 0xFFFF
+        get() = meta.toInt() and UNSIGNED_SHORT_MASK
 
     val stackSize: Int
         get() = count.toInt() and 0xFF

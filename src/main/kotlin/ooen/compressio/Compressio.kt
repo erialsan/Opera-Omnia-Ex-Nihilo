@@ -4,9 +4,7 @@ import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.registry.GameRegistry
-import net.minecraft.item.ItemStack
 import net.minecraftforge.common.MinecraftForge
-import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
@@ -42,18 +40,6 @@ object Compressio {
             val sieve =
                 Sieve(mesh, wood, CompressedBlocks::baseFor).setCreativeTab(Fundamentum.creativeTab)
             GameRegistry.registerBlock(sieve, "compressed_sieve${wood.suffix}")
-            GameRegistry.addRecipe(
-                ShapedOreRecipe(
-                    ItemStack(sieve),
-                    "L L",
-                    "LLL",
-                    "S S",
-                    'L',
-                    ItemStack(wood.log, 1, wood.logMetadata),
-                    'S',
-                    "stickWood",
-                )
-            )
         }
         if (event.side.isClient) {
             registerNeiMetadata("ooen_compressio", "compressed_sieve", SIEVE_NEI_HEIGHT)

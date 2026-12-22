@@ -1,0 +1,126 @@
+// Transmutatio crafting and smelting recipes (stone/glass barrels, crucibles, porcelain buckets, hard stone, End Cake).
+[
+  {
+    "id": "ooen:crafting/stone_barrel",
+    "type": "shaped",
+    "output": "ooen_transmutatio:stone_barrel",
+    "pattern": ["S S", "S S", "SLS"],
+    "keys": {
+      "S": "minecraft:stone",
+      "L": "minecraft:stone_slab@0"
+    }
+  },
+  {
+    "id": "ooen:crafting/glass_barrel",
+    "type": "shaped",
+    "output": "ooen_transmutatio:glass_barrel",
+    "pattern": ["G G", "G G", "GPG"],
+    "keys": {
+      "G": "minecraft:glass",
+      "P": "minecraft:glass_pane"
+    }
+  },
+  {
+    "id": "ooen:crafting/stained_glass_barrel_{color}",
+    "type": "shaped",
+    "variants": "stained_color",
+    "output": "ooen_transmutatio:stained_glass_barrel@{color}",
+    "pattern": ["G G", "G G", "GPG"],
+    "keys": {
+      "G": "minecraft:stained_glass@{color}",
+      "P": "minecraft:stained_glass_pane@{color}"
+    }
+  },
+  {
+    "id": "ooen:crafting/wooden_crucible_{wood}",
+    "type": "shaped",
+    "variants": "vanilla_wood",
+    "output": "ooen_transmutatio:wooden_crucible{suffix}",
+    "pattern": ["L L", "LSL", "T T"],
+    "keys": {
+      "L": "{log}@{logMeta}",
+      "S": "minecraft:wooden_slab@{meta}",
+      "T": "$stick"
+    }
+  },
+  {
+    "id": "ooen:crafting/wooden_crucible_generic",
+    "type": "shaped",
+    "output": "ooen_transmutatio:wooden_crucible",
+    "pattern": ["L L", "LSL", "T T"],
+    "keys": {
+      "L": "ore:logWood",
+      "S": "ore:slabWood",
+      "T": "$stick"
+    }
+  },
+  {
+    "id": "ooen:crafting/porcelain_clay",
+    "type": "shapeless",
+    "output": "ooen_transmutatio:porcelain_clay",
+    "ingredients": ["minecraft:clay_ball", "minecraft:dye@15"]
+  },
+  {
+    "id": "ooen:crafting/unfired_crucible",
+    "type": "shaped",
+    "output": "ooen_transmutatio:unfired_crucible",
+    "pattern": ["P P", "P P", "PPP"],
+    "keys": { "P": "$porcelain" }
+  },
+  {
+    "id": "ooen:smelting/fired_crucible",
+    "type": "smelting",
+    "input": "ooen_transmutatio:unfired_crucible",
+    "output": "ooen_transmutatio:fired_crucible",
+    "xp": 0.1
+  },
+  {
+    "id": "ooen:crafting/unfired_porcelain_bucket",
+    "type": "shaped",
+    "output": "ooen_transmutatio:unfired_porcelain_bucket",
+    "pattern": ["P P", " P "],
+    "keys": { "P": "$porcelain" }
+  },
+  {
+    "id": "ooen:smelting/porcelain_bucket",
+    "type": "smelting",
+    "input": "ooen_transmutatio:unfired_porcelain_bucket",
+    "output": "ooen_transmutatio:porcelain_bucket",
+    "xp": 0.1
+  },
+  {
+    "id": "ooen:crafting/hard_stone_{tier}",
+    "type": "shaped",
+    "variants": [
+      { "tier": "0", "src": "ore:obsidian" },
+      { "tier": "1", "src": "ooen_transmutatio:hard_stone@0" },
+      { "tier": "2", "src": "ooen_transmutatio:hard_stone@1" },
+      { "tier": "3", "src": "ooen_transmutatio:hard_stone@2" }
+    ],
+    "output": "ooen_transmutatio:hard_stone@{tier}",
+    "pattern": ["SSS", "SSS", "SSS"],
+    "keys": { "S": "{src}" }
+  },
+  {
+    "id": "ooen:crafting/end_cake_crystal",
+    "type": "shaped",
+    "output": "ooen_transmutatio:end_cake",
+    "pattern": ["ECE", "EKE", "ECE"],
+    "keys": {
+      "E": "minecraft:ender_eye",
+      "K": "minecraft:cake",
+      "C": "$end_crystal"
+    }
+  },
+  {
+    "id": "ooen:crafting/end_cake_golden_apple",
+    "type": "shaped",
+    "output": "ooen_transmutatio:end_cake",
+    "pattern": ["EEE", "KAK", "EEE"],
+    "keys": {
+      "E": "minecraft:ender_eye",
+      "K": "minecraft:cake",
+      "A": "minecraft:golden_apple"
+    }
+  }
+]

@@ -17,6 +17,7 @@ import net.minecraft.tileentity.TileEntityFurnace
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.oredict.OreDictionary
 import ooen.compressio.CompressedBlocks
+import ooen.core.data.RecipeSystem
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.StringMesh
@@ -42,7 +43,8 @@ internal fun checkCompressedCrook() {
     val world = FeatureTestWorld()
     val wooden = Crook()
     GameRegistry.registerItem(wooden, "crook")
-    CompressedCrook.register(wooden)
+    CompressedCrook.register()
+    RecipeSystem.loadFile("recipes/fundamentum.json")
     val grid =
         InventoryCrafting(
             object : Container() {
@@ -69,6 +71,7 @@ internal fun checkCompressedCrook() {
 }
 
 private fun checkFuelPieces() {
+    RecipeSystem.loadFile("recipes/fundamentum.json")
     val world = FeatureTestWorld()
     val grid =
         InventoryCrafting(

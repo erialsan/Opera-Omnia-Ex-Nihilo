@@ -1,0 +1,63 @@
+// Cribrum crafting recipes (sieves, meshes, upgrades, strainers, pebbles).
+[
+  {
+    "id": "ooen:crafting/sieve_{wood}",
+    "type": "shaped",
+    "variants": "vanilla_wood",
+    "output": "ooen_cribrum:sieve{suffix}",
+    "pattern": ["P P", "PPP", "S S"],
+    "keys": {
+      "P": "minecraft:planks@{meta}",
+      "S": "minecraft:stick"
+    }
+  },
+  {
+    "id": "ooen:crafting/strainer_{wood}",
+    "type": "shaped",
+    "variants": "vanilla_wood",
+    "output": "ooen_cribrum:strainer{suffix}",
+    "pattern": ["LSL", "SSS", "LSL"],
+    "keys": {
+      "L": "{log}@{logMeta}",
+      "S": "minecraft:string"
+    }
+  },
+  {
+    "id": "ooen:crafting/string_mesh",
+    "type": "shaped",
+    "output": "ooen_cribrum:string_mesh@0",
+    "pattern": [" S ", "SWS", " S "],
+    "keys": {
+      "S": "minecraft:string",
+      "W": "minecraft:stick"
+    }
+  },
+  {
+    "id": "ooen:crafting/mesh_upgrade_{tier}",
+    "type": "mesh_upgrade",
+    "variants": [
+      { "tier": "FLINT", "material": "minecraft:flint" },
+      { "tier": "IRON", "material": "minecraft:iron_ingot" },
+      { "tier": "GOLD", "material": "minecraft:gold_ingot" },
+      { "tier": "DIAMOND", "material": "minecraft:diamond" },
+      { "tier": "EMERALD", "material": "minecraft:emerald" },
+      { "tier": "NETHERITE", "material": "ore:ingotNetherite | etfuturum:netherite_ingot" }
+    ],
+    "tier": "{tier}",
+    "material": "{material}"
+  },
+  {
+    "id": "ooen:crafting/cobblestone_from_pebbles",
+    "type": "shaped",
+    "output": "minecraft:cobblestone",
+    "pattern": ["PP", "PP"],
+    "keys": { "P": "ooen_cribrum:stone_pebble" }
+  },
+  {
+    "id": "ooen:crafting/moss_from_grass_seeds",
+    "type": "shaped",
+    "output": "etfuturum:moss_block",
+    "pattern": ["SS", "SS"],
+    "keys": { "S": "ooen_cribrum:grass_seeds" }
+  }
+]

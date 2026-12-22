@@ -1,0 +1,76 @@
+// Malleus crafting recipes (hammers, compressed hammers, Ore Smasher, Bat Zapper, ice shards, sponge).
+[
+  {
+    "id": "ooen:crafting/{tier}_hammer",
+    "type": "shaped",
+    "variants": "tool_tier",
+    "output": "ooen_malleus:{tier}_hammer",
+    "mirrored": false,
+    "pattern": [" M ", " SM", "S  "],
+    "keys": {
+      "M": "{material}",
+      "S": "$stick"
+    }
+  },
+  {
+    "id": "ooen:crafting/compressed_{tier}_hammer",
+    "type": "shaped",
+    "variants": [
+      { "tier": "wooden" },
+      { "tier": "stone" },
+      { "tier": "iron" },
+      { "tier": "golden" },
+      { "tier": "diamond" },
+      { "tier": "emerald" },
+      { "tier": "netherite" }
+    ],
+    "output": "ooen_malleus:compressed_{tier}_hammer",
+    "pattern": ["HHH", "HHH", "HHH"],
+    "keys": { "H": "ooen_malleus:{tier}_hammer" }
+  },
+  {
+    "id": "ooen:crafting/ore_smasher",
+    "type": "shapeless",
+    "output": "ooen_malleus:ore_smasher",
+    "ingredients": ["ooen_malleus:diamond_hammer", "minecraft:crafting_table"]
+  },
+  {
+    "id": "ooen:crafting/bat_zapper",
+    "type": "shaped",
+    "output": "ooen_malleus:bat_zapper",
+    "pattern": [" RG", " SR", "S  "],
+    "keys": {
+      "S": "$stick",
+      "R": "ore:dustRedstone",
+      "G": "ore:dustGlowstone"
+    }
+  },
+  {
+    "id": "ooen:crafting/sponge_from_sawdust",
+    "type": "shaped",
+    "output": "minecraft:sponge",
+    "pattern": ["WSW", "SLS", "WSW"],
+    "keys": {
+      "W": "minecraft:wool@*",
+      "S": "ooen_malleus:sawdust",
+      "L": "minecraft:slime_ball"
+    }
+  },
+  {
+    "id": "ooen:crafting/ice_from_shards",
+    "type": "shaped",
+    "output": "minecraft:ice",
+    "pattern": ["II", "II"],
+    "keys": { "I": "ooen_malleus:ice_shard" }
+  },
+  {
+    "id": "ooen:crafting/packed_ice_from_shards",
+    "type": "shaped",
+    "output": "minecraft:packed_ice",
+    "pattern": ["I I", " S ", "I I"],
+    "keys": {
+      "I": "ooen_malleus:ice_shard",
+      "S": "minecraft:sand"
+    }
+  }
+]

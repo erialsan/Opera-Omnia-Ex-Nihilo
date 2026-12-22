@@ -14,7 +14,6 @@ import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.world.World
 import net.minecraftforge.oredict.OreDictionary
-import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.fundamentum.Fundamentum
 
 private const val FINAL_TIER = 3
@@ -29,12 +28,6 @@ internal fun registerHardStone() {
     val obsidian = Item.getItemFromBlock(Blocks.obsidian)
     if (OreDictionary.getOres("obsidian", false).none { it.item == obsidian }) {
         OreDictionary.registerOre("obsidian", Blocks.obsidian)
-    }
-    for (tier in 0..FINAL_TIER) {
-        val input = if (tier == 0) "obsidian" else ItemStack(stone, 1, tier - 1)
-        GameRegistry.addRecipe(
-            ShapedOreRecipe(ItemStack(stone, 1, tier), "SSS", "SSS", "SSS", 'S', input)
-        )
     }
 }
 

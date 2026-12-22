@@ -5,10 +5,7 @@ import kotlin.math.sqrt
 import net.minecraft.entity.Entity
 import net.minecraft.entity.EntityLivingBase
 import net.minecraft.entity.player.EntityPlayer
-import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
-import net.minecraftforge.oredict.OreDictionary
-import net.minecraftforge.oredict.ShapedOreRecipe
 
 private const val COMPRESSION_FACTOR = 4
 private const val PUSH_SPEED = 2.0
@@ -27,18 +24,8 @@ internal object CompressedCrook :
         setFull3D()
     }
 
-    fun register(woodenCrook: Item) {
+    fun register() {
         GameRegistry.registerItem(this, ID)
-        GameRegistry.addRecipe(
-            ShapedOreRecipe(
-                ItemStack(this),
-                "CC",
-                " C",
-                " C",
-                'C',
-                ItemStack(woodenCrook, 1, OreDictionary.WILDCARD_VALUE),
-            )
-        )
     }
 
     override fun onLeftClickEntity(

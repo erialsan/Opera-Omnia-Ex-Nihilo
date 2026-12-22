@@ -2,6 +2,7 @@ package ooen.nexus
 
 import blusunrize.immersiveengineering.api.crafting.CrusherRecipe as EngineeringCrusherRecipe
 import cofh.thermalexpansion.util.crafting.PulverizerManager
+import com.google.gson.stream.JsonReader
 import cpw.mods.fml.common.Loader
 import crazypants.enderio.machine.crusher.CrusherRecipeManager
 import ic2.api.recipe.RecipeInputItemStack
@@ -9,9 +10,8 @@ import ic2.api.recipe.Recipes
 import mekanism.common.recipe.RecipeHandler
 import net.minecraft.block.Block
 import net.minecraft.item.ItemStack
-import ooen.core.data.Condition
-import ooen.core.data.ConditionEvaluator
 import ooen.core.data.DataDirectory
+import ooen.core.data.EntryHeader
 import ooen.core.data.RefResolver
 import ooen.core.data.StagedRegistry
 import ooen.core.data.StreamingJson
@@ -50,55 +50,53 @@ private fun machineCrushingRecipes(): List<MachineCrushingRecipe> {
             listOf("/ooen/nexus/machine_crushing.json"),
         )) {
         StreamingJson.forEachObjectInArray(source) { _, reader ->
-            var id: String? = null
-            var disabled = false
-            var conditions: List<Condition> = emptyList()
-            var inputRef: String? = null
-            var bonusRef: String? = null
-            var bonusOre: String? = null
-            var bonusChance = 0
-            while (reader.hasNext()) {
-                when (reader.nextName()) {
-                    "id" -> id = reader.nextString()
-                    "disabled" -> disabled = reader.nextBoolean()
-                    "conditions" -> conditions = ConditionEvaluator.readConditionList(reader)
-                    "input" -> inputRef = reader.nextString()
-                    "thermalBonus" -> bonusRef = reader.nextString()
-                    "thermalBonusOre" -> bonusOre = reader.nextString()
-                    "bonusChance" -> bonusChance = reader.nextIntExact()
-                    else -> reader.skipValue()
-                }
+            val row = MachineCrushingRow().also { it.read(reader) }
+            if (row.header.disabled) {
+                staged.disable(row.header.id)
+            } else if (row.header.shouldLoad()) {
+                staged.put(row.header.id, row.toRecipe())
             }
-            if (disabled) {
-                staged.disable(id)
-                return@forEachObjectInArray
-            }
-            if (conditions.isNotEmpty() && !ConditionEvaluator.evaluateAll(conditions)) {
-                return@forEachObjectInArray
-            }
-            val rawInput = requireNotNull(inputRef) { "Missing field: input" }
-            val block =
-                requireNotNull(Block.getBlockFromName(rawInput)) {
-                    "Unknown crushing input $rawInput"
-                }
-            val output =
-                requireNotNull(CrushingRecipes.output(block, 0)) {
-                    "No hammer recipe for $rawInput"
-                }
-            val bonus =
-                bonusRef?.let { ref ->
-                    requireNotNull(RefResolver.resolveItem(ref)) {
-                            "Unknown pulverizer bonus $ref"
-                        }
-                        .toItemStack(1)
-                } ?: bonusOre?.let { RefResolver.resolveItem("ore:$it")?.toItemStack(1) }
-            staged.put(
-                id,
-                MachineCrushingRecipe(ItemStack(block), output, bonus, bonusChance),
-            )
         }
     }
     return staged.activeValues()
+}
+
+private class MachineCrushingRow {
+    val header = EntryHeader()
+    var inputRef: String? = null
+    var bonusRef: String? = null
+    var bonusOre: String? = null
+    var bonusChance = 0
+
+    fun read(reader: JsonReader) {
+        while (reader.hasNext()) {
+            val name = reader.nextName()
+            if (header.tryReadField(name, reader)) continue
+            when (name) {
+                "input" -> inputRef = reader.nextString()
+                "thermalBonus" -> bonusRef = reader.nextString()
+                "thermalBonusOre" -> bonusOre = reader.nextString()
+                "bonusChance" -> bonusChance = reader.nextIntExact()
+                else -> reader.skipValue()
+            }
+        }
+    }
+
+    fun toRecipe(): MachineCrushingRecipe {
+        val rawInput = requireNotNull(inputRef) { "Missing field: input" }
+        val block =
+            requireNotNull(Block.getBlockFromName(rawInput)) {
+                "Unknown crushing input $rawInput"
+            }
+        val output =
+            requireNotNull(CrushingRecipes.output(block, 0)) { "No hammer recipe for $rawInput" }
+        val bonus =
+            bonusRef?.let { ref ->
+                requireNotNull(RefResolver.resolveItem(ref)) { "Unknown pulverizer bonus $ref" }
+                    .toItemStack(1)
+            } ?: bonusOre?.let { RefResolver.resolveItem("ore:$it")?.toItemStack(1) }
+        return MachineCrushingRecipe(ItemStack(block), output, bonus, bonusChance)
+    }
 }
 
 private fun registerMaceratorRecipe(

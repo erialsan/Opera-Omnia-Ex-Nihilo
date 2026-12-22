@@ -24,28 +24,35 @@ internal object OoenConfigRegistry {
 
     fun get(path: String): Any? {
         val parts = path.split('.')
-        if (parts.size < 2) return null
-        val rootClass = byName[parts[0].lowercase()] ?: return null
-        var currentClass: Class<*> = rootClass
+        val rootClass = if (parts.size >= 2) byName[parts[0].lowercase()] else null
+        var currentClass: Class<*>? = rootClass
         var currentInstance: Any? = null
+        var result: Any? = null
         for (i in 1..<parts.size) {
-            val segment = parts[i]
-            val field =
-                currentClass.declaredFields.firstOrNull { field ->
-                    !field.isSynthetic &&
-                        !field.isAnnotationPresent(Config.Ignore::class.java) &&
-                        (currentInstance != null || Modifier.isStatic(field.modifiers)) &&
-                        fieldKey(field).equals(segment, ignoreCase = true)
-                } ?: return null
-            field.isAccessible = true
-            val value = field.get(currentInstance)
-            if (i == parts.lastIndex) return value
-            if (value == null) return null
-            currentInstance = value
-            currentClass = value.javaClass
+            val clazz = currentClass ?: break
+            val field = findField(clazz, currentInstance != null, parts[i])
+            val value = field?.also { it.isAccessible = true }?.get(currentInstance)
+            if (i == parts.lastIndex) {
+                result = value
+            } else {
+                currentInstance = value
+                currentClass = value?.javaClass
+            }
         }
-        return null
+        return result
     }
+
+    private fun findField(
+        clazz: Class<*>,
+        isInstance: Boolean,
+        segment: String,
+    ): java.lang.reflect.Field? =
+        clazz.declaredFields.firstOrNull { field ->
+            !field.isSynthetic &&
+                !field.isAnnotationPresent(Config.Ignore::class.java) &&
+                (isInstance || Modifier.isStatic(field.modifiers)) &&
+                fieldKey(field).equals(segment, ignoreCase = true)
+        }
 
     private fun fieldKey(field: java.lang.reflect.Field): String =
         field.getAnnotation(Config.Name::class.java)?.value?.takeIf { it.isNotBlank() }

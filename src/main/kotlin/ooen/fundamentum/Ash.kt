@@ -2,7 +2,6 @@ package ooen.fundamentum
 
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.entity.player.EntityPlayer
-import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemDye
 import net.minecraft.item.ItemStack
@@ -19,7 +18,6 @@ internal object Ash : Item() {
 
     fun register() {
         GameRegistry.registerItem(this, "ash")
-        GameRegistry.addSmelting(Items.stick, ItemStack(this), 0f)
     }
 
     override fun onItemUse(

@@ -6,8 +6,6 @@ import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.entity.EntityLivingBase
 import net.minecraft.entity.player.EntityPlayer
-import net.minecraft.init.Blocks
-import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.AxisAlignedBB
@@ -23,7 +21,6 @@ private const val PLACE_FROM_YAW = 2
 private const val YAW_PER_QUADRANT = 90.0
 private const val AXLE_EDGE = 0.375f
 private const val WHEEL_EDGE = 0.375f
-private const val AXLES_PER_CRAFT = 4
 
 internal enum class RotaryPart(
     val id: String,
@@ -167,51 +164,8 @@ internal fun registerRotaryMachines(side: Side) {
         RotaryPart.entries.associateWith { part ->
             RotaryBlock(part).also { GameRegistry.registerBlock(it, part.id) }
         }
-    val wheel = parts.getValue(RotaryPart.WHEEL)
-    val axle = parts.getValue(RotaryPart.AXLE)
-    val grinder = parts.getValue(RotaryPart.GRINDER)
-    val sifter = parts.getValue(RotaryPart.SIFTER)
     GameRegistry.registerTileEntity(RotaryWheel::class.java, "ooen_industria:waterwheel")
     GameRegistry.registerTileEntity(RotaryGrinder::class.java, "ooen_industria:rotary_grinder")
     GameRegistry.registerTileEntity(RotarySifter::class.java, "ooen_industria:rotary_sifter")
     if (side.isClient) axleRenderId = CreatioRotaryRenderer.register(parts.values)
-    GameRegistry.addShapedRecipe(
-        ItemStack(wheel),
-        "P P",
-        "PAP",
-        "P P",
-        'P',
-        Blocks.planks,
-        'A',
-        axle,
-    )
-    GameRegistry.addShapedRecipe(ItemStack(axle, AXLES_PER_CRAFT), "SSS", 'S', Blocks.stone)
-    GameRegistry.addShapedRecipe(
-        ItemStack(grinder),
-        "SAS",
-        "SFS",
-        "SHS",
-        'S',
-        Blocks.stone,
-        'A',
-        axle,
-        'F',
-        Blocks.furnace,
-        'H',
-        Blocks.hopper,
-    )
-    GameRegistry.addShapedRecipe(
-        ItemStack(sifter),
-        "PAP",
-        "PIP",
-        "PHP",
-        'P',
-        Blocks.planks,
-        'A',
-        axle,
-        'I',
-        Items.iron_ingot,
-        'H',
-        Blocks.hopper,
-    )
 }

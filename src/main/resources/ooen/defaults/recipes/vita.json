@@ -1,0 +1,85 @@
+// Vita crafting recipes (watering cans, porcelain/summoning dolls, animal baits).
+[
+  {
+    "id": "ooen:crafting/{tier}_watering_can",
+    "type": "shaped",
+    "variants": "tool_tier",
+    "output": "ooen_vita:{tier}_watering_can",
+    "pattern": ["M  ", "MMS", " MM"],
+    "keys": {
+      "M": "{material}",
+      "S": "$stick"
+    }
+  },
+  {
+    "id": "ooen:crafting/porcelain_doll_diamond",
+    "type": "shaped",
+    "output": "ooen_vita:porcelain_doll*4",
+    "pattern": ["PGP", " P ", "P P"],
+    "keys": {
+      "P": "$porcelain",
+      "G": "ore:gemDiamond"
+    }
+  },
+  {
+    "id": "ooen:crafting/porcelain_doll_emerald",
+    "type": "shaped",
+    "output": "ooen_vita:porcelain_doll*6",
+    "pattern": ["PGP", " P ", "P P"],
+    "keys": {
+      "P": "$porcelain",
+      "G": "ore:gemEmerald"
+    }
+  },
+  {
+    "id": "ooen:crafting/blazing_doll",
+    "type": "shaped",
+    "output": "ooen_vita:blazing_doll",
+    "pattern": ["CRC", "GPG", "CWC"],
+    "keys": {
+      "C": "minecraft:blaze_powder",
+      "R": "ore:dustRedstone",
+      "G": "ore:dustGlowstone",
+      "P": "ooen_vita:porcelain_doll",
+      "W": "minecraft:nether_wart"
+    }
+  },
+  {
+    "id": "ooen:crafting/creeping_doll",
+    "type": "shaped",
+    "output": "ooen_vita:creeping_doll",
+    "pattern": ["CRC", "GPG", "CWC"],
+    "keys": {
+      "C": "ore:dyeBlack",
+      "R": "ore:dustRedstone",
+      "G": "ore:dustGlowstone",
+      "P": "ooen_vita:porcelain_doll",
+      "W": "minecraft:nether_wart"
+    }
+  },
+  {
+    "id": "ooen:crafting/{id}",
+    "type": "shapeless",
+    "variants": [
+      { "id": "wolf_bait", "a": "minecraft:bone", "b": "minecraft:beef" },
+      { "id": "ocelot_bait", "a": "minecraft:gunpowder", "b": "minecraft:fish@*" },
+      { "id": "cow_bait", "a": "minecraft:wheat", "b": "minecraft:wheat" },
+      { "id": "pig_bait", "a": "minecraft:carrot", "b": "minecraft:carrot" },
+      { "id": "chicken_bait", "a": "minecraft:wheat_seeds", "b": "minecraft:wheat_seeds" },
+      { "id": "sheep_bait", "a": "minecraft:wheat", "b": "minecraft:wheat_seeds" },
+      { "id": "squid_bait", "a": "minecraft:fish@*", "b": "minecraft:fish@*" },
+      { "id": "horse_bait", "a": "minecraft:golden_apple", "b": "minecraft:golden_apple" },
+      { "id": "donkey_bait", "a": "minecraft:golden_carrot", "b": "minecraft:golden_carrot" },
+      { "id": "mooshroom_bait", "a": "minecraft:red_mushroom", "b": "minecraft:wheat" },
+      { "id": "rabbit_bait", "a": "minecraft:carrot", "b": "minecraft:melon_seeds" },
+      { "id": "polar_bear_bait", "a": "minecraft:snowball", "b": "minecraft:fish@*" },
+      { "id": "llama_bait", "a": "minecraft:wheat", "b": "minecraft:sugar" },
+      { "id": "parrot_bait", "a": "minecraft:dye@1", "b": "minecraft:dye@2" },
+      { "id": "cat_bait", "a": "minecraft:lead", "b": "minecraft:fish@*" },
+      { "id": "fox_bait", "a": "etfuturum:rabbit | minecraft:chicken", "b": "etfuturum:sweet_berries | minecraft:apple" },
+      { "id": "turtle_bait", "a": "minecraft:wheat_seeds", "b": "minecraft:reeds" }
+    ],
+    "output": "ooen_vita:{id}",
+    "ingredients": ["{a}", "{b}"]
+  }
+]

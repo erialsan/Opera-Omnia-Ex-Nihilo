@@ -1,5 +1,6 @@
 package ooen.transmutatio
 
+import com.google.gson.stream.JsonReader
 import java.util.IdentityHashMap
 import net.minecraft.block.Block
 import net.minecraft.item.Item
@@ -7,10 +8,9 @@ import net.minecraft.item.ItemStack
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.IFluidBlock
 import net.minecraftforge.oredict.OreDictionary
-import ooen.core.data.Condition
-import ooen.core.data.ConditionEvaluator
 import ooen.core.data.DataDirectory
 import ooen.core.data.DataSource
+import ooen.core.data.EntryHeader
 import ooen.core.data.META_MASK_ALL
 import ooen.core.data.RefResolver
 import ooen.core.data.StagedRegistry
@@ -31,7 +31,7 @@ internal object CrucibleHeat {
         val rate: Int,
     )
 
-    private sealed interface HeatEntry {
+    internal sealed interface HeatEntry {
         val rate: Int
 
         data class BlockRate(val block: Block, val metadata: Int?, override val rate: Int) :
@@ -55,21 +55,33 @@ internal object CrucibleHeat {
         val staged = StagedRegistry<HeatEntry>()
         for (source in
             DataDirectory.directorySources("registries/crucible_heat", recipeResources)) {
-            readSource(source, staged)
+            readHeatSource(source, staged)
         }
+        compileHeatEntries(staged.activeValues())
+        RefResolver.logMemoryStats(
+            "crucible_heat",
+            mapOf(
+                "blocks" to blocks.size,
+                "variants" to blockVariants.size,
+                "fluids" to fluids.size,
+                "ores" to ores.size,
+            ),
+        )
+    }
+
+    private fun compileHeatEntries(active: List<HeatEntry>) {
         val nextBlocks = IdentityHashMap<Block, Int>()
         val nextVariants = IdentityHashMap<Block, IntArray>()
         val nextFluids = hashMapOf<String, Int>()
         val nextOres = linkedMapOf<String, Int>()
-        for (entry in staged.activeValues()) {
+        for (entry in active) {
             when (entry) {
                 is HeatEntry.BlockRate -> {
                     val meta = entry.metadata
                     if (meta == null) {
                         nextBlocks[entry.block] = entry.rate
                     } else {
-                        val table = nextVariants.getOrPut(entry.block) { IntArray(16) }
-                        table[meta] = entry.rate
+                        nextVariants.getOrPut(entry.block) { IntArray(16) }[meta] = entry.rate
                     }
                 }
 
@@ -89,96 +101,6 @@ internal object CrucibleHeat {
             nextOres.entries
                 .map { (name, rate) -> OreHeat(OreDictionary.getOreID(name), name, rate) }
                 .toTypedArray()
-        RefResolver.logMemoryStats(
-            "crucible_heat",
-            mapOf(
-                "blocks" to blocks.size,
-                "variants" to blockVariants.size,
-                "fluids" to fluids.size,
-                "ores" to ores.size,
-            ),
-        )
-    }
-
-    private fun readSource(
-        source: DataSource,
-        staged: StagedRegistry<HeatEntry>,
-    ) {
-        StreamingJson.forEachObjectInArray(source) { _, reader ->
-            var id: String? = null
-            var disabled = false
-            var optional = false
-            var required: Boolean? = null
-            var conditions: List<Condition> = emptyList()
-            var rate: Int? = null
-            var blockRef: String? = null
-            var metadata: Int? = null
-            var fluid: String? = null
-            var ore: String? = null
-
-            while (reader.hasNext()) {
-                when (reader.nextName()) {
-                    "id" -> id = reader.nextString()
-                    "disabled" -> disabled = reader.nextBoolean()
-                    "optional" -> optional = reader.nextBoolean()
-                    "required" -> required = reader.nextBoolean()
-                    "conditions" -> conditions = ConditionEvaluator.readConditionList(reader)
-                    "mbPerTick" -> rate = reader.nextIntExact()
-                    "block" -> blockRef = reader.nextString()
-                    "metadata" -> metadata = reader.nextIntExact()
-                    "fluid" -> fluid = reader.nextString().removePrefix("fluid:")
-                    "ore" -> ore = reader.nextString()
-                    else -> reader.skipValue()
-                }
-            }
-            if (disabled) {
-                staged.disable(id)
-                return@forEachObjectInArray
-            }
-            if (conditions.isNotEmpty() && !ConditionEvaluator.evaluateAll(conditions)) {
-                return@forEachObjectInArray
-            }
-            val isOptional = optional || required == false
-            val mbPerTick = requireNotNull(rate) { "Missing field: mbPerTick" }
-            require(mbPerTick > 0) { "mbPerTick must be positive" }
-            require(listOf(blockRef != null, fluid != null, ore != null).count { it } == 1) {
-                "Specify one block, fluid, or ore"
-            }
-            when {
-                blockRef != null -> {
-                    if (metadata != null) {
-                        require(metadata in 0..15) { "Invalid block metadata $metadata" }
-                    }
-                    val resolved =
-                        if ('@' in blockRef || '|' in blockRef || blockRef.startsWith('$')) {
-                            RefResolver.resolveBlock(blockRef)
-                        } else if (Block.blockRegistry.containsKey(blockRef)) {
-                            (Block.blockRegistry.getObject(blockRef) as? Block)?.let {
-                                it to META_MASK_ALL
-                            }
-                        } else {
-                            null
-                        }
-                    if (resolved == null) {
-                        if (isOptional) return@forEachObjectInArray
-                        throw IllegalArgumentException("Unknown block: $blockRef")
-                    }
-                    val explicitMeta =
-                        metadata
-                            ?: if (resolved.second == META_MASK_ALL) null
-                            else resolved.second.firstMeta()
-                    staged.put(id, HeatEntry.BlockRate(resolved.first, explicitMeta, mbPerTick))
-                }
-
-                fluid != null -> {
-                    staged.put(id, HeatEntry.FluidRate(fluid, mbPerTick))
-                }
-
-                ore != null -> {
-                    staged.put(id, HeatEntry.OreRate(ore, mbPerTick))
-                }
-            }
-        }
     }
 
     fun rate(
@@ -244,10 +166,98 @@ internal object CrucibleHeat {
         if (ids.isEmpty()) return 0
         var best = 0
         for (entry in ores) {
-            for (id in ids) {
-                if (id == entry.oreId && entry.rate > best) best = entry.rate
-            }
+            if (ids.any { it == entry.oreId } && entry.rate > best) best = entry.rate
         }
         return best
     }
+}
+
+private class HeatRow {
+    val header = EntryHeader()
+    var rate: Int? = null
+    var blockRef: String? = null
+    var metadata: Int? = null
+    var fluid: String? = null
+    var ore: String? = null
+
+    fun readField(
+        name: String,
+        reader: JsonReader,
+    ) {
+        if (header.tryReadField(name, reader)) return
+        when (name) {
+            "mbPerTick" -> rate = reader.nextIntExact()
+            "block" -> blockRef = reader.nextString()
+            "metadata" -> metadata = reader.nextIntExact()
+            "fluid" -> fluid = reader.nextString().removePrefix("fluid:")
+            "ore" -> ore = reader.nextString()
+            else -> reader.skipValue()
+        }
+    }
+}
+
+private fun readHeatSource(
+    source: DataSource,
+    staged: StagedRegistry<CrucibleHeat.HeatEntry>,
+) {
+    StreamingJson.forEachObjectInArray(source) { _, reader ->
+        val row = HeatRow()
+        while (reader.hasNext()) row.readField(reader.nextName(), reader)
+        if (row.header.disabled) {
+            staged.disable(row.header.id)
+            return@forEachObjectInArray
+        }
+        if (!row.header.shouldLoad()) return@forEachObjectInArray
+        resolveHeatRow(row)?.let { staged.put(row.header.id, it) }
+    }
+}
+
+private fun resolveHeatRow(row: HeatRow): CrucibleHeat.HeatEntry? {
+    val mbPerTick = requireNotNull(row.rate) { "Missing field: mbPerTick" }
+    require(mbPerTick > 0) { "mbPerTick must be positive" }
+    require(listOf(row.blockRef != null, row.fluid != null, row.ore != null).count { it } == 1) {
+        "Specify one block, fluid, or ore"
+    }
+    return when {
+        row.blockRef != null -> {
+            resolveHeatBlock(
+                requireNotNull(row.blockRef),
+                row.metadata,
+                mbPerTick,
+                row.header.isOptional,
+            )
+        }
+
+        row.fluid != null -> {
+            CrucibleHeat.HeatEntry.FluidRate(requireNotNull(row.fluid), mbPerTick)
+        }
+
+        else -> {
+            CrucibleHeat.HeatEntry.OreRate(requireNotNull(row.ore), mbPerTick)
+        }
+    }
+}
+
+private fun resolveHeatBlock(
+    blockRef: String,
+    metadata: Int?,
+    mbPerTick: Int,
+    isOptional: Boolean,
+): CrucibleHeat.HeatEntry? {
+    require(metadata == null || metadata in 0..15) { "Invalid block metadata $metadata" }
+    val resolved =
+        if ('@' in blockRef || '|' in blockRef || blockRef.startsWith('$')) {
+            RefResolver.resolveBlock(blockRef)
+        } else if (Block.blockRegistry.containsKey(blockRef)) {
+            (Block.blockRegistry.getObject(blockRef) as? Block)?.let { it to META_MASK_ALL }
+        } else {
+            null
+        }
+    if (resolved == null) {
+        require(isOptional) { "Unknown block: $blockRef" }
+        return null
+    }
+    val explicitMeta =
+        metadata ?: if (resolved.second == META_MASK_ALL) null else resolved.second.firstMeta()
+    return CrucibleHeat.HeatEntry.BlockRate(resolved.first, explicitMeta, mbPerTick)
 }

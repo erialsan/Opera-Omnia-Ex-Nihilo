@@ -25,7 +25,7 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.item.crafting.CraftingManager
 import net.minecraft.item.crafting.FurnaceRecipes
-import net.minecraft.item.crafting.ShapedRecipes
+import net.minecraft.item.crafting.IRecipe
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.nbt.NBTTagList
 import net.minecraftforge.common.config.Configuration
@@ -36,6 +36,8 @@ import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.client.nei.hideInactiveMateriaItems
 import ooen.core.BundledJson
 import ooen.core.concreteOreStacks
+import ooen.core.data.RecipeSystem
+import ooen.core.data.RefResolver
 import ooen.cribrum.*
 import ooen.fundamentum.*
 import ooen.industria.AutoHammerTile
@@ -141,6 +143,7 @@ internal object RegressionTests {
         checkUnifiedConfigs()
         checkDataSystem()
         checkCompactRegistries()
+        checkRecipeSystem()
         println("Passed Forge regression checks.")
     }
 
@@ -458,6 +461,8 @@ internal object RegressionTests {
     private fun checkGlassBarrels(controller: LoadController) {
         setActiveMod(controller, "ooen_transmutatio")
         registerGlassBarrels()
+        RefResolver.loadAliases()
+        RecipeSystem.loadFile("recipes/transmutatio.json")
         val clear = requireNotNull(GameRegistry.findBlock("ooen_transmutatio", "glass_barrel"))
         val stained =
             requireNotNull(GameRegistry.findBlock("ooen_transmutatio", "stained_glass_barrel"))
@@ -469,7 +474,7 @@ internal object RegressionTests {
                 3,
                 3,
             )
-        val recipes = CraftingManager.getInstance().recipeList.filterIsInstance<ShapedRecipes>()
+        val recipes = CraftingManager.getInstance().recipeList.filterIsInstance<IRecipe>()
         val lava = FluidStack(FluidRegistry.LAVA, BUCKET_VOLUME)
         for (barrel in listOf(clear, stained)) {
             val colors = if (barrel === clear) 0..0 else 0..15
@@ -486,7 +491,7 @@ internal object RegressionTests {
                 }
                 grid.setInventorySlotContents(7, ItemStack(pane, 1, color))
                 val recipe = recipes.single {
-                    it.recipeOutput.item === blockItem && it.recipeOutput.itemDamage == color
+                    it.recipeOutput?.item === blockItem && it.recipeOutput?.itemDamage == color
                 }
                 check(recipe.matches(grid, null))
                 check(barrel.damageDropped(color) == color)
@@ -496,7 +501,7 @@ internal object RegressionTests {
         grid.setInventorySlotContents(7, ItemStack(Blocks.stained_glass_pane, 1, 0))
         check(
             recipes.none {
-                it.recipeOutput.item === Item.getItemFromBlock(stained) && it.matches(grid, null)
+                it.recipeOutput?.item === Item.getItemFromBlock(stained) && it.matches(grid, null)
             }
         )
         val wood = BarrelContents().apply { blockType = CompostBarrel(VanillaWood.OAK) }
@@ -820,6 +825,8 @@ internal object RegressionTests {
         val witchWater = FluidRegistry.getFluid(WITCH_WATER_NAME)
         GameRegistry.registerBlock(WitchWaterBlock(witchWater), null, "witch_water")
         registerPorcelainBuckets(porcelain, witchWater)
+        RefResolver.loadAliases()
+        RecipeSystem.loadFile("recipes/transmutatio.json")
 
         val unfired = GameRegistry.findItem("ooen_transmutatio", "unfired_porcelain_bucket")
         val bucket = GameRegistry.findItem("ooen_transmutatio", "porcelain_bucket")
@@ -833,8 +840,8 @@ internal object RegressionTests {
             )
         for (slot in listOf(0, 2, 4)) grid.setInventorySlotContents(slot, ItemStack(porcelain))
         val recipe =
-            CraftingManager.getInstance().recipeList.filterIsInstance<ShapedRecipes>().single {
-                it.recipeOutput.item === unfired
+            CraftingManager.getInstance().recipeList.filterIsInstance<IRecipe>().single {
+                it.recipeOutput?.item === unfired
             }
         check(recipe.matches(grid, null))
         val empty = FurnaceRecipes.smelting().getSmeltingResult(ItemStack(unfired))

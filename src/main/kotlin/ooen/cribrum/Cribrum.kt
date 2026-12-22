@@ -10,17 +10,18 @@ import cpw.mods.fml.common.registry.EntityRegistry
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.init.Blocks
-import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.event.AnvilUpdateEvent
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.RecipeSorter
-import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
 import ooen.core.SIEVE_NEI_HEIGHT
+import ooen.core.data.RecipeSystem
+import ooen.core.data.RefResolver
+import ooen.core.data.StreamingJson
 import ooen.core.netheriteIngots
 import ooen.core.registerNeiMetadata
 import ooen.fundamentum.Fundamentum
@@ -52,7 +53,7 @@ object Cribrum {
     @Mod.InstanceFactory
     private fun modInstance(): Cribrum = this
 
-    private val mesh = StringMesh()
+    internal val mesh = StringMesh()
     internal val sieveRange: Int
         get() = CribrumConfig.sieve.sieveRange
 
@@ -104,7 +105,6 @@ object Cribrum {
             true,
         )
         if (event.side.isClient) pebble.registerRenderer()
-        GameRegistry.addShapedRecipe(ItemStack(Blocks.cobblestone), "PP", "PP", 'P', pebble)
         registerSeeds()
         MinecraftForge.EVENT_BUS.register(this)
         RecipeSorter.register(
@@ -113,35 +113,43 @@ object Cribrum {
             RecipeSorter.Category.SHAPED,
             "after:forge:shapedore before:minecraft:shapeless",
         )
+        registerMeshUpgradeRecipeType()
         GameRegistry.registerTileEntity(SieveMeshData::class.java, "ooen_cribrum:sieve_mesh")
-        GameRegistry.addRecipe(
-            ShapedOreRecipe(
-                ItemStack(mesh),
-                " S ",
-                "SWS",
-                " S ",
-                'S',
-                Items.string,
-                'W',
-                Items.stick,
-            )
-        )
-        registerUpgrade(MeshTier.FLINT, ItemStack(Items.flint))
-        registerUpgrade(MeshTier.IRON, ItemStack(Items.iron_ingot))
-        registerUpgrade(MeshTier.GOLD, ItemStack(Items.gold_ingot))
-        registerUpgrade(MeshTier.DIAMOND, ItemStack(Items.diamond))
-        registerUpgrade(MeshTier.EMERALD, ItemStack(Items.emerald))
         registerSieves()
         registerStrainers()
+    }
+
+    internal fun registerMeshUpgradeRecipeType() {
+        RecipeSystem.registerCustomType("mesh_upgrade") { entry, location ->
+            val tierName = entry.extra["tier"]
+            val materialRef = entry.extra["material"]
+            if (tierName == null || materialRef == null) {
+                if (entry.required) {
+                    StreamingJson.reportError(location, "mesh_upgrade requires tier and material")
+                }
+                false
+            } else {
+                val tier = MeshTier.valueOf(tierName)
+                val resolved = RefResolver.resolveItem(materialRef)?.toItemStack()
+                if (resolved == null) {
+                    if (entry.required) {
+                        StreamingJson.reportError(
+                            location,
+                            "Unresolved mesh_upgrade material: $materialRef",
+                        )
+                    }
+                    false
+                } else {
+                    registerUpgrade(tier, resolved)
+                    true
+                }
+            }
+        }
     }
 
     @Suppress("UnusedParameter")
     @Mod.EventHandler
     fun registerBackportRecipes(event: FMLPostInitializationEvent) {
-        val seeds = GameRegistry.findItem("ooen_cribrum", "grass_seeds") ?: return
-        GameRegistry.findBlock("etfuturum", "moss_block")?.let { moss ->
-            GameRegistry.addRecipe(ItemStack(moss), "SS", "SS", 'S', seeds)
-        }
         registerNyliumSpores()
         registerStonePebbles()
     }
@@ -177,18 +185,6 @@ object Cribrum {
         for (wood in VanillaWood.entries) {
             val sieve = Sieve(mesh, wood).setCreativeTab(Fundamentum.creativeTab)
             GameRegistry.registerBlock(sieve, "sieve${wood.suffix}")
-            GameRegistry.addRecipe(
-                ShapedOreRecipe(
-                    ItemStack(sieve),
-                    "P P",
-                    "PPP",
-                    "S S",
-                    'P',
-                    ItemStack(Blocks.planks, 1, wood.metadata),
-                    'S',
-                    Items.stick,
-                )
-            )
         }
     }
 
@@ -203,9 +199,7 @@ object Cribrum {
     @Mod.EventHandler
     fun onLoadComplete(event: FMLLoadCompleteEvent) {
         SieveRecipes.load()
-        val ingots = netheriteIngots()
-        netheriteAvailable = ingots.isNotEmpty()
-        for (ingot in ingots) registerUpgrade(MeshTier.NETHERITE, ingot)
+        netheriteAvailable = netheriteIngots().isNotEmpty()
     }
 
     private fun registerUpgrade(

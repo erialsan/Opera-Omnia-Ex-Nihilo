@@ -102,7 +102,8 @@ private constructor(private val settings: () -> GenesisConfig.ForgivingVoidSetti
                                 FORGIVING_VOID_CATEGORY,
                                 "dimensionBlacklist",
                                 IntArray(0),
-                                "Additional dimension IDs excluded from Forgiving Void; vanilla dimension flags take priority.",
+                                "Additional dimension IDs excluded from Forgiving Void; " +
+                                    "vanilla dimension flags take priority.",
                             )
                             .intList
                     dimensionBlacklistIsWhitelist =

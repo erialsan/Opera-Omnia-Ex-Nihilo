@@ -1,0 +1,106 @@
+// Industria crafting recipes (auto machines, compactors, upgrades, rotary machines).
+[
+  {
+    "id": "ooen:crafting/auto_sieve_{wood}",
+    "type": "shaped",
+    "variants": "vanilla_wood",
+    "output": "ooen_industria:auto_sieve",
+    "pattern": ["IRI", "ISI", "IHI"],
+    "keys": {
+      "I": "minecraft:iron_ingot",
+      "R": "minecraft:redstone",
+      "S": "ooen_cribrum:sieve{suffix}",
+      "H": "minecraft:hopper"
+    }
+  },
+  {
+    "id": "ooen:crafting/auto_hammer",
+    "type": "shaped",
+    "output": "ooen_industria:auto_hammer",
+    "pattern": ["IRI", "ISI", "IHI"],
+    "keys": {
+      "I": "minecraft:iron_ingot",
+      "R": "minecraft:redstone",
+      "S": "minecraft:piston",
+      "H": "minecraft:hopper"
+    }
+  },
+  {
+    "id": "ooen:crafting/auto_compactor",
+    "type": "shaped",
+    "output": "ooen_industria:auto_compactor",
+    "pattern": ["CIC", "IBI", "CIC"],
+    "keys": {
+      "C": "minecraft:crafting_table",
+      "I": "ore:ingotIron",
+      "B": "ore:blockIron"
+    }
+  },
+  {
+    "id": "ooen:crafting/rationing_auto_compactor",
+    "type": "shaped",
+    "output": "ooen_industria:rationing_auto_compactor",
+    "pattern": [" G ", "GCG", " G "],
+    "keys": {
+      "G": "ore:ingotGold",
+      "C": "ooen_industria:auto_compactor"
+    }
+  },
+  {
+    "id": "ooen:crafting/{id}",
+    "type": "shaped",
+    "variants": [
+      { "id": "sieve_speed_upgrade", "core": "minecraft:gold_ingot" },
+      { "id": "sieve_fortune_upgrade", "core": "minecraft:diamond" },
+      { "id": "compression_upgrade", "core": "minecraft:piston" }
+    ],
+    "output": "ooen_industria:{id}",
+    "pattern": ["IRI", "RCR", "IRI"],
+    "keys": {
+      "I": "minecraft:iron_ingot",
+      "R": "minecraft:redstone",
+      "C": "{core}"
+    }
+  },
+  {
+    "id": "ooen:crafting/waterwheel",
+    "type": "shaped",
+    "output": "ooen_industria:waterwheel",
+    "pattern": ["P P", "PAP", "P P"],
+    "keys": {
+      "P": "minecraft:planks",
+      "A": "ooen_industria:axle"
+    }
+  },
+  {
+    "id": "ooen:crafting/axle",
+    "type": "shaped",
+    "output": "ooen_industria:axle*4",
+    "pattern": ["SSS"],
+    "keys": { "S": "minecraft:stone" }
+  },
+  {
+    "id": "ooen:crafting/rotary_grinder",
+    "type": "shaped",
+    "output": "ooen_industria:rotary_grinder",
+    "pattern": ["SAS", "SFS", "SHS"],
+    "keys": {
+      "S": "minecraft:stone",
+      "A": "ooen_industria:axle",
+      "F": "minecraft:furnace",
+      "H": "minecraft:hopper"
+    }
+  },
+  {
+    "id": "ooen:crafting/rotary_sifter",
+    "type": "shaped",
+    "output": "ooen_industria:rotary_sifter",
+    "pattern": ["PAP", "PIP", "PHP"],
+    "keys": {
+      "P": "minecraft:planks",
+      "A": "ooen_industria:axle",
+      "I": "minecraft:iron_ingot",
+      "H": "minecraft:hopper"
+    }
+  }
+]

@@ -1,5 +1,6 @@
 package ooen.malleus
 
+import com.google.gson.stream.JsonReader
 import java.util.IdentityHashMap
 import java.util.Random
 import net.minecraft.block.Block
@@ -9,10 +10,9 @@ import ooen.compressio.COMPRESSION_AMOUNT
 import ooen.compressio.CompressedBlocks
 import ooen.core.addStackCopies
 import ooen.core.data.CompactStack
-import ooen.core.data.Condition
-import ooen.core.data.ConditionEvaluator
 import ooen.core.data.DataDirectory
 import ooen.core.data.DataSource
+import ooen.core.data.EntryHeader
 import ooen.core.data.META_MASK_ALL
 import ooen.core.data.RefResolver
 import ooen.core.data.StagedRegistry
@@ -37,7 +37,7 @@ internal object CrushingRecipes {
     private const val RESOURCE = "/ooen/malleus/crushing_recipes.json"
     private val recipeResources = mutableListOf(RESOURCE)
 
-    private class Recipe(
+    internal class Recipe(
         val input: Block,
         val metaMask: Short,
         val output: CrushingDrop,
@@ -58,7 +58,7 @@ internal object CrushingRecipes {
     fun load() {
         val staged = StagedRegistry<Recipe>()
         for (source in DataDirectory.directorySources("registries/crushing", recipeResources)) {
-            readSource(source, staged)
+            readCrushingSource(source, staged)
         }
         val grouped = IdentityHashMap<Block, MutableList<Recipe>>()
         val comp = mutableListOf<Recipe>()
@@ -74,122 +74,6 @@ internal object CrushingRecipes {
             "crushing",
             mapOf("blocks" to compiled.size, "compressed" to compressible.size),
         )
-    }
-
-    private fun readSource(
-        source: DataSource,
-        staged: StagedRegistry<Recipe>,
-    ) {
-        StreamingJson.forEachObjectInArray(source) { location, reader ->
-            var id: String? = null
-            var disabled = false
-            var optional = false
-            var required: Boolean? = null
-            var conditions: List<Condition> = emptyList()
-            var inputRef: String? = null
-            var inputMeta: Int? = null
-            var outputRef: String? = null
-            var ore: String? = null
-            var outputMeta: Int? = null
-            var quantity = 1
-            var compressed = false
-            var additional = false
-            var chance = 1f
-            var fortuneChance = 0f
-
-            while (reader.hasNext()) {
-                when (reader.nextName()) {
-                    "id" -> id = reader.nextString()
-                    "disabled" -> disabled = reader.nextBoolean()
-                    "optional" -> optional = reader.nextBoolean()
-                    "required" -> required = reader.nextBoolean()
-                    "conditions" -> conditions = ConditionEvaluator.readConditionList(reader)
-                    "input" -> inputRef = reader.nextString()
-                    "inputMetadata" -> inputMeta = reader.nextIntExact()
-                    "output" -> outputRef = reader.nextString()
-                    "ore" -> ore = reader.nextString()
-                    "outputMetadata" -> outputMeta = reader.nextIntExact()
-                    "quantity" -> quantity = reader.nextIntExact()
-                    "compressed" -> compressed = reader.nextBoolean()
-                    "additional" -> additional = reader.nextBoolean()
-                    "chance" -> chance = reader.nextFloatFinite()
-                    "fortuneChance" -> fortuneChance = reader.nextFloatFinite()
-                    else -> reader.skipValue()
-                }
-            }
-
-            if (disabled) {
-                staged.disable(id)
-                return@forEachObjectInArray
-            }
-            if (conditions.isNotEmpty() && !ConditionEvaluator.evaluateAll(conditions)) {
-                return@forEachObjectInArray
-            }
-
-            val isOptional = optional || required == false
-            val rawInput = requireNotNull(inputRef) { "Missing field: input" }
-            if (inputMeta != null) {
-                require(inputMeta in 0..15) { "Invalid inputMetadata for $rawInput" }
-            }
-            val resolvedInput =
-                if ('@' in rawInput || '|' in rawInput || rawInput.startsWith('$')) {
-                    RefResolver.resolveBlock(rawInput)
-                } else {
-                    findBlock(rawInput)?.let {
-                        it to (if (inputMeta == null) META_MASK_ALL else metaMask(inputMeta))
-                    }
-                }
-            if (resolvedInput == null) {
-                if (isOptional) return@forEachObjectInArray
-                throw IllegalArgumentException("Unknown input block: $rawInput")
-            }
-            require(!additional || !compressed) { "Only normal recipes can add drops" }
-            require(chance in 0f..1f && fortuneChance >= 0f) { "Invalid drop probability" }
-            require((chance == 1f && fortuneChance == 0f) || additional) {
-                "Only additional drops can use a probability"
-            }
-            require(quantity in 1..64) { "Invalid output quantity: $quantity" }
-            require((outputRef == null) != (ore == null)) {
-                "Specify one output item or ore key"
-            }
-            if (outputMeta != null) {
-                require(outputRef != null && outputMeta in 0..<OreDictionary.WILDCARD_VALUE) {
-                    "Invalid outputMetadata for $outputRef"
-                }
-            }
-
-            val resolvedOutput =
-                if (ore != null) {
-                    RefResolver.resolveItem("ore:$ore*$quantity")
-                } else {
-                    val base = requireNotNull(outputRef)
-                    val withMeta =
-                        if (outputMeta != null && '@' !in base) "$base@$outputMeta" else base
-                    val withCount =
-                        if (quantity > 1 && '*' !in withMeta.substringAfter('@', withMeta)) {
-                            "$withMeta*$quantity"
-                        } else {
-                            withMeta
-                        }
-                    RefResolver.resolveItem(withCount).also { resolved ->
-                        if (resolved == null && !isOptional) {
-                            throw IllegalArgumentException("$location: unknown output item $base")
-                        }
-                    }
-                } ?: return@forEachObjectInArray
-
-            val mask = if (inputMeta != null) metaMask(inputMeta) else resolvedInput.second
-            staged.put(
-                id,
-                Recipe(
-                    resolvedInput.first,
-                    mask,
-                    CrushingDrop(resolvedOutput, chance, fortuneChance),
-                    compressed,
-                    additional,
-                ),
-            )
-        }
     }
 
     fun output(
@@ -280,6 +164,127 @@ internal object CrushingRecipes {
             MetalForm.SAND -> MetalForm.SMALL_POWDER
             else -> null
         }
+}
+
+private class CrushingRow {
+    val header = EntryHeader()
+    var inputRef: String? = null
+    var inputMeta: Int? = null
+    var outputRef: String? = null
+    var ore: String? = null
+    var outputMeta: Int? = null
+    var quantity = 1
+    var compressed = false
+    var additional = false
+    var chance = 1f
+    var fortuneChance = 0f
+
+    fun readField(
+        name: String,
+        reader: JsonReader,
+    ) {
+        if (header.tryReadField(name, reader)) return
+        when (name) {
+            "input" -> inputRef = reader.nextString()
+            "inputMetadata" -> inputMeta = reader.nextIntExact()
+            "output" -> outputRef = reader.nextString()
+            "ore" -> ore = reader.nextString()
+            "outputMetadata" -> outputMeta = reader.nextIntExact()
+            "quantity" -> quantity = reader.nextIntExact()
+            "compressed" -> compressed = reader.nextBoolean()
+            "additional" -> additional = reader.nextBoolean()
+            "chance" -> chance = reader.nextFloatFinite()
+            "fortuneChance" -> fortuneChance = reader.nextFloatFinite()
+            else -> reader.skipValue()
+        }
+    }
+}
+
+private fun readCrushingSource(
+    source: DataSource,
+    staged: StagedRegistry<CrushingRecipes.Recipe>,
+) {
+    StreamingJson.forEachObjectInArray(source) { location, reader ->
+        val row = CrushingRow()
+        while (reader.hasNext()) row.readField(reader.nextName(), reader)
+        if (row.header.disabled) {
+            staged.disable(row.header.id)
+            return@forEachObjectInArray
+        }
+        if (!row.header.shouldLoad()) return@forEachObjectInArray
+        resolveCrushingRow(row, location)?.let { staged.put(row.header.id, it) }
+    }
+}
+
+private fun resolveCrushingRow(
+    row: CrushingRow,
+    location: String,
+): CrushingRecipes.Recipe? {
+    val rawInput = requireNotNull(row.inputRef) { "Missing field: input" }
+    val input = resolveCrushingInput(rawInput, row.inputMeta, row.header.isOptional) ?: return null
+    validateCrushingProbabilities(row)
+    val resolvedOutput = resolveCrushingOutput(row, location)
+    return resolvedOutput?.let {
+        val drop = CrushingDrop(it, row.chance, row.fortuneChance)
+        CrushingRecipes.Recipe(input.first, input.second, drop, row.compressed, row.additional)
+    }
+}
+
+private fun resolveCrushingInput(
+    rawInput: String,
+    inputMeta: Int?,
+    isOptional: Boolean,
+): Pair<Block, Short>? {
+    require(inputMeta == null || inputMeta in 0..15) { "Invalid inputMetadata for $rawInput" }
+    val resolved =
+        if ('@' in rawInput || '|' in rawInput || rawInput.startsWith('$')) {
+            RefResolver.resolveBlock(rawInput)
+        } else {
+            findBlock(rawInput)?.let {
+                it to (if (inputMeta == null) META_MASK_ALL else metaMask(inputMeta))
+            }
+        }
+    if (resolved == null) {
+        require(isOptional) { "Unknown input block: $rawInput" }
+        return null
+    }
+    val mask = if (inputMeta != null) metaMask(inputMeta) else resolved.second
+    return resolved.first to mask
+}
+
+private fun validateCrushingProbabilities(row: CrushingRow) {
+    require(!row.additional || !row.compressed) { "Only normal recipes can add drops" }
+    require(row.chance in 0f..1f && row.fortuneChance >= 0f) { "Invalid drop probability" }
+    require((row.chance == 1f && row.fortuneChance == 0f) || row.additional) {
+        "Only additional drops can use a probability"
+    }
+    require(row.quantity in 1..64) { "Invalid output quantity: ${row.quantity}" }
+    require((row.outputRef == null) != (row.ore == null)) { "Specify one output item or ore key" }
+    require(
+        row.outputMeta == null ||
+            (row.outputRef != null && row.outputMeta in 0..<OreDictionary.WILDCARD_VALUE)
+    ) {
+        "Invalid outputMetadata for ${row.outputRef}"
+    }
+}
+
+private fun resolveCrushingOutput(
+    row: CrushingRow,
+    location: String,
+): CompactStack? {
+    val ore = row.ore
+    if (ore != null) return RefResolver.resolveItem("ore:$ore*${row.quantity}")
+    val base = requireNotNull(row.outputRef)
+    val withMeta = if (row.outputMeta != null && '@' !in base) "$base@${row.outputMeta}" else base
+    val withCount =
+        if (row.quantity > 1 && '*' !in withMeta.substringAfter('@', withMeta)) {
+            "$withMeta*${row.quantity}"
+        } else {
+            withMeta
+        }
+    val resolved = RefResolver.resolveItem(withCount)
+    require(resolved != null || row.header.isOptional) { "$location: unknown output item $base" }
+    return resolved
 }
 
 private fun findBlock(id: String): Block? =

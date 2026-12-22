@@ -8,7 +8,6 @@ import cpw.mods.fml.common.eventhandler.EventPriority
 import cpw.mods.fml.common.eventhandler.SubscribeEvent
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.block.Block
-import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
@@ -19,12 +18,10 @@ import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.IFluidBlock
-import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
 import ooen.core.SIEVE_NEI_HEIGHT
-import ooen.core.concreteOreStacks
 import ooen.core.registerNeiMetadata
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
@@ -109,16 +106,6 @@ object Transmutatio {
     private fun registerBarrels() {
         val barrel = CompostBarrel(null).setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerBlock(barrel, VesselItem::class.java, "stone_barrel")
-        GameRegistry.addShapedRecipe(
-            ItemStack(barrel),
-            "S S",
-            "S S",
-            "SLS",
-            'S',
-            Blocks.stone,
-            'L',
-            ItemStack(Blocks.stone_slab),
-        )
         registerGlassBarrels()
     }
 
@@ -136,49 +123,14 @@ object Transmutatio {
                 VesselItem::class.java,
                 "wooden_crucible${wood.suffix}",
             )
-            GameRegistry.addRecipe(
-                ShapedOreRecipe(
-                    ItemStack(crucible),
-                    "L L",
-                    "LSL",
-                    "T T",
-                    'L',
-                    ItemStack(wood.log, 1, wood.logMetadata),
-                    'S',
-                    ItemStack(Blocks.wooden_slab, 1, wood.metadata),
-                    'T',
-                    "stickWood",
-                )
-            )
         }
-        GameRegistry.addRecipe(
-            ShapedOreRecipe(
-                ItemStack(oakCrucible),
-                "L L",
-                "LSL",
-                "T T",
-                'L',
-                "logWood",
-                'S',
-                "slabWood",
-                'T',
-                "stickWood",
-            )
-        )
     }
 
     private fun registerPorcelainCrucible(fluid: Fluid) {
         val porcelain = ingredient("porcelain_clay")
-        val unfired = ingredient("unfired_crucible")
+        ingredient("unfired_crucible")
         val fired = Crucible(null).setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerBlock(fired, VesselItem::class.java, "fired_crucible")
-        GameRegistry.addShapelessRecipe(
-            ItemStack(porcelain),
-            Items.clay_ball,
-            ItemStack(Items.dye, 1, 15),
-        )
-        GameRegistry.addShapedRecipe(ItemStack(unfired), "P P", "P P", "PPP", 'P', porcelain)
-        GameRegistry.addSmelting(unfired, ItemStack(fired), PORCELAIN_SMELTING_XP)
         registerPorcelainBuckets(porcelain, fluid)
     }
 
@@ -189,31 +141,6 @@ object Transmutatio {
         CrucibleInputs.load()
         CrucibleHeat.load()
         WitchWaterContact.load()
-        val crystal = concreteOreStacks("endCrystal").firstOrNull()
-        GameRegistry.addShapedRecipe(
-            ItemStack(endCake),
-            "ECE",
-            "EKE",
-            "ECE",
-            'E',
-            Items.ender_eye,
-            'K',
-            Items.cake,
-            'C',
-            crystal ?: ItemStack(Items.ghast_tear),
-        )
-        GameRegistry.addShapedRecipe(
-            ItemStack(endCake),
-            "EEE",
-            "KAK",
-            "EEE",
-            'E',
-            Items.ender_eye,
-            'K',
-            Items.cake,
-            'A',
-            Items.golden_apple,
-        )
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

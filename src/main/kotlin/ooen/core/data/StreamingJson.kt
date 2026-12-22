@@ -3,12 +3,63 @@ package ooen.core.data
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import java.io.BufferedReader
+import java.io.IOException
 import java.io.InputStream
 import java.io.InputStreamReader
 import java.io.Reader
 import java.math.BigDecimal
 import ooen.fundamentum.FundamentumConfig
 import org.apache.logging.log4j.LogManager
+
+// Shared envelope fields parsed identically across all OOEN JSONC registries and recipes.
+internal class EntryHeader {
+    var id: String? = null
+    var disabled = false
+    var optional = false
+    var required: Boolean? = null
+    var conditions: List<Condition> = emptyList()
+
+    val isOptional: Boolean
+        get() = optional || required == false
+
+    fun tryReadField(
+        name: String,
+        reader: JsonReader,
+    ): Boolean =
+        when (name) {
+            "id" -> {
+                id = reader.nextString()
+                true
+            }
+
+            "disabled" -> {
+                disabled = reader.nextBoolean()
+                true
+            }
+
+            "optional" -> {
+                optional = reader.nextBoolean()
+                true
+            }
+
+            "required" -> {
+                required = reader.nextBoolean()
+                true
+            }
+
+            "conditions" -> {
+                conditions = ConditionEvaluator.readConditionList(reader)
+                true
+            }
+
+            else -> {
+                false
+            }
+        }
+
+    fun shouldLoad(): Boolean =
+        !disabled && (conditions.isEmpty() || ConditionEvaluator.evaluateAll(conditions))
+}
 
 internal object StreamingJson {
     private val logger = LogManager.getLogger("ooen_data")
@@ -34,18 +85,13 @@ internal object StreamingJson {
         block: (JsonReader) -> T,
     ): T? =
         try {
-            source.open().use { stream ->
-                openReader(stream).use { reader -> block(reader) }
-            }
-        } catch (exception: Exception) {
-            if (FundamentumConfig.data.strictRecipeErrors) {
-                throw IllegalArgumentException(
-                    "${source.label}: ${exception.message}",
-                    exception,
-                )
-            }
-            logger.warn("Failed to parse {}: {}", source.label, exception.message)
-            null
+            source.open().use { stream -> openReader(stream).use(block) }
+        } catch (exception: IOException) {
+            handleSourceFailure(source.label, exception)
+        } catch (exception: IllegalArgumentException) {
+            handleSourceFailure(source.label, exception)
+        } catch (exception: IllegalStateException) {
+            handleSourceFailure(source.label, exception)
         }
 
     fun forEachObjectInArray(
@@ -55,75 +101,47 @@ internal object StreamingJson {
     ) {
         val strict = strictOverride ?: FundamentumConfig.data.strictRecipeErrors
         try {
-            source.open().use { stream ->
-                openReader(stream).use { reader ->
-                    if (reader.peek() == JsonToken.END_DOCUMENT) return
-                    reader.beginArray()
-                    var index = 0
-                    while (reader.hasNext()) {
-                        index++
-                        val location = "${source.label}, entry $index"
-                        if (reader.peek() != JsonToken.BEGIN_OBJECT) {
-                            val token = reader.peek()
-                            reader.skipValue()
-                            handleEntryError(
-                                location,
-                                "Expected JSON object but found $token",
-                                IllegalStateException("Expected object, found $token"),
-                                strict,
-                            )
-                            continue
-                        }
-                        reader.beginObject()
-                        try {
-                            onEntry(location, reader)
-                            while (reader.hasNext()) {
-                                reader.nextName()
-                                reader.skipValue()
-                            }
-                            reader.endObject()
-                        } catch (exception: Exception) {
-                            // Consume any remaining fields inside the failed object so following
-                            // entries still parse.
-                            runCatching {
-                                while (reader.peek() != JsonToken.END_OBJECT) {
-                                    if (reader.peek() == JsonToken.NAME) reader.nextName()
-                                    reader.skipValue()
-                                }
-                                reader.endObject()
-                            }
-                            handleEntryError(
-                                location,
-                                exception.message ?: exception.javaClass.simpleName,
-                                exception,
-                                strict,
-                            )
-                        }
-                    }
-                    reader.endArray()
-                }
-            }
-        } catch (exception: Exception) {
-            if (strict) {
-                if (
-                    exception is IllegalArgumentException &&
-                        exception.message?.startsWith(source.label) == true
-                ) {
-                    throw exception
-                }
-                throw IllegalArgumentException("${source.label}: ${exception.message}", exception)
-            }
-            logger.warn("Failed to parse {}: {}", source.label, exception.message)
+            source.open().use { stream -> readArrayStream(stream, source.label, strict, onEntry) }
+        } catch (exception: StrictEntryException) {
+            throw exception.wrapped
+        } catch (exception: IOException) {
+            handleArrayFailure(source.label, strict, exception)
+        } catch (exception: IllegalStateException) {
+            handleArrayFailure(source.label, strict, exception)
+        } catch (exception: IllegalArgumentException) {
+            handleArrayFailure(source.label, strict, exception)
         }
     }
 
-    private fun handleEntryError(
+    private fun handleSourceFailure(
+        label: String,
+        exception: Exception,
+    ): Nothing? {
+        if (FundamentumConfig.data.strictRecipeErrors) {
+            throw IllegalArgumentException("$label: ${exception.message}", exception)
+        }
+        logger.warn("Failed to parse {}: {}", label, exception.message)
+        return null
+    }
+
+    private fun handleArrayFailure(
+        label: String,
+        strict: Boolean,
+        exception: Exception,
+    ) {
+        if (strict) throw IllegalArgumentException("$label: ${exception.message}", exception)
+        logger.warn("Failed to parse {}: {}", label, exception.message)
+    }
+
+    internal fun handleEntryError(
         location: String,
         message: String,
         cause: Throwable,
         strict: Boolean,
     ) {
-        if (strict) throw IllegalArgumentException("$location: $message", cause)
+        if (strict) {
+            throw StrictEntryException(IllegalArgumentException("$location: $message", cause))
+        }
         logger.warn("{}: {}", location, message)
     }
 
@@ -148,20 +166,90 @@ internal object StreamingJson {
         endArray()
         return result
     }
-
-    private fun openReader(stream: InputStream): JsonReader =
-        JsonReader(JsoncReader(BufferedReader(InputStreamReader(stream, Charsets.UTF_8)))).apply {
-            isLenient = true
-        }
-
-    fun JsonReader.nextStringOrNull(): String? =
-        if (peek() == JsonToken.NULL) {
-            nextNull()
-            null
-        } else {
-            nextString()
-        }
 }
+
+private fun openReader(stream: InputStream): JsonReader =
+    JsonReader(JsoncReader(BufferedReader(InputStreamReader(stream, Charsets.UTF_8)))).apply {
+        isLenient = true
+    }
+
+private fun readArrayStream(
+    stream: InputStream,
+    label: String,
+    strict: Boolean,
+    onEntry: (location: String, reader: JsonReader) -> Unit,
+) {
+    openReader(stream).use { reader ->
+        if (reader.peek() == JsonToken.END_DOCUMENT) return
+        reader.beginArray()
+        var index = 0
+        while (reader.hasNext()) {
+            index++
+            readArrayElement(reader, "$label, entry $index", strict, onEntry)
+        }
+        reader.endArray()
+    }
+}
+
+private fun readArrayElement(
+    reader: JsonReader,
+    location: String,
+    strict: Boolean,
+    onEntry: (location: String, reader: JsonReader) -> Unit,
+) {
+    val token = reader.peek()
+    if (token != JsonToken.BEGIN_OBJECT) {
+        reader.skipValue()
+        StreamingJson.handleEntryError(
+            location,
+            "Expected JSON object but found $token",
+            IllegalStateException("Expected object, found $token"),
+            strict,
+        )
+        return
+    }
+    reader.beginObject()
+    try {
+        onEntry(location, reader)
+        drainObject(reader)
+    } catch (exception: IllegalArgumentException) {
+        recoverObject(reader)
+        StreamingJson.handleEntryError(location, exception.message.orEmpty(), exception, strict)
+    } catch (exception: IllegalStateException) {
+        recoverObject(reader)
+        StreamingJson.handleEntryError(location, exception.message.orEmpty(), exception, strict)
+    } catch (exception: UnsupportedOperationException) {
+        recoverObject(reader)
+        StreamingJson.handleEntryError(location, exception.message.orEmpty(), exception, strict)
+    } catch (exception: ArithmeticException) {
+        recoverObject(reader)
+        StreamingJson.handleEntryError(location, exception.message.orEmpty(), exception, strict)
+    } catch (exception: IOException) {
+        recoverObject(reader)
+        StreamingJson.handleEntryError(location, exception.message.orEmpty(), exception, strict)
+    }
+}
+
+private fun drainObject(reader: JsonReader) {
+    while (reader.hasNext()) {
+        reader.nextName()
+        reader.skipValue()
+    }
+    reader.endObject()
+}
+
+private fun recoverObject(reader: JsonReader) {
+    runCatching {
+        while (reader.peek() != JsonToken.END_OBJECT) {
+            if (reader.peek() == JsonToken.NAME) reader.nextName()
+            reader.skipValue()
+        }
+        reader.endObject()
+    }
+}
+
+private class StrictEntryException(val wrapped: IllegalArgumentException) :
+    RuntimeException(wrapped)
 
 // Streaming filter that strips //, /* */ comments and trailing commas before } or ] without
 // building a DOM.
@@ -204,17 +292,29 @@ private class JsoncReader(private val source: Reader) : Reader() {
         val ch = readRaw()
         if (ch < 0) return -1
         val c = ch.toChar()
-        if (inString) {
-            if (escaped) {
-                escaped = false
-            } else if (c == '\\') {
-                escaped = true
-            } else if (c == '"') {
-                inString = false
-            }
-            return ch
+        return if (inString) {
+            advanceStringState(c)
+            ch
+        } else {
+            filterOutsideString(c, ch)
         }
-        return when (c) {
+    }
+
+    private fun advanceStringState(c: Char) {
+        if (escaped) {
+            escaped = false
+        } else if (c == '\\') {
+            escaped = true
+        } else if (c == '"') {
+            inString = false
+        }
+    }
+
+    private fun filterOutsideString(
+        c: Char,
+        ch: Int,
+    ): Int =
+        when (c) {
             '"' -> {
                 inString = true
                 ch
@@ -232,26 +332,16 @@ private class JsoncReader(private val source: Reader) : Reader() {
                 ch
             }
         }
-    }
 
     private fun handleSlash(): Int {
         val next = readRaw()
         return when (next.toChar()) {
             '/' -> {
-                var cur = readRaw()
-                while (cur >= 0 && cur != '\n'.code) cur = readRaw()
-                if (cur < 0) -1 else cur
+                skipLineComment()
             }
 
             '*' -> {
-                val newlines = StringBuilder()
-                var prev = 0
-                var cur = readRaw()
-                while (cur >= 0 && !(prev == '*'.code && cur == '/'.code)) {
-                    if (cur == '\n'.code) newlines.append('\n')
-                    prev = cur
-                    cur = readRaw()
-                }
+                val newlines = skipBlockComment()
                 if (newlines.isNotEmpty()) {
                     pushBack(newlines)
                     nextFilteredChar()
@@ -267,55 +357,70 @@ private class JsoncReader(private val source: Reader) : Reader() {
         }
     }
 
+    private fun skipLineComment(): Int {
+        var cur = readRaw()
+        while (cur >= 0 && cur != '\n'.code) cur = readRaw()
+        return if (cur < 0) -1 else cur
+    }
+
+    private fun skipBlockComment(): StringBuilder {
+        val newlines = StringBuilder()
+        var prev = 0
+        var cur = readRaw()
+        while (cur >= 0 && !(prev == '*'.code && cur == '/'.code)) {
+            if (cur == '\n'.code) newlines.append('\n')
+            prev = cur
+            cur = readRaw()
+        }
+        return newlines
+    }
+
     private fun handleComma(): Int {
         val lookahead = StringBuilder()
-        while (true) {
+        var trailing = false
+        var done = false
+        while (!done) {
             val next = readRaw()
             if (next < 0) {
-                pushBack(lookahead)
-                return ','.code
-            }
-            val c = next.toChar()
-            when {
-                c.isWhitespace() -> {
-                    lookahead.append(c)
-                }
-
-                c == '/' -> {
-                    val after = readRaw()
-                    if (after == '/'.code) {
-                        var cur = readRaw()
-                        while (cur >= 0 && cur != '\n'.code) cur = readRaw()
-                        if (cur == '\n'.code) lookahead.append('\n')
-                    } else if (after == '*'.code) {
-                        var prev = 0
-                        var cur = readRaw()
-                        while (cur >= 0 && !(prev == '*'.code && cur == '/'.code)) {
-                            if (cur == '\n'.code) lookahead.append('\n')
-                            prev = cur
-                            cur = readRaw()
-                        }
-                    } else {
-                        lookahead.append('/')
-                        if (after >= 0) lookahead.append(after.toChar())
-                        pushBack(lookahead)
-                        return ','.code
+                done = true
+            } else {
+                val c = next.toChar()
+                when {
+                    c.isWhitespace() -> lookahead.append(c)
+                    c == '/' -> done = !consumeCommentInto(lookahead)
+                    c == '}' || c == ']' -> {
+                        lookahead.append(c)
+                        trailing = true
+                        done = true
+                    }
+                    else -> {
+                        lookahead.append(c)
+                        done = true
                     }
                 }
+            }
+        }
+        pushBack(lookahead)
+        return if (trailing) nextFilteredChar() else ','.code
+    }
 
-                c == '}' || c == ']' -> {
-                    // Trailing comma before closing delimiter: drop comma, keep whitespace/newlines
-                    // for line numbers.
-                    lookahead.append(c)
-                    pushBack(lookahead)
-                    return nextFilteredChar()
-                }
+    private fun consumeCommentInto(target: StringBuilder): Boolean {
+        val after = readRaw()
+        return when (after) {
+            '/'.code -> {
+                if (skipLineComment() == '\n'.code) target.append('\n')
+                true
+            }
 
-                else -> {
-                    lookahead.append(c)
-                    pushBack(lookahead)
-                    return ','.code
-                }
+            '*'.code -> {
+                target.append(skipBlockComment())
+                true
+            }
+
+            else -> {
+                target.append('/')
+                if (after >= 0) target.append(after.toChar())
+                false
             }
         }
     }

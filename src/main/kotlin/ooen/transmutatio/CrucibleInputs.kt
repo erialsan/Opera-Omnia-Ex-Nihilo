@@ -1,5 +1,6 @@
 package ooen.transmutatio
 
+import com.google.gson.stream.JsonReader
 import com.gtnewhorizon.gtnhlib.util.ItemUtil
 import com.gtnewhorizon.gtnhlib.util.data.ItemId
 import java.util.IdentityHashMap
@@ -9,10 +10,10 @@ import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
-import ooen.core.data.Condition
-import ooen.core.data.ConditionEvaluator
+import ooen.core.data.CompactStack
 import ooen.core.data.DataDirectory
 import ooen.core.data.DataSource
+import ooen.core.data.EntryHeader
 import ooen.core.data.RefResolver
 import ooen.core.data.StagedRegistry
 import ooen.core.data.StreamingJson
@@ -20,6 +21,8 @@ import ooen.core.data.StreamingJson.nextIntExact
 import ooen.core.data.StreamingJson.nextStringList
 import ooen.materia.MateriaOreItems
 import ooen.materia.MetalCatalog
+
+private const val UNSIGNED_SHORT_MASK = 0xFFFF
 
 internal object CrucibleInputs {
     private const val RESOURCE = "/ooen/transmutatio/crucible_inputs.json"
@@ -42,7 +45,7 @@ internal object CrucibleInputs {
         val amount: Int,
     )
 
-    private data class StagedInput(
+    internal data class StagedInput(
         val item: Item?,
         val metadata: Int,
         val ore: String?,
@@ -65,22 +68,20 @@ internal object CrucibleInputs {
             DataDirectory.directorySources("registries/crucible_melting", listOf(RESOURCE))) {
             readMeltSource(source, staged)
         }
-        val aliases = readMetalFluidAliases()
-        metalFluids =
-            MetalCatalog.names()
-                .mapNotNull { metal ->
-                    val name = metal.lowercase()
-                    val fluid =
-                        (listOf("$name.molten", "molten.$name") + aliases[metal].orEmpty())
-                            .firstNotNullOfOrNull(FluidRegistry::getFluid) ?: return@mapNotNull null
-                    metal to fluid
-                }
-                .toMap()
+        val aliases = readMetalFluidAliases(metalAliasResources)
+        metalFluids = resolveMetalFluids(aliases)
+        compileInputs(staged.activeValues())
+        RefResolver.logMemoryStats(
+            "crucible_melting",
+            mapOf("items" to byItem.size, "ores" to byOre.size),
+        )
+    }
 
+    private fun compileInputs(active: List<StagedInput>) {
         val itemMap = IdentityHashMap<Item, MutableList<ItemMelt>>()
         val oreList = mutableListOf<OreMelt>()
         val fluids = IdentityHashMap<Fluid, Boolean>()
-        for (entry in staged.activeValues()) {
+        for (entry in active) {
             fluids[entry.fluid] = true
             entry.item?.let { item ->
                 itemMap
@@ -104,114 +105,6 @@ internal object CrucibleInputs {
         byItem = compiledItems
         byOre = oreList.toTypedArray()
         producedFluids = fluids
-        RefResolver.logMemoryStats(
-            "crucible_melting",
-            mapOf("items" to byItem.size, "ores" to byOre.size),
-        )
-    }
-
-    private fun readMeltSource(
-        source: DataSource,
-        staged: StagedRegistry<StagedInput>,
-    ) {
-        StreamingJson.forEachObjectInArray(source) { _, reader ->
-            var id: String? = null
-            var disabled = false
-            var optional = false
-            var required: Boolean? = null
-            var conditions: List<Condition> = emptyList()
-            var itemRef: String? = null
-            var ore: String? = null
-            var metadata: Int? = null
-            var fluidName = "lava"
-            var fallbackFluids: List<String> = emptyList()
-            var amount: Int? = null
-
-            while (reader.hasNext()) {
-                when (reader.nextName()) {
-                    "id" -> id = reader.nextString()
-                    "disabled" -> disabled = reader.nextBoolean()
-                    "optional" -> optional = reader.nextBoolean()
-                    "required" -> required = reader.nextBoolean()
-                    "conditions" -> conditions = ConditionEvaluator.readConditionList(reader)
-                    "item" -> itemRef = reader.nextString()
-                    "ore" -> ore = reader.nextString()
-                    "metadata" -> metadata = reader.nextIntExact()
-                    "fluid" -> fluidName = reader.nextString()
-                    "fallbackFluids" -> fallbackFluids = reader.nextStringList()
-                    "millibuckets" -> amount = reader.nextIntExact()
-                    else -> reader.skipValue()
-                }
-            }
-            if (disabled) {
-                staged.disable(id)
-                return@forEachObjectInArray
-            }
-            if (conditions.isNotEmpty() && !ConditionEvaluator.evaluateAll(conditions)) {
-                return@forEachObjectInArray
-            }
-            val isOptional = optional || required == false
-            val mb = requireNotNull(amount) { "Missing field: millibuckets" }
-            require(mb in 1..PORCELAIN_CRUCIBLE_CAPACITY) { "Invalid millibuckets $mb" }
-            if (metadata != null) {
-                require(metadata in 0..<OreDictionary.WILDCARD_VALUE) {
-                    "Invalid metadata $metadata"
-                }
-            }
-            val resolvedItem = itemRef?.let { ref ->
-                val combined = if (metadata != null && '@' !in ref) "$ref@$metadata" else ref
-                RefResolver.resolveItem(combined).also {
-                    if (it == null && !isOptional) {
-                        throw IllegalArgumentException("Unknown item: $ref")
-                    }
-                }
-            }
-            require(resolvedItem != null || ore != null || isOptional) { "Missing item or ore" }
-            if (resolvedItem == null && ore == null) return@forEachObjectInArray
-
-            val fluidExpr =
-                if (fallbackFluids.isEmpty()) {
-                    fluidName
-                } else {
-                    (listOf(fluidName) + fallbackFluids).joinToString(" | ")
-                }
-            val fluid = RefResolver.resolveFluid(fluidExpr)
-            if (fluid == null) {
-                if (isOptional) return@forEachObjectInArray
-                throw IllegalArgumentException("Unknown fluid: $fluidName")
-            }
-            staged.put(
-                id,
-                StagedInput(
-                    item = resolvedItem?.item,
-                    metadata = resolvedItem?.metadata ?: (metadata ?: 0),
-                    ore = ore,
-                    fluid = fluid,
-                    amount = mb,
-                ),
-            )
-        }
-    }
-
-    private fun readMetalFluidAliases(): Map<String, List<String>> {
-        val result = hashMapOf<String, List<String>>()
-        val sources =
-            DataDirectory.directorySources("registries/molten_fluid_aliases", metalAliasResources)
-        for (source in sources) {
-            StreamingJson.forEachObjectInArray(source) { _, reader ->
-                var metal: String? = null
-                var fluids: List<String> = emptyList()
-                while (reader.hasNext()) {
-                    when (reader.nextName()) {
-                        "metal" -> metal = reader.nextString()
-                        "fluids" -> fluids = reader.nextStringList()
-                        else -> reader.skipValue()
-                    }
-                }
-                if (metal != null) result[metal] = fluids
-            }
-        }
-        return result
     }
 
     fun metalOutput(metal: String): FluidStack? =
@@ -222,7 +115,9 @@ internal object CrucibleInputs {
 
     fun stacks(): Sequence<ItemStack> =
         (byItem.entries.asSequence().flatMap { (item, melts) ->
-                melts.asSequence().map { ItemStack(item, 1, it.meta.toInt() and 0xFFFF) }
+                melts.asSequence().map {
+                    ItemStack(item, 1, it.meta.toInt() and UNSIGNED_SHORT_MASK)
+                }
             } +
                 byOre.asSequence().flatMap {
                     OreDictionary.getOres(it.oreName, false).asSequence()
@@ -230,23 +125,135 @@ internal object CrucibleInputs {
             .filterNot(ItemUtil::isStackInvalid)
             .distinctBy { ItemId.createNoCopy(it.item, it.itemDamage, it.tagCompound) }
 
-    fun output(stack: ItemStack): FluidStack? {
-        byItem[stack.item]?.let { melts ->
-            for (melt in melts) {
-                val meta = melt.meta.toInt() and 0xFFFF
-                if (meta == OreDictionary.WILDCARD_VALUE || meta == stack.itemDamage) {
-                    return FluidStack(melt.fluid, melt.amount)
-                }
+    fun output(stack: ItemStack): FluidStack? = matchItemMelt(stack) ?: matchOreMelt(stack)
+
+    private fun matchItemMelt(stack: ItemStack): FluidStack? =
+        byItem[stack.item]
+            ?.firstOrNull { melt ->
+                val meta = melt.meta.toInt() and UNSIGNED_SHORT_MASK
+                meta == OreDictionary.WILDCARD_VALUE || meta == stack.itemDamage
             }
-        }
+            ?.let { FluidStack(it.fluid, it.amount) }
+
+    private fun matchOreMelt(stack: ItemStack): FluidStack? {
         if (byOre.isEmpty()) return null
         val ids = OreDictionary.getOreIDs(stack)
         if (ids.isEmpty()) return null
-        for (melt in byOre) {
-            for (id in ids) {
-                if (id == melt.oreId) return FluidStack(melt.fluid, melt.amount)
-            }
-        }
-        return null
+        return byOre
+            .firstOrNull { melt -> ids.any { it == melt.oreId } }
+            ?.let { FluidStack(it.fluid, it.amount) }
     }
 }
+
+private class MeltRow {
+    val header = EntryHeader()
+    var itemRef: String? = null
+    var ore: String? = null
+    var metadata: Int? = null
+    var fluidName = "lava"
+    var fallbackFluids: List<String> = emptyList()
+    var amount: Int? = null
+
+    fun readField(
+        name: String,
+        reader: JsonReader,
+    ) {
+        if (header.tryReadField(name, reader)) return
+        when (name) {
+            "item" -> itemRef = reader.nextString()
+            "ore" -> ore = reader.nextString()
+            "metadata" -> metadata = reader.nextIntExact()
+            "fluid" -> fluidName = reader.nextString()
+            "fallbackFluids" -> fallbackFluids = reader.nextStringList()
+            "millibuckets" -> amount = reader.nextIntExact()
+            else -> reader.skipValue()
+        }
+    }
+}
+
+private fun readMeltSource(
+    source: DataSource,
+    staged: StagedRegistry<CrucibleInputs.StagedInput>,
+) {
+    StreamingJson.forEachObjectInArray(source) { _, reader ->
+        val row = MeltRow()
+        while (reader.hasNext()) row.readField(reader.nextName(), reader)
+        if (row.header.disabled) {
+            staged.disable(row.header.id)
+            return@forEachObjectInArray
+        }
+        if (!row.header.shouldLoad()) return@forEachObjectInArray
+        resolveMeltRow(row)?.let { staged.put(row.header.id, it) }
+    }
+}
+
+private fun resolveMeltRow(row: MeltRow): CrucibleInputs.StagedInput? {
+    val mb = requireNotNull(row.amount) { "Missing field: millibuckets" }
+    require(mb in 1..PORCELAIN_CRUCIBLE_CAPACITY) { "Invalid millibuckets $mb" }
+    require(row.metadata == null || row.metadata in 0..<OreDictionary.WILDCARD_VALUE) {
+        "Invalid metadata ${row.metadata}"
+    }
+    val resolvedItem = resolveMeltItem(row)
+    require(resolvedItem != null || row.ore != null || row.header.isOptional) {
+        "Missing item or ore"
+    }
+    val fluid = if (resolvedItem == null && row.ore == null) null else resolveMeltFluid(row)
+    return fluid?.let {
+        CrucibleInputs.StagedInput(
+            item = resolvedItem?.item,
+            metadata = resolvedItem?.metadata ?: (row.metadata ?: 0),
+            ore = row.ore,
+            fluid = it,
+            amount = mb,
+        )
+    }
+}
+
+private fun resolveMeltItem(row: MeltRow): CompactStack? {
+    val ref = row.itemRef ?: return null
+    val combined = if (row.metadata != null && '@' !in ref) "$ref@${row.metadata}" else ref
+    return RefResolver.resolveItem(combined).also {
+        require(it != null || row.header.isOptional) { "Unknown item: $ref" }
+    }
+}
+
+private fun resolveMeltFluid(row: MeltRow): Fluid? {
+    val fluidExpr =
+        if (row.fallbackFluids.isEmpty()) row.fluidName
+        else (listOf(row.fluidName) + row.fallbackFluids).joinToString(" | ")
+    return RefResolver.resolveFluid(fluidExpr).also {
+        require(it != null || row.header.isOptional) { "Unknown fluid: ${row.fluidName}" }
+    }
+}
+
+private fun readMetalFluidAliases(fallbackResources: List<String>): Map<String, List<String>> {
+    val result = hashMapOf<String, List<String>>()
+    val sources =
+        DataDirectory.directorySources("registries/molten_fluid_aliases", fallbackResources)
+    for (source in sources) {
+        StreamingJson.forEachObjectInArray(source) { _, reader ->
+            var metal: String? = null
+            var fluids: List<String> = emptyList()
+            while (reader.hasNext()) {
+                when (reader.nextName()) {
+                    "metal" -> metal = reader.nextString()
+                    "fluids" -> fluids = reader.nextStringList()
+                    else -> reader.skipValue()
+                }
+            }
+            if (metal != null) result[metal] = fluids
+        }
+    }
+    return result
+}
+
+private fun resolveMetalFluids(aliases: Map<String, List<String>>): Map<String, Fluid> =
+    MetalCatalog.names()
+        .mapNotNull { metal ->
+            val name = metal.lowercase()
+            val fluid =
+                (listOf("$name.molten", "molten.$name") + aliases[metal].orEmpty())
+                    .firstNotNullOfOrNull(FluidRegistry::getFluid) ?: return@mapNotNull null
+            metal to fluid
+        }
+        .toMap()

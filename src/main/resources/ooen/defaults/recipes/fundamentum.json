@@ -1,0 +1,99 @@
+// Fundamentum crafting and smelting recipes.
+// Edit directly or add another .json file with the same "id" to override or set "disabled": true.
+[
+  {
+    "id": "ooen:crafting/barrel_{wood}",
+    "type": "shaped",
+    "variants": "vanilla_wood",
+    "output": "ooen_fundamentum:barrel{suffix}",
+    "pattern": ["P P", "P P", "PSP"],
+    "keys": {
+      "P": "minecraft:planks@{meta}",
+      "S": "minecraft:wooden_slab@{meta}"
+    }
+  },
+  {
+    "id": "ooen:smelting/cooked_silkworm",
+    "type": "smelting",
+    "input": "ooen_fundamentum:silkworm",
+    "output": "ooen_fundamentum:cooked_silkworm",
+    "xp": 0.7
+  },
+  {
+    "id": "ooen:smelting/ash_from_stick",
+    "type": "smelting",
+    "input": "minecraft:stick",
+    "output": "ooen_fundamentum:ash",
+    "xp": 0.0
+  },
+  {
+    "id": "ooen:crafting/crook_{id}",
+    "type": "shaped",
+    "variants": [
+      { "id": "wood", "out": "ooen_fundamentum:crook", "mat": "minecraft:stick" },
+      { "id": "bone", "out": "ooen_fundamentum:bone_crook", "mat": "minecraft:bone" },
+      { "id": "stone", "out": "ooen_fundamentum:stone_crook", "mat": "minecraft:stone" },
+      { "id": "iron", "out": "ooen_fundamentum:iron_crook", "mat": "minecraft:iron_ingot" },
+      { "id": "gold", "out": "ooen_fundamentum:gold_crook", "mat": "minecraft:gold_ingot" },
+      { "id": "diamond", "out": "ooen_fundamentum:diamond_crook", "mat": "minecraft:diamond" },
+      { "id": "netherrack", "out": "ooen_fundamentum:netherrack_crook", "mat": "minecraft:netherrack" },
+      { "id": "blaze", "out": "ooen_fundamentum:blaze_crook", "mat": "minecraft:blaze_rod" },
+      { "id": "unfired_clay", "out": "ooen_fundamentum:unfired_clay_crook", "mat": "minecraft:clay_ball" },
+      { "id": "compressed", "out": "ooen_fundamentum:compressed_crook", "mat": "ooen_fundamentum:crook@*" },
+      { "id": "purpur", "out": "ooen_fundamentum:purpur_crook", "mat": "etfuturum:popped_chorus_fruit | ore:foodChorusFruitPopped" },
+      { "id": "prismarine", "out": "ooen_fundamentum:prismarine_crook", "mat": "etfuturum:prismarine_shard | ore:gemPrismarine" }
+    ],
+    "output": "{out}",
+    "pattern": ["MM", " M", " M"],
+    "keys": { "M": "{mat}" }
+  },
+  {
+    "id": "ooen:smelting/clay_crook",
+    "type": "smelting",
+    "input": "ooen_fundamentum:unfired_clay_crook",
+    "output": "ooen_fundamentum:clay_crook",
+    "xp": 0.1
+  },
+  {
+    "id": "ooen:crafting/coal_piece_split",
+    "type": "shapeless",
+    "output": "ooen_fundamentum:coal_piece*8",
+    "ingredients": ["minecraft:coal@0"]
+  },
+  {
+    "id": "ooen:crafting/coal_from_pieces",
+    "type": "shapeless",
+    "output": "minecraft:coal@0",
+    "ingredients": [
+      "ooen_fundamentum:coal_piece",
+      "ooen_fundamentum:coal_piece",
+      "ooen_fundamentum:coal_piece",
+      "ooen_fundamentum:coal_piece",
+      "ooen_fundamentum:coal_piece",
+      "ooen_fundamentum:coal_piece",
+      "ooen_fundamentum:coal_piece",
+      "ooen_fundamentum:coal_piece"
+    ]
+  },
+  {
+    "id": "ooen:crafting/charcoal_piece_split",
+    "type": "shapeless",
+    "output": "ooen_fundamentum:charcoal_piece*8",
+    "ingredients": ["minecraft:coal@1"]
+  },
+  {
+    "id": "ooen:crafting/charcoal_from_pieces",
+    "type": "shapeless",
+    "output": "minecraft:coal@1",
+    "ingredients": [
+      "ooen_fundamentum:charcoal_piece",
+      "ooen_fundamentum:charcoal_piece",
+      "ooen_fundamentum:charcoal_piece",
+      "ooen_fundamentum:charcoal_piece",
+      "ooen_fundamentum:charcoal_piece",
+      "ooen_fundamentum:charcoal_piece",
+      "ooen_fundamentum:charcoal_piece",
+      "ooen_fundamentum:charcoal_piece"
+    ]
+  }
+]

@@ -8,7 +8,6 @@ import net.minecraft.item.ItemStack
 import net.minecraft.util.AxisAlignedBB
 import net.minecraft.util.DamageSource
 import net.minecraft.world.World
-import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.fundamentum.Fundamentum
 
 private const val ZAP_RADIUS = 5.0
@@ -26,20 +25,6 @@ internal object BatZapper : Item() {
 
     fun register() {
         GameRegistry.registerItem(this, "bat_zapper")
-        GameRegistry.addRecipe(
-            ShapedOreRecipe(
-                ItemStack(this),
-                " RG",
-                " SR",
-                "S  ",
-                'S',
-                "stickWood",
-                'R',
-                "dustRedstone",
-                'G',
-                "dustGlowstone",
-            )
-        )
     }
 
     override fun onItemRightClick(

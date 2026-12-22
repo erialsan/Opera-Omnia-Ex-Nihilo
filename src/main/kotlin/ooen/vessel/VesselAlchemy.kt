@@ -1,5 +1,6 @@
 package ooen.vessel
 
+import com.google.gson.stream.JsonReader
 import com.gtnewhorizon.gtnhlib.util.data.ItemId
 import cpw.mods.fml.common.registry.GameRegistry
 import java.util.IdentityHashMap
@@ -21,10 +22,9 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.IFluidBlock
 import net.minecraftforge.oredict.OreDictionary
 import ooen.core.data.CompactStack
-import ooen.core.data.Condition
-import ooen.core.data.ConditionEvaluator
 import ooen.core.data.DataDirectory
 import ooen.core.data.DataSource
+import ooen.core.data.EntryHeader
 import ooen.core.data.RefResolver
 import ooen.core.data.StagedRegistry
 import ooen.core.data.StreamingJson
@@ -230,57 +230,12 @@ internal object VesselAlchemy {
         val staged = StagedRegistry<FluidAboveRule>()
         for (source in sources) {
             StreamingJson.forEachObjectInArray(source) { _, reader ->
-                var id: String? = null
-                var disabled = false
-                var required: Boolean? = null
-                var optional = false
-                var conditions: List<Condition> = emptyList()
-                var vesselFluid: String? = null
-                var aboveFluid: String? = null
-                var outputRef: String? = null
-                var consumesAboveSource = false
-                var vesselKind: VesselKind? = null
-                while (reader.hasNext()) {
-                    when (reader.nextName()) {
-                        "id" -> id = reader.nextString()
-                        "disabled" -> disabled = reader.nextBoolean()
-                        "required" -> required = reader.nextBoolean()
-                        "optional" -> optional = reader.nextBoolean()
-                        "conditions" -> conditions = ConditionEvaluator.readConditionList(reader)
-                        "vesselFluid" -> vesselFluid = reader.nextString().removePrefix("fluid:")
-                        "aboveFluid" -> aboveFluid = reader.nextString().removePrefix("fluid:")
-                        "output" -> outputRef = reader.nextString()
-                        "consumesAboveSource" -> consumesAboveSource = reader.nextBoolean()
-                        "vesselKind" -> vesselKind = VesselKind.valueOf(reader.nextString())
-                        else -> reader.skipValue()
-                    }
+                val row = FluidMixingRow().also { it.read(reader) }
+                if (row.header.disabled) {
+                    staged.disable(row.header.id)
+                } else if (row.header.shouldLoad()) {
+                    row.toRule()?.let { staged.put(row.header.id, it) }
                 }
-                if (disabled) {
-                    staged.disable(id)
-                    return@forEachObjectInArray
-                }
-                if (conditions.isNotEmpty() && !ConditionEvaluator.evaluateAll(conditions)) {
-                    return@forEachObjectInArray
-                }
-                val isOptional = optional || required == false
-                val vFluid = requireNotNull(vesselFluid) { "Missing field: vesselFluid" }
-                val aFluid = requireNotNull(aboveFluid) { "Missing field: aboveFluid" }
-                val outRef = requireNotNull(outputRef) { "Missing field: output" }
-                val resolved = RefResolver.resolveBlock(outRef)
-                if (resolved == null && !isOptional) {
-                    throw IllegalArgumentException("Unknown fluid mixing output block: $outRef")
-                }
-                val block = resolved?.first
-                staged.put(
-                    id,
-                    FluidAboveRule(
-                        vesselFluidName = vFluid,
-                        aboveFluidName = aFluid,
-                        resolveOutput = { block },
-                        consumesAboveSource = consumesAboveSource,
-                        vesselKind = vesselKind,
-                    ),
-                )
             }
         }
         val active = staged.activeValues()
@@ -339,142 +294,214 @@ internal object VesselAlchemy {
         staged: StagedRegistry<Reaction>,
     ) {
         StreamingJson.forEachObjectInArray(source) { _, reader ->
-            var id: String? = null
-            var disabled = false
-            var optional = false
-            var required: Boolean? = null
-            var conditions: List<Condition> = emptyList()
-            var fluidName: String? = null
-            var fallbackFluid: String? = null
-            var inputRef: String? = null
-            var ore: String? = null
-            var outputRef: String? = null
-            var outputFluidName: String? = null
-            var outputMeta = 0
-            var fallbackOutput: String? = null
-            var fallbackOutputCount = 1
-            var copyMetadata = false
-            var anyMetadata = false
-            var inputMeta: Int? = null
-            var spawn: String? = null
-            var singleSpawn = false
-            var barrelOnly = false
+            val row = ReactionRow().also { it.read(reader) }
+            if (row.header.disabled) {
+                staged.disable(row.header.id)
+            } else if (row.header.shouldLoad()) {
+                row.toReaction()?.let { staged.put(row.header.id, it) }
+            }
+        }
+    }
+}
 
-            while (reader.hasNext()) {
-                when (reader.nextName()) {
-                    "id" -> id = reader.nextString()
-                    "disabled" -> disabled = reader.nextBoolean()
-                    "optional" -> optional = reader.nextBoolean()
-                    "required" -> required = reader.nextBoolean()
-                    "conditions" -> conditions = ConditionEvaluator.readConditionList(reader)
-                    "fluid" -> fluidName = reader.nextString()
-                    "fallbackFluid" -> fallbackFluid = reader.nextString()
-                    "ingredient" -> inputRef = reader.nextString()
-                    "ore" -> ore = reader.nextString()
-                    "output" -> outputRef = reader.nextString()
-                    "outputFluid" -> outputFluidName = reader.nextString()
-                    "outputMetadata" -> outputMeta = reader.nextIntExact()
-                    "fallbackOutput" -> fallbackOutput = reader.nextString()
-                    "fallbackOutputCount" -> fallbackOutputCount = reader.nextIntExact()
-                    "copyMetadata" -> copyMetadata = reader.nextBoolean()
-                    "anyMetadata" -> anyMetadata = reader.nextBoolean()
-                    "inputMetadata" -> inputMeta = reader.nextIntExact()
-                    "spawn" -> spawn = reader.nextString()
-                    "singleSpawn" -> singleSpawn = reader.nextBoolean()
-                    "barrelOnly" -> barrelOnly = reader.nextBoolean()
-                    else -> reader.skipValue()
-                }
-            }
+private class FluidMixingRow {
+    val header = EntryHeader()
+    var vesselFluid: String? = null
+    var aboveFluid: String? = null
+    var outputRef: String? = null
+    var consumesAboveSource = false
+    var vesselKind: VesselKind? = null
 
-            if (disabled) {
-                staged.disable(id)
-                return@forEachObjectInArray
+    fun read(reader: JsonReader) {
+        while (reader.hasNext()) {
+            val name = reader.nextName()
+            if (header.tryReadField(name, reader)) continue
+            when (name) {
+                "vesselFluid" -> vesselFluid = reader.nextString().removePrefix("fluid:")
+                "aboveFluid" -> aboveFluid = reader.nextString().removePrefix("fluid:")
+                "output" -> outputRef = reader.nextString()
+                "consumesAboveSource" -> consumesAboveSource = reader.nextBoolean()
+                "vesselKind" -> vesselKind = VesselKind.valueOf(reader.nextString())
+                else -> reader.skipValue()
             }
-            if (conditions.isNotEmpty() && !ConditionEvaluator.evaluateAll(conditions)) {
-                return@forEachObjectInArray
-            }
-
-            val isOptional = optional || required == false
-            val fName = requireNotNull(fluidName) { "Missing field: fluid" }
-            val fluid =
-                RefResolver.resolveFluid(
-                    if (fallbackFluid != null) "$fName | $fallbackFluid" else fName
-                )
-            val rawInput = requireNotNull(inputRef) { "Missing field: ingredient" }
-            val input = RefResolver.resolveItem(rawInput)
-            require((outputRef == null) != (outputFluidName == null)) {
-                "Specify one item or fluid output for $rawInput"
-            }
-            require(outputMeta in 0..<OreDictionary.WILDCARD_VALUE) {
-                "Invalid outputMetadata for $rawInput"
-            }
-            require(fallbackOutputCount in 1..64) { "Invalid fallback output count for $rawInput" }
-            val result =
-                resolveResult(
-                    outputRef,
-                    outputFluidName,
-                    outputMeta,
-                    copyMetadata,
-                    fallbackOutput,
-                    fallbackOutputCount,
-                )
-            if (fluid == null || input == null || result == null) {
-                if (isOptional) return@forEachObjectInArray
-                throw IllegalArgumentException(
-                    "Unavailable ingredient or result for $fName + $rawInput"
-                )
-            }
-            require(
-                inputMeta == null ||
-                    (inputMeta in 0..<OreDictionary.WILDCARD_VALUE && !copyMetadata && !anyMetadata)
-            ) {
-                "Invalid or conflicting inputMetadata for $rawInput"
-            }
-            val finalMeta =
-                when {
-                    copyMetadata || anyMetadata -> OreDictionary.WILDCARD_VALUE
-                    inputMeta != null -> inputMeta
-                    else -> input.metadata
-                }
-            staged.put(
-                id,
-                Reaction(
-                    fluid = fluid,
-                    compactIngredient = CompactStack(input.item, finalMeta.toShort(), 1),
-                    ore = ore,
-                    result = result,
-                    mob = spawn?.let { Mob(it, singleSpawn) },
-                    barrelOnly = barrelOnly,
-                ),
-            )
         }
     }
 
-    private fun resolveResult(
-        outputRef: String?,
-        outputFluidName: String?,
-        outputMeta: Int,
-        copyMetadata: Boolean,
-        fallbackOutput: String?,
-        fallbackCount: Int,
-    ): Result? {
-        if (outputRef != null) {
-            val ref =
-                if (outputMeta != 0 && '@' !in outputRef) "$outputRef@$outputMeta" else outputRef
-            val primary = RefResolver.resolveItem(ref)
-            if (primary != null) return Result.Solid(primary, copyMetadata)
-            if (fallbackOutput != null) {
-                val fbRef =
-                    if (fallbackCount > 1 && '*' !in fallbackOutput) {
-                        "$fallbackOutput*$fallbackCount"
-                    } else {
-                        fallbackOutput
-                    }
-                return RefResolver.resolveItem(fbRef)?.let { Result.Solid(it, copyMetadata) }
+    fun toRule(): FluidAboveRule? {
+        val vFluid = requireNotNull(vesselFluid) { "Missing field: vesselFluid" }
+        val aFluid = requireNotNull(aboveFluid) { "Missing field: aboveFluid" }
+        val outRef = requireNotNull(outputRef) { "Missing field: output" }
+        val resolved = RefResolver.resolveBlock(outRef)
+        require(resolved != null || header.isOptional) {
+            "Unknown fluid mixing output block: $outRef"
+        }
+        val block = resolved?.first
+        return FluidAboveRule(
+            vesselFluidName = vFluid,
+            aboveFluidName = aFluid,
+            resolveOutput = { block },
+            consumesAboveSource = consumesAboveSource,
+            vesselKind = vesselKind,
+        )
+    }
+}
+
+private class ReactionRow {
+    val header = EntryHeader()
+    var fluidName: String? = null
+    var fallbackFluid: String? = null
+    var inputRef: String? = null
+    var ore: String? = null
+    var outputRef: String? = null
+    var outputFluidName: String? = null
+    var outputMeta = 0
+    var fallbackOutput: String? = null
+    var fallbackOutputCount = 1
+    var copyMetadata = false
+    var anyMetadata = false
+    var inputMeta: Int? = null
+    var spawn: String? = null
+    var singleSpawn = false
+    var barrelOnly = false
+
+    fun read(reader: JsonReader) {
+        while (reader.hasNext()) {
+            val name = reader.nextName()
+            if (header.tryReadField(name, reader)) continue
+            if (!readPrimaryField(name, reader)) readMetaField(name, reader)
+        }
+    }
+
+    private fun readPrimaryField(
+        name: String,
+        reader: JsonReader,
+    ): Boolean =
+        when (name) {
+            "fluid" -> {
+                fluidName = reader.nextString()
+                true
             }
+
+            "fallbackFluid" -> {
+                fallbackFluid = reader.nextString()
+                true
+            }
+
+            "ingredient" -> {
+                inputRef = reader.nextString()
+                true
+            }
+
+            "ore" -> {
+                ore = reader.nextString()
+                true
+            }
+
+            "output" -> {
+                outputRef = reader.nextString()
+                true
+            }
+
+            "outputFluid" -> {
+                outputFluidName = reader.nextString()
+                true
+            }
+
+            "fallbackOutput" -> {
+                fallbackOutput = reader.nextString()
+                true
+            }
+
+            "spawn" -> {
+                spawn = reader.nextString()
+                true
+            }
+
+            else -> {
+                false
+            }
+        }
+
+    private fun readMetaField(
+        name: String,
+        reader: JsonReader,
+    ) {
+        when (name) {
+            "outputMetadata" -> outputMeta = reader.nextIntExact()
+            "fallbackOutputCount" -> fallbackOutputCount = reader.nextIntExact()
+            "copyMetadata" -> copyMetadata = reader.nextBoolean()
+            "anyMetadata" -> anyMetadata = reader.nextBoolean()
+            "inputMetadata" -> inputMeta = reader.nextIntExact()
+            "singleSpawn" -> singleSpawn = reader.nextBoolean()
+            "barrelOnly" -> barrelOnly = reader.nextBoolean()
+            else -> reader.skipValue()
+        }
+    }
+
+    fun toReaction(): VesselAlchemy.Reaction? {
+        val fName = requireNotNull(fluidName) { "Missing field: fluid" }
+        val rawInput = requireNotNull(inputRef) { "Missing field: ingredient" }
+        validate(rawInput)
+        val fluidSpec = if (fallbackFluid != null) "$fName | $fallbackFluid" else fName
+        val fluid = RefResolver.resolveFluid(fluidSpec)
+        val input = RefResolver.resolveItem(rawInput)
+        val result = resolveResult()
+        if (fluid == null || input == null || result == null) {
+            require(header.isOptional) { "Unavailable ingredient or result for $fName + $rawInput" }
             return null
         }
-        return outputFluidName?.let(RefResolver::resolveFluid)?.let(Result::Liquid)
+        val finalMeta =
+            when {
+                copyMetadata || anyMetadata -> OreDictionary.WILDCARD_VALUE
+                inputMeta != null -> inputMeta ?: input.metadata
+                else -> input.metadata
+            }
+        return VesselAlchemy.Reaction(
+            fluid = fluid,
+            compactIngredient = CompactStack(input.item, finalMeta.toShort(), 1),
+            ore = ore,
+            result = result,
+            mob = spawn?.let { VesselAlchemy.Mob(it, singleSpawn) },
+            barrelOnly = barrelOnly,
+        )
+    }
+
+    private fun validate(rawInput: String) {
+        require((outputRef == null) != (outputFluidName == null)) {
+            "Specify one item or fluid output for $rawInput"
+        }
+        require(outputMeta in 0..<OreDictionary.WILDCARD_VALUE) {
+            "Invalid outputMetadata for $rawInput"
+        }
+        require(fallbackOutputCount in 1..64) { "Invalid fallback output count for $rawInput" }
+        val meta = inputMeta
+        require(
+            meta == null ||
+                (meta in 0..<OreDictionary.WILDCARD_VALUE && !copyMetadata && !anyMetadata)
+        ) {
+            "Invalid or conflicting inputMetadata for $rawInput"
+        }
+    }
+
+    private fun resolveResult(): VesselAlchemy.Result? {
+        val outRef = outputRef
+        return if (outRef != null) {
+            resolveSolidResult(outRef)
+        } else {
+            outputFluidName?.let(RefResolver::resolveFluid)?.let(VesselAlchemy.Result::Liquid)
+        }
+    }
+
+    private fun resolveSolidResult(outRef: String): VesselAlchemy.Result.Solid? {
+        val ref = if (outputMeta != 0 && '@' !in outRef) "$outRef@$outputMeta" else outRef
+        val stack = RefResolver.resolveItem(ref) ?: resolveFallbackSolid()
+        return stack?.let { VesselAlchemy.Result.Solid(it, copyMetadata) }
+    }
+
+    private fun resolveFallbackSolid(): CompactStack? {
+        val fb = fallbackOutput ?: return null
+        val fbRef = if (fallbackOutputCount > 1 && '*' !in fb) "$fb*$fallbackOutputCount" else fb
+        return RefResolver.resolveItem(fbRef)
     }
 }
 

@@ -14,6 +14,7 @@ import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import ooen.core.data.RecipeSystem
 import ooen.fundamentum.*
 import ooen.vessel.WITCH_WATER_NAME
 
@@ -61,6 +62,7 @@ private fun checkBarrelSeepage() {
 
 private fun checkAsh() {
     Ash.register()
+    RecipeSystem.loadFile("recipes/fundamentum.json")
     check(FurnaceRecipes.smelting().getSmeltingResult(ItemStack(Items.stick))?.item === Ash)
     val world = FeatureTestWorld()
     val player = processingTestPlayer(world)
@@ -75,6 +77,7 @@ private fun checkAsh() {
 
 private fun checkBoneCrook() {
     Crooks.registerBase()
+    RecipeSystem.loadFile("recipes/fundamentum.json")
     val boneCrook = checkNotNull(GameRegistry.findItem("ooen_fundamentum", "bone_crook") as? Crook)
     val world = FeatureTestWorld()
     val grid =

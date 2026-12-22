@@ -15,6 +15,7 @@ import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
 import ooen.core.data.DataDirectory
+import ooen.core.data.RecipeSystem
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.TreeSeed
 import ooen.fundamentum.PlantInputs
@@ -114,6 +115,7 @@ object Nexus {
         if (NexusConfig.enableMachineCrushing) {
             registerMachineCrushingRecipes(NexusConfig.replaceMachineCrushingRecipes)
         }
+        RecipeSystem.loadAll(clearAfter = true)
     }
 
     internal fun registerRecipeResources() {

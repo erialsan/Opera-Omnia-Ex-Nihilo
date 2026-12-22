@@ -59,141 +59,134 @@ internal object ConditionEvaluator {
         visitingPresets: MutableSet<String> = mutableSetOf(),
     ): Boolean =
         when (condition) {
-            is Condition.ModLoaded -> {
-                isModLoaded(condition.modId)
-            }
-
-            is Condition.NotModLoaded -> {
-                !isModLoaded(condition.modId)
-            }
-
-            is Condition.ItemExists -> {
-                Item.itemRegistry.containsKey(condition.id)
-            }
-
-            is Condition.BlockExists -> {
-                Block.blockRegistry.containsKey(condition.id)
-            }
-
-            is Condition.FluidExists -> {
-                FluidRegistry.isFluidRegistered(condition.name)
-            }
-
-            is Condition.OreExists -> {
-                concreteOreStacks(condition.ore).any()
-            }
-
-            is Condition.ConfigValue -> {
-                evaluateConfig(condition)
-            }
-
-            is Condition.Preset -> {
-                if (!visitingPresets.add(condition.name)) {
-                    false
-                } else {
-                    val target = presets[condition.name]
-                    val result = target != null && evaluate(target, visitingPresets)
-                    visitingPresets.remove(condition.name)
-                    result
-                }
-            }
-
-            is Condition.AnyOf -> {
-                condition.children.any { evaluate(it, visitingPresets) }
-            }
-
-            is Condition.Not -> {
-                !evaluate(condition.child, visitingPresets)
-            }
+            is Condition.ModLoaded -> isModLoaded(condition.modId)
+            is Condition.NotModLoaded -> !isModLoaded(condition.modId)
+            is Condition.ItemExists -> Item.itemRegistry.containsKey(condition.id)
+            is Condition.BlockExists -> Block.blockRegistry.containsKey(condition.id)
+            is Condition.FluidExists -> FluidRegistry.isFluidRegistered(condition.name)
+            is Condition.OreExists -> concreteOreStacks(condition.ore).any()
+            is Condition.ConfigValue -> evaluateConfig(condition)
+            is Condition.Preset -> evaluatePreset(condition.name, visitingPresets)
+            is Condition.AnyOf -> condition.children.any { evaluate(it, visitingPresets) }
+            is Condition.Not -> !evaluate(condition.child, visitingPresets)
         }
 
     fun readConditionList(reader: JsonReader): List<Condition> {
         val list = mutableListOf<Condition>()
         reader.beginArray()
-        while (reader.hasNext()) {
-            list.add(readCondition(reader))
-        }
+        while (reader.hasNext()) list.add(readCondition(reader))
         reader.endArray()
         return list
     }
 
     fun readCondition(reader: JsonReader): Condition {
         if (reader.peek() == JsonToken.STRING) return Condition.Preset(reader.nextString())
+        val draft = ConditionDraft()
         reader.beginObject()
-        var modLoaded: String? = null
-        var notModLoaded: String? = null
-        var itemExists: String? = null
-        var blockExists: String? = null
-        var fluidExists: String? = null
-        var oreExists: String? = null
-        var configKey: String? = null
-        var configExpected: String? = null
-        var configMin: Double? = null
-        var configMax: Double? = null
-        var preset: String? = null
-        var anyOf: List<Condition>? = null
-        var not: Condition? = null
-        while (reader.hasNext()) {
-            when (reader.nextName()) {
-                "modLoaded" -> modLoaded = reader.nextString()
-                "notModLoaded" -> notModLoaded = reader.nextString()
-                "itemExists" -> itemExists = reader.nextString()
-                "blockExists" -> blockExists = reader.nextString()
-                "fluidExists" -> fluidExists = reader.nextString()
-                "oreExists" -> oreExists = reader.nextString()
-                "config" -> configKey = reader.nextString()
-                "value" -> configExpected = readScalarAsString(reader)
-                "min" -> configMin = reader.nextDouble()
-                "max" -> configMax = reader.nextDouble()
-                "preset" -> preset = reader.nextString()
-                "any" -> anyOf = readConditionList(reader)
-                "not" -> not = readCondition(reader)
-                else -> reader.skipValue()
-            }
-        }
+        while (reader.hasNext()) draft.readField(reader.nextName(), reader)
         reader.endObject()
-        return when {
-            modLoaded != null -> Condition.ModLoaded(modLoaded)
-            notModLoaded != null -> Condition.NotModLoaded(notModLoaded)
-            itemExists != null -> Condition.ItemExists(itemExists)
-            blockExists != null -> Condition.BlockExists(blockExists)
-            fluidExists != null -> Condition.FluidExists(fluidExists)
-            oreExists != null -> Condition.OreExists(oreExists)
-            configKey != null ->
-                Condition.ConfigValue(configKey, configExpected, configMin, configMax)
-            preset != null -> Condition.Preset(preset)
-            anyOf != null -> Condition.AnyOf(anyOf)
-            not != null -> Condition.Not(not)
-            else -> throw IllegalArgumentException("Empty or unknown condition object")
-        }
+        return draft.build()
     }
 
-    private fun readScalarAsString(reader: JsonReader): String =
-        when (reader.peek()) {
-            JsonToken.BOOLEAN -> reader.nextBoolean().toString()
-            JsonToken.NUMBER,
-            JsonToken.STRING -> reader.nextString()
-            else -> {
-                reader.skipValue()
-                ""
-            }
-        }
+    private fun evaluatePreset(
+        name: String,
+        visiting: MutableSet<String>,
+    ): Boolean {
+        if (!visiting.add(name)) return false
+        val target = presets[name]
+        val result = target != null && evaluate(target, visiting)
+        visiting.remove(name)
+        return result
+    }
 
     private fun isModLoaded(modId: String): Boolean =
         modCache.getOrPut(modId) { Loader.isModLoaded(modId) }
+}
 
-    private fun evaluateConfig(check: Condition.ConfigValue): Boolean {
-        val raw = OoenConfigRegistry.get(check.key) ?: return false
-        if (check.min != null || check.max != null) {
-            val number = (raw as? Number)?.toDouble() ?: return false
-            if (check.min != null && number < check.min) return false
-            if (check.max != null && number > check.max) return false
+private class ConditionDraft {
+    private var primary: Condition? = null
+    private var configKey: String? = null
+    private var configExpected: String? = null
+    private var configMin: Double? = null
+    private var configMax: Double? = null
+
+    fun readField(
+        name: String,
+        reader: JsonReader,
+    ) {
+        when (name) {
+            "config" -> configKey = reader.nextString()
+            "value" -> configExpected = readScalarAsString(reader)
+            "min" -> configMin = reader.nextDouble()
+            "max" -> configMax = reader.nextDouble()
+            else -> primary = readPrimaryCondition(name, reader) ?: primary
         }
-        val expected = check.expected ?: return (raw as? Boolean) ?: true
-        return when (raw) {
-            is Boolean -> raw == expected.toBooleanStrictOrNull()
-            is Number -> expected.toDoubleOrNull()?.let { raw.toDouble() == it } == true
-            else -> raw.toString().equals(expected, ignoreCase = true)
+    }
+
+    fun build(): Condition {
+        val key = configKey
+        return when {
+            key != null -> Condition.ConfigValue(key, configExpected, configMin, configMax)
+            primary != null -> requireNotNull(primary)
+            else -> throw IllegalArgumentException("Empty or unknown condition object")
         }
     }
 }
+
+private fun readPrimaryCondition(
+    name: String,
+    reader: JsonReader,
+): Condition? =
+    when (name) {
+        "modLoaded" -> Condition.ModLoaded(reader.nextString())
+        "notModLoaded" -> Condition.NotModLoaded(reader.nextString())
+        "itemExists" -> Condition.ItemExists(reader.nextString())
+        "blockExists" -> Condition.BlockExists(reader.nextString())
+        "fluidExists" -> Condition.FluidExists(reader.nextString())
+        "oreExists" -> Condition.OreExists(reader.nextString())
+        "preset" -> Condition.Preset(reader.nextString())
+        "any" -> Condition.AnyOf(ConditionEvaluator.readConditionList(reader))
+        "not" -> Condition.Not(ConditionEvaluator.readCondition(reader))
+        else -> {
+            reader.skipValue()
+            null
+        }
+    }
+
+private fun readScalarAsString(reader: JsonReader): String =
+    when (reader.peek()) {
+        JsonToken.BOOLEAN -> reader.nextBoolean().toString()
+        JsonToken.NUMBER,
+        JsonToken.STRING -> reader.nextString()
+        else -> {
+            reader.skipValue()
+            ""
+        }
+    }
+
+private fun evaluateConfig(check: Condition.ConfigValue): Boolean {
+    val raw = OoenConfigRegistry.get(check.key) ?: return false
+    if (!matchesRange(raw, check.min, check.max)) return false
+    val expected = check.expected ?: return (raw as? Boolean) ?: true
+    return matchesExpected(raw, expected)
+}
+
+private fun matchesRange(
+    raw: Any,
+    min: Double?,
+    max: Double?,
+): Boolean {
+    if (min == null && max == null) return true
+    val number = (raw as? Number)?.toDouble() ?: return false
+    return (min == null || number >= min) && (max == null || number <= max)
+}
+
+private fun matchesExpected(
+    raw: Any,
+    expected: String,
+): Boolean =
+    when (raw) {
+        is Boolean -> raw == expected.toBooleanStrictOrNull()
+        is Number -> expected.toDoubleOrNull()?.let { raw.toDouble() == it } == true
+        else -> raw.toString().equals(expected, ignoreCase = true)
+    }

@@ -1,0 +1,14 @@
+// Compressio crafting recipes (compressed sieves).
+[
+  {
+    "id": "ooen:crafting/compressed_sieve_{wood}",
+    "type": "shaped",
+    "variants": "vanilla_wood",
+    "output": "ooen_compressio:compressed_sieve{suffix}",
+    "pattern": ["L L", "LLL", "S S"],
+    "keys": {
+      "L": "{log}@{logMeta}",
+      "S": "$stick"
+    }
+  }
+]
