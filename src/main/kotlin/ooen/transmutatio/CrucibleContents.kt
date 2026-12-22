@@ -1,11 +1,13 @@
 package ooen.transmutatio
 
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.*
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
+import ooen.core.blockPos
 import ooen.vessel.*
 
 internal val PORCELAIN_CRUCIBLE_CAPACITY: Int
@@ -98,7 +100,7 @@ internal class CrucibleContents :
         } else {
             val output = reaction.output(metadata) ?: return false
             finishReaction(output)
-            reaction.mob?.let { worldObj.spawnReactionMobs(xCoord, yCoord, zCoord, it) }
+            reaction.mob?.let { worldObj.spawnReactionMobs(blockPos(), it) }
         }
         return true
     }
@@ -222,13 +224,14 @@ internal class CrucibleContents :
         if (worldObj.isRemote) return
         val crucible = crucible ?: return
         processBufferedInput()
+        val pos = blockPos()
         if (crucible.isWooden) {
-            collectRainWater(this, worldObj, xCoord, yCoord, zCoord)
-            if (hasFullWater(crucible) && fluid === FluidRegistry.WATER) tickWaterRecipes()
+            collectRainWater(this, worldObj, pos)
+            if (hasFullWater(crucible) && fluid === FluidRegistry.WATER) tickWaterRecipes(pos)
         }
         if (pending == 0) return
         val fireAspect = if (crucible.isWooden) 0 else level(Enchantment.fireAspect)
-        val rate = crucible.rate(worldObj, xCoord, yCoord, zCoord) + fireAspect
+        val rate = crucible.rate(worldObj, pos) + fireAspect
         val amount = minOf(pending, rate * efficiencyMultiplier)
         if (amount == 0) return
         val wasEmpty = fluidAmount == 0
@@ -248,24 +251,18 @@ internal class CrucibleContents :
         }
     }
 
-    private fun tickWaterRecipes() {
+    private fun tickWaterRecipes(pos: BlockPos) {
         if (brewTicks == 0) {
             val output =
-                worldObj.mixFluidAbove(
-                    xCoord,
-                    yCoord + 1,
-                    zCoord,
-                    VesselKind.WOODEN_CRUCIBLE,
-                    FluidRegistry.WATER,
-                )
+                worldObj.mixFluidAbove(pos.up(), VesselKind.WOODEN_CRUCIBLE, FluidRegistry.WATER)
             if (output != null) {
                 finishReaction(ItemStack(output))
                 return
             }
         }
         val witchWater = FluidRegistry.getFluid(WITCH_WATER_NAME) ?: return
-        val rate = worldObj.countNearbyMycelium(xCoord, yCoord, zCoord)
-        if (rate > 0) worldObj.maybeGrowMushroom(xCoord, yCoord, zCoord)
+        val rate = worldObj.countNearbyMycelium(pos)
+        if (rate > 0) worldObj.maybeGrowMushroom(pos)
         if (rate > 0 || brewTicks > 0) {
             val step = VesselAlchemy.stepWitchWaterBrew(brewTicks, rate, efficiencyMultiplier)
             brewTicks = step.ticks

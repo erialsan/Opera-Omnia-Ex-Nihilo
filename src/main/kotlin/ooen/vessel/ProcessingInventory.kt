@@ -9,12 +9,15 @@ import net.minecraft.network.play.server.S35PacketUpdateTileEntity
 import net.minecraft.tileentity.TileEntity
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.IFluidHandler
+import ooen.core.blockPos
 import ooen.core.collectBlockOutput
+import ooen.core.getTileEntity
+import ooen.core.markBlockForUpdate
 
 internal abstract class SyncedTileEntity : TileEntity() {
     protected fun sync() {
         markDirty()
-        worldObj?.markBlockForUpdate(xCoord, yCoord, zCoord)
+        worldObj?.markBlockForUpdate(blockPos())
     }
 
     override fun getDescriptionPacket(): S35PacketUpdateTileEntity =
@@ -50,7 +53,7 @@ internal abstract class ProcessingInventory(
 
     override fun isUseableByPlayer(player: EntityPlayer): Boolean =
         player.worldObj === worldObj &&
-            worldObj.getTileEntity(xCoord, yCoord, zCoord) === this &&
+            worldObj.getTileEntity(blockPos()) === this &&
             player.getDistanceSq(xCoord + 0.5, yCoord + 0.5, zCoord + 0.5) <= 64.0
 
     override fun getStackInSlot(slot: Int): ItemStack? = stacks.getOrNull(slot)
@@ -92,7 +95,7 @@ internal abstract class ProcessingInventory(
         if (!worldObj.isRemote && !collecting) {
             collecting = true
             try {
-                val remaining = player.collectBlockOutput(worldObj, xCoord, yCoord, zCoord, stack)
+                val remaining = player.collectBlockOutput(worldObj, blockPos(), stack)
                 if (remaining?.stackSize != stack.stackSize) {
                     setInventorySlotContents(slot, remaining)
                 }

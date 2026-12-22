@@ -1,5 +1,6 @@
 package ooen.transmutatio
 
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import cpw.mods.fml.common.eventhandler.Event.Result
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.block.Block
@@ -18,6 +19,9 @@ import net.minecraft.world.World
 import net.minecraftforge.event.entity.player.FillBucketEvent
 import net.minecraftforge.fluids.*
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
+import ooen.core.blockExists
+import ooen.core.getBlock
+import ooen.core.getBlockMetadata
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.MILK_FLUID_NAME
 import ooen.vessel.EmptyBucketItem
@@ -164,15 +168,16 @@ internal class PorcelainBucket(
         y: Int,
         z: Int,
     ): Boolean {
-        if (isEmpty || y !in 0..<world.height || !world.blockExists(x, y, z)) return false
+        val pos = BlockPos(x, y, z)
+        if (isEmpty || pos.y !in 0..<world.height || !world.blockExists(pos)) return false
         if (liquid === Blocks.flowing_water && world.provider.isHellWorld) {
             return super.tryPlaceContainedLiquid(world, x, y, z)
         }
-        val target = world.getBlock(x, y, z)
+        val target = world.getBlock(pos)
         return when {
             target.material.isSolid -> false
-            target.material === liquid.material && world.getBlockMetadata(x, y, z) == 0 -> false
-            else -> world.placeBucketLiquid(x, y, z, target, liquid)
+            target.material === liquid.material && world.getBlockMetadata(pos) == 0 -> false
+            else -> world.placeBucketLiquid(pos, target, liquid)
         }
     }
 

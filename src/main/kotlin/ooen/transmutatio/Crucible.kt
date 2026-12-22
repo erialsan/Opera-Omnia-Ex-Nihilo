@@ -2,6 +2,7 @@ package ooen.transmutatio
 
 import com.gtnewhorizon.gtnhlib.api.IBlockWithOutlineShape
 import com.gtnewhorizon.gtnhlib.api.OutlineShape
+import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -18,6 +19,8 @@ import net.minecraft.world.World
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import ooen.core.getBlock
+import ooen.core.getBlockMetadata
 import ooen.fundamentum.PlantInputs
 import ooen.fundamentum.VanillaWood
 import ooen.vessel.*
@@ -224,14 +227,13 @@ internal class Crucible(private val wood: VanillaWood?) :
 
     fun rate(
         world: World,
-        x: Int,
-        y: Int,
-        z: Int,
+        pos: IBlockPos,
     ): Int =
         if (isWooden) {
             WOOD_CRUCIBLE_RATE
         } else {
-            CrucibleHeat.rate(world.getBlock(x, y - 1, z), world.getBlockMetadata(x, y - 1, z))
+            val below = pos.down()
+            CrucibleHeat.rate(world.getBlock(below), world.getBlockMetadata(below))
         }
 
     @SideOnly(Side.CLIENT)
@@ -279,7 +281,7 @@ internal class Crucible(private val wood: VanillaWood?) :
         }
         contents.witchWaterProgress?.let { tooltip.add(inspectionText("ooen.barrel.brewing", it)) }
         if (contents.pending > 0) {
-            val heatRate = rate(context.world, context.x, context.y, context.z)
+            val heatRate = rate(context.world, context.pos)
             tooltip.add(
                 inspectionText(
                     "ooen.crucible.pending",

@@ -1,7 +1,11 @@
 package ooen.industria.rotation
 
+import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
 import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
+import ooen.core.blockExists
+import ooen.core.getBlock
+import ooen.core.getBlockMetadata
 
 private const val SHAFT_REACH = 16
 
@@ -23,55 +27,41 @@ internal enum class RotationAxis(
 }
 
 internal fun World.wheelTorque(
-    x: Int,
-    y: Int,
-    z: Int,
+    pos: IBlockPos,
     axis: RotationAxis,
 ): Int {
     fun liquid(sign: Int): Int {
-        val sideX = x + sign * axis.perpendicularX
-        val sideZ = z + sign * axis.perpendicularZ
-        return if (blockExists(sideX, y, sideZ) && getBlock(sideX, y, sideZ).material.isLiquid) {
-            1
-        } else {
-            0
-        }
+        val side = pos.offset(sign * axis.perpendicularX, 0, sign * axis.perpendicularZ)
+        return if (blockExists(side) && getBlock(side).material.isLiquid) 1 else 0
     }
     return liquid(-1) - liquid(1)
 }
 
 internal fun World.rotaryPower(
-    x: Int,
-    y: Int,
-    z: Int,
+    pos: IBlockPos,
     axis: RotationAxis,
-): Int = shaftPower(x, y, z, axis, -1) + shaftPower(x, y, z, axis, 1)
+): Int = shaftPower(pos, axis, -1) + shaftPower(pos, axis, 1)
 
 private fun World.shaftPower(
-    x: Int,
-    y: Int,
-    z: Int,
+    pos: IBlockPos,
     axis: RotationAxis,
     direction: Int,
 ): Int {
     var torque = 0
     for (step in 1..SHAFT_REACH) {
-        val shaftX = x + step * direction * axis.dx
-        val shaftZ = z + step * direction * axis.dz
-        val member = transmittingBlock(shaftX, y, shaftZ, axis) ?: break
-        if (member.part == RotaryPart.WHEEL) torque += wheelTorque(shaftX, y, shaftZ, axis)
+        val shaft = pos.offset(step * direction * axis.dx, 0, step * direction * axis.dz)
+        val member = transmittingBlock(shaft, axis) ?: break
+        if (member.part == RotaryPart.WHEEL) torque += wheelTorque(shaft, axis)
     }
     return torque
 }
 
 private fun World.transmittingBlock(
-    x: Int,
-    y: Int,
-    z: Int,
+    pos: IBlockPos,
     axis: RotationAxis,
 ): RotaryBlock? {
-    if (!blockExists(x, y, z)) return null
-    return (getBlock(x, y, z) as? RotaryBlock)?.takeIf {
-        it.conducts && RotationAxis.from(getBlockMetadata(x, y, z)) == axis
+    if (!blockExists(pos)) return null
+    return (getBlock(pos) as? RotaryBlock)?.takeIf {
+        it.conducts && RotationAxis.from(getBlockMetadata(pos)) == axis
     }
 }

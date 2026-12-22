@@ -2,6 +2,8 @@ package ooen.cribrum
 
 import com.gtnewhorizon.gtnhlib.api.IBlockWithOutlineShape
 import com.gtnewhorizon.gtnhlib.api.OutlineShape
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
+import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
 import com.gtnewhorizon.gtnhlib.blockstate.core.BlockProperty
 import com.gtnewhorizon.gtnhlib.blockstate.core.BlockPropertyTrait
 import cpw.mods.fml.common.eventhandler.Event.Result
@@ -24,6 +26,12 @@ import net.minecraftforge.common.util.FakePlayer
 import net.minecraftforge.event.ForgeEventFactory
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.Action
 import ooen.client.OpenBlockRenderer.Surface
+import ooen.core.blockExists
+import ooen.core.blockPos
+import ooen.core.canMineBlock
+import ooen.core.getBlock
+import ooen.core.getBlockMetadata
+import ooen.core.getTileEntity
 import ooen.fundamentum.VanillaWood
 import ooen.tool.processingWork
 import ooen.vessel.BlockInspectionContext
@@ -416,14 +424,18 @@ internal class Sieve(
         if (!enabled) return
         val range = Cribrum.sieveRange
         val world = center.worldObj
-        val y = center.yCoord
-        for (offsetX in -range..range) {
-            for (offsetZ in -range..range) {
-                if (offsetX == 0 && offsetZ == 0) continue
-                val sieveX = center.xCoord + offsetX
-                val sieveZ = center.zCoord + offsetZ
-                neighborData(world, sieveX, y, sieveZ, compressed)?.let(visit)
-            }
+        val origin = center.blockPos()
+        for (pos in
+            BlockPos.getAllInBox(
+                origin.x - range,
+                origin.y,
+                origin.z - range,
+                origin.x + range,
+                origin.y,
+                origin.z + range,
+            )) {
+            if (pos == origin) continue
+            neighborData(world, pos, compressed)?.let(visit)
         }
     }
 
@@ -474,14 +486,12 @@ internal class Sieve(
 
 private fun neighborData(
     world: World,
-    x: Int,
-    y: Int,
-    z: Int,
+    pos: IBlockPos,
     compressed: Boolean,
 ): SieveMeshData? {
-    if (!world.blockExists(x, y, z)) return null
-    val neighbor = world.getBlock(x, y, z) as? Sieve
-    return if (neighbor?.compressed == compressed) meshData(world, x, y, z) else null
+    if (!world.blockExists(pos)) return null
+    val neighbor = world.getBlock(pos) as? Sieve
+    return if (neighbor?.compressed == compressed) meshData(world, pos) else null
 }
 
 private fun canUseNeighbor(
@@ -490,24 +500,25 @@ private fun canUseNeighbor(
     side: Int,
 ): Boolean {
     val world = data.worldObj
-    val x = data.xCoord
-    val y = data.yCoord
-    val z = data.zCoord
-    if (!world.canMineBlock(player, x, y, z)) return false
+    val pos = data.blockPos()
+    if (!world.canMineBlock(player, pos)) return false
     val event =
         ForgeEventFactory.onPlayerInteract(
             player,
             Action.RIGHT_CLICK_BLOCK,
-            x,
-            y,
-            z,
+            pos.x,
+            pos.y,
+            pos.z,
             side,
             world,
         )
-    return !event.isCanceled &&
-        event.useBlock != Result.DENY &&
-        world.getTileEntity(x, y, z) === data
+    return !event.isCanceled && event.useBlock != Result.DENY && world.getTileEntity(pos) === data
 }
+
+private fun meshData(
+    world: IBlockAccess,
+    pos: IBlockPos,
+): SieveMeshData? = world.getTileEntity(pos) as? SieveMeshData
 
 private fun meshData(
     world: IBlockAccess,
@@ -517,16 +528,10 @@ private fun meshData(
 ): SieveMeshData? = world.getTileEntity(x, y, z) as? SieveMeshData
 
 // A source directly above the frame is the 1.7.10 equivalent of waterlogging.
-internal fun SieveMeshData.hasWaterAbove(): Boolean =
-    worldObj.hasWaterSource(xCoord, yCoord + 1, zCoord)
+internal fun SieveMeshData.hasWaterAbove(): Boolean = worldObj.hasWaterSource(blockPos().up())
 
-internal fun World.hasWaterSource(
-    x: Int,
-    y: Int,
-    z: Int,
-): Boolean {
-    if (y >= height) return false
-    val water = getBlock(x, y, z)
-    return (water === Blocks.water || water === Blocks.flowing_water) &&
-        getBlockMetadata(x, y, z) == 0
+internal fun World.hasWaterSource(pos: IBlockPos): Boolean {
+    if (pos.y >= height) return false
+    val water = getBlock(pos)
+    return (water === Blocks.water || water === Blocks.flowing_water) && getBlockMetadata(pos) == 0
 }

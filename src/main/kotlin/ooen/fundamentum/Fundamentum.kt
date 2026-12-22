@@ -1,5 +1,6 @@
 package ooen.fundamentum
 
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import com.gtnewhorizon.gtnhlib.blockstate.properties.BooleanBlockProperty
 import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry
 import cpw.mods.fml.common.Mod
@@ -213,11 +214,12 @@ private class Silkworm(private val leaves: InfestedLeaves) : Item() {
         hitY: Float,
         hitZ: Float,
     ): Boolean {
-        if (!player.canPlayerEdit(x, y, z, side, stack) || !leaves.canInfest(world, x, y, z)) {
+        val pos = BlockPos(x, y, z)
+        if (!player.canPlayerEdit(x, y, z, side, stack) || !leaves.canInfest(world, pos)) {
             return false
         }
         if (world.isRemote) return true
-        if (!leaves.infest(world, x, y, z)) return false
+        if (!leaves.infest(world, pos)) return false
         if (!player.capabilities.isCreativeMode) stack.stackSize--
         return true
     }

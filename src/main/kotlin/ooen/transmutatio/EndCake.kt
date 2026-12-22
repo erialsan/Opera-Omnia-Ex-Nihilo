@@ -1,5 +1,6 @@
 package ooen.transmutatio
 
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.BlockCake
@@ -10,8 +11,11 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.potion.Potion
 import net.minecraft.potion.PotionEffect
-import net.minecraft.util.ChunkCoordinates
 import net.minecraft.world.World
+import ooen.core.getBlock
+import ooen.core.scheduleBlockUpdate
+import ooen.core.setBlockMetadataWithNotify
+import ooen.core.setBlockToAir
 
 private const val LAST_SLICE_METADATA = 6
 private const val SLICE_SATURATION = 0.1f
@@ -90,22 +94,19 @@ internal class EndCake(private val allowEatingWhileFull: () -> Boolean) : BlockC
         hitZ: Float,
     ): Boolean {
         val held = player.currentEquippedItem
-        val pos = ChunkCoordinates(x, y, z)
+        val pos = BlockPos(x, y, z)
         val bites = world.getBlockMetadata(x, y, z)
         return if (held != null) refill(world, pos, bites, held) else eat(world, pos, bites, player)
     }
 
     private fun refill(
         world: World,
-        pos: ChunkCoordinates,
+        pos: BlockPos,
         bites: Int,
         held: ItemStack,
     ): Boolean {
         if (held.item != Items.ender_eye || bites <= 0) return false
-        if (
-            !world.isRemote &&
-                world.setBlockMetadataWithNotify(pos.posX, pos.posY, pos.posZ, bites - 1, 3)
-        ) {
+        if (!world.isRemote && world.setBlockMetadataWithNotify(pos, bites - 1, 3)) {
             held.stackSize--
         }
         return true
@@ -113,7 +114,7 @@ internal class EndCake(private val allowEatingWhileFull: () -> Boolean) : BlockC
 
     private fun eat(
         world: World,
-        pos: ChunkCoordinates,
+        pos: BlockPos,
         bites: Int,
         player: EntityPlayer,
     ): Boolean {
@@ -139,7 +140,7 @@ internal class EndCake(private val allowEatingWhileFull: () -> Boolean) : BlockC
 
     private fun finishEating(
         world: World,
-        pos: ChunkCoordinates,
+        pos: BlockPos,
         player: EntityPlayer,
         canTravel: Boolean,
     ) {
@@ -151,19 +152,19 @@ internal class EndCake(private val allowEatingWhileFull: () -> Boolean) : BlockC
                 )
             }
             player.travelToDimension(1)
-        } else if (player.dimension == 1 && world.getBlock(pos.posX, pos.posY, pos.posZ) === this) {
-            world.scheduleBlockUpdate(pos.posX, pos.posY, pos.posZ, this, END_REFILL_TICKS)
+        } else if (player.dimension == 1 && world.getBlock(pos) === this) {
+            world.scheduleBlockUpdate(pos, this, END_REFILL_TICKS)
         }
     }
 
     private fun consumeSlice(
         world: World,
-        pos: ChunkCoordinates,
+        pos: BlockPos,
         bites: Int,
     ): Boolean =
         if (bites < LAST_SLICE_METADATA) {
-            world.setBlockMetadataWithNotify(pos.posX, pos.posY, pos.posZ, bites + 1, 3)
+            world.setBlockMetadataWithNotify(pos, bites + 1, 3)
         } else {
-            world.setBlockToAir(pos.posX, pos.posY, pos.posZ)
+            world.setBlockToAir(pos)
         }
 }

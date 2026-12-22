@@ -1,5 +1,7 @@
 package ooen.vita
 
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
+import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -20,6 +22,13 @@ import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.ItemFluidContainer
+import ooen.core.blockExists
+import ooen.core.canMineBlock
+import ooen.core.canPlayerEdit
+import ooen.core.getBlock
+import ooen.core.getBlockMetadata
+import ooen.core.setBlockMetadataWithNotify
+import ooen.core.setBlockToAir
 import ooen.tool.ToolTier
 
 internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME shl tier.ordinal) {
@@ -61,29 +70,25 @@ internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME
         hit: MovingObjectPosition,
     ) {
         val world = action.world
-        val x = hit.blockX
-        val y = hit.blockY
-        val z = hit.blockZ
-        val block = world.getBlock(x, y, z)
+        val pos = BlockPos(hit.blockX, hit.blockY, hit.blockZ)
+        val block = world.getBlock(pos)
         val isWater = block == Blocks.water || block == Blocks.flowing_water
-        if (isWater && world.getBlockMetadata(x, y, z) == 0) {
-            fillFromSource(action, x, y, z)
+        if (isWater && world.getBlockMetadata(pos) == 0) {
+            fillFromSource(action, pos)
         } else {
-            waterPlants(action, hit, block == Blocks.farmland)
+            waterPlants(action, pos, block == Blocks.farmland)
         }
     }
 
     private fun fillFromSource(
         action: WateringAction,
-        x: Int,
-        y: Int,
-        z: Int,
+        pos: IBlockPos,
     ) {
         val water = FluidStack(FluidRegistry.WATER, BUCKET_VOLUME)
-        val canFill = action.canEdit(x, y, z) && fill(action.stack, water, false) > 0
+        val canFill = action.canEdit(pos) && fill(action.stack, water, false) > 0
         if (
             canFill &&
-                (action.player.capabilities.isCreativeMode || action.world.setBlockToAir(x, y, z))
+                (action.player.capabilities.isCreativeMode || action.world.setBlockToAir(pos))
         ) {
             fill(action.stack, water, true)
         }
@@ -91,7 +96,7 @@ internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME
 
     private fun waterPlants(
         action: WateringAction,
-        hit: MovingObjectPosition,
+        hit: BlockPos,
         hitFarmland: Boolean,
     ) {
         val player = action.player
@@ -103,24 +108,27 @@ internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME
         ) {
             return
         }
-        val x = hit.blockX
-        val y = hit.blockY
-        val z = hit.blockZ
-        val plantY = if (hitFarmland) y + 1 else y
+        val plantY = if (hitFarmland) hit.y + 1 else hit.y
         var watered = false
-        for (targetX in x - radius..x + radius) {
-            for (targetZ in z - radius..z + radius) {
-                if (action.waterColumn(targetX, plantY, targetZ)) watered = true
-            }
+        for (target in
+            BlockPos.getAllInBox(
+                hit.x - radius,
+                plantY,
+                hit.z - radius,
+                hit.x + radius,
+                plantY,
+                hit.z + radius,
+            )) {
+            if (action.waterColumn(target)) watered = true
         }
         if (watered) {
             lastWateringTick[player] = tick
             if (!player.capabilities.isCreativeMode) drain(action.stack, WATER_PER_USE, true)
             action.world.func_147487_a(
                 "splash",
-                x + 0.5,
-                y + 1.0,
-                z + 0.5,
+                hit.x + 0.5,
+                hit.y + 1.0,
+                hit.z + 0.5,
                 SPLASH_COUNT,
                 SPLASH_HORIZONTAL_SPREAD,
                 SPLASH_VERTICAL_SPREAD,
@@ -135,39 +143,28 @@ internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME
         val player: EntityPlayer,
         val stack: ItemStack,
     ) {
-        fun canEdit(
-            x: Int,
-            y: Int,
-            z: Int,
-        ): Boolean = world.canMineBlock(player, x, y, z) && player.canPlayerEdit(x, y, z, 1, stack)
+        fun canEdit(pos: IBlockPos): Boolean =
+            world.canMineBlock(player, pos) && player.canPlayerEdit(pos, 1, stack)
 
-        fun waterColumn(
-            x: Int,
-            y: Int,
-            z: Int,
-        ): Boolean {
-            if (!world.blockExists(x, y, z)) return false
-            val soilY = y - 1
-            val farmland = world.getBlock(x, soilY, z) == Blocks.farmland && canEdit(x, soilY, z)
-            if (farmland && world.getBlockMetadata(x, soilY, z) < MAX_FARMLAND_MOISTURE) {
-                world.setBlockMetadataWithNotify(x, soilY, z, MAX_FARMLAND_MOISTURE, 2)
+        fun waterColumn(pos: IBlockPos): Boolean {
+            if (!world.blockExists(pos)) return false
+            val soil = pos.down()
+            val farmland = world.getBlock(soil) == Blocks.farmland && canEdit(soil)
+            if (farmland && world.getBlockMetadata(soil) < MAX_FARMLAND_MOISTURE) {
+                world.setBlockMetadataWithNotify(soil, MAX_FARMLAND_MOISTURE, 2)
             }
-            return waterPlant(x, y, z) || farmland
+            return waterPlant(pos) || farmland
         }
 
-        private fun waterPlant(
-            x: Int,
-            y: Int,
-            z: Int,
-        ): Boolean {
-            val plant = world.getBlock(x, y, z)
+        private fun waterPlant(pos: IBlockPos): Boolean {
+            val plant = world.getBlock(pos)
             if (!plant.tickRandomly || (plant !is IPlantable && plant != Blocks.cocoa)) return false
-            var growthY = y
+            var growth = pos.copy()
             if (plant == Blocks.reeds || plant == Blocks.cactus) {
-                while (world.getBlock(x, growthY + 1, z) == plant) growthY++
+                while (world.getBlock(growth.up()) == plant) growth = growth.up()
             }
-            val canGrow = canEdit(x, growthY, z)
-            if (canGrow) plant.updateTick(world, x, growthY, z, world.rand)
+            val canGrow = canEdit(growth)
+            if (canGrow) plant.updateTick(world, growth.x, growth.y, growth.z, world.rand)
             return canGrow
         }
     }

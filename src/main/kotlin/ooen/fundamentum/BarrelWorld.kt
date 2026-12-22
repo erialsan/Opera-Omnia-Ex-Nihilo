@@ -1,5 +1,7 @@
 package ooen.fundamentum
 
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
+import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
 import cpw.mods.fml.common.registry.GameRegistry
 import kotlin.math.pow
 import net.minecraft.block.Block
@@ -12,6 +14,12 @@ import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import ooen.core.blockExists
+import ooen.core.canLightningStrikeAt
+import ooen.core.getBlock
+import ooen.core.getBlockMetadata
+import ooen.core.getTileEntity
+import ooen.core.setBlock
 import ooen.vessel.*
 
 private const val SEEPAGE_INTERVAL = 20L
@@ -52,9 +60,7 @@ internal interface BarrelWorld {
 
 internal class ForgeBarrelWorld(
     private val world: World,
-    private val x: Int,
-    private val y: Int,
-    private val z: Int,
+    private val pos: BlockPos,
 ) : BarrelWorld {
     override val isRemote: Boolean
         get() = world.isRemote
@@ -63,28 +69,34 @@ internal class ForgeBarrelWorld(
         get() = world.difficultySetting == EnumDifficulty.PEACEFUL
 
     override fun collectRain(barrel: BarrelContents) {
-        collectRainWater(barrel, world, x, y, z)
+        collectRainWater(barrel, world, pos)
     }
 
     override fun mixFluidAbove(fluid: Fluid): Block? =
-        world.mixFluidAbove(x, y + 1, z, VesselKind.BARREL, fluid)
+        world.mixFluidAbove(pos.up(), VesselKind.BARREL, fluid)
 
-    override fun nearbyMycelium(): Int = world.countNearbyMycelium(x, y, z)
+    override fun nearbyMycelium(): Int = world.countNearbyMycelium(pos)
 
     override fun maybeGrowMushroom() {
-        world.maybeGrowMushroom(x, y, z)
+        world.maybeGrowMushroom(pos)
     }
 
-    override fun isMyceliumBelow(): Boolean = world.getBlock(x, y - 1, z) === Blocks.mycelium
+    override fun isMyceliumBelow(): Boolean = world.getBlock(pos.down()) === Blocks.mycelium
 
     override fun spawnReactionMobs(mob: VesselAlchemy.Mob) {
-        world.spawnReactionMobs(x, y, z, mob)
+        world.spawnReactionMobs(pos, mob)
     }
 
     override fun spawnDoll(doll: SummoningDoll): Boolean {
         val mob =
             EntityList.createEntityByName(doll.entityName, world) as? EntityLiving ?: return false
-        mob.setLocationAndAngles(x + 0.5, y + 1.0, z + 0.5, world.rand.nextFloat() * 360f, 0f)
+        mob.setLocationAndAngles(
+            pos.x + 0.5,
+            pos.y + 1.0,
+            pos.z + 0.5,
+            world.rand.nextFloat() * 360f,
+            0f,
+        )
         val collisionFree =
             world.getCollidingBoundingBoxes(mob, mob.boundingBox).isEmpty() &&
                 world.checkNoEntityCollision(mob.boundingBox)
@@ -92,10 +104,10 @@ internal class ForgeBarrelWorld(
     }
 
     override fun isBarrelPresent(barrel: BarrelContents): Boolean =
-        world.getTileEntity(x, y, z) === barrel
+        world.getTileEntity(pos) === barrel
 
     override fun applySeepage(fluid: FluidStack): Int {
-        if ((world.totalWorldTime + x + z) % SEEPAGE_INTERVAL != 0L) return 0
+        if ((world.totalWorldTime + pos.x + pos.z) % SEEPAGE_INTERVAL != 0L) return 0
         val type = fluid.getFluid()
         if (
             type !== FluidRegistry.WATER &&
@@ -106,14 +118,14 @@ internal class ForgeBarrelWorld(
         }
         var remaining = fluid.amount
         var drained = 0
-        for (targetX in x - 1..x + 1) {
-            for (targetZ in z - 1..z + 1) {
-                if (remaining <= 0) break
-                val cost = applySeepageAt(type, remaining, targetX, y - 1, targetZ)
-                if (cost > 0) {
-                    remaining -= cost
-                    drained += cost
-                }
+        val belowY = pos.y - 1
+        for (target in
+            BlockPos.getAllInBox(pos.x - 1, belowY, pos.z - 1, pos.x + 1, belowY, pos.z + 1)) {
+            if (remaining <= 0) break
+            val cost = applySeepageAt(type, remaining, target)
+            if (cost > 0) {
+                remaining -= cost
+                drained += cost
             }
         }
         return drained
@@ -122,32 +134,19 @@ internal class ForgeBarrelWorld(
     private fun applySeepageAt(
         fluid: Fluid,
         available: Int,
-        targetX: Int,
-        targetY: Int,
-        targetZ: Int,
+        target: IBlockPos,
     ): Int {
-        if (!world.blockExists(targetX, targetY, targetZ)) return 0
+        if (!world.blockExists(target)) return 0
         val replacement =
-            seepageResult(
-                fluid,
-                world.getBlock(targetX, targetY, targetZ),
-                world.getBlockMetadata(targetX, targetY, targetZ),
-            ) ?: return 0
+            seepageResult(fluid, world.getBlock(target), world.getBlockMetadata(target)) ?: return 0
         if (replacement.cost > available) return 0
         val chance = SEEPAGE_CHANCE_PER_TICK * available / BUCKET_VOLUME
-        val raining = world.isRaining && world.canLightningStrikeAt(targetX, targetY + 1, targetZ)
+        val raining = world.isRaining && world.canLightningStrikeAt(target.up())
         val tickChance = if (raining) chance * RAIN_SEEPAGE_MULTIPLIER else chance
         val intervalChance = 1.0 - (1.0 - tickChance).pow(SEEPAGE_INTERVAL.toInt())
         val applied =
             world.rand.nextDouble() < intervalChance &&
-                world.setBlock(
-                    targetX,
-                    targetY,
-                    targetZ,
-                    replacement.block,
-                    replacement.metadata,
-                    3,
-                )
+                world.setBlock(target, replacement.block, replacement.metadata, 3)
         return if (applied) replacement.cost else 0
     }
 }

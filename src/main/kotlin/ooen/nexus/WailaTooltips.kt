@@ -1,5 +1,6 @@
 package ooen.nexus
 
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import cpw.mods.fml.common.Loader
 import mcp.mobius.waila.api.IWailaConfigHandler
 import mcp.mobius.waila.api.IWailaDataAccessor
@@ -51,9 +52,7 @@ internal object WailaTooltips : IWailaDataProvider {
         val context =
             BlockInspectionContext(
                 accessor.world,
-                pos.blockX,
-                pos.blockY,
-                pos.blockZ,
+                BlockPos(pos.blockX, pos.blockY, pos.blockZ),
                 accessor.tileEntity,
                 accessor.nbtData,
             )
@@ -90,7 +89,10 @@ internal object WailaTooltips : IWailaDataProvider {
         z: Int,
     ): NBTTagCompound {
         val inspectable = world.getBlock(x, y, z) as? InspectableBlock ?: return tag
-        inspectable.writeInspectionData(BlockInspectionContext(world, x, y, z, tile), tag)
+        inspectable.writeInspectionData(
+            BlockInspectionContext(world, BlockPos(x, y, z), tile),
+            tag,
+        )
         return tag
     }
 }

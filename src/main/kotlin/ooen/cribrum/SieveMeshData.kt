@@ -6,6 +6,7 @@ import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.nbt.NBTTagList
 import net.minecraftforge.common.util.Constants.NBT
+import ooen.core.blockPos
 import ooen.core.collectBlockOutput
 import ooen.vessel.SyncedTileEntity
 
@@ -53,7 +54,7 @@ internal class SieveMeshData : SyncedTileEntity() {
     }
 
     fun collectOutput(player: EntityPlayer) = transferOutput {
-        player.collectBlockOutput(worldObj, xCoord, yCoord, zCoord, it)
+        player.collectBlockOutput(worldObj, blockPos(), it)
     }
 
     fun transferOutput(transfer: (ItemStack) -> ItemStack?) {

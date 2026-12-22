@@ -1,7 +1,12 @@
 package ooen.industria.rotation
 
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import net.minecraft.item.ItemStack
 import net.minecraftforge.common.util.ForgeDirection
+import ooen.core.blockExists
+import ooen.core.blockPos
+import ooen.core.getBlock
+import ooen.core.getTileEntity
 import ooen.cribrum.Sieve
 import ooen.cribrum.SieveMeshData
 import ooen.cribrum.SieveRecipes
@@ -13,37 +18,36 @@ internal class RotarySifter : RotaryMachine("rotary_sifter") {
     override fun accepts(stack: ItemStack): Boolean =
         SieveRecipes.acceptsInput(stack, hasWater = true)
 
-    override fun canWork(): Boolean = sieveAt(xCoord, zCoord) != null
+    override fun canWork(): Boolean = sieveAt(blockPos().up()) != null
 
     override fun process() {
-        val pending = ArrayDeque<Pair<Int, Int>>()
-        val visited = mutableSetOf<Pair<Int, Int>>()
-        pending.add(xCoord to zCoord)
+        val origin = blockPos().up()
+        val pending = ArrayDeque<BlockPos>()
+        val visited = mutableSetOf<BlockPos>()
+        pending.add(origin)
         while (pending.isNotEmpty()) {
             val position = pending.removeFirst()
-            if (visited.add(position)) visit(position, pending)
+            if (visited.add(position)) visit(origin, position, pending)
         }
     }
 
     private fun visit(
-        position: Pair<Int, Int>,
-        pending: ArrayDeque<Pair<Int, Int>>,
+        origin: BlockPos,
+        position: BlockPos,
+        pending: ArrayDeque<BlockPos>,
     ) {
-        val (x, z) = position
         if (
-            x - xCoord !in -SIFTER_RADIUS..SIFTER_RADIUS ||
-                z - zCoord !in -SIFTER_RADIUS..SIFTER_RADIUS
+            position.x - origin.x !in -SIFTER_RADIUS..SIFTER_RADIUS ||
+                position.z - origin.z !in -SIFTER_RADIUS..SIFTER_RADIUS
         ) {
             return
         }
-        val (sieve, data) = sieveAt(x, z) ?: return
+        val (sieve, data) = sieveAt(position) ?: return
         data.transferOutput(::storeOutput)
         load(sieve, data)
         if (sieve.siftMechanically(data)) data.transferOutput(::storeOutput)
         for (direction in ForgeDirection.VALID_DIRECTIONS) {
-            if (direction.offsetY == 0) {
-                pending.add((x + direction.offsetX) to (z + direction.offsetZ))
-            }
+            if (direction.offsetY == 0) pending.add(position.offset(direction))
         }
     }
 
@@ -63,14 +67,10 @@ internal class RotarySifter : RotaryMachine("rotary_sifter") {
         }
     }
 
-    private fun sieveAt(
-        x: Int,
-        z: Int,
-    ): Pair<Sieve, SieveMeshData>? {
-        val y = yCoord + 1
-        if (!worldObj.blockExists(x, y, z)) return null
-        val sieve = (worldObj.getBlock(x, y, z) as? Sieve)?.takeUnless { it.compressed }
-        val tile = worldObj.getTileEntity(x, y, z) as? SieveMeshData
+    private fun sieveAt(pos: BlockPos): Pair<Sieve, SieveMeshData>? {
+        if (!worldObj.blockExists(pos)) return null
+        val sieve = (worldObj.getBlock(pos) as? Sieve)?.takeUnless { it.compressed }
+        val tile = worldObj.getTileEntity(pos) as? SieveMeshData
         return if (sieve != null && tile != null) sieve to tile else null
     }
 }

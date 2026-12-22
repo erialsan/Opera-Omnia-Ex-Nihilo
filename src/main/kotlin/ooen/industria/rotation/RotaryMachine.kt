@@ -9,6 +9,7 @@ import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.tileentity.TileEntity
 import net.minecraftforge.common.util.ForgeDirection
+import ooen.core.blockPos
 import ooen.industria.IndustriaConfig
 import ooen.malleus.CrushingRecipes
 import ooen.vessel.ProcessingInventory
@@ -169,7 +170,7 @@ internal abstract class RotaryMachine(id: String) :
 }
 
 private fun TileEntity.shaftTorque(): Int =
-    worldObj.rotaryPower(xCoord, yCoord, zCoord, RotationAxis.from(blockMetadata))
+    worldObj.rotaryPower(blockPos(), RotationAxis.from(blockMetadata))
 
 internal class RotaryGrinder : RotaryMachine("rotary_grinder") {
     override fun accepts(stack: ItemStack): Boolean = crushingRecipe(stack) != null

@@ -1,5 +1,6 @@
 package ooen.fundamentum
 
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import cpw.mods.fml.common.eventhandler.SubscribeEvent
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -20,6 +21,8 @@ import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import ooen.core.blockExists
+import ooen.core.getTileEntity
 import ooen.vessel.BLOOD_FLUID_NAME
 import ooen.vessel.WITCH_WATER_NAME
 
@@ -91,10 +94,13 @@ internal object BarrelMilking {
 
     private fun barrelUnder(cow: EntityLivingBase): BarrelContents? {
         val world = cow.worldObj
-        val x = MathHelper.floor_double(cow.posX)
-        val y = MathHelper.floor_double(cow.boundingBox.minY.nextDown())
-        val z = MathHelper.floor_double(cow.posZ)
-        if (y !in 0..<world.height || !world.blockExists(x, y, z)) return null
-        return world.getTileEntity(x, y, z) as? BarrelContents
+        val pos =
+            BlockPos(
+                MathHelper.floor_double(cow.posX),
+                MathHelper.floor_double(cow.boundingBox.minY.nextDown()),
+                MathHelper.floor_double(cow.posZ),
+            )
+        if (pos.y !in 0..<world.height || !world.blockExists(pos)) return null
+        return world.getTileEntity(pos) as? BarrelContents
     }
 }

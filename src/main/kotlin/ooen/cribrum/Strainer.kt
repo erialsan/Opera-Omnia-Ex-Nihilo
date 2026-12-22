@@ -17,6 +17,7 @@ import net.minecraft.world.World
 import net.minecraftforge.common.FishingHooks
 import ooen.client.OpenBlockRenderer
 import ooen.client.OpenBlockRenderer.Surface
+import ooen.core.blockPos
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
 import ooen.vessel.ProcessingInventory
@@ -214,7 +215,7 @@ internal class StrainerContents : ProcessingInventory("tile.ooen.strainer.name",
         if (
             world.isRemote ||
                 world.totalWorldTime % 20 != 0L ||
-                !world.hasWaterSource(xCoord, yCoord + 1, zCoord)
+                !world.hasWaterSource(blockPos().up())
         ) {
             return
         }

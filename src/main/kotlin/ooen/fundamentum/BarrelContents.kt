@@ -9,6 +9,7 @@ import net.minecraft.nbt.NBTTagCompound
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.*
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
+import ooen.core.blockPos
 import ooen.vessel.*
 
 internal const val HOT_FLUID_TEMPERATURE = 301
@@ -98,7 +99,7 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
     internal var worldAdapter: BarrelWorld? = null
 
     private val barrelWorld: BarrelWorld?
-        get() = worldAdapter ?: worldObj?.let { ForgeBarrelWorld(it, xCoord, yCoord, zCoord) }
+        get() = worldAdapter ?: worldObj?.let { ForgeBarrelWorld(it, blockPos()) }
 
     val state: BarrelState
         get() {

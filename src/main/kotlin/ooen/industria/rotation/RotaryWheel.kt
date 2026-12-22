@@ -4,6 +4,8 @@ import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.AxisAlignedBB
+import ooen.core.blockPos
+import ooen.core.getBlockMetadata
 
 internal class RotaryWheel : TileEntity() {
     val animation = RotaryAnimation()
@@ -23,9 +25,9 @@ internal class RotaryWheel : TileEntity() {
         val world = worldObj
         if (!world.isRemote) return
         animation.tick {
-            val axis = RotationAxis.from(world.getBlockMetadata(xCoord, yCoord, zCoord))
-            world.wheelTorque(xCoord, yCoord, zCoord, axis) +
-                world.rotaryPower(xCoord, yCoord, zCoord, axis)
+            val pos = blockPos()
+            val axis = RotationAxis.from(world.getBlockMetadata(pos))
+            world.wheelTorque(pos, axis) + world.rotaryPower(pos, axis)
         }
     }
 }

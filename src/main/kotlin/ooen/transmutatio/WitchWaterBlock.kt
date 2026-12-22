@@ -1,5 +1,6 @@
 package ooen.transmutatio
 
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
@@ -17,7 +18,10 @@ import net.minecraft.world.WorldServer
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.BlockFluidClassic
 import net.minecraftforge.fluids.Fluid
+import ooen.core.blockExists
 import ooen.core.concreteOreStacks
+import ooen.core.getBlock
+import ooen.core.getBlockMetadata
 import ooen.vessel.BLOOD_FLUID_NAME
 import ooen.vessel.placeBucketLiquid
 
@@ -157,12 +161,13 @@ internal class WitchWaterBucket(private val liquid: WitchWaterBlock) : ItemBucke
         y: Int,
         z: Int,
     ): Boolean {
-        if (y !in 0..<world.height || !world.blockExists(x, y, z)) return false
-        val target = world.getBlock(x, y, z)
+        val pos = BlockPos(x, y, z)
+        if (pos.y !in 0..<world.height || !world.blockExists(pos)) return false
+        val target = world.getBlock(pos)
         return when {
-            target === liquid && world.getBlockMetadata(x, y, z) == 0 -> false
-            !target.material.isLiquid && !target.isReplaceable(world, x, y, z) -> false
-            else -> world.placeBucketLiquid(x, y, z, target, liquid)
+            target === liquid && world.getBlockMetadata(pos) == 0 -> false
+            !target.material.isLiquid && !target.isReplaceable(world, pos.x, pos.y, pos.z) -> false
+            else -> world.placeBucketLiquid(pos, target, liquid)
         }
     }
 }

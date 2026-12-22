@@ -1,5 +1,6 @@
 package ooen
 
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import com.gtnewhorizon.gtnhlib.blockstate.properties.BooleanBlockProperty
 import com.gtnewhorizon.gtnhlib.blockstate.properties.IntegerBlockProperty
 import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry
@@ -188,21 +189,19 @@ private fun checkNumberFormatting(world: FeatureTestWorld) {
         val contents = BarrelContents().apply { worldObj = world }
         contents.fill(ForgeDirection.UP, FluidStack(FluidRegistry.WATER, 1_000), true)
 
+        val pos = BlockPos(0, 10, 0)
         NumberFormatConfig.useForgeFluidMillibuckets = true
         val mbFormatted = NumberFormatUtil.formatFluid(1_000)
         check(mbFormatted.endsWith(" mB"))
         val mbLines = mutableListOf<String>()
-        barrel.appendInspectionTooltip(BlockInspectionContext(world, 0, 10, 0, contents), mbLines)
+        barrel.appendInspectionTooltip(BlockInspectionContext(world, pos, contents), mbLines)
         check(mbLines.any { it.contains(mbFormatted) }) { "Unexpected barrel lines: $mbLines" }
 
         NumberFormatConfig.useForgeFluidMillibuckets = false
         val literFormatted = NumberFormatUtil.formatFluid(1_000)
         check(literFormatted.endsWith(" L"))
         val literLines = mutableListOf<String>()
-        barrel.appendInspectionTooltip(
-            BlockInspectionContext(world, 0, 10, 0, contents),
-            literLines,
-        )
+        barrel.appendInspectionTooltip(BlockInspectionContext(world, pos, contents), literLines)
         check(literLines.any { it.contains(literFormatted) }) {
             "Unexpected barrel lines: $literLines"
         }
@@ -216,7 +215,7 @@ private fun checkNumberFormatting(world: FeatureTestWorld) {
             }
         val crucibleLines = mutableListOf<String>()
         crucible.appendInspectionTooltip(
-            BlockInspectionContext(world, 0, 10, 0, crucibleTile),
+            BlockInspectionContext(world, pos, crucibleTile),
             crucibleLines,
         )
         check(
@@ -238,7 +237,7 @@ private fun checkNumberFormatting(world: FeatureTestWorld) {
             }
         val machineLines = mutableListOf<String>()
         machine.appendInspectionTooltip(
-            BlockInspectionContext(world, 0, 10, 0, null, tag),
+            BlockInspectionContext(world, pos, null, tag),
             machineLines,
         )
         check(

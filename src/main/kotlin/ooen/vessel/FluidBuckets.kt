@@ -1,5 +1,6 @@
 package ooen.vessel
 
+import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
 import net.minecraft.block.Block
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Items
@@ -10,6 +11,9 @@ import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.IFluidHandler
+import ooen.core.canLightningStrikeAt
+import ooen.core.isAirBlock
+import ooen.core.setBlock
 
 private const val RAIN_COLLECTION_INTERVAL = 20L
 private const val RAIN_WATER_PER_INTERVAL = 20
@@ -18,16 +22,14 @@ internal fun ItemStack.isEmptyBucket(): Boolean =
     item === Items.bucket || (item as? EmptyBucketItem)?.isEmpty == true
 
 internal fun World.placeBucketLiquid(
-    x: Int,
-    y: Int,
-    z: Int,
+    pos: IBlockPos,
     target: Block,
     liquid: Block,
 ): Boolean {
-    if (!isRemote && !target.material.isLiquid && !isAirBlock(x, y, z)) {
-        func_147480_a(x, y, z, true)
+    if (!isRemote && !target.material.isLiquid && !isAirBlock(pos)) {
+        func_147480_a(pos.x, pos.y, pos.z, true)
     }
-    return setBlock(x, y, z, liquid, 0, 3)
+    return setBlock(pos, liquid, 0, 3)
 }
 
 internal fun EntityPlayer.exchangeBucket(
@@ -63,14 +65,12 @@ internal fun EntityPlayer.exchangeBucket(
 internal fun collectRainWater(
     tank: IFluidHandler,
     world: World,
-    x: Int,
-    y: Int,
-    z: Int,
+    pos: IBlockPos,
 ) {
     if (world.totalWorldTime % RAIN_COLLECTION_INTERVAL != 0L || !world.isRaining) return
     if (
-        world.provider.canDoRainSnowIce(world.getChunkFromBlockCoords(x, z)) &&
-            world.canLightningStrikeAt(x, y + 1, z)
+        world.provider.canDoRainSnowIce(world.getChunkFromBlockCoords(pos.x, pos.z)) &&
+            world.canLightningStrikeAt(pos.up())
     ) {
         tank.fill(ForgeDirection.UP, FluidStack(FluidRegistry.WATER, RAIN_WATER_PER_INTERVAL), true)
     }

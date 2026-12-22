@@ -1,5 +1,7 @@
 package ooen.fundamentum
 
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
+import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import java.util.*
@@ -17,6 +19,14 @@ import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
 import net.minecraftforge.common.IShearable
 import net.minecraftforge.oredict.OreDictionary
+import ooen.core.blockExists
+import ooen.core.blockPos
+import ooen.core.getBlock
+import ooen.core.getBlockMetadata
+import ooen.core.getTileEntity
+import ooen.core.markBlockForUpdate
+import ooen.core.setBlock
+import ooen.core.setBlockMetadataWithNotify
 import ooen.vessel.BlockInspectionContext
 import ooen.vessel.InspectableBlock
 import ooen.vessel.SyncedTileEntity
@@ -40,7 +50,7 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable, InspectableB
         tooltip.add(
             inspectionText(
                 "ooen.infested_leaves.progress",
-                progressPercent(context.world, context.x, context.y, context.z),
+                progressPercent(context.world, context.pos),
             )
         )
     }
@@ -76,63 +86,53 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable, InspectableB
         z: Int,
         random: Random,
     ) {
-        if (progressPercent(world, x, y, z) > FundamentumConfig.infestedLeaves.spreadMinPercent) {
-            spread(world, x, y, z)
+        val pos = BlockPos(x, y, z)
+        if (progressPercent(world, pos) > FundamentumConfig.infestedLeaves.spreadMinPercent) {
+            spread(world, pos)
         }
     }
 
     fun spread(
         world: World,
-        x: Int,
-        y: Int,
-        z: Int,
+        pos: IBlockPos,
     ) {
-        for (nz in z - 1..z + 1) {
-            if (spreadInPlane(world, x, y, nz)) return
-        }
-    }
-
-    private fun spreadInPlane(
-        world: World,
-        x: Int,
-        y: Int,
-        z: Int,
-    ): Boolean {
-        for (ny in y - 1..y + 1) {
-            for (nx in x - 1..x + 1) {
-                if (
-                    canInfest(world, nx, ny, z) &&
-                        world.rand.nextFloat() <= FundamentumConfig.infestedLeaves.spreadChance &&
-                        infest(world, nx, ny, z)
-                ) {
-                    return true
-                }
+        for (target in
+            BlockPos.getAllInBox(
+                pos.x - 1,
+                pos.y - 1,
+                pos.z - 1,
+                pos.x + 1,
+                pos.y + 1,
+                pos.z + 1,
+            )) {
+            if (
+                canInfest(world, target) &&
+                    world.rand.nextFloat() <= FundamentumConfig.infestedLeaves.spreadChance &&
+                    infest(world, target)
+            ) {
+                return
             }
         }
-        return false
     }
 
     fun canInfest(
         world: World,
-        x: Int,
-        y: Int,
-        z: Int,
+        pos: IBlockPos,
     ): Boolean {
-        if (y !in 0..<world.height || !world.blockExists(x, y, z)) return false
-        val block = world.getBlock(x, y, z)
+        if (pos.y !in 0..<world.height || !world.blockExists(pos)) return false
+        val block = world.getBlock(pos)
         return when {
             block === this || block === Blocks.air -> {
                 false
             }
 
-            block.isLeaves(world, x, y, z) -> {
+            block.isLeaves(world, pos.x, pos.y, pos.z) -> {
                 true
             }
 
             else -> {
                 Item.getItemFromBlock(block)?.let { item ->
-                    val stack =
-                        ItemStack(item, 1, block.damageDropped(world.getBlockMetadata(x, y, z)))
+                    val stack = ItemStack(item, 1, block.damageDropped(world.getBlockMetadata(pos)))
                     OreDictionary.getOres("treeLeaves", false).any {
                         OreDictionary.itemMatches(it, stack, false)
                     }
@@ -143,24 +143,20 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable, InspectableB
 
     fun infest(
         world: World,
-        x: Int,
-        y: Int,
-        z: Int,
+        pos: IBlockPos,
     ): Boolean {
-        if (!canInfest(world, x, y, z)) return false
-        val source = world.getBlock(x, y, z)
-        val metadata = world.getBlockMetadata(x, y, z)
-        if (!world.setBlock(x, y, z, this, START, 3)) return false
-        data(world, x, y, z)?.setSource(source, metadata)
+        if (!canInfest(world, pos)) return false
+        val source = world.getBlock(pos)
+        val metadata = world.getBlockMetadata(pos)
+        if (!world.setBlock(pos, this, START, 3)) return false
+        data(world, pos)?.setSource(source, metadata)
         return true
     }
 
     fun progressPercent(
         world: IBlockAccess,
-        x: Int,
-        y: Int,
-        z: Int,
-    ): Int = data(world, x, y, z)?.progress ?: 0
+        pos: IBlockPos,
+    ): Int = data(world, pos)?.progress ?: 0
 
     override fun onBlockHarvested(
         world: World,
@@ -171,7 +167,7 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable, InspectableB
         player: EntityPlayer,
     ) {
         if (world.isRemote || player.capabilities.isCreativeMode) return
-        val progress = progressPercent(world, x, y, z)
+        val progress = progressPercent(world, BlockPos(x, y, z))
         val count =
             if (Fundamentum.useCrook(player)) {
                 if (world.rand.nextFloat() < progress / 100f) world.rand.nextInt(3) else 0
@@ -221,7 +217,7 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable, InspectableB
         z: Int,
         side: Int,
     ): IIcon {
-        val leaf = data(world, x, y, z) ?: return super.getIcon(world, x, y, z, side)
+        val leaf = data(world, BlockPos(x, y, z)) ?: return super.getIcon(world, x, y, z, side)
         return leaf.source.getIcon(side, leaf.sourceMetadata) ?: super.getIcon(world, x, y, z, side)
     }
 
@@ -233,7 +229,7 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable, InspectableB
         z: Int,
     ): Int {
         val foliage = world.getBiomeGenForCoords(x, z).getBiomeFoliageColor(x, y, z)
-        val progress = progressPercent(world, x, y, z) / 100.0
+        val progress = progressPercent(world, BlockPos(x, y, z)) / 100.0
         val whitening = progress * progress
 
         fun tint(shift: Int): Int {
@@ -245,10 +241,8 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable, InspectableB
 
     private fun data(
         world: IBlockAccess,
-        x: Int,
-        y: Int,
-        z: Int,
-    ): InfestedLeafData? = world.getTileEntity(x, y, z) as? InfestedLeafData
+        pos: IBlockPos,
+    ): InfestedLeafData? = world.getTileEntity(pos) as? InfestedLeafData
 }
 
 internal class InfestedLeafData : SyncedTileEntity() {
@@ -271,7 +265,7 @@ internal class InfestedLeafData : SyncedTileEntity() {
         sourceMetadata = metadata
         elapsed = 0
         markDirty()
-        worldObj.markBlockForUpdate(xCoord, yCoord, zCoord)
+        worldObj.markBlockForUpdate(blockPos())
     }
 
     override fun updateEntity() {
@@ -281,15 +275,16 @@ internal class InfestedLeafData : SyncedTileEntity() {
         elapsed++
         markDirty()
         if (elapsed % TICKS_PER_PERCENT == 0) {
+            val pos = blockPos()
             if (progress >= 100) {
-                world.setBlockMetadataWithNotify(xCoord, yCoord, zCoord, MATURE, 3)
+                world.setBlockMetadataWithNotify(pos, MATURE, 3)
             } else {
-                world.markBlockForUpdate(xCoord, yCoord, zCoord)
+                world.markBlockForUpdate(pos)
                 if (
                     progress > FundamentumConfig.infestedLeaves.spreadMinPercent &&
                         progress % SPREAD_INTERVAL_PERCENT == 0
                 ) {
-                    block.spread(world, xCoord, yCoord, zCoord)
+                    block.spread(world, pos)
                 }
             }
         }

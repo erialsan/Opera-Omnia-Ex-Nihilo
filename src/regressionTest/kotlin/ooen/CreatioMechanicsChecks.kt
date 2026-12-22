@@ -1,5 +1,6 @@
 package ooen
 
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import java.util.*
@@ -91,13 +92,14 @@ private fun checkRotaryGrinder() {
     world.runMachine(machine, 0, 80)
     check(machine.getStackInSlot(0) != null && machine.getStackInSlot(1) == null)
 
+    val machinePos = BlockPos(0, 64, 0)
     world.setBlock(-1, 64, 2, Blocks.flowing_water)
     world.setBlockMetadataWithNotify(0, 64, 1, RotationAxis.X.ordinal, 3)
-    check(world.rotaryPower(0, 64, 0, RotationAxis.Z) == 0)
+    check(world.rotaryPower(machinePos, RotationAxis.Z) == 0)
     world.setBlockMetadataWithNotify(0, 64, 1, RotationAxis.Z.ordinal, 3)
-    check(world.rotaryPower(0, 64, 0, RotationAxis.Z) == 1)
+    check(world.rotaryPower(machinePos, RotationAxis.Z) == 1)
     world.setBlock(1, 64, 2, Blocks.water)
-    check(world.rotaryPower(0, 64, 0, RotationAxis.Z) == 0)
+    check(world.rotaryPower(machinePos, RotationAxis.Z) == 0)
     world.setBlockToAir(1, 64, 2)
 
     world.runMachine(machine, 81, 160)

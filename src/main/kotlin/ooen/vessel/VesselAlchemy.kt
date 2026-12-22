@@ -1,6 +1,8 @@
 package ooen.vessel
 
 import com.google.gson.stream.JsonReader
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
+import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
 import com.gtnewhorizon.gtnhlib.util.data.ItemId
 import cpw.mods.fml.common.registry.GameRegistry
 import java.util.IdentityHashMap
@@ -21,6 +23,7 @@ import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.IFluidBlock
 import net.minecraftforge.oredict.OreDictionary
+import ooen.core.blockExists
 import ooen.core.data.CompactStack
 import ooen.core.data.DataDirectory
 import ooen.core.data.DataSource
@@ -29,6 +32,11 @@ import ooen.core.data.RefResolver
 import ooen.core.data.StagedRegistry
 import ooen.core.data.StreamingJson
 import ooen.core.data.StreamingJson.nextIntExact
+import ooen.core.getBlock
+import ooen.core.getBlockMetadata
+import ooen.core.isAirBlock
+import ooen.core.setBlock
+import ooen.core.setBlockToAir
 import ooen.fundamentum.FundamentumConfig
 
 internal const val WITCH_WATER_NAME = "witch_water"
@@ -506,64 +514,45 @@ private class ReactionRow {
 }
 
 internal fun World.mixFluidAbove(
-    x: Int,
-    y: Int,
-    z: Int,
+    pos: IBlockPos,
     kind: VesselKind,
     vesselFluid: Fluid,
 ): Block? {
     val rule =
-        VesselAlchemy.matchFluidAbove(kind, vesselFluid, fluidInBlock(getBlock(x, y, z)))
-            ?: return null
+        VesselAlchemy.matchFluidAbove(kind, vesselFluid, fluidInBlock(getBlock(pos))) ?: return null
     val output = rule.resolveOutput()
     return when {
         output == null -> null
         !rule.consumesAboveSource -> output
-        getBlockMetadata(x, y, z) == 0 && setBlockToAir(x, y, z) -> output
+        getBlockMetadata(pos) == 0 && setBlockToAir(pos) -> output
         else -> null
     }
 }
 
-internal fun World.countNearbyMycelium(
-    x: Int,
-    y: Int,
-    z: Int,
-): Int {
+internal fun World.countNearbyMycelium(pos: IBlockPos): Int {
     var nearbyMycelium = 0
-    for (nearX in x - 2..x + 2) {
-        for (nearZ in z - 2..z + 2) {
-            if (!blockExists(nearX, y, nearZ)) continue
-            if (getBlock(nearX, y - 1, nearZ) == Blocks.mycelium) nearbyMycelium++
-            if (getBlock(nearX, y, nearZ) == Blocks.mycelium) nearbyMycelium++
-        }
+    for (near in BlockPos.getAllInBox(pos.x - 2, pos.y, pos.z - 2, pos.x + 2, pos.y, pos.z + 2)) {
+        if (!blockExists(near)) continue
+        if (getBlock(near.down()) == Blocks.mycelium) nearbyMycelium++
+        if (getBlock(near) == Blocks.mycelium) nearbyMycelium++
     }
     return nearbyMycelium
 }
 
-internal fun World.maybeGrowMushroom(
-    x: Int,
-    y: Int,
-    z: Int,
-) {
+internal fun World.maybeGrowMushroom(pos: IBlockPos) {
     if (rand.nextDouble() >= WITCH_WATER_MUSHROOM_CHANCE) return
-    for (targetX in x - 1..x + 1) {
-        for (targetZ in z - 1..z + 1) {
-            val canGrow =
-                blockExists(targetX, y, targetZ) &&
-                    getBlock(targetX, y - 1, targetZ) == Blocks.mycelium &&
-                    isAirBlock(targetX, y, targetZ)
-            if (!canGrow) continue
-            val mushroom = if (rand.nextBoolean()) Blocks.brown_mushroom else Blocks.red_mushroom
-            setBlock(targetX, y, targetZ, mushroom)
-            return
-        }
+    for (target in BlockPos.getAllInBox(pos.x - 1, pos.y, pos.z - 1, pos.x + 1, pos.y, pos.z + 1)) {
+        val canGrow =
+            blockExists(target) && getBlock(target.down()) == Blocks.mycelium && isAirBlock(target)
+        if (!canGrow) continue
+        val mushroom = if (rand.nextBoolean()) Blocks.brown_mushroom else Blocks.red_mushroom
+        setBlock(target, mushroom)
+        return
     }
 }
 
 internal fun World.spawnReactionMobs(
-    x: Int,
-    y: Int,
-    z: Int,
+    pos: IBlockPos,
     spawn: VesselAlchemy.Mob,
 ) {
     if (difficultySetting == EnumDifficulty.PEACEFUL) return
@@ -584,15 +573,13 @@ internal fun World.spawnReactionMobs(
                 base + (rand.nextDouble() - rand.nextDouble()) * REACTION_MOB_SPAWN_RADIUS + center
             )
 
-        val spawnX = offset(x, 0.5)
-        val spawnY = offset(y, 0.0)
-        val spawnZ = offset(z, 0.5)
-        if (spawnY !in 0..<height || !blockExists(spawnX, spawnY, spawnZ)) {
+        val spawnPos = BlockPos(offset(pos.x, 0.5), offset(pos.y, 0.0), offset(pos.z, 0.5))
+        if (spawnPos.y !in 0..<height || !blockExists(spawnPos)) {
             return@repeat
         }
-        mob.setPosition(spawnX.toDouble(), spawnY.toDouble(), spawnZ.toDouble())
+        mob.setPosition(spawnPos.x.toDouble(), spawnPos.y.toDouble(), spawnPos.z.toDouble())
         if (getCollidingBoundingBoxes(mob, mob.boundingBox).isEmpty() && spawnEntityInWorld(mob)) {
-            playAuxSFX(MOB_SPAWNER_PARTICLES_EVENT, x, y, z, 0)
+            playAuxSFX(MOB_SPAWNER_PARTICLES_EVENT, pos.x, pos.y, pos.z, 0)
             mob.spawnExplosionParticle()
             if (spawn.singleSpawn) return
         }

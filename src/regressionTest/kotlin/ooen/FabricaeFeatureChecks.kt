@@ -1,5 +1,6 @@
 package ooen
 
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.enchantment.EnchantmentHelper
@@ -26,9 +27,10 @@ import ooen.vessel.WITCH_WATER_NAME
 internal fun checkFabricaeFeatures() {
     checkFabricaeBarrels()
     val world = FeatureTestWorld()
-    check(!world.hasWaterSource(0, 65, 0))
+    val waterPos = BlockPos(0, 65, 0)
+    check(!world.hasWaterSource(waterPos))
     check(world.setBlock(0, 65, 0, Blocks.water))
-    check(world.hasWaterSource(0, 65, 0))
+    check(world.hasWaterSource(waterPos))
 
     SieveRecipes.load()
     val sandDrops = SieveRecipes.dropsFor(SieveRecipes.Input(Blocks.sand))

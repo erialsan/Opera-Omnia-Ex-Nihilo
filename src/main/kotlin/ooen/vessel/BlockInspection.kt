@@ -1,5 +1,6 @@
 package ooen.vessel
 
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.tileentity.TileEntity
@@ -8,9 +9,7 @@ import net.minecraft.world.World
 
 internal data class BlockInspectionContext(
     val world: World,
-    val x: Int,
-    val y: Int,
-    val z: Int,
+    val pos: BlockPos,
     val tile: TileEntity?,
     val nbt: NBTTagCompound? = null,
 )

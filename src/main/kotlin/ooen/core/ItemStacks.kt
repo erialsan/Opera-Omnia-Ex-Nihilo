@@ -1,5 +1,6 @@
 package ooen.core
 
+import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
 import com.gtnewhorizon.gtnhlib.util.ItemUtil
 import com.gtnewhorizon.gtnhlib.util.data.ItemId
 import net.minecraft.entity.item.EntityItem
@@ -27,9 +28,7 @@ internal fun MutableList<ItemStack>.addStackCopies(
 
 internal fun EntityPlayer.collectBlockOutput(
     world: World,
-    x: Int,
-    y: Int,
-    z: Int,
+    pos: IBlockPos,
     stack: ItemStack,
 ): ItemStack? {
     if (stack.stackSize <= 0) return null
@@ -45,7 +44,8 @@ internal fun EntityPlayer.collectBlockOutput(
     }
     if (remaining.stackSize <= 0) return null
 
-    val drop = EntityItem(world, x + 0.5, y + DROP_HEIGHT_ABOVE_BLOCK, z + 0.5, remaining)
+    val drop =
+        EntityItem(world, pos.x + 0.5, pos.y + DROP_HEIGHT_ABOVE_BLOCK, pos.z + 0.5, remaining)
     if (!automated && world.getCollidingBoundingBoxes(drop, drop.boundingBox).isNotEmpty()) {
         drop.setPosition(posX, boundingBox.minY + drop.yOffset, posZ)
     }

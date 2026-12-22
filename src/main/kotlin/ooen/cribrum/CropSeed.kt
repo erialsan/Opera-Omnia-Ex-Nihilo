@@ -1,16 +1,19 @@
 package ooen.cribrum
 
+import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import net.minecraft.block.Block
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
-import net.minecraft.util.ChunkCoordinates
 import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
 import net.minecraftforge.common.EnumPlantType
 import net.minecraftforge.common.IPlantable
 import net.minecraftforge.common.util.ForgeDirection
+import ooen.core.getBlock
+import ooen.core.isAirBlock
+import ooen.core.setBlock
 import ooen.fundamentum.Fundamentum
 
 internal class CropSeed(private val crop: Crop) : Item(), IPlantable {
@@ -65,14 +68,15 @@ internal class CropSeed(private val crop: Crop) : Item(), IPlantable {
         hitZ: Float,
     ): Boolean {
         val up = ForgeDirection.UP
-        val plantY = y + 1
-        val validPlacement = side == up.ordinal && stack.stackSize > 0 && plantY in 1..<world.height
-        if (!validPlacement || !world.isAirBlock(x, plantY, z)) return false
+        val soil = BlockPos(x, y, z)
+        val plant = soil.up()
+        val validPlacement =
+            side == up.ordinal && stack.stackSize > 0 && plant.y in 1..<world.height
+        if (!validPlacement || !world.isAirBlock(plant)) return false
 
-        val soil = ChunkCoordinates(x, y, z)
         val canPlant =
             canEditPlantingColumn(world, soil, player, stack) &&
-                world.getBlock(x, y, z).canSustainPlant(world, x, y, z, up, this)
+                world.getBlock(soil).canSustainPlant(world, soil.x, soil.y, soil.z, up, this)
         return when {
             !canPlant -> {
                 false
@@ -83,7 +87,7 @@ internal class CropSeed(private val crop: Crop) : Item(), IPlantable {
             }
 
             else -> {
-                val planted = world.setBlock(x, plantY, z, crop.plant, 0, 3)
+                val planted = world.setBlock(plant, crop.plant, 0, 3)
                 if (planted && !player.capabilities.isCreativeMode) stack.stackSize--
                 planted
             }
