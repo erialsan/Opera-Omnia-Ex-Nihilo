@@ -29,17 +29,6 @@ https://www.curseforge.com/minecraft/mc-mods/opera-omnia-ex-nihilo
 Optional integrations include CoFH Core for RF machines, Waila for tooltips, NEI for recipes, GuideNH for the English
 and Japanese in-game guide, and JAOPCA for metal classification and aliases.
 
-FalsePatternLib is optional in OOEN **0.1.4 or later**. Add it if another installed mod requires it.
-
-**Before upgrading to 0.2.0**, back up your worlds and config, empty manual and compressed sieves, and smelt all stored
-or placed Materia ore gravel, sand, and dust blocks. Use up or remove any Magical Dirt. Those old block IDs and sieve
-contents do not migrate. Keep `config/ooen_materia.cfg` when
-upgrading. [0.2.0 release notes (Japanese)](.changelogs/0.2.0.md)
-
-When updating from **0.1.1 or earlier**, empty barrels whose contents or progress were saved only in legacy block
-metadata or legacy NBT. Those values will be lost on
-upgrade. [0.1.2 release notes (Japanese)](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.2)
-
 ## What OOEN offers
 
 - **Pure Kotlin without `!!`.** The entire mod is written in Kotlin. CI forbids non-null assertions, and the code
