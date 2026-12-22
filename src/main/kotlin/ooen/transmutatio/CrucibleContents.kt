@@ -8,7 +8,8 @@ import net.minecraftforge.fluids.*
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import ooen.vessel.*
 
-internal const val PORCELAIN_CRUCIBLE_CAPACITY = 4 * BUCKET_VOLUME
+internal val PORCELAIN_CRUCIBLE_CAPACITY: Int
+    get() = TransmutatioConfig.crucible.porcelainCapacity
 
 internal const val CRUCIBLE_INPUT = 0
 internal const val CRUCIBLE_OUTPUT = 1

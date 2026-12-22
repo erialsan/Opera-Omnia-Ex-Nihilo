@@ -6,10 +6,10 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.item.ItemStack
 import net.minecraftforge.common.MinecraftForge
-import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenConfigRegistry
 import ooen.core.SIEVE_NEI_HEIGHT
 import ooen.core.registerNeiMetadata
 import ooen.cribrum.Sieve
@@ -22,6 +22,7 @@ import ooen.fundamentum.VanillaWood
     version = Tags.VERSION,
     acceptedMinecraftVersions = "[1.7.10]",
     dependencies = "required-after:ooen_cribrum;after:*;$COMMON_DEPENDENCIES",
+    guiFactory = "ooen.compressio.CompressioGuiFactory",
 )
 object Compressio {
     @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
@@ -31,9 +32,11 @@ object Compressio {
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
-        val config = Configuration(event.suggestedConfigurationFile)
-        MinecraftForge.EVENT_BUS.register(CompressedMobs(config))
-        if (config.hasChanged()) config.save()
+        if (CompressioConfig.allowedMobs.isEmpty()) {
+            CompressioConfig.allowedMobs = defaultCompressedMobs()
+        }
+        OoenConfigRegistry.register("compressio", CompressioConfig::class.java)
+        MinecraftForge.EVENT_BUS.register(CompressedMobs())
         val mesh = requireNotNull(GameRegistry.findItem("ooen_cribrum", "string_mesh"))
         for (wood in VanillaWood.entries) {
             val sieve =

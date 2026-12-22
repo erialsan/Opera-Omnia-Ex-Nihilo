@@ -16,6 +16,7 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenConfigRegistry
 import ooen.core.netheriteIngots
 import ooen.fundamentum.Fundamentum
 import ooen.tool.ToolTier
@@ -29,6 +30,7 @@ private const val DISPENSER_FACING_MASK = 0b111
     acceptedMinecraftVersions = "[1.7.10]",
     dependencies =
         "required-after:ooen_fundamentum;required-after:ooen_transmutatio;$COMMON_DEPENDENCIES",
+    guiFactory = "ooen.vita.VitaGuiFactory",
 )
 object Vita {
     @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
@@ -49,6 +51,7 @@ object Vita {
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
+        OoenConfigRegistry.register("vita", VitaConfig::class.java)
         Dolls.register()
         GameRegistry.registerTileEntity(BaitSpawner::class.java, "ooen_vita:bait")
         for ((type, bait) in baits) {

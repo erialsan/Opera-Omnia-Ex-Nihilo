@@ -53,7 +53,11 @@ internal object MetalCatalog {
         form: MetalForm,
     ): Sequence<ItemStack> {
         val aliases =
-            if (Loader.isModLoaded("jaopca")) JaopcaMetals.alternativeNames(metal) else emptyList()
+            if (MateriaConfig.enableJaopcaIntegration && Loader.isModLoaded("jaopca")) {
+                JaopcaMetals.alternativeNames(metal)
+            } else {
+                emptyList()
+            }
         val matches = stacks(sequenceOf(metal) + aliases.asSequence(), form)
         return if (metal == "Netherite" && form == MetalForm.INGOT) {
             matches.ifEmpty { netheriteIngots().asSequence().sortedWith(stackOrder) }

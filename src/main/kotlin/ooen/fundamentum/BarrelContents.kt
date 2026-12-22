@@ -12,9 +12,11 @@ import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import ooen.vessel.*
 
 internal const val HOT_FLUID_TEMPERATURE = 301
-private const val SUMMON_SECONDS = 30
+private val SUMMON_SECONDS: Int
+    get() = FundamentumConfig.barrel.summonSeconds
 private const val COMPOST_SYNC_TICKS = 10
-private const val MILK_CURDLE_TICKS = 600
+private val MILK_CURDLE_TICKS: Int
+    get() = FundamentumConfig.barrel.milkCurdleTicks
 private const val SLIME_BLOCK_BALLS = 9
 private const val STATE_TAG = "BarrelState"
 
@@ -383,7 +385,11 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
                     false
                 }
             }
-        if (!reacted && (getBlockType() as? CompostBarrel)?.canSeep == true) {
+        if (
+            !reacted &&
+                FundamentumConfig.barrel.enableSeepage &&
+                (getBlockType() as? CompostBarrel)?.canSeep == true
+        ) {
             val drained = world.applySeepage(current.copy())
             if (drained > 0) {
                 val remaining = current.amount - drained

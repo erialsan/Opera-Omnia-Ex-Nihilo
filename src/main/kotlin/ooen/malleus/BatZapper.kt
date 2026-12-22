@@ -75,7 +75,7 @@ internal object BatZapper : Item() {
         z: Double,
     ) {
         val world = player.worldObj
-        if (world.isRemote) return
+        if (world.isRemote || !MalleusConfig.enableBatZapper) return
         val area =
             AxisAlignedBB.getBoundingBox(
                 x - ZAP_RADIUS,

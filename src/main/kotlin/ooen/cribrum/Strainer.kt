@@ -20,8 +20,10 @@ import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
 import ooen.vessel.ProcessingInventory
 
-private const val MIN_CATCH_SECONDS = 60
-private const val MAX_CATCH_SECONDS = 300
+private val MIN_CATCH_SECONDS: Int
+    get() = CribrumConfig.strainer.minCatchSeconds
+private val MAX_CATCH_SECONDS: Int
+    get() = CribrumConfig.strainer.maxCatchSeconds.coerceAtLeast(MIN_CATCH_SECONDS)
 private const val CATCH_SLOTS = 8
 private const val FISH_WEIGHT = 85
 private const val JUNK_WEIGHT = 10

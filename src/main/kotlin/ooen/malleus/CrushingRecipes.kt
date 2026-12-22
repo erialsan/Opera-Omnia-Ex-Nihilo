@@ -16,8 +16,10 @@ import ooen.materia.MetalForm
 import ooen.materia.OreBlock
 import ooen.tool.fortuneMultiplier
 
-private const val BASE_ORE_FRAGMENTS = 4
-private const val BASE_SAWDUST = 2
+private val BASE_ORE_FRAGMENTS: Int
+    get() = MalleusConfig.baseOreFragments
+private val BASE_SAWDUST: Int
+    get() = MalleusConfig.baseSawdust
 private const val SAWDUST_VARIATION = 3
 
 internal object CrushingRecipes {

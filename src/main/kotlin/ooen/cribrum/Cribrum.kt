@@ -13,22 +13,19 @@ import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import net.minecraftforge.common.MinecraftForge
-import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.event.AnvilUpdateEvent
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.RecipeSorter
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenConfigRegistry
 import ooen.core.SIEVE_NEI_HEIGHT
 import ooen.core.netheriteIngots
 import ooen.core.registerNeiMetadata
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
 import ooen.tool.applyBookEnchantments
-
-private const val DEFAULT_SIEVE_RANGE = 2
-private const val MAX_SIEVE_RANGE = 6
 
 private const val PEBBLE_TRACKING_RANGE = 64
 private const val PEBBLE_TRACKING_INTERVAL = 10
@@ -47,6 +44,7 @@ internal val MESH_ENCHANTMENTS =
     acceptedMinecraftVersions = "[1.7.10]",
     dependencies =
         "required-after:ooen_fundamentum;required-after:ooen_malleus;required-after:ooen_materia;$COMMON_DEPENDENCIES",
+    guiFactory = "ooen.cribrum.CribrumGuiFactory",
 )
 object Cribrum {
     @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
@@ -55,20 +53,20 @@ object Cribrum {
     private fun modInstance(): Cribrum = this
 
     private val mesh = StringMesh()
-    internal var sieveRange = DEFAULT_SIEVE_RANGE
-        private set
+    internal val sieveRange: Int
+        get() = CribrumConfig.sieve.sieveRange
 
-    internal var simultaneousSieves = true
-        private set
+    internal val simultaneousSieves: Boolean
+        get() = CribrumConfig.sieve.simultaneousSieves
 
-    internal var simultaneousCompressedSieves = true
-        private set
+    internal val simultaneousCompressedSieves: Boolean
+        get() = CribrumConfig.sieve.simultaneousCompressedSieves
 
-    internal var automatedHandSieves = false
-        private set
+    internal val automatedHandSieves: Boolean
+        get() = CribrumConfig.sieve.automatedHandSieves
 
-    internal var limitAutomatedHandSieves = true
-        private set
+    internal val limitAutomatedHandSieves: Boolean
+        get() = CribrumConfig.sieve.limitAutomatedHandSieves
 
     internal var netheriteAvailable = false
         private set
@@ -81,7 +79,7 @@ object Cribrum {
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
-        loadSieveSettings(Configuration(event.suggestedConfigurationFile))
+        OoenConfigRegistry.register("cribrum", CribrumConfig::class.java)
         BlockPropertyRegistry.registerProperty(Sieve::class.java, SieveStage)
         if (event.side.isClient) {
             sieveRenderType = SieveRenderer.register()
@@ -135,47 +133,6 @@ object Cribrum {
         registerUpgrade(MeshTier.EMERALD, ItemStack(Items.emerald))
         registerSieves()
         registerStrainers()
-    }
-
-    private fun loadSieveSettings(config: Configuration) {
-        sieveRange =
-            config.getInt(
-                "sieveRange",
-                "sieve",
-                DEFAULT_SIEVE_RANGE,
-                0,
-                MAX_SIEVE_RANGE,
-                "Horizontal radius for operating neighboring sieves.",
-            )
-        simultaneousSieves =
-            config.getBoolean(
-                "simultaneousSieves",
-                "sieve",
-                true,
-                "Operate adjacent standard sieves together.",
-            )
-        simultaneousCompressedSieves =
-            config.getBoolean(
-                "simultaneousCompressedSieves",
-                "sieve",
-                true,
-                "Operate adjacent compressed sieves together.",
-            )
-        automatedHandSieves =
-            config.getBoolean(
-                "automatedHandSieves",
-                "sieve",
-                false,
-                "Allow fake players to use hand sieves.",
-            )
-        limitAutomatedHandSieves =
-            config.getBoolean(
-                "limitAutomatedHandSieves",
-                "sieve",
-                true,
-                "Limit fake players to one hand sieve per click.",
-            )
-        if (config.hasChanged()) config.save()
     }
 
     @Suppress("UnusedParameter")
@@ -237,7 +194,7 @@ object Cribrum {
 
     @SubscribeEvent
     fun enchantMesh(event: AnvilUpdateEvent) {
-        if (event.left.item == mesh) {
+        if (CribrumConfig.sieve.enableMeshEnchanting && event.left.item == mesh) {
             event.applyBookEnchantments(MESH_ENCHANTMENTS)
         }
     }

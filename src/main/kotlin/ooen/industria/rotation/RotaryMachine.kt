@@ -9,14 +9,17 @@ import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.tileentity.TileEntity
 import net.minecraftforge.common.util.ForgeDirection
+import ooen.industria.IndustriaConfig
 import ooen.malleus.CrushingRecipes
 import ooen.vessel.ProcessingInventory
 
 private const val INPUT = 0
 private const val FIRST_OUTPUT = 1
 private const val SLOT_COUNT = 7
-private const val SAMPLE_TICKS = 10L
-private const val WORK_PER_CYCLE = 4
+private val SAMPLE_TICKS: Long
+    get() = IndustriaConfig.rotary.sampleTicks.toLong()
+private val WORK_PER_CYCLE: Int
+    get() = IndustriaConfig.rotary.workPerCycle
 private const val ROTARY_RENDER_MARGIN = 0.25
 
 internal abstract class RotaryMachine(id: String) :

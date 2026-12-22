@@ -138,6 +138,7 @@ internal object RegressionTests {
         setActiveMod(controller, "ooen_industria")
         checkRotaryMachines()
         checkForgivingVoid()
+        checkUnifiedConfigs()
         println("Passed Forge regression checks.")
     }
 

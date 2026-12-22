@@ -26,12 +26,17 @@ internal const val INPUT_SLOT = 0
 internal const val TOOL_SLOT = 1
 private const val OUTPUT_SLOT_COUNT = 9
 internal val OUTPUT_SLOTS = (TOOL_SLOT + 1)..(TOOL_SLOT + OUTPUT_SLOT_COUNT)
-internal const val ENERGY_CAPACITY = 10_000
-internal const val ENERGY_PER_TICK = 20
+internal val ENERGY_CAPACITY: Int
+    get() = IndustriaConfig.machines.energyCapacity
+internal val ENERGY_PER_TICK: Int
+    get() = IndustriaConfig.machines.baseEnergyPerTick
 private const val ENERGY_TRANSFER_PER_TICK = 200
-private const val SPEED_UPGRADE_ENERGY_PER_TICK = 10
-private const val FORTUNE_UPGRADE_ENERGY_PER_TICK = 20
-internal const val WORK_PER_BATCH = 400
+private val SPEED_UPGRADE_ENERGY_PER_TICK: Int
+    get() = IndustriaConfig.machines.speedUpgradeExtraRf
+private val FORTUNE_UPGRADE_ENERGY_PER_TICK: Int
+    get() = IndustriaConfig.machines.fortuneUpgradeExtraRf
+internal val WORK_PER_BATCH: Int
+    get() = IndustriaConfig.machines.workPerBatch
 
 @Optional.Interface(modid = "CoFHCore", iface = "cofh.api.energy.IEnergyReceiver")
 internal abstract class AutoMachineTile<Recipe : Any>(internal val spec: MachineSpec) :

@@ -8,10 +8,11 @@ import net.minecraft.item.ItemStack
 import net.minecraft.util.StatCollector
 
 internal class SummoningDoll(
-    private val fluids: Set<String>,
-    val entityName: String,
+    internal var fluids: Set<String>,
+    internal var entityName: String,
+    private val enabled: () -> Boolean = { true },
 ) : Item() {
-    fun acceptsFluid(name: String): Boolean = name in fluids
+    fun acceptsFluid(name: String): Boolean = enabled() && name in fluids
 
     @SideOnly(Side.CLIENT)
     override fun addInformation(

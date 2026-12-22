@@ -22,12 +22,15 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.IFluidBlock
 import net.minecraftforge.oredict.OreDictionary
 import ooen.core.BundledJson
+import ooen.fundamentum.FundamentumConfig
 
 internal const val WITCH_WATER_NAME = "witch_water"
 internal const val BLOOD_FLUID_NAME = "ooen_blood"
 internal const val BRINE_FLUID_NAME = "ooen_brine"
-internal const val WITCH_WATER_TICKS = 12_000
-internal const val WITCH_WATER_SECONDS = WITCH_WATER_TICKS / 20
+internal val WITCH_WATER_TICKS: Int
+    get() = FundamentumConfig.barrel.witchWaterBrewTicks
+internal val WITCH_WATER_SECONDS: Int
+    get() = WITCH_WATER_TICKS / 20
 
 private const val REACTION_MOB_SPAWN_ATTEMPTS = 4
 private const val REACTION_MOB_SPAWN_RADIUS = 4

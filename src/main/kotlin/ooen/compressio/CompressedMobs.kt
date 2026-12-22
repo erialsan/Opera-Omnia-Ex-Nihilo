@@ -28,36 +28,61 @@ private const val DEFAULT_COMPRESSION_CHANCE = 0.01f
 private const val MAX_RELEASED_MOBS = 9
 private const val RELEASE_SPREAD = 0.03
 
-internal class CompressedMobs(config: Configuration) {
-    private val chance =
-        config.getFloat(
-            "chance",
-            MOB_CONFIG,
-            DEFAULT_COMPRESSION_CHANCE,
-            0f,
-            1f,
-            "Chance per eligible mob. Set to 0 to disable new compressed mobs.",
-        )
-    private val count =
-        config.getInt(
-            "size",
-            MOB_CONFIG,
-            MAX_RELEASED_MOBS,
-            1,
-            MAX_RELEASED_MOBS,
-            "Number of mobs released on a player kill.",
-        )
-    private val allowed =
-        config
-            .getStringList(
-                "allowedMobs",
-                MOB_CONFIG,
-                BundledJson.readArray("/ooen/compressio/compressed_mobs.json")
-                    .map { it.asString }
-                    .toTypedArray(),
-                "Entity IDs from the Minecraft 1.7.10 registry, including capitalization.",
-            )
-            .toSet()
+internal fun defaultCompressedMobs(): Array<String> =
+    BundledJson.readArray("/ooen/compressio/compressed_mobs.json")
+        .map { it.asString }
+        .toTypedArray()
+
+internal class CompressedMobs(
+    private val chanceProvider: () -> Float = { CompressioConfig.chance },
+    private val countProvider: () -> Int = { CompressioConfig.size },
+    private val allowedProvider: () -> Set<String> = { CompressioConfig.allowedMobs.toSet() },
+) {
+    constructor(
+        config: Configuration
+    ) : this(
+        chanceProvider =
+            config
+                .getFloat(
+                    "chance",
+                    MOB_CONFIG,
+                    DEFAULT_COMPRESSION_CHANCE,
+                    0f,
+                    1f,
+                    "Chance per eligible mob. Set to 0 to disable new compressed mobs.",
+                )
+                .let { value -> { value } },
+        countProvider =
+            config
+                .getInt(
+                    "size",
+                    MOB_CONFIG,
+                    MAX_RELEASED_MOBS,
+                    1,
+                    MAX_RELEASED_MOBS,
+                    "Number of mobs released on a player kill.",
+                )
+                .let { value -> { value } },
+        allowedProvider =
+            config
+                .getStringList(
+                    "allowedMobs",
+                    MOB_CONFIG,
+                    defaultCompressedMobs(),
+                    "Entity IDs from the Minecraft 1.7.10 registry, including capitalization.",
+                )
+                .toSet()
+                .let { value -> { value } },
+    )
+
+    private val chance: Float
+        get() = chanceProvider()
+
+    private val count: Int
+        get() = countProvider()
+
+    private val allowed: Set<String>
+        get() = allowedProvider()
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     fun onJoin(event: EntityJoinWorldEvent) {

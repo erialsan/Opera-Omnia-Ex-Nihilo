@@ -15,10 +15,13 @@ import net.minecraft.world.World
 
 private const val LAST_SLICE_METADATA = 6
 private const val SLICE_SATURATION = 0.1f
-private const val END_REFILL_TICKS = 12_000
+private val END_REFILL_TICKS: Int
+    get() = TransmutatioConfig.endCake.regenTicks
 private const val ARRIVAL_RESISTANCE_TICKS = 200
 
-internal class EndCake(private val allowEatingWhileFull: Boolean) : BlockCake() {
+internal class EndCake(private val allowEatingWhileFull: () -> Boolean) : BlockCake() {
+    constructor(allowEatingWhileFull: Boolean) : this({ allowEatingWhileFull })
+
     init {
         setBlockName("ooen.end_cake")
         setBlockTextureName("ooen_transmutatio:end_cake")
@@ -121,7 +124,7 @@ internal class EndCake(private val allowEatingWhileFull: Boolean) : BlockCake() 
                 true
             }
 
-            !player.canEat(allowEatingWhileFull) -> {
+            !player.canEat(allowEatingWhileFull()) -> {
                 false
             }
 

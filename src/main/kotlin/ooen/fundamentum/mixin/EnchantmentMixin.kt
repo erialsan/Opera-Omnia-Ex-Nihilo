@@ -2,6 +2,7 @@ package ooen.fundamentum.mixin
 
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.item.ItemStack
+import ooen.cribrum.CribrumConfig
 import ooen.cribrum.MESH_ENCHANTMENTS
 import ooen.cribrum.StringMesh
 import ooen.vessel.VesselItem
@@ -22,8 +23,16 @@ abstract class EnchantmentMixin {
     private fun allowMeshEnchantments(stack: ItemStack, result: CallbackInfoReturnable<Boolean>) {
         val supported =
             when (val item = stack.item) {
-                is StringMesh -> MESH_ENCHANTMENTS
+                is StringMesh -> {
+                    if (!CribrumConfig.sieve.enableMeshEnchanting) {
+                        result.returnValue = false
+                        return
+                    }
+                    MESH_ENCHANTMENTS
+                }
+
                 is VesselItem -> item.enchantments
+
                 else -> return
             }
         val enchantment = Enchantment::class.java.cast(this)

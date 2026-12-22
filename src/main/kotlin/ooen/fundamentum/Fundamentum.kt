@@ -25,6 +25,7 @@ import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenConfigRegistry
 import ooen.core.registerNeiMetadata
 import ooen.tool.PoweredHarvestTool
 import ooen.tool.TinkersHarvestModifier
@@ -38,6 +39,7 @@ import ooen.vita.groupAnimalBaits
     version = Tags.VERSION,
     acceptedMinecraftVersions = "[1.7.10]",
     dependencies = COMMON_DEPENDENCIES,
+    guiFactory = "ooen.fundamentum.FundamentumGuiFactory",
 )
 object Fundamentum {
     // Forge resolves required mods before calling the instance factory.
@@ -75,6 +77,11 @@ object Fundamentum {
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
+        OoenConfigRegistry.register("fundamentum", FundamentumConfig::class.java)
+        crook.maxDamage =
+            (WOODEN_CROOK_DURABILITY * FundamentumConfig.crook.durabilityMultiplier)
+                .toInt()
+                .coerceAtLeast(1)
         if (event.side.isClient) barrelRenderType = BarrelRenderer.register()
         BarrelMilking.registerFluid()
         registerFuelPieces()
@@ -150,8 +157,8 @@ object Fundamentum {
         if (!useCrook(player)) return
 
         event.drops.removeAll { it.item == item }
-        // The original harvest is the first of Creatio's four default rolls.
-        repeat(3) {
+        // The original harvest is the first of Creatio's default rolls.
+        repeat(FundamentumConfig.crook.extraRolls) {
             event.block
                 .getDrops(
                     event.world,
@@ -165,7 +172,8 @@ object Fundamentum {
                     it.item == Items.apple || matchesOre(it, "treeSapling")
                 }
         }
-        if (event.world.rand.nextInt(CROOK_SILKWORM_DROP_ODDS) == 0) {
+        val silkwormOdds = FundamentumConfig.crook.silkwormDropOdds
+        if (silkwormOdds > 0 && event.world.rand.nextInt(silkwormOdds) == 0) {
             event.drops.add(ItemStack(larva))
         }
     }
@@ -221,7 +229,6 @@ private class Silkworm(private val leaves: InfestedLeaves) : Item() {
 }
 
 private const val SILKWORM_SMELTING_XP = 0.7f
-private const val CROOK_SILKWORM_DROP_ODDS = 10
 private const val COOKED_SILKWORM_SATURATION = 0.6f
 internal const val WOODEN_CROOK_DURABILITY = 64
 internal const val CROOK_LEAF_DIG_SPEED = 4f
@@ -238,7 +245,9 @@ internal open class Crook(
 ) : Item() {
     init {
         maxStackSize = 1
-        setMaxDamage(durability)
+        setMaxDamage(
+            (durability * FundamentumConfig.crook.durabilityMultiplier).toInt().coerceAtLeast(1)
+        )
     }
 
     override fun getDigSpeed(

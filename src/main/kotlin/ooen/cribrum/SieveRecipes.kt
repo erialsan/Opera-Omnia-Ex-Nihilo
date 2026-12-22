@@ -22,7 +22,8 @@ import ooen.tool.fortuneMultiplier
 internal object SieveRecipes {
     private const val RESOURCE = "/ooen/cribrum/sieve_drops.json"
     private const val METAL_TIERS = "/ooen/cribrum/metal_tiers.json"
-    private const val TIER_MULTIPLIER = 1.20
+    private val tierMultiplier: Double
+        get() = CribrumConfig.sieve.meshTierMultiplier
 
     // Vanilla fish metadata, repeated in proportion to each catch's weight.
     private val fishByRoll = intArrayOf(0, 0, 0, 1, 1, 2, 3)
@@ -55,7 +56,7 @@ internal object SieveRecipes {
             var chance = percent
             for (mesh in MeshTier.progression.dropWhile { it != minimumMesh }) {
                 put(mesh, chance)
-                chance = (chance * TIER_MULTIPLIER).coerceAtMost(100.0)
+                chance = (chance * tierMultiplier).coerceAtMost(100.0)
             }
         }
     }

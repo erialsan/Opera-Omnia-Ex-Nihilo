@@ -20,12 +20,19 @@ import ooen.vessel.*
 
 private const val WOOD_CRUCIBLE_HARDNESS = 1.5f
 internal const val PLANT_WATER_YIELD = BUCKET_VOLUME / 4
-private const val WOOD_CRUCIBLE_RATE = 5
+private val WOOD_CRUCIBLE_RATE: Int
+    get() = TransmutatioConfig.crucible.woodenMeltRate
 
 internal class Crucible(private val wood: VanillaWood?) :
     EnchantableVesselBlock(if (wood == null) Material.rock else Material.wood), InspectableBlock {
     val isWooden = wood != null
-    val capacity = if (isWooden) BUCKET_VOLUME else PORCELAIN_CRUCIBLE_CAPACITY
+    val capacity: Int
+        get() =
+            if (isWooden) {
+                TransmutatioConfig.crucible.woodenCapacity
+            } else {
+                PORCELAIN_CRUCIBLE_CAPACITY
+            }
 
     override val vesselEnchantments = listOf(Enchantment.efficiency, Enchantment.fireAspect)
 

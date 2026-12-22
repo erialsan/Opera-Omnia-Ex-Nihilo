@@ -33,6 +33,7 @@ internal object SaltBottle : Item() {
 
     @SubscribeEvent
     fun collect(event: PlayerInteractEvent) {
+        if (!TransmutatioConfig.crucible.enableSaltBottle) return
         val player = event.entityPlayer
         val held = player.currentEquippedItem ?: return
         val world = event.world

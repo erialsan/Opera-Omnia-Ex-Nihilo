@@ -10,10 +10,10 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.entity.EntityList
 import net.minecraft.init.Items
-import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.fluids.FluidRegistry
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenConfigRegistry
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.TreeSeed
 import ooen.fundamentum.PlantInputs
@@ -40,55 +40,59 @@ private const val PYROTHEUM = "pyrotheum"
             "after:integrateddynamics;after:ThermalExpansion;after:EnderIO;after:Mekanism;" +
             "after:ImmersiveEngineering;after:ExtraBees;" +
             COMMON_DEPENDENCIES,
+    guiFactory = "ooen.nexus.NexusGuiFactory",
 )
 object Nexus {
-    private var replaceMachineCrushingRecipes = true
-
     @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
     @JvmStatic
     @Mod.InstanceFactory
     private fun modInstance(): Nexus = this
 
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
-        val config = Configuration(event.suggestedConfigurationFile)
-        replaceMachineCrushingRecipes =
-            config.getBoolean(
-                "replaceMachineCrushingRecipes",
-                "compatibility",
-                true,
-                "Replace conflicting machine recipes with the OOEN crushing chain.",
-            )
-        if (config.hasChanged()) config.save()
+        OoenConfigRegistry.register("nexus", NexusConfig::class.java)
         registerRecipeResources()
         FMLInterModComms.sendMessage("Waila", "register", "ooen.nexus.WailaTooltips.register")
-        if (Loader.isModLoaded(REDSTONE_ARSENAL)) FluxTools.register()
+        if (NexusConfig.enableRedstoneArsenal && Loader.isModLoaded(REDSTONE_ARSENAL)) {
+            FluxTools.register()
+        }
     }
 
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun init(event: FMLInitializationEvent) {
         registerMaterialOres()
-        if (Loader.isModLoaded("chisel")) registerChiselVariations()
-        if (Loader.isModLoaded("TConstruct")) registerTinkersHarvestModifiers()
-        if (Loader.isModLoaded(REDSTONE_ARSENAL)) FluxTools.registerRecipes()
-        if (Loader.isModLoaded("AWWayofTime")) registerBloodMagicFeatures()
+        if (NexusConfig.enableChisel && Loader.isModLoaded("chisel")) registerChiselVariations()
+        if (NexusConfig.enableTinkers && Loader.isModLoaded("TConstruct")) {
+            registerTinkersHarvestModifiers()
+        }
+        if (NexusConfig.enableRedstoneArsenal && Loader.isModLoaded(REDSTONE_ARSENAL)) {
+            FluxTools.registerRecipes()
+        }
+        if (NexusConfig.enableBloodMagic && Loader.isModLoaded("AWWayofTime")) {
+            registerBloodMagicFeatures()
+        }
     }
 
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun postInit(event: FMLPostInitializationEvent) {
-        if (Loader.isModLoaded(AE2_MOD_ID)) registerAe2Recipes()
-        if (Loader.isModLoaded("Botania")) registerBotaniaTools()
+        if (NexusConfig.enableAe2 && Loader.isModLoaded(AE2_MOD_ID)) registerAe2Recipes()
+        if (NexusConfig.enableBotania && Loader.isModLoaded("Botania")) registerBotaniaTools()
         registerRubberSeeds()
         registerFoodPlusSeeds()
         registerOtherWoodBarrels()
-        registerThaumcraftFeatures()
-        if (Loader.isModLoaded("Forestry")) registerForestryRecipes()
+        if (NexusConfig.enableThaumcraft) registerThaumcraftFeatures()
+        if (NexusConfig.enableForestry && Loader.isModLoaded("Forestry")) {
+            registerForestryRecipes()
+        }
         registerMagicBeeRecipes()
-        if (Loader.isModLoaded("Thaumcraft")) registerThaumcraftResearch()
+        if (NexusConfig.enableThaumcraft && Loader.isModLoaded("Thaumcraft")) {
+            registerThaumcraftResearch()
+        }
         registerWitcherySummoning()
-        if (!Loader.isModLoaded("ThermalFoundation")) return
+        if (!NexusConfig.enableThermal || !Loader.isModLoaded("ThermalFoundation")) return
         registerThermalDoll("freezing_doll", "Blizz", Items.snowball, supportsWater = true)
         if (FluidRegistry.isFluidRegistered(PYROTHEUM)) {
             registerThermalDoll("breezing_doll", "Blitz", "dustSaltpeter")
@@ -99,10 +103,16 @@ object Nexus {
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
-        if (Loader.isModLoaded("TConstruct")) registerSmelteryRecipes()
-        if (Loader.isModLoaded("TSteelworks")) registerHighOvenRecipes()
-        if (Loader.isModLoaded("ThermalExpansion")) registerThermalHiveRecipes()
-        registerMachineCrushingRecipes(replaceMachineCrushingRecipes)
+        if (NexusConfig.enableTinkers && Loader.isModLoaded("TConstruct")) registerSmelteryRecipes()
+        if (NexusConfig.enableTinkers && Loader.isModLoaded("TSteelworks")) {
+            registerHighOvenRecipes()
+        }
+        if (NexusConfig.enableThermal && Loader.isModLoaded("ThermalExpansion")) {
+            registerThermalHiveRecipes()
+        }
+        if (NexusConfig.enableMachineCrushing) {
+            registerMachineCrushingRecipes(NexusConfig.replaceMachineCrushingRecipes)
+        }
     }
 
     internal fun registerRecipeResources() {

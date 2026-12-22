@@ -12,6 +12,7 @@ import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenConfigRegistry
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.VanillaWood
 import ooen.industria.rotation.registerRotaryMachines
@@ -24,6 +25,7 @@ import ooen.industria.rotation.registerRotaryMachines
     dependencies =
         "required-after:ooen_cribrum;required-after:modularui2@[2.4.4-1.7.10,);" +
             "after:CoFHCore;after:EnderIO;after:Botania;$COMMON_DEPENDENCIES",
+    guiFactory = "ooen.industria.IndustriaGuiFactory",
 )
 object Industria {
     @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
@@ -33,6 +35,7 @@ object Industria {
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
+        OoenConfigRegistry.register("industria", IndustriaConfig::class.java)
         registerRotaryMachines(event.side)
         val hasRf = Loader.isModLoaded("CoFHCore")
         val hasMana = Loader.isModLoaded("Botania")

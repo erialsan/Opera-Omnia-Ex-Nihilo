@@ -27,10 +27,10 @@ import net.minecraft.world.gen.feature.WorldGenForest
 import net.minecraft.world.gen.feature.WorldGenTaiga2
 import net.minecraft.world.gen.feature.WorldGenTrees
 import net.minecraftforge.common.MinecraftForge
-import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.event.world.WorldEvent
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenConfigRegistry
 import ooen.vita.Vita
 
 private const val START_XZ = 8
@@ -46,74 +46,42 @@ private const val STARTER_CAN_RECEIVED = "ooen_genesis:starter_can_received"
     version = Tags.VERSION,
     acceptedMinecraftVersions = "[1.7.10]",
     dependencies = "required-after:ooen_vita;$COMMON_DEPENDENCIES",
+    guiFactory = "ooen.genesis.GenesisGuiFactory",
 )
 object Genesis {
     private val skyblock = SkyblockWorldType()
-    private var newWorldVoidNether = true
-    private var newWorldVoidEnd = true
-    private var newWorldNetherFortresses = false
-    private var startingTorch = false
-    private var startingWateringCan = true
-    private var spawnTree = "oak"
+    private val newWorldVoidNether: Boolean
+        get() = GenesisConfig.world.voidNether
+
+    private val newWorldVoidEnd: Boolean
+        get() = GenesisConfig.world.voidEnd
+
+    private val newWorldNetherFortresses: Boolean
+        get() = GenesisConfig.world.netherFortresses
+
+    private val startingTorch: Boolean
+        get() = GenesisConfig.world.startingTorch
+
+    private val startingWateringCan: Boolean
+        get() = GenesisConfig.world.startingWateringCan
+
+    private val spawnTree: String
+        get() = GenesisConfig.world.spawnTree
 
     @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
     @JvmStatic
     @Mod.InstanceFactory
     private fun modInstance(): Genesis = this
 
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
-        val config = Configuration(event.suggestedConfigurationFile)
-        newWorldVoidNether =
-            config.getBoolean(
-                "voidNether",
-                "world",
-                true,
-                "Use empty Nether terrain when creating a new Void World.",
-            )
-        newWorldVoidEnd =
-            config.getBoolean(
-                "voidEnd",
-                "world",
-                true,
-                "Keep only a central dragon arena in the End of a new Void World.",
-            )
-        newWorldNetherFortresses =
-            config.getBoolean(
-                "netherFortresses",
-                "world",
-                false,
-                "Generate Nether fortresses in the empty Nether of a new Void World.",
-            )
-        startingTorch =
-            config.getBoolean(
-                "startingTorch",
-                "world",
-                false,
-                "Give a torch when first joining a Void World.",
-            )
-        startingWateringCan =
-            config.getBoolean(
-                "startingWateringCan",
-                "world",
-                true,
-                "Give a filled watering can when first joining a Void World.",
-            )
-        spawnTree =
-            config.getString(
-                "spawnTree",
-                "world",
-                "oak",
-                "Tree at the Void World spawn: oak, birch or spruce.",
-            )
-        val forgivingVoid = ForgivingVoid(config)
-        if (config.hasChanged()) config.save()
+        OoenConfigRegistry.register("genesis", GenesisConfig::class.java)
+        val forgivingVoid = ForgivingVoid()
         MinecraftForge.EVENT_BUS.register(this)
         FMLCommonHandler.instance().bus().register(this)
-        if (forgivingVoid.enabled) {
-            MinecraftForge.EVENT_BUS.register(forgivingVoid)
-            FMLCommonHandler.instance().bus().register(forgivingVoid)
-        }
+        MinecraftForge.EVENT_BUS.register(forgivingVoid)
+        FMLCommonHandler.instance().bus().register(forgivingVoid)
     }
 
     @SubscribeEvent

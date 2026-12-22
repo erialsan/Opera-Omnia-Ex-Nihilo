@@ -15,7 +15,9 @@ import ooen.materia.MetalCatalog
 internal object CrucibleInputs {
     private const val RESOURCE = "/ooen/transmutatio/crucible_inputs.json"
     private const val MILLIBUCKETS_PER_INGOT = 144
-    const val ORE_BLOCK_MELT_AMOUNT = 2 * MILLIBUCKETS_PER_INGOT
+    val ORE_BLOCK_MELT_AMOUNT: Int
+        get() = TransmutatioConfig.crucible.oreBlockMeltAmount
+
     private val metalAliasResources = mutableListOf<String>()
 
     private data class Input(

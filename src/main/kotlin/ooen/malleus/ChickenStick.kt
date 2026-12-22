@@ -95,7 +95,7 @@ internal object ChickenStick : Item() {
         }
 
     fun harvest(event: BlockEvent.HarvestDropsEvent) {
-        if (event.isSilkTouching) return
+        if (!MalleusConfig.enableChickenStick || event.isSilkTouching) return
         val recipe = recipe(event.block, event.blockMetadata) ?: return
         val world = event.world
         event.drops.clear()
@@ -120,6 +120,7 @@ internal object ChickenStick : Item() {
 internal object ChickenStickEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     fun angerChicken(event: AttackEntityEvent) {
+        if (!MalleusConfig.enableChickenStick) return
         val chicken = event.target as? EntityChicken ?: return
         val player = event.entityPlayer
         val stick =

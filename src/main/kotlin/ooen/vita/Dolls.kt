@@ -62,7 +62,7 @@ internal object Dolls {
         texture: String,
     ) {
         val doll =
-            SummoningDoll(fluids, entity)
+            SummoningDoll(fluids, entity) { VitaConfig.features.enableSummoningDolls }
                 .setUnlocalizedName("ooen.$id")
                 .setTextureName(texture)
                 .setCreativeTab(Fundamentum.creativeTab)

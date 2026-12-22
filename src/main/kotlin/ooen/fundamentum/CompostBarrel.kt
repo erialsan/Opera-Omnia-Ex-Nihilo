@@ -20,8 +20,11 @@ import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidStack
 import ooen.vessel.*
 
-internal const val COMPOST_CAPACITY = 8
-internal const val COMPOST_TICKS = 200
+internal val COMPOST_CAPACITY: Int
+    get() = FundamentumConfig.barrel.compostCapacity
+
+internal val COMPOST_TICKS: Int
+    get() = FundamentumConfig.barrel.compostTicks
 private const val WOOD_BARREL_HARDNESS = 1.5f
 private const val GLASS_BARREL_HARDNESS = 0.7f
 

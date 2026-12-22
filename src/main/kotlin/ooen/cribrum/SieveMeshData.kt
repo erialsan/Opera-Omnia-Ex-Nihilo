@@ -9,8 +9,10 @@ import net.minecraftforge.common.util.Constants.NBT
 import ooen.core.collectBlockOutput
 import ooen.vessel.SyncedTileEntity
 
-private const val SIFT_INTERVAL_TICKS = 4
-internal const val SIFT_COMPLETE_PROGRESS = 100
+private val SIFT_INTERVAL_TICKS: Int
+    get() = CribrumConfig.sieve.siftIntervalTicks
+internal val SIFT_COMPLETE_PROGRESS: Int
+    get() = CribrumConfig.sieve.siftCompleteProgress
 
 internal class SieveMeshData : SyncedTileEntity() {
     var mesh: ItemStack? = null

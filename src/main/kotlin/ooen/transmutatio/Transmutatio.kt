@@ -14,7 +14,6 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.util.MovingObjectPosition.MovingObjectType
 import net.minecraftforge.common.MinecraftForge
-import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.event.entity.player.FillBucketEvent
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry
@@ -23,6 +22,7 @@ import net.minecraftforge.fluids.IFluidBlock
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenConfigRegistry
 import ooen.core.SIEVE_NEI_HEIGHT
 import ooen.core.concreteOreStacks
 import ooen.core.registerNeiMetadata
@@ -40,6 +40,7 @@ import ooen.vessel.WITCH_WATER_NAME
     acceptedMinecraftVersions = "[1.7.10]",
     dependencies =
         "required-after:ooen_fundamentum;required-after:ooen_malleus;$COMMON_DEPENDENCIES",
+    guiFactory = "ooen.transmutatio.TransmutatioGuiFactory",
 )
 object Transmutatio {
     @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
@@ -53,13 +54,14 @@ object Transmutatio {
     private lateinit var endCake: Block
     private lateinit var witchWater: WitchWaterBlock
     private lateinit var witchWaterBucket: Item
-    internal var fabricaeFluidGenerators = false
-        private set
+    internal val fabricaeFluidGenerators: Boolean
+        get() = TransmutatioConfig.witchWater.fabricaeFluidGenerators
 
     private var fluidBuckets = emptyMap<Block, Item>()
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
+        OoenConfigRegistry.register("transmutatio", TransmutatioConfig::class.java)
         if (event.side.isClient) {
             crucibleRenderType = CrucibleRenderer.register()
             registerNeiMetadata("ooen_transmutatio", "wooden_crucible", SIEVE_NEI_HEIGHT)
@@ -74,23 +76,9 @@ object Transmutatio {
         MinecraftForge.EVENT_BUS.register(SaltBottle)
         MinecraftForge.EVENT_BUS.register(this)
 
-        val config = Configuration(event.suggestedConfigurationFile)
-        val allowEatingWhileFull =
-            config.getBoolean(
-                "allowEndCakeEatingWhileFull",
-                "endCake",
-                false,
-                "Allow players to use the End Cake even when their hunger bar is full.",
-            )
-        fabricaeFluidGenerators =
-            config.getBoolean(
-                "fabricaeFluidGenerators",
-                "witchWater",
-                false,
-                "Use the Fabricae Ex Nihilo rock and soil tables when witch water meets lava or water.",
-            )
-        if (config.hasChanged()) config.save()
-        endCake = EndCake(allowEatingWhileFull).setCreativeTab(Fundamentum.creativeTab)
+        endCake =
+            EndCake { TransmutatioConfig.endCake.allowEatingWhileFull }
+                .setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerBlock(endCake, "end_cake")
 
         registerBarrels()

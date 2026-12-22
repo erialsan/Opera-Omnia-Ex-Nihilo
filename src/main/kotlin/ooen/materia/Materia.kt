@@ -1,18 +1,15 @@
 package ooen.materia
 
-import cpw.mods.fml.client.event.ConfigChangedEvent.PostConfigChangedEvent
-import cpw.mods.fml.common.FMLCommonHandler
+import com.gtnewhorizon.gtnhlib.config.ConfigurationManager
 import cpw.mods.fml.common.Loader
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
-import cpw.mods.fml.common.eventhandler.SubscribeEvent
-import cpw.mods.fml.relauncher.Side
-import cpw.mods.fml.relauncher.SideOnly
 import net.minecraftforge.common.config.Configuration
 import ooen.Tags
 import ooen.core.BundledJson
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenConfigRegistry
 import org.apache.logging.log4j.LogManager
 
 internal const val MOD_ID = "ooen_materia"
@@ -39,22 +36,23 @@ object Materia {
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
-        config = Configuration(event.suggestedConfigurationFile)
+        if (MateriaConfig.metalWhitelist.isEmpty()) {
+            MateriaConfig.metalWhitelist = defaultMetalWhitelist()
+        }
+        OoenConfigRegistry.register("materia", MateriaConfig::class.java)
+        config = ConfigurationManager.getConfig(MateriaConfig::class.java)
         registeredMetals = configureMateriaMetals(config)
         val category = config.getCategory(MATERIALS_CATEGORY)
         category.setLanguageKey("ooen_materia.config.materials")
         category.setRequiresMcRestart(true)
         if (config.hasChanged()) config.save()
-        if (event.side.isClient) {
-            FMLCommonHandler.instance().bus().register(this)
-            if (Loader.isModLoaded("jaopca")) JaopcaOreColors.register(registeredMetals)
+        if (
+            event.side.isClient &&
+                MateriaConfig.enableJaopcaIntegration &&
+                Loader.isModLoaded("jaopca")
+        ) {
+            JaopcaOreColors.register(registeredMetals)
         }
-    }
-
-    @SideOnly(Side.CLIENT)
-    @SubscribeEvent
-    fun saveConfig(event: PostConfigChangedEvent) {
-        if (event.modID == MOD_ID) config.save()
     }
 
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
@@ -67,11 +65,11 @@ object Materia {
     }
 }
 
+internal fun defaultMetalWhitelist(): Array<String> =
+    BundledJson.readArray("/ooen/materia/metal_whitelist.json").map { it.asString }.toTypedArray()
+
 internal fun configureMateriaMetals(config: Configuration): List<String> {
-    val defaults =
-        BundledJson.readArray("/ooen/materia/metal_whitelist.json")
-            .map { it.asString }
-            .toTypedArray()
+    val defaults = defaultMetalWhitelist()
     val whitelist =
         config.getStringList(
             "metalWhitelist",

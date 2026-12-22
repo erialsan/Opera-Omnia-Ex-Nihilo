@@ -78,8 +78,10 @@ internal object MateriaOreItems {
                 OreDictionary.registerOre(oreKey, candidate)
             }
         }
-        GameRegistry.addRecipe(ShapedOreRecipe(output, "SS", "SS", 'S', oreKey))
-        if (ingot != null) GameRegistry.addSmelting(output, ingot.copy(), 0f)
+        if (MateriaConfig.enableDynamicOreRecipes) {
+            GameRegistry.addRecipe(ShapedOreRecipe(output, "SS", "SS", 'S', oreKey))
+            if (ingot != null) GameRegistry.addSmelting(output, ingot.copy(), 0f)
+        }
     }
 }
 

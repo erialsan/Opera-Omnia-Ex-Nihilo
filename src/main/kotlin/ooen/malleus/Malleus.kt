@@ -27,6 +27,7 @@ import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenConfigRegistry
 import ooen.core.netheriteIngots
 import ooen.fundamentum.Fundamentum
 import ooen.tool.PoweredHarvestTool
@@ -39,7 +40,8 @@ private const val BLACKSTONE_TINT = 0x20131C
 private const val STONE_HAMMER_DURABILITY = 128
 private const val IRON_HAMMER_DURABILITY = 512
 private const val HIGH_TIER_HAMMER_DURABILITY = 4096
-private const val CRUSHING_DIG_SPEED = 4f
+private val CRUSHING_DIG_SPEED: Float
+    get() = MalleusConfig.hammerDigSpeed
 private const val NETHERRACK_TINT = 0xB84E55
 private const val END_STONE_TINT = 0xFFF5B8
 private const val COMPRESSED_HAMMER_TINT = 0xB0B0B0
@@ -52,6 +54,7 @@ private const val NO_HAMMER_TINT = 0xFFFFFF
     acceptedMinecraftVersions = "[1.7.10]",
     dependencies =
         "required-after:ooen_fundamentum;required-after:ooen_materia;$COMMON_DEPENDENCIES",
+    guiFactory = "ooen.malleus.MalleusGuiFactory",
 )
 object Malleus {
     @Suppress("UnusedPrivateMember") // Forge invokes the instance factory reflectively.
@@ -95,6 +98,15 @@ object Malleus {
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
+        OoenConfigRegistry.register("malleus", MalleusConfig::class.java)
+        for (variants in hammers.values) {
+            for (hammer in variants) {
+                hammer.maxDamage =
+                    (hammer.maxDamage * MalleusConfig.hammerDurabilityMultiplier)
+                        .toInt()
+                        .coerceAtLeast(1)
+            }
+        }
         GameRegistry.registerBlock(dust.setCreativeTab(Fundamentum.creativeTab), "dust")
         registerCrushedRock("crushed_netherrack", NETHERRACK_TINT)
         registerCrushedRock("crushed_end_stone", END_STONE_TINT)

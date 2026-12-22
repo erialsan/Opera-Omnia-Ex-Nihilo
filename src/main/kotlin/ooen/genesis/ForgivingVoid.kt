@@ -24,86 +24,127 @@ private const val MAX_FALLING_HEIGHT = 4096
 private const val BLINDNESS_TICKS = 60
 private const val BLINDNESS_AMPLIFIER = 3
 
-internal class ForgivingVoid(config: Configuration) {
-    internal val enabled: Boolean =
-        config.getBoolean(
-            "enabled",
-            FORGIVING_VOID_CATEGORY,
-            true,
-            "Teleport players falling into the void back into the sky.",
-        )
-    private val triggerAtY: Int =
-        config.getInt(
-            "triggerAtY",
-            FORGIVING_VOID_CATEGORY,
-            DEFAULT_TRIGGER_AT_Y,
-            MIN_TRIGGER_AT_Y,
-            0,
-            "The Y level at which Forgiving Void sends the player back into the sky.",
-        )
-    private val fallingHeight: Int =
-        config.getInt(
-            "fallingHeight",
-            FORGIVING_VOID_CATEGORY,
-            DEFAULT_FALLING_HEIGHT,
-            MIN_FALLING_HEIGHT,
-            MAX_FALLING_HEIGHT,
-            "The Y level from which the player falls after being rescued from the void.",
-        )
-    private val damageOnFall: Int =
-        config.getInt(
-            "damageOnFall",
-            FORGIVING_VOID_CATEGORY,
-            DEFAULT_DAMAGE_ON_FALL,
-            0,
-            Int.MAX_VALUE,
-            "The amount of fall damage applied when landing after a void rescue.",
-        )
-    private val preventDeath: Boolean =
-        config.getBoolean(
-            "preventDeath",
-            FORGIVING_VOID_CATEGORY,
-            false,
-            "Limit landing damage after a void rescue to leave at least half a heart.",
-        )
-    private val triggerInOverworld: Boolean =
-        config.getBoolean(
-            "triggerInOverworld",
-            FORGIVING_VOID_CATEGORY,
-            true,
-            "Enable Forgiving Void in the Overworld (dimension 0).",
-        )
-    private val triggerInNether: Boolean =
-        config.getBoolean(
-            "triggerInNether",
-            FORGIVING_VOID_CATEGORY,
-            true,
-            "Enable Forgiving Void in the Nether (dimension -1).",
-        )
-    private val triggerInEnd: Boolean =
-        config.getBoolean(
-            "triggerInEnd",
-            FORGIVING_VOID_CATEGORY,
-            true,
-            "Enable Forgiving Void in the End (dimension 1).",
-        )
-    private val dimensionBlacklist: Set<Int> =
-        config
-            .get(
-                FORGIVING_VOID_CATEGORY,
-                "dimensionBlacklist",
-                IntArray(0),
-                "Additional dimension IDs excluded from Forgiving Void; vanilla dimension flags take priority.",
-            )
-            .intList
-            .toSet()
-    private val dimensionBlacklistIsWhitelist: Boolean =
-        config.getBoolean(
-            "dimensionBlacklistIsWhitelist",
-            FORGIVING_VOID_CATEGORY,
-            false,
-            "Treat dimensionBlacklist as a whitelist; vanilla dimension flags still take priority.",
-        )
+internal class ForgivingVoid
+private constructor(private val settings: () -> GenesisConfig.ForgivingVoidSettings) {
+    constructor() : this({ GenesisConfig.forgivingVoid })
+
+    constructor(
+        config: Configuration
+    ) : this(
+        settings =
+            GenesisConfig.ForgivingVoidSettings()
+                .apply {
+                    enabled =
+                        config.getBoolean(
+                            "enabled",
+                            FORGIVING_VOID_CATEGORY,
+                            true,
+                            "Teleport players falling into the void back into the sky.",
+                        )
+                    triggerAtY =
+                        config.getInt(
+                            "triggerAtY",
+                            FORGIVING_VOID_CATEGORY,
+                            DEFAULT_TRIGGER_AT_Y,
+                            MIN_TRIGGER_AT_Y,
+                            0,
+                            "The Y level at which Forgiving Void sends the player back into the sky.",
+                        )
+                    fallingHeight =
+                        config.getInt(
+                            "fallingHeight",
+                            FORGIVING_VOID_CATEGORY,
+                            DEFAULT_FALLING_HEIGHT,
+                            MIN_FALLING_HEIGHT,
+                            MAX_FALLING_HEIGHT,
+                            "The Y level from which the player falls after being rescued from the void.",
+                        )
+                    damageOnFall =
+                        config.getInt(
+                            "damageOnFall",
+                            FORGIVING_VOID_CATEGORY,
+                            DEFAULT_DAMAGE_ON_FALL,
+                            0,
+                            Int.MAX_VALUE,
+                            "The amount of fall damage applied when landing after a void rescue.",
+                        )
+                    preventDeath =
+                        config.getBoolean(
+                            "preventDeath",
+                            FORGIVING_VOID_CATEGORY,
+                            false,
+                            "Limit landing damage after a void rescue to leave at least half a heart.",
+                        )
+                    triggerInOverworld =
+                        config.getBoolean(
+                            "triggerInOverworld",
+                            FORGIVING_VOID_CATEGORY,
+                            true,
+                            "Enable Forgiving Void in the Overworld (dimension 0).",
+                        )
+                    triggerInNether =
+                        config.getBoolean(
+                            "triggerInNether",
+                            FORGIVING_VOID_CATEGORY,
+                            true,
+                            "Enable Forgiving Void in the Nether (dimension -1).",
+                        )
+                    triggerInEnd =
+                        config.getBoolean(
+                            "triggerInEnd",
+                            FORGIVING_VOID_CATEGORY,
+                            true,
+                            "Enable Forgiving Void in the End (dimension 1).",
+                        )
+                    dimensionBlacklist =
+                        config
+                            .get(
+                                FORGIVING_VOID_CATEGORY,
+                                "dimensionBlacklist",
+                                IntArray(0),
+                                "Additional dimension IDs excluded from Forgiving Void; vanilla dimension flags take priority.",
+                            )
+                            .intList
+                    dimensionBlacklistIsWhitelist =
+                        config.getBoolean(
+                            "dimensionBlacklistIsWhitelist",
+                            FORGIVING_VOID_CATEGORY,
+                            false,
+                            "Treat dimensionBlacklist as a whitelist; vanilla dimension flags still take priority.",
+                        )
+                }
+                .let { snapshot -> { snapshot } }
+    )
+
+    internal val enabled: Boolean
+        get() = settings().enabled
+
+    private val triggerAtY: Int
+        get() = settings().triggerAtY
+
+    private val fallingHeight: Int
+        get() = settings().fallingHeight
+
+    private val damageOnFall: Int
+        get() = settings().damageOnFall
+
+    private val preventDeath: Boolean
+        get() = settings().preventDeath
+
+    private val triggerInOverworld: Boolean
+        get() = settings().triggerInOverworld
+
+    private val triggerInNether: Boolean
+        get() = settings().triggerInNether
+
+    private val triggerInEnd: Boolean
+        get() = settings().triggerInEnd
+
+    private val dimensionBlacklist: IntArray
+        get() = settings().dimensionBlacklist
+
+    private val dimensionBlacklistIsWhitelist: Boolean
+        get() = settings().dimensionBlacklistIsWhitelist
 
     internal fun isEnabledForDimension(dimension: Int): Boolean =
         when (dimension) {
@@ -124,7 +165,7 @@ internal class ForgivingVoid(config: Configuration) {
 
     @SubscribeEvent
     fun onPlayerTick(event: TickEvent.PlayerTickEvent) {
-        if (event.side != Side.SERVER || event.phase != TickEvent.Phase.START) return
+        if (!enabled || event.side != Side.SERVER || event.phase != TickEvent.Phase.START) return
         val player = event.player as? EntityPlayerMP ?: return
         val connection = player.playerNetServerHandler ?: return
         if (!player.isEntityAlive) return

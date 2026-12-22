@@ -49,6 +49,7 @@ internal object BarrelMilking {
 
     @SubscribeEvent
     fun collect(event: LivingUpdateEvent) {
+        if (!FundamentumConfig.barrel.enableMilking) return
         val entity = event.entityLiving
         val world = entity.worldObj
         if (world.isRemote || !entity.isEntityAlive || !entity.onGround) return

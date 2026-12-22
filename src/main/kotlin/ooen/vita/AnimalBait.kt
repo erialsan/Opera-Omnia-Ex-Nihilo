@@ -155,6 +155,7 @@ internal class AnimalBait(private val type: BaitType) : Block(Material.ground), 
         y: Int,
         z: Int,
     ) {
+        if (!VitaConfig.features.enableAnimalBaits) return
         if (world.getClosestPlayer(x + 0.5, y + 0.5, z + 0.5, PLAYER_DISTANCE) != null) return
         if (habitatProblem(world, x, y, z) != null) return
 

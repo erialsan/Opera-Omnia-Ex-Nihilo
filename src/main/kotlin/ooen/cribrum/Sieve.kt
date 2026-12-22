@@ -27,7 +27,8 @@ import ooen.vessel.BlockInspectionContext
 import ooen.vessel.InspectableBlock
 import ooen.vessel.inspectionText
 
-internal const val COMPRESSED_SIEVE_ROLLS = 7
+internal val COMPRESSED_SIEVE_ROLLS: Int
+    get() = CribrumConfig.sieve.compressedSieveRolls
 private const val SIEVE_HARDNESS = 1.5f
 
 internal object SieveStage : BlockProperty<String> {

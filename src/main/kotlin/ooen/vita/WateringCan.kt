@@ -210,8 +210,12 @@ internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME
     }
 
     private companion object {
-        const val WATERING_INTERVAL = 4
-        const val WATER_PER_USE = 1
+        val WATERING_INTERVAL: Int
+            get() = VitaConfig.wateringCan.intervalTicks
+
+        val WATER_PER_USE: Int
+            get() = VitaConfig.wateringCan.waterPerUse
+
         const val MAX_FARMLAND_MOISTURE = 7
         const val SPLASH_COUNT = 5
         const val SPLASH_HORIZONTAL_SPREAD = 0.3

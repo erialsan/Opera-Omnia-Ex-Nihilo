@@ -24,8 +24,10 @@ import ooen.vessel.inspectionText
 
 private const val MATURE = 1
 private const val START = 2
-private const val TICKS_PER_PERCENT = 7
-private const val MATURE_TICKS = 100 * TICKS_PER_PERCENT
+private val TICKS_PER_PERCENT: Int
+    get() = FundamentumConfig.infestedLeaves.ticksPerPercent
+private val MATURE_TICKS: Int
+    get() = 100 * TICKS_PER_PERCENT
 private const val LEAF_HARDNESS = 0.2f
 private const val STRING_CHANCE_DIVISOR_WITHOUT_CROOK = 40_000f
 private const val SPREAD_INTERVAL_PERCENT = 5
@@ -74,7 +76,9 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable, InspectableB
         z: Int,
         random: Random,
     ) {
-        if (progressPercent(world, x, y, z) > 15) spread(world, x, y, z)
+        if (progressPercent(world, x, y, z) > FundamentumConfig.infestedLeaves.spreadMinPercent) {
+            spread(world, x, y, z)
+        }
     }
 
     fun spread(
@@ -98,7 +102,7 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable, InspectableB
             for (nx in x - 1..x + 1) {
                 if (
                     canInfest(world, nx, ny, z) &&
-                        world.rand.nextFloat() <= 0.5f &&
+                        world.rand.nextFloat() <= FundamentumConfig.infestedLeaves.spreadChance &&
                         infest(world, nx, ny, z)
                 ) {
                     return true
@@ -281,7 +285,10 @@ internal class InfestedLeafData : SyncedTileEntity() {
                 world.setBlockMetadataWithNotify(xCoord, yCoord, zCoord, MATURE, 3)
             } else {
                 world.markBlockForUpdate(xCoord, yCoord, zCoord)
-                if (progress > 15 && progress % SPREAD_INTERVAL_PERCENT == 0) {
+                if (
+                    progress > FundamentumConfig.infestedLeaves.spreadMinPercent &&
+                        progress % SPREAD_INTERVAL_PERCENT == 0
+                ) {
                     block.spread(world, xCoord, yCoord, zCoord)
                 }
             }

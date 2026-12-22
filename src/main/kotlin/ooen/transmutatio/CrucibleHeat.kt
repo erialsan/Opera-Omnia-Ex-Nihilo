@@ -8,7 +8,8 @@ import net.minecraftforge.fluids.IFluidBlock
 import net.minecraftforge.oredict.OreDictionary
 import ooen.core.BundledJson
 
-private const val FLUID_TEMPERATURE_PER_HEAT = 350
+private val FLUID_TEMPERATURE_PER_HEAT: Int
+    get() = TransmutatioConfig.crucible.fluidTemperaturePerHeat
 
 internal object CrucibleHeat {
     private const val RESOURCE = "/ooen/transmutatio/crucible_heat_sources.json"
