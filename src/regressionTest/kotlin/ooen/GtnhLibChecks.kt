@@ -205,6 +205,17 @@ private fun checkBlockProperties() {
 }
 
 private fun checkJsonBlockModels() {
+    // GTNHLib's FileResourcePack mixin rejects blockstate JSONs unless pack_format >= 4.
+    val packMeta =
+        requireNotNull(RegressionTests::class.java.getResourceAsStream("/pack.mcmeta")) {
+                "Missing pack.mcmeta required by GTNHLib JSON blockstate loader"
+            }
+            .bufferedReader()
+            .use { JsonParser().parse(it).asJsonObject }
+    check(packMeta.getAsJsonObject("pack").get("pack_format").asInt >= 4) {
+        "pack.mcmeta pack_format must be >= 4 for GTNHLib JSON models"
+    }
+
     val gson =
         GsonBuilder()
             .registerTypeAdapter(StateModelMap::class.java, StateDeserializer())
