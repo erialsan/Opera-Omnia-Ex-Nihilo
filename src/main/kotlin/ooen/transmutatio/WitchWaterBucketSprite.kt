@@ -56,7 +56,7 @@ private class WitchWaterBucketSprite(name: String) : TextureAtlasSprite(name) {
                 )
             }
             val frameCount = fill.height / fill.width
-            val invalidFrame = animation?.frameIndexSet?.firstOrNull { it !in 0 until frameCount }
+            val invalidFrame = animation?.frameIndexSet?.firstOrNull { it !in 0..<frameCount }
             if (invalidFrame != null) {
                 throw IOException(
                     "Frame $invalidFrame is outside the $frameCount frames in $fillLocation"
@@ -66,7 +66,7 @@ private class WitchWaterBucketSprite(name: String) : TextureAtlasSprite(name) {
             val sprite = BufferedImage(size, size * frameCount, BufferedImage.TYPE_INT_ARGB)
             val graphics = sprite.createGraphics()
             try {
-                for (frame in 0 until frameCount) {
+                for (frame in 0..<frameCount) {
                     graphics.drawImage(bucket, 0, frame * size, size, size, null)
                 }
                 graphics.drawImage(fill, 0, 0, size, sprite.height, null)

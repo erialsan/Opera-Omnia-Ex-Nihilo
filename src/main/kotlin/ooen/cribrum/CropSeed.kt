@@ -66,8 +66,7 @@ internal class CropSeed(private val crop: Crop) : Item(), IPlantable {
     ): Boolean {
         val up = ForgeDirection.UP
         val plantY = y + 1
-        val validPlacement =
-            side == up.ordinal && stack.stackSize > 0 && plantY in 1 until world.height
+        val validPlacement = side == up.ordinal && stack.stackSize > 0 && plantY in 1..<world.height
         if (!validPlacement || !world.isAirBlock(x, plantY, z)) return false
 
         val soil = ChunkCoordinates(x, y, z)

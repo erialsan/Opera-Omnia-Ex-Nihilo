@@ -80,7 +80,7 @@ internal class Strainer(private val wood: VanillaWood) : Block(Material.wood) {
     ): Boolean {
         val contents = world.getTileEntity(x, y, z) as? StrainerContents ?: return false
         if (!world.isRemote) {
-            for (slot in 0 until contents.sizeInventory) {
+            for (slot in 0..<contents.sizeInventory) {
                 if (contents.collectSlot(slot, player)) break
             }
         }
@@ -112,7 +112,7 @@ internal class Strainer(private val wood: VanillaWood) : Block(Material.wood) {
         val contents =
             if (world.isRemote) null else world.getTileEntity(x, y, z) as? StrainerContents
         if (contents != null) {
-            for (slot in 0 until contents.sizeInventory) {
+            for (slot in 0..<contents.sizeInventory) {
                 contents.getStackInSlot(slot)?.let { dropBlockAsItem(world, x, y, z, it) }
             }
         }
@@ -151,7 +151,7 @@ internal class StrainerContents : ProcessingInventory("tile.ooen.strainer.name",
         ) {
             return
         }
-        val slot = (0 until sizeInventory).firstOrNull { getStackInSlot(it) == null } ?: return
+        val slot = (0..<sizeInventory).firstOrNull { getStackInSlot(it) == null } ?: return
         if (--secondsUntilCatch > 0) {
             markDirty()
         } else {

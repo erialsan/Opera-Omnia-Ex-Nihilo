@@ -227,7 +227,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val spec: Machine
     }
 
     internal fun removeContents(): List<ItemStack> = buildList {
-        for (slot in 0 until sizeInventory) getStackInSlotOnClosing(slot)?.let(::add)
+        for (slot in 0..<sizeInventory) getStackInSlotOnClosing(slot)?.let(::add)
         addAll(pending)
         pending.clear()
     }
@@ -384,7 +384,7 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val spec: Machine
             }
         val outputs = tag.getTagList("Pending", NBT.TAG_COMPOUND)
         pending.clear()
-        for (index in 0 until outputs.tagCount()) {
+        for (index in 0..<outputs.tagCount()) {
             val output = outputs.getCompoundTagAt(index)
             val count = output.getInteger("Count")
             if (count <= 0) continue

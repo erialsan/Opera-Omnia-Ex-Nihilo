@@ -110,7 +110,7 @@ internal open class AutoCompactorTile(
         val count = side * side
         if (sample.maxStackSize < count) return null
         val grid = InventoryCrafting(RecipeContainer, side, side)
-        for (slot in 0 until count) grid.setInventorySlotContents(slot, sample.copy())
+        for (slot in 0..<count) grid.setInventorySlotContents(slot, sample.copy())
         val output =
             CraftingManager.getInstance()
                 .recipeList

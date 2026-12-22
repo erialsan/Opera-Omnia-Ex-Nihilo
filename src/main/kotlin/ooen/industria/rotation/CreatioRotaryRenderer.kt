@@ -97,9 +97,7 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
                     }
                 }
 
-                RotaryPart.AXLE -> {
-                    Unit
-                }
+                RotaryPart.AXLE -> Unit
             }
         }
     }

@@ -164,7 +164,7 @@ internal class PorcelainBucket(
         y: Int,
         z: Int,
     ): Boolean {
-        if (isEmpty || y !in 0 until world.height || !world.blockExists(x, y, z)) return false
+        if (isEmpty || y !in 0..<world.height || !world.blockExists(x, y, z)) return false
         if (liquid === Blocks.flowing_water && world.provider.isHellWorld) {
             return super.tryPlaceContainedLiquid(world, x, y, z)
         }

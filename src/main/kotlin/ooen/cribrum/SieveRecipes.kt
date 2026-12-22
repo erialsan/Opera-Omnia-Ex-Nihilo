@@ -5,6 +5,7 @@ import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import java.util.IdentityHashMap
 import java.util.Random
+import kotlin.math.roundToInt
 import net.minecraft.block.Block
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.enchantment.EnchantmentHelper
@@ -284,8 +285,7 @@ private fun addFishingBonus(
         EnchantmentHelper.getEnchantmentLevel(LUCK_OF_THE_SEA.effectId, mesh)
             .coerceIn(0, LUCK_OF_THE_SEA.maxLevel)
     if (fishingLuck <= 0) return
-    val count =
-        Math.round(random.nextGaussian() + fishingLuck / 2.0).toInt().coerceIn(0, fishingLuck)
+    val count = (random.nextGaussian() + fishingLuck / 2.0).roundToInt().coerceIn(0, fishingLuck)
     repeat(count) {
         target.add(ItemStack(Items.fish, 1, fishByRoll[random.nextInt(fishByRoll.size)]))
     }

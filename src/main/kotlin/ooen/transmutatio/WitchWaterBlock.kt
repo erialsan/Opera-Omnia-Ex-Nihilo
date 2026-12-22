@@ -157,7 +157,7 @@ internal class WitchWaterBucket(private val liquid: WitchWaterBlock) : ItemBucke
         y: Int,
         z: Int,
     ): Boolean {
-        if (y !in 0 until world.height || !world.blockExists(x, y, z)) return false
+        if (y !in 0..<world.height || !world.blockExists(x, y, z)) return false
         val target = world.getBlock(x, y, z)
         return when {
             target === liquid && world.getBlockMetadata(x, y, z) == 0 -> false

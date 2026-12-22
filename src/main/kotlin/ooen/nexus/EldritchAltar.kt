@@ -63,9 +63,7 @@ private class EldritchAltarKit(
         hitZ: Float,
     ): Boolean {
         if (
-            stack.stackSize <= 0 ||
-                side != ForgeDirection.UP.ordinal ||
-                y !in 0 until world.height - 2
+            stack.stackSize <= 0 || side != ForgeDirection.UP.ordinal || y !in 0..<world.height - 2
         ) {
             return false
         }

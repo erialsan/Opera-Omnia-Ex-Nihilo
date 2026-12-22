@@ -2,10 +2,8 @@ package ooen.core.data
 
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
-import java.io.BufferedReader
 import java.io.IOException
 import java.io.InputStream
-import java.io.InputStreamReader
 import java.io.Reader
 import java.math.BigDecimal
 import ooen.fundamentum.FundamentumConfig
@@ -169,9 +167,7 @@ internal object StreamingJson {
 }
 
 private fun openReader(stream: InputStream): JsonReader =
-    JsonReader(JsoncReader(BufferedReader(InputStreamReader(stream, Charsets.UTF_8)))).apply {
-        isLenient = true
-    }
+    JsonReader(JsoncReader(stream.bufferedReader(Charsets.UTF_8))).apply { isLenient = true }
 
 private fun readArrayStream(
     stream: InputStream,
@@ -270,7 +266,7 @@ private class JsoncReader(private val source: Reader) : Reader() {
         while (written < len) {
             val ch = nextFilteredChar()
             if (ch < 0) break
-            cbuf[off + written++] = ch.toChar()
+            cbuf[off + written++] = Char(ch)
         }
         return if (written == 0) -1 else written
     }
@@ -291,7 +287,7 @@ private class JsoncReader(private val source: Reader) : Reader() {
     private fun nextFilteredChar(): Int {
         val ch = readRaw()
         if (ch < 0) return -1
-        val c = ch.toChar()
+        val c = Char(ch)
         return if (inString) {
             advanceStringState(c)
             ch
@@ -335,12 +331,12 @@ private class JsoncReader(private val source: Reader) : Reader() {
 
     private fun handleSlash(): Int {
         val next = readRaw()
-        return when (next.toChar()) {
-            '/' -> {
+        return when (next) {
+            '/'.code -> {
                 skipLineComment()
             }
 
-            '*' -> {
+            '*'.code -> {
                 val newlines = skipBlockComment()
                 if (newlines.isNotEmpty()) {
                     pushBack(newlines)
@@ -351,7 +347,7 @@ private class JsoncReader(private val source: Reader) : Reader() {
             }
 
             else -> {
-                if (next >= 0) pushBack(next.toChar().toString())
+                if (next >= 0) pushBack(Char(next).toString())
                 '/'.code
             }
         }
@@ -384,7 +380,7 @@ private class JsoncReader(private val source: Reader) : Reader() {
             if (next < 0) {
                 done = true
             } else {
-                val c = next.toChar()
+                val c = Char(next)
                 when {
                     c.isWhitespace() -> lookahead.append(c)
                     c == '/' -> done = !consumeCommentInto(lookahead)
@@ -419,7 +415,7 @@ private class JsoncReader(private val source: Reader) : Reader() {
 
             else -> {
                 target.append('/')
-                if (after >= 0) target.append(after.toChar())
+                if (after >= 0) target.append(Char(after))
                 false
             }
         }

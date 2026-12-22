@@ -98,7 +98,7 @@ internal fun checkRecipeSystem() {
             "Expected 3 emeralds from overridden shaped recipe, got $crafted"
         }
 
-        for (i in 0 until 9) grid.setInventorySlotContents(i, null)
+        for (i in 0..<9) grid.setInventorySlotContents(i, null)
         grid.setInventorySlotContents(0, ItemStack(Blocks.dirt))
         val disabledResult = CraftingManager.getInstance().findMatchingRecipe(grid, world)
         check(disabledResult?.item !== Items.nether_star) { "Disabled recipe should not register" }
@@ -112,7 +112,7 @@ internal fun checkRecipeSystem() {
         }
 
         // Verify mesh_upgrade custom recipe handler registered via cribrum.json.
-        for (i in 0 until 9) grid.setInventorySlotContents(i, null)
+        for (i in 0..<9) grid.setInventorySlotContents(i, null)
         for (slot in listOf(1, 3, 5, 7)) {
             grid.setInventorySlotContents(slot, ItemStack(Items.flint))
         }

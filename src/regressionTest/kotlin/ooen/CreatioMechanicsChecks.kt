@@ -121,7 +121,7 @@ private fun checkRotarySifter() {
     }
     world.setBlock(-1, 64, 2, Blocks.water)
     machine.setInventorySlotContents(0, ItemStack(raw, 2))
-    for (slot in 1 until machine.sizeInventory) {
+    for (slot in 1..<machine.sizeInventory) {
         machine.setInventorySlotContents(
             slot,
             ItemStack(Blocks.stone, 64),
@@ -133,11 +133,11 @@ private fun checkRotarySifter() {
     check(connected.all { it.input == null && it.hasPendingOutput })
     val disconnected = world.getTileEntity(0, 65, -2) as SieveMeshData
     check(disconnected.input == null && !disconnected.hasPendingOutput)
-    for (slot in 1 until machine.sizeInventory) machine.setInventorySlotContents(slot, null)
+    for (slot in 1..<machine.sizeInventory) machine.setInventorySlotContents(slot, null)
     world.runMachine(machine, 441, 500)
     check(connected.all { !it.hasPendingOutput })
     val apples =
-        (1 until machine.sizeInventory)
+        (1..<machine.sizeInventory)
             .mapNotNull(machine::getStackInSlot)
             .filter { it.item === Items.apple }
             .sumOf { it.stackSize }

@@ -151,7 +151,7 @@ internal class RotaryBlock(val part: RotaryPart) : Block(part.material) {
     ) {
         val machine = world.getTileEntity(x, y, z) as? RotaryMachine
         if (!world.isRemote && machine != null) {
-            for (slot in 0 until machine.sizeInventory) {
+            for (slot in 0..<machine.sizeInventory) {
                 machine.getStackInSlot(slot)?.let { dropBlockAsItem(world, x, y, z, it) }
             }
         }

@@ -48,7 +48,7 @@ internal class TreeSeed(
         val x = soil.posX
         val y = soil.posY
         val z = soil.posZ
-        if (y !in 0 until world.height - 1) return false
+        if (y !in 0..<world.height - 1) return false
         val plantY = y + 1
         val clearDirt = world.getBlock(x, y, z) == Blocks.dirt && world.isAirBlock(x, plantY, z)
         return clearDirt && canEditPlantingColumn(world, soil, player, stack)

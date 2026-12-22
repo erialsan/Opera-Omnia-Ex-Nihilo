@@ -118,7 +118,7 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable, InspectableB
         y: Int,
         z: Int,
     ): Boolean {
-        if (y !in 0 until world.height || !world.blockExists(x, y, z)) return false
+        if (y !in 0..<world.height || !world.blockExists(x, y, z)) return false
         val block = world.getBlock(x, y, z)
         return when {
             block === this || block === Blocks.air -> {

@@ -3,6 +3,7 @@ package ooen.fundamentum
 import cpw.mods.fml.common.eventhandler.SubscribeEvent
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
+import kotlin.math.nextDown
 import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.entity.EntityLivingBase
@@ -91,9 +92,9 @@ internal object BarrelMilking {
     private fun barrelUnder(cow: EntityLivingBase): BarrelContents? {
         val world = cow.worldObj
         val x = MathHelper.floor_double(cow.posX)
-        val y = MathHelper.floor_double(Math.nextDown(cow.boundingBox.minY))
+        val y = MathHelper.floor_double(cow.boundingBox.minY.nextDown())
         val z = MathHelper.floor_double(cow.posZ)
-        if (y !in 0 until world.height || !world.blockExists(x, y, z)) return null
+        if (y !in 0..<world.height || !world.blockExists(x, y, z)) return null
         return world.getTileEntity(x, y, z) as? BarrelContents
     }
 }

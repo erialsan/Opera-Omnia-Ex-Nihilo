@@ -26,7 +26,7 @@ internal abstract class RotaryMachine(id: String) :
     ProcessingInventory("tile.ooen.$id.name", SLOT_COUNT) {
     private var work = 0
     val animation = RotaryAnimation()
-    private val outputSlots = FIRST_OUTPUT until SLOT_COUNT
+    private val outputSlots = FIRST_OUTPUT..<SLOT_COUNT
     protected val input: ItemStack?
         get() = getStackInSlot(INPUT)
 

@@ -571,7 +571,7 @@ internal object RegressionTests {
                     2,
                     2,
                 )
-            for (slot in 0 until grid.sizeInventory) {
+            for (slot in 0..<grid.sizeInventory) {
                 grid.setInventorySlotContents(
                     slot,
                     ItemStack(fragment),

@@ -103,7 +103,7 @@ private fun checkStrainer(world: FeatureTestWorld) {
     }
 
     fun catchCount(): Int =
-        (0 until contents.sizeInventory).count { contents.getStackInSlot(it) != null }
+        (0..<contents.sizeInventory).count { contents.getStackInSlot(it) != null }
 
     tick(300)
     check(catchCount() == 0)
@@ -130,7 +130,7 @@ private fun checkStrainer(world: FeatureTestWorld) {
     )
     check(!contents.canInsertItem(0, firstCatch, down))
 
-    for (slot in 1 until contents.sizeInventory) {
+    for (slot in 1..<contents.sizeInventory) {
         contents.setInventorySlotContents(
             slot,
             ItemStack(Items.stick),
