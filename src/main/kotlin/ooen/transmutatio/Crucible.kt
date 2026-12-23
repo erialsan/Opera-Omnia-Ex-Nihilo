@@ -36,7 +36,7 @@ private const val CRUCIBLE_FAR_FOOT_START = 12.0 / 16
 private const val CRUCIBLE_FOOT_HEIGHT = 3.0 / 16
 internal const val CRUCIBLE_BASE = 4.0 / 16
 
-internal val CRUCIBLE_PARTS: List<AxisAlignedBB> =
+private val CRUCIBLE_PARTS: List<AxisAlignedBB> =
     listOf(
         AxisAlignedBB.getBoundingBox(
             0.0,
@@ -177,8 +177,6 @@ internal class Crucible(private val wood: VanillaWood?) :
     override fun isOpaqueCube(): Boolean = false
 
     override fun renderAsNormalBlock(): Boolean = false
-
-    override fun getRenderType(): Int = Transmutatio.crucibleRenderType
 
     override fun getOutlineShape(
         world: World,

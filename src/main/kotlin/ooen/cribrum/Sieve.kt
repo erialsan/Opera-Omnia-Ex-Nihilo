@@ -48,7 +48,7 @@ private const val SIEVE_FAR_LEG_START = 14.0 / 16
 private const val SIEVE_RIM_BASE = 11.0 / 16
 internal const val SIEVE_MESH_HEIGHT = 13.5 / 16
 
-internal val SIEVE_FRAME: List<AxisAlignedBB> =
+private val SIEVE_FRAME: List<AxisAlignedBB> =
     listOf(
         AxisAlignedBB.getBoundingBox(
             SIEVE_INNER_MIN,
@@ -182,8 +182,6 @@ internal class Sieve(
     override fun isOpaqueCube(): Boolean = false
 
     override fun renderAsNormalBlock(): Boolean = false
-
-    override fun getRenderType(): Int = Cribrum.sieveRenderType
 
     override fun getOutlineShape(
         world: World,

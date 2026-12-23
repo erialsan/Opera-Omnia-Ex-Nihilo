@@ -47,9 +47,6 @@ object Transmutatio {
     @Mod.InstanceFactory
     private fun modInstance(): Transmutatio = this
 
-    internal var crucibleRenderType = 0
-        private set
-
     private lateinit var endCake: Block
     private lateinit var witchWater: WitchWaterBlock
     private lateinit var witchWaterBucket: Item
@@ -66,7 +63,7 @@ object Transmutatio {
             IntegerBlockProperty.meta("bites"),
         )
         if (event.side.isClient) {
-            crucibleRenderType = CrucibleRenderer.register()
+            CrucibleRenderer.register()
             registerNeiMetadata("ooen_transmutatio", "wooden_crucible", SIEVE_NEI_HEIGHT)
             registerNeiMetadata("ooen_transmutatio", "fired_crucible", SIEVE_NEI_HEIGHT)
             registerNeiMetadata("ooen_transmutatio", "crucible_heat", itemName = "minecraft:torch")

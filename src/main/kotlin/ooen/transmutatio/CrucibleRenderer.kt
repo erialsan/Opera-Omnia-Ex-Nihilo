@@ -12,10 +12,9 @@ import ooen.fundamentum.BarrelRenderer
 
 @SideOnly(Side.CLIENT)
 internal object CrucibleRenderer {
-    fun register(): Int {
+    fun register() {
         OpenBlockRenderer.registerModels("ooen_transmutatio")
-        return OpenBlockRenderer.registerContents(
-            CRUCIBLE_PARTS,
+        OpenBlockRenderer.registerContents(
             CRUCIBLE_INNER_MIN..CRUCIBLE_INNER_MAX,
             CrucibleContents::class.java,
         ) { contents ->

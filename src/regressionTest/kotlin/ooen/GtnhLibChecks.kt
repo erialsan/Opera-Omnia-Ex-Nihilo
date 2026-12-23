@@ -37,6 +37,7 @@ import ooen.cribrum.Sieve
 import ooen.cribrum.Strainer
 import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.CompostBarrel
+import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.InfestedLeaves
 import ooen.fundamentum.VanillaWood
 import ooen.industria.AutoMachineBlock
@@ -74,6 +75,9 @@ private fun checkOreBlockCustomSound(world: FeatureTestWorld) {
 
 private fun checkOutlineShapes(world: FeatureTestWorld) {
     val barrel = CompostBarrel(VanillaWood.OAK)
+    check(barrel.renderType == 0)
+    val dynamicBarrel = CompostBarrel(null, "barrel_bop_test", hasJsonModel = false)
+    check(dynamicBarrel.renderType == Fundamentum.barrelRenderType)
     val barrelShape = barrel.getOutlineShape(world, 0, 10, 0)
     check(!barrelShape.isEmpty && barrelShape.lines.isNotEmpty())
     // Outer margin outside the 2/16..14/16 barrel shell should miss; the center bottom should hit.
@@ -97,6 +101,7 @@ private fun checkOutlineShapes(world: FeatureTestWorld) {
     )
 
     val crucible = Crucible(null)
+    check(crucible.renderType == 0)
     val crucibleShape = crucible.getOutlineShape(world, 0, 10, 0)
     check(!crucibleShape.isEmpty && crucibleShape.lines.isNotEmpty())
     // Gap between crucible feet near y = 0.05 should miss; center floor should hit.
@@ -120,6 +125,7 @@ private fun checkOutlineShapes(world: FeatureTestWorld) {
     )
 
     val sieve = Sieve(Items.string, VanillaWood.OAK)
+    check(sieve.renderType == 0)
     val sieveShape = sieve.getOutlineShape(world, 0, 10, 0)
     check(!sieveShape.isEmpty && sieveShape.lines.isNotEmpty())
     // Center ray downward should hit the clickable mesh plane; low center horizontal ray misses.
@@ -143,6 +149,7 @@ private fun checkOutlineShapes(world: FeatureTestWorld) {
     )
 
     val strainer = Strainer(VanillaWood.OAK)
+    check(strainer.renderType == 0)
     val strainerShape = strainer.getOutlineShape(world, 0, 10, 0)
     check(!strainerShape.isEmpty && strainerShape.lines.isNotEmpty())
     check(

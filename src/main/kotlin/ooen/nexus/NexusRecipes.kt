@@ -40,7 +40,13 @@ internal fun registerOtherWoodBarrels() {
                 GameRegistry.findBlock("BiomesOPlenty", slabId) ?: continue
             }
         val barrel =
-            CompostBarrel(null, id, BlockMeta(planks, plank), kind = BarrelMaterial.WOOD)
+            CompostBarrel(
+                    null,
+                    id,
+                    BlockMeta(planks, plank),
+                    kind = BarrelMaterial.WOOD,
+                    hasJsonModel = false,
+                )
                 .setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerBlock(barrel, VesselItem::class.java, id)
         GameRegistry.addShapedRecipe(

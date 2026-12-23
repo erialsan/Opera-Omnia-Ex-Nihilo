@@ -95,6 +95,7 @@ internal class CompostBarrel(
     private val surface: ImmutableBlockMeta? = null,
     private val kind: BarrelMaterial =
         if (wood == null) BarrelMaterial.STONE else BarrelMaterial.WOOD,
+    private val hasJsonModel: Boolean = true,
 ) : EnchantableVesselBlock(kind.blockMaterial), InspectableBlock, IBlockWithOutlineShape {
     val acceptsHotFluids: Boolean
         get() = kind != BarrelMaterial.WOOD
@@ -129,7 +130,7 @@ internal class CompostBarrel(
 
     override fun renderAsNormalBlock(): Boolean = false
 
-    override fun getRenderType(): Int = Fundamentum.barrelRenderType
+    override fun getRenderType(): Int = if (hasJsonModel) 0 else Fundamentum.barrelRenderType
 
     override fun getOutlineShape(
         world: World,

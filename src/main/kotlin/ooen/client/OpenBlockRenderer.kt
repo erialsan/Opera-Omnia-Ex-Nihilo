@@ -26,91 +26,39 @@ private const val INNER_FACE_BRIGHTNESS = 0.6f
 private const val CONTENTS_INSET = 0.001
 
 @SideOnly(Side.CLIENT)
-internal class OpenBlockRenderer
-private constructor(
-    private val id: Int,
-    private val parts: List<AxisAlignedBB>,
-    private val innerMin: Double,
-    private val innerMax: Double,
-    private val visibleContentsBottom: Double?,
-) : ISimpleBlockRenderingHandler {
-    override fun getRenderId(): Int = id
-
-    override fun shouldRender3DInInventory(modelId: Int): Boolean = true
-
-    override fun renderWorldBlock(
-        world: IBlockAccess,
-        x: Int,
-        y: Int,
-        z: Int,
-        block: Block,
-        modelId: Int,
-        renderer: RenderBlocks,
-    ): Boolean {
-        val renderAllFaces = renderer.renderAllFaces
-        renderer.renderAllFaces = true
-        try {
-            for (part in parts) {
-                renderer.setRenderBounds(
-                    part.minX,
-                    part.minY,
-                    part.minZ,
-                    part.maxX,
-                    part.maxY,
-                    part.maxZ,
-                )
-                renderer.renderStandardBlock(block, x, y, z)
-            }
-            return true
-        } finally {
-            renderer.renderAllFaces = renderAllFaces
-            renderer.setRenderBoundsFromBlock(block)
-        }
+internal object OpenBlockRenderer {
+    fun registerModels(modid: String) {
+        ModelRegistry.registerModid(modid)
     }
 
-    @Suppress("LongParameterList") // RenderBlocks takes a block and three origin coordinates.
-    private fun drawSurface(
-        renderer: RenderBlocks,
-        block: Block,
-        x: Double,
-        y: Double,
-        z: Double,
-        surface: Surface,
-        opacity: Float = 1f,
+    fun <T : TileEntity> registerContents(
+        innerBounds: ClosedFloatingPointRange<Double>,
+        tileClass: Class<T>,
+        visibleContentsBottom: Double? = null,
+        surfaceFor: (T) -> Surface?,
     ) {
-        val height = surface.height
-        val tessellator = TessellatorManager.get()
-        val red = ColorARGB.unpackRed(surface.color) / 255f
-        val green = ColorARGB.unpackGreen(surface.color) / 255f
-        val blue = ColorARGB.unpackBlue(surface.color) / 255f
-        tessellator.setColorRGBA_F(red, green, blue, opacity)
-        if (visibleContentsBottom != null && block.renderBlockPass != 0) {
-            // Inset the contents so their faces do not overlap the glass walls or floor.
-            val min = innerMin + CONTENTS_INSET
-            val max = innerMax - CONTENTS_INSET
-            val bottom = minOf(visibleContentsBottom + CONTENTS_INSET, height)
-            renderer.setRenderBounds(min, bottom, min, max, height, max)
-            renderer.renderFaceYNeg(block, x, y, z, surface.icon)
-            renderer.renderFaceXNeg(block, x, y, z, surface.icon)
-            renderer.renderFaceXPos(block, x, y, z, surface.icon)
-            renderer.renderFaceZNeg(block, x, y, z, surface.icon)
-            renderer.renderFaceZPos(block, x, y, z, surface.icon)
-        } else {
-            renderer.setRenderBounds(innerMin, height, innerMin, innerMax, height, innerMax)
-        }
-        renderer.renderFaceYPos(block, x, y, z, surface.icon)
-        if (surface.doubleSided) {
-            tessellator.setColorRGBA_F(
-                red * INNER_FACE_BRIGHTNESS,
-                green * INNER_FACE_BRIGHTNESS,
-                blue * INNER_FACE_BRIGHTNESS,
-                opacity,
-            )
-            renderer.renderFaceYNeg(block, x, y, z, surface.icon)
-        }
+        ClientRegistry.bindTileEntitySpecialRenderer(
+            tileClass,
+            ContentsRenderer(
+                innerBounds.start,
+                innerBounds.endInclusive,
+                visibleContentsBottom,
+                tileClass,
+                surfaceFor,
+            ),
+        )
     }
 
-    private inner class ContentsRenderer<T : TileEntity>(
+    fun registerShellFallback(parts: List<AxisAlignedBB>): Int {
+        val id = RenderingRegistry.getNextAvailableRenderId()
+        RenderingRegistry.registerBlockHandler(ShellFallbackRenderer(id, parts))
+        return id
+    }
+
+    private class ContentsRenderer<T : TileEntity>(
+        private val innerMin: Double,
+        private val innerMax: Double,
+        private val visibleContentsBottom: Double?,
         private val tileClass: Class<T>,
         private val surfaceFor: (T) -> Surface?,
     ) : TileEntitySpecialRenderer() {
@@ -193,71 +141,122 @@ private constructor(
                 GL11.glPopAttrib()
             }
         }
-    }
 
-    override fun renderInventoryBlock(
-        block: Block,
-        metadata: Int,
-        modelId: Int,
-        renderer: RenderBlocks,
-    ) {
-        val wood = block.getIcon(0, metadata)
-        val tessellator = TessellatorManager.get()
-        val origin = -0.5
-        tessellator.startDrawingQuads()
-        for (part in parts) {
-            renderer.setRenderBounds(
-                part.minX,
-                part.minY,
-                part.minZ,
-                part.maxX,
-                part.maxY,
-                part.maxZ,
-            )
-            tessellator.setNormal(0f, -1f, 0f)
-            renderer.renderFaceYNeg(block, origin, origin, origin, wood)
-            tessellator.setNormal(0f, 1f, 0f)
-            renderer.renderFaceYPos(block, origin, origin, origin, wood)
-            tessellator.setNormal(0f, 0f, -1f)
-            renderer.renderFaceZNeg(block, origin, origin, origin, wood)
-            tessellator.setNormal(0f, 0f, 1f)
-            renderer.renderFaceZPos(block, origin, origin, origin, wood)
-            tessellator.setNormal(-1f, 0f, 0f)
-            renderer.renderFaceXNeg(block, origin, origin, origin, wood)
-            tessellator.setNormal(1f, 0f, 0f)
-            renderer.renderFaceXPos(block, origin, origin, origin, wood)
-        }
-        tessellator.draw()
-        renderer.setRenderBoundsFromBlock(block)
-    }
-
-    companion object {
-        fun registerModels(modid: String) {
-            ModelRegistry.registerModid(modid)
-        }
-
-        fun <T : TileEntity> registerContents(
-            parts: List<AxisAlignedBB>,
-            innerBounds: ClosedFloatingPointRange<Double>,
-            tileClass: Class<T>,
-            visibleContentsBottom: Double? = null,
-            surfaceFor: (T) -> Surface?,
-        ): Int {
-            val id = RenderingRegistry.getNextAvailableRenderId()
-            val renderer =
-                OpenBlockRenderer(
-                    id,
-                    parts,
-                    innerBounds.start,
-                    innerBounds.endInclusive,
-                    visibleContentsBottom,
+        @Suppress("LongParameterList") // RenderBlocks takes a block and three origin coordinates.
+        private fun drawSurface(
+            renderer: RenderBlocks,
+            block: Block,
+            x: Double,
+            y: Double,
+            z: Double,
+            surface: Surface,
+            opacity: Float = 1f,
+        ) {
+            val height = surface.height
+            val tessellator = TessellatorManager.get()
+            val red = ColorARGB.unpackRed(surface.color) / 255f
+            val green = ColorARGB.unpackGreen(surface.color) / 255f
+            val blue = ColorARGB.unpackBlue(surface.color) / 255f
+            tessellator.setColorRGBA_F(red, green, blue, opacity)
+            if (visibleContentsBottom != null && block.renderBlockPass != 0) {
+                // Inset the contents so their faces do not overlap the glass walls or floor.
+                val min = innerMin + CONTENTS_INSET
+                val max = innerMax - CONTENTS_INSET
+                val bottom = minOf(visibleContentsBottom + CONTENTS_INSET, height)
+                renderer.setRenderBounds(min, bottom, min, max, height, max)
+                renderer.renderFaceYNeg(block, x, y, z, surface.icon)
+                renderer.renderFaceXNeg(block, x, y, z, surface.icon)
+                renderer.renderFaceXPos(block, x, y, z, surface.icon)
+                renderer.renderFaceZNeg(block, x, y, z, surface.icon)
+                renderer.renderFaceZPos(block, x, y, z, surface.icon)
+            } else {
+                renderer.setRenderBounds(innerMin, height, innerMin, innerMax, height, innerMax)
+            }
+            renderer.renderFaceYPos(block, x, y, z, surface.icon)
+            if (surface.doubleSided) {
+                tessellator.setColorRGBA_F(
+                    red * INNER_FACE_BRIGHTNESS,
+                    green * INNER_FACE_BRIGHTNESS,
+                    blue * INNER_FACE_BRIGHTNESS,
+                    opacity,
                 )
-            RenderingRegistry.registerBlockHandler(renderer)
-            ClientRegistry.bindTileEntitySpecialRenderer(
-                tileClass,
-                renderer.ContentsRenderer(tileClass, surfaceFor),
-            )
-            return id
+                renderer.renderFaceYNeg(block, x, y, z, surface.icon)
+            }
+        }
+    }
+
+    private class ShellFallbackRenderer(
+        private val id: Int,
+        private val parts: List<AxisAlignedBB>,
+    ) : ISimpleBlockRenderingHandler {
+        override fun getRenderId(): Int = id
+
+        override fun shouldRender3DInInventory(modelId: Int): Boolean = true
+
+        override fun renderWorldBlock(
+            world: IBlockAccess,
+            x: Int,
+            y: Int,
+            z: Int,
+            block: Block,
+            modelId: Int,
+            renderer: RenderBlocks,
+        ): Boolean {
+            val renderAllFaces = renderer.renderAllFaces
+            renderer.renderAllFaces = true
+            try {
+                for (part in parts) {
+                    renderer.setRenderBounds(
+                        part.minX,
+                        part.minY,
+                        part.minZ,
+                        part.maxX,
+                        part.maxY,
+                        part.maxZ,
+                    )
+                    renderer.renderStandardBlock(block, x, y, z)
+                }
+                return true
+            } finally {
+                renderer.renderAllFaces = renderAllFaces
+                renderer.setRenderBoundsFromBlock(block)
+            }
+        }
+
+        override fun renderInventoryBlock(
+            block: Block,
+            metadata: Int,
+            modelId: Int,
+            renderer: RenderBlocks,
+        ) {
+            val icon = block.getIcon(0, metadata)
+            val tessellator = TessellatorManager.get()
+            val origin = -0.5
+            tessellator.startDrawingQuads()
+            for (part in parts) {
+                renderer.setRenderBounds(
+                    part.minX,
+                    part.minY,
+                    part.minZ,
+                    part.maxX,
+                    part.maxY,
+                    part.maxZ,
+                )
+                tessellator.setNormal(0f, -1f, 0f)
+                renderer.renderFaceYNeg(block, origin, origin, origin, icon)
+                tessellator.setNormal(0f, 1f, 0f)
+                renderer.renderFaceYPos(block, origin, origin, origin, icon)
+                tessellator.setNormal(0f, 0f, -1f)
+                renderer.renderFaceZNeg(block, origin, origin, origin, icon)
+                tessellator.setNormal(0f, 0f, 1f)
+                renderer.renderFaceZPos(block, origin, origin, origin, icon)
+                tessellator.setNormal(-1f, 0f, 0f)
+                renderer.renderFaceXNeg(block, origin, origin, origin, icon)
+                tessellator.setNormal(1f, 0f, 0f)
+                renderer.renderFaceXPos(block, origin, origin, origin, icon)
+            }
+            tessellator.draw()
+            renderer.setRenderBoundsFromBlock(block)
         }
     }
 

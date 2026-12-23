@@ -109,8 +109,6 @@ internal class Strainer(private val wood: VanillaWood) :
 
     override fun renderAsNormalBlock(): Boolean = false
 
-    override fun getRenderType(): Int = Cribrum.strainerRenderType
-
     override fun getOutlineShape(
         world: World,
         x: Int,
@@ -253,12 +251,12 @@ internal object StrainerRenderer {
         net = registerMeshIcon(register, "minecraft:wool_colored_white", MeshTier.STRING)
     }
 
-    fun register(): Int =
+    fun register() {
         OpenBlockRenderer.registerContents(
-            STRAINER_FRAME,
             STRAINER_POST_WIDTH..STRAINER_FAR_POST,
             StrainerContents::class.java,
         ) {
             Surface(net, STRAINER_BASKET_BOTTOM, doubleSided = true)
         }
+    }
 }

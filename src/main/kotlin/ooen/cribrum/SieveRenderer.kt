@@ -7,10 +7,9 @@ import ooen.client.OpenBlockRenderer.Surface
 
 @SideOnly(Side.CLIENT)
 internal object SieveRenderer {
-    fun register(): Int {
+    fun register() {
         OpenBlockRenderer.registerModels("ooen_cribrum")
-        return OpenBlockRenderer.registerContents(
-            SIEVE_FRAME,
+        OpenBlockRenderer.registerContents(
             SIEVE_INNER_MIN..SIEVE_INNER_MAX,
             SieveMeshData::class.java,
         ) { data ->

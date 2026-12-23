@@ -26,13 +26,13 @@ internal object BarrelRenderer {
 
     fun register(): Int {
         OpenBlockRenderer.registerModels("ooen_fundamentum")
-        return OpenBlockRenderer.registerContents(
-            BARREL_PARTS,
+        OpenBlockRenderer.registerContents(
             BARREL_INNER_MIN..BARREL_INNER_MAX,
             BarrelContents::class.java,
             BARREL_FLOOR_TOP,
             ::contentsSurface,
         )
+        return OpenBlockRenderer.registerShellFallback(BARREL_PARTS)
     }
 
     private fun contentsSurface(barrel: BarrelContents): Surface? {

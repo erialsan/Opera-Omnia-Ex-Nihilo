@@ -72,19 +72,13 @@ object Cribrum {
     internal var netheriteAvailable = false
         private set
 
-    internal var sieveRenderType: Int = 0
-        private set
-
-    internal var strainerRenderType: Int = 0
-        private set
-
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         OoenConfigRegistry.register("cribrum", CribrumConfig::class.java)
         BlockPropertyRegistry.registerProperty(Sieve::class.java, SieveStage)
         if (event.side.isClient) {
-            sieveRenderType = SieveRenderer.register()
-            strainerRenderType = StrainerRenderer.register()
+            SieveRenderer.register()
+            StrainerRenderer.register()
             registerNeiMetadata("ooen_cribrum", "sieve", SIEVE_NEI_HEIGHT)
         }
         mesh.setCreativeTab(Fundamentum.creativeTab)
