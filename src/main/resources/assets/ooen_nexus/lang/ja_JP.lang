@@ -81,3 +81,16 @@ tc.research_text.OOEN_ELDRITCH_PORTAL=自然生成に頼らず祭壇を組み立
 ooen.research.OOEN_ELDRITCH_PORTAL=プライマルチャームを虚無鋼と異界の目で浸魔すると、祭壇と暗黒のオーラ節を設置できるキットになる。
 item.ooen.marble_chip.name=大理石の小片
 item.ooen.limestone_chip.name=石灰岩の小片
+
+ooen_nexus.config.compatibility=MOD 連携
+ooen_nexus.config.compatibility.replacemachinecrushingrecipes=競合する機械粉砕レシピを置換
+ooen_nexus.config.compatibility.enableae2=Applied Energistics 2 連携を有効化
+ooen_nexus.config.compatibility.enablebotania=Botania 連携を有効化
+ooen_nexus.config.compatibility.enableforestry=Forestry 連携を有効化
+ooen_nexus.config.compatibility.enablethermal=Thermal 連携を有効化
+ooen_nexus.config.compatibility.enabletinkers=Tinkers' Construct / Steelworks 連携を有効化
+ooen_nexus.config.compatibility.enablethaumcraft=Thaumcraft 連携を有効化
+ooen_nexus.config.compatibility.enablebloodmagic=Blood Magic 連携を有効化
+ooen_nexus.config.compatibility.enablechisel=Chisel 連携を有効化
+ooen_nexus.config.compatibility.enableredstonearsenal=Redstone Arsenal 連携を有効化
+ooen_nexus.config.compatibility.enablemachinecrushing=他MOD機械の粉砕連携を有効化

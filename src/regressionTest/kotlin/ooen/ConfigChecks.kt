@@ -1,9 +1,11 @@
 package ooen
 
+import com.gtnewhorizon.gtnhlib.config.Config
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager
 import java.io.File
 import java.nio.file.Files
 import net.minecraft.launchwrapper.Launch
+import net.minecraftforge.common.config.ConfigCategory
 import ooen.compressio.CompressioConfig
 import ooen.core.OoenConfigRegistry
 import ooen.cribrum.CribrumConfig
@@ -62,8 +64,71 @@ internal fun checkUnifiedConfigs() {
         check(OoenConfigRegistry.get("malleus.hammerDigSpeed") == 4.0f)
         check(OoenConfigRegistry.get("nexus.replaceMachineCrushingRecipes") == true)
         check(OoenConfigRegistry.get("unknown.field") == null)
+        checkConfigMetadataAndLangKeys(modules)
     } finally {
         Launch.minecraftHome = previousHome
         tempHome.deleteRecursively()
+    }
+}
+
+private fun checkConfigMetadataAndLangKeys(modules: List<Pair<String, Class<*>>>) {
+    val transmutatio = ConfigurationManager.getConfig(TransmutatioConfig::class.java)
+    check(transmutatio.getCategory("crucible").requiresMcRestart()) {
+        "TransmutatioConfig.crucible must propagate RequiresMcRestart from oreBlockMeltAmount"
+    }
+    check(
+        TransmutatioConfig.CrucibleSettings::class
+            .java
+            .getDeclaredField("oreBlockMeltAmount")
+            .isAnnotationPresent(Config.RequiresMcRestart::class.java)
+    )
+    val genesis = ConfigurationManager.getConfig(GenesisConfig::class.java)
+    check(genesis.getCategory("world").requiresWorldRestart()) {
+        "GenesisConfig.world must require world restart"
+    }
+
+    val missing = mutableListOf<String>()
+    for ((_, configClass) in modules) {
+        val modid = checkNotNull(configClass.getAnnotation(Config::class.java)).modid
+        val config = ConfigurationManager.getConfig(configClass)
+        val keys = linkedSetOf<String>()
+        fun collect(category: ConfigCategory) {
+            if (category.qualifiedName.isNotEmpty()) {
+                keys += category.languagekey
+            }
+            for (prop in category.values) {
+                keys += prop.languageKey
+            }
+            for (child in category.children) {
+                collect(child)
+            }
+        }
+        for (name in config.categoryNames) {
+            val cat = config.getCategory(name)
+            if (!cat.isChild) collect(cat)
+        }
+        for (locale in listOf("en_US", "ja_JP")) {
+            val path = "/assets/$modid/lang/$locale.lang"
+            val langKeys =
+                requireNotNull(RegressionTests::class.java.getResourceAsStream(path)) {
+                        "Missing lang file: $path"
+                    }
+                    .bufferedReader()
+                    .useLines { lines ->
+                        lines
+                            .mapNotNull { line ->
+                                val idx = line.indexOf('=')
+                                if (idx > 0 && !line.startsWith('#')) line.substring(0, idx)
+                                else null
+                            }
+                            .toSet()
+                    }
+            for (key in keys) {
+                if (key !in langKeys) missing += "$modid/$locale: $key"
+            }
+        }
+    }
+    check(missing.isEmpty()) {
+        "Missing config lang keys (${missing.size}):\n" + missing.joinToString("\n")
     }
 }

@@ -7,3 +7,7 @@ item.ooen.small_ore_dust.name=Small %s Ore Dust
 ooen_materia.config.materials=Materials
 ooen_materia.config.metalWhitelist=Metal Whitelist
 ooen_materia.config.metalWhitelist.tooltip=Controls which metals can be obtained or processed without removing saved items. Names are case-sensitive. Restart Minecraft to apply changes.
+
+ooen_materia.config.materials.registeredextrametals=Registered Extra Metals
+ooen_materia.config.materials.enablejaopcaintegration=Enable JAOPCA Integration
+ooen_materia.config.materials.enabledynamicorerecipes=Enable Dynamic Ore Recipes

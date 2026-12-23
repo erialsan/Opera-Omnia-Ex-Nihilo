@@ -20,3 +20,13 @@ tile.ooen.rotary_sifter.name=回転式自動篩
 ooen.machine.redstone.ignore=レッドストーン信号を無視
 ooen.machine.redstone.high=信号があるときに稼働
 ooen.machine.redstone.low=信号がないときに稼働
+
+ooen_industria.config.machines=自動機械
+ooen_industria.config.machines.energycapacity=基本エネルギー容量 (RF)
+ooen_industria.config.machines.baseenergypertick=基本消費電力 (RF/t)
+ooen_industria.config.machines.speedupgradeextrarf=速度アップグレード追加電力 (RF/t)
+ooen_industria.config.machines.fortuneupgradeextrarf=幸運アップグレード追加電力 (RF/t)
+ooen_industria.config.machines.workperbatch=1バッチの必要作業量
+ooen_industria.config.rotary=回転機械
+ooen_industria.config.rotary.sampleticks=トルク計測間隔 (tick)
+ooen_industria.config.rotary.workpercycle=1サイクルの必要トルク作業量

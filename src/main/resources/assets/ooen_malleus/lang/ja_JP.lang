@@ -24,3 +24,11 @@ item.ooen.ice_shard.name=氷の破片
 
 tile.ooen.crushed_blackstone.name=砕いたブラックストーン
 tile.ooen.crushed_deepslate.name=砕いた深層岩
+
+ooen_malleus.config.malleus=ハンマー・粉砕
+ooen_malleus.config.malleus.hammerdurabilitymultiplier=ハンマー耐久値倍率
+ooen_malleus.config.malleus.hammerdigspeed=ハンマー採掘速度
+ooen_malleus.config.malleus.baseorefragments=鉱石粉砕の基本破片数
+ooen_malleus.config.malleus.basesawdust=原木粉砕の基本おがくず数
+ooen_malleus.config.malleus.enablechickenstick=チキン棒を有効化
+ooen_malleus.config.malleus.enablebatzapper=バットザッパーを有効化

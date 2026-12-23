@@ -1,1 +1,20 @@
 generator.ooen_void=Void World
+
+ooen_genesis.config.world=Void ワールド
+ooen_genesis.config.world.voidnether=Void ネザー
+ooen_genesis.config.world.voidend=Void エンド
+ooen_genesis.config.world.netherfortresses=ネザー要塞を生成
+ooen_genesis.config.world.startingtorch=初期アイテムに松明を配布
+ooen_genesis.config.world.startingwateringcan=初期アイテムにじょうろを配布
+ooen_genesis.config.world.spawntree=初期スポーンの木
+ooen_genesis.config.forgivingvoid=Forgiving Void
+ooen_genesis.config.forgivingvoid.enabled=Forgiving Void を有効化
+ooen_genesis.config.forgivingvoid.triggeraty=発動するY座標
+ooen_genesis.config.forgivingvoid.fallingheight=救出後の落下開始高度
+ooen_genesis.config.forgivingvoid.damageonfall=着地時の落下ダメージ
+ooen_genesis.config.forgivingvoid.preventdeath=着地ダメージでの死亡を防止
+ooen_genesis.config.forgivingvoid.triggerinoverworld=オーバーワールドで有効化
+ooen_genesis.config.forgivingvoid.triggerinnether=ネザーで有効化
+ooen_genesis.config.forgivingvoid.triggerinend=エンドで有効化
+ooen_genesis.config.forgivingvoid.dimensionblacklist=対象外ディメンション一覧
+ooen_genesis.config.forgivingvoid.dimensionblacklistiswhitelist=対象外一覧をホワイトリスト扱い

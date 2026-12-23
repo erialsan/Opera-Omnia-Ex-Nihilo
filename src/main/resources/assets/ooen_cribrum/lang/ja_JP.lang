@@ -48,3 +48,18 @@ item.ooen.crimson_nylium_spores.name=真紅のナイリウムの胞子
 item.ooen.warped_nylium_spores.name=歪んだナイリウムの胞子
 
 ooen.nei.sieve.requires_water=篩の上に水源が必要
+
+ooen_cribrum.config.sieve=篩
+ooen_cribrum.config.sieve.sieverange=連動する周囲の篩の半径
+ooen_cribrum.config.sieve.simultaneoussieves=隣接する通常の篩を同時操作
+ooen_cribrum.config.sieve.simultaneouscompressedsieves=隣接する圧縮篩を同時操作
+ooen_cribrum.config.sieve.automatedhandsieves=偽プレイヤーによる手動篩操作を許可
+ooen_cribrum.config.sieve.limitautomatedhandsieves=偽プレイヤーの同時操作を1台に制限
+ooen_cribrum.config.sieve.meshtiermultiplier=メッシュ段階ごとのドロップ率倍率
+ooen_cribrum.config.sieve.compressedsieverolls=圧縮篩のドロップ試行回数
+ooen_cribrum.config.sieve.siftintervalticks=手動篩のクリック間隔 (tick)
+ooen_cribrum.config.sieve.siftcompleteprogress=篩掛け完了までの必要進捗
+ooen_cribrum.config.sieve.enablemeshenchanting=メッシュのエンチャントを有効化
+ooen_cribrum.config.strainer=ストレーナー
+ooen_cribrum.config.strainer.mincatchseconds=最小捕獲間隔 (秒)
+ooen_cribrum.config.strainer.maxcatchseconds=最大捕獲間隔 (秒)

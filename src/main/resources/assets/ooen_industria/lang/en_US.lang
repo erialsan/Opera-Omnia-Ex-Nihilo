@@ -20,3 +20,13 @@ tile.ooen.rotary_sifter.name=Rotary Sifter
 ooen.machine.redstone.ignore=Ignore redstone
 ooen.machine.redstone.high=Run when powered
 ooen.machine.redstone.low=Run when unpowered
+
+ooen_industria.config.machines=Auto Machines
+ooen_industria.config.machines.energycapacity=Base Energy Capacity (RF)
+ooen_industria.config.machines.baseenergypertick=Base Energy Consumption (RF/t)
+ooen_industria.config.machines.speedupgradeextrarf=Speed Upgrade Extra RF/t
+ooen_industria.config.machines.fortuneupgradeextrarf=Fortune Upgrade Extra RF/t
+ooen_industria.config.machines.workperbatch=Work Units Per Batch
+ooen_industria.config.rotary=Rotary Machines
+ooen_industria.config.rotary.sampleticks=Torque Sample Interval (Ticks)
+ooen_industria.config.rotary.workpercycle=Torque Work Per Cycle

@@ -30,3 +30,8 @@ tile.ooen.compressed_moss_block.name=圧縮苔ブロック
 tile.ooen.compressed_andesite.name=圧縮安山岩
 tile.ooen.compressed_diorite.name=圧縮閃緑岩
 tile.ooen.compressed_granite.name=圧縮花崗岩
+
+ooen_compressio.config.compressedmobs=圧縮Mob
+ooen_compressio.config.compressedmobs.chance=圧縮Mobの出現確率
+ooen_compressio.config.compressedmobs.size=討伐時に出現するMob数
+ooen_compressio.config.compressedmobs.allowedmobs=対象MobのエンティティID

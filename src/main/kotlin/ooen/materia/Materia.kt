@@ -48,9 +48,6 @@ object Materia {
         )
         config = ConfigurationManager.getConfig(MateriaConfig::class.java)
         registeredMetals = configureMateriaMetals(config)
-        val category = config.getCategory(MATERIALS_CATEGORY)
-        category.setLanguageKey("ooen_materia.config.materials")
-        category.setRequiresMcRestart(true)
         if (config.hasChanged()) config.save()
         if (
             event.side.isClient &&

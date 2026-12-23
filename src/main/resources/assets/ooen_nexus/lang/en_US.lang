@@ -81,3 +81,16 @@ tc.research_text.OOEN_ELDRITCH_PORTAL=Construct an altar without world generatio
 ooen.research.OOEN_ELDRITCH_PORTAL=Infuse a Primal Charm with void metal and eldritch eyes to obtain a kit that places an altar and dark node.
 item.ooen.marble_chip.name=Marble Chip
 item.ooen.limestone_chip.name=Limestone Chip
+
+ooen_nexus.config.compatibility=Mod Compatibility
+ooen_nexus.config.compatibility.replacemachinecrushingrecipes=Replace Conflicting Machine Crushing Recipes
+ooen_nexus.config.compatibility.enableae2=Enable Applied Energistics 2 Integration
+ooen_nexus.config.compatibility.enablebotania=Enable Botania Integration
+ooen_nexus.config.compatibility.enableforestry=Enable Forestry Integration
+ooen_nexus.config.compatibility.enablethermal=Enable Thermal Integration
+ooen_nexus.config.compatibility.enabletinkers=Enable Tinkers' Construct / Steelworks Integration
+ooen_nexus.config.compatibility.enablethaumcraft=Enable Thaumcraft Integration
+ooen_nexus.config.compatibility.enablebloodmagic=Enable Blood Magic Integration
+ooen_nexus.config.compatibility.enablechisel=Enable Chisel Integration
+ooen_nexus.config.compatibility.enableredstonearsenal=Enable Redstone Arsenal Integration
+ooen_nexus.config.compatibility.enablemachinecrushing=Enable Machine Crushing Integration

@@ -24,3 +24,11 @@ item.ooen.ice_shard.name=Ice Shard
 
 tile.ooen.crushed_blackstone.name=Crushed Blackstone
 tile.ooen.crushed_deepslate.name=Crushed Deepslate
+
+ooen_malleus.config.malleus=Malleus
+ooen_malleus.config.malleus.hammerdurabilitymultiplier=Hammer Durability Multiplier
+ooen_malleus.config.malleus.hammerdigspeed=Hammer Dig Speed
+ooen_malleus.config.malleus.baseorefragments=Base Ore Fragments
+ooen_malleus.config.malleus.basesawdust=Base Sawdust Drops
+ooen_malleus.config.malleus.enablechickenstick=Enable Chicken Stick
+ooen_malleus.config.malleus.enablebatzapper=Enable Bat Zapper

@@ -1,1 +1,20 @@
 generator.ooen_void=Void World
+
+ooen_genesis.config.world=Void World
+ooen_genesis.config.world.voidnether=Void Nether
+ooen_genesis.config.world.voidend=Void End
+ooen_genesis.config.world.netherfortresses=Generate Nether Fortresses
+ooen_genesis.config.world.startingtorch=Give Starting Torch
+ooen_genesis.config.world.startingwateringcan=Give Starting Watering Can
+ooen_genesis.config.world.spawntree=Starting Spawn Tree
+ooen_genesis.config.forgivingvoid=Forgiving Void
+ooen_genesis.config.forgivingvoid.enabled=Enable Forgiving Void
+ooen_genesis.config.forgivingvoid.triggeraty=Trigger Y Level
+ooen_genesis.config.forgivingvoid.fallingheight=Rescue Drop Height
+ooen_genesis.config.forgivingvoid.damageonfall=Landing Fall Damage
+ooen_genesis.config.forgivingvoid.preventdeath=Prevent Fatal Landing Damage
+ooen_genesis.config.forgivingvoid.triggerinoverworld=Trigger In Overworld
+ooen_genesis.config.forgivingvoid.triggerinnether=Trigger In Nether
+ooen_genesis.config.forgivingvoid.triggerinend=Trigger In End
+ooen_genesis.config.forgivingvoid.dimensionblacklist=Dimension Blacklist
+ooen_genesis.config.forgivingvoid.dimensionblacklistiswhitelist=Treat Blacklist As Whitelist

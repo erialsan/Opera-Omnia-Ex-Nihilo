@@ -59,3 +59,16 @@ fluid.ooen.blood=Blood
 fluid.ooen.brine=Brine
 tile.ooen.blood.name=Blood
 tile.ooen.brine.name=Brine
+
+ooen_transmutatio.config.crucible=Crucible
+ooen_transmutatio.config.crucible.porcelaincapacity=Porcelain Crucible Capacity (mB)
+ooen_transmutatio.config.crucible.woodencapacity=Wooden Crucible Capacity (mB)
+ooen_transmutatio.config.crucible.oreblockmeltamount=Ore Block Melt Amount (mB)
+ooen_transmutatio.config.crucible.fluidtemperatureperheat=Fluid Temperature Per Heat
+ooen_transmutatio.config.crucible.woodenmeltrate=Wooden Crucible Melt Rate
+ooen_transmutatio.config.crucible.enablesaltbottle=Enable Salt Bottle Collection
+ooen_transmutatio.config.endcake=End Cake
+ooen_transmutatio.config.endcake.alloweatingwhilefull=Allow Eating While Full
+ooen_transmutatio.config.endcake.regenticks=Slice Regeneration Time (Ticks)
+ooen_transmutatio.config.witchwater=Witch Water
+ooen_transmutatio.config.witchwater.fabricaefluidgenerators=Use Fabricae Fluid Generator Tables

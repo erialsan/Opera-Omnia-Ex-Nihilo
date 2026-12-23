@@ -40,3 +40,10 @@ tile.ooen.turtle_bait.name=カメのエサ
 ooen.bait.need_snow=周囲に雪が必要
 ooen.bait.need_mycelium=周囲に菌糸が必要
 ooen.bait.missing_animal=この動物は利用できない
+
+ooen_vita.config.wateringcan=じょうろ
+ooen_vita.config.wateringcan.intervalticks=水やり間隔 (tick)
+ooen_vita.config.wateringcan.waterperuse=1回あたりの水消費量 (mB)
+ooen_vita.config.features=機能
+ooen_vita.config.features.enableanimalbaits=動物の餌を有効化
+ooen_vita.config.features.enablesummoningdolls=召喚人形を有効化

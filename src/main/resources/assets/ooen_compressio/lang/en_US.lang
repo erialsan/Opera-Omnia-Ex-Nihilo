@@ -30,3 +30,8 @@ tile.ooen.compressed_moss_block.name=Compressed Moss Block
 tile.ooen.compressed_andesite.name=Compressed Andesite
 tile.ooen.compressed_diorite.name=Compressed Diorite
 tile.ooen.compressed_granite.name=Compressed Granite
+
+ooen_compressio.config.compressedmobs=Compressed Mobs
+ooen_compressio.config.compressedmobs.chance=Compressed Mob Spawn Chance
+ooen_compressio.config.compressedmobs.size=Mobs Released On Kill
+ooen_compressio.config.compressedmobs.allowedmobs=Allowed Mob Entity IDs

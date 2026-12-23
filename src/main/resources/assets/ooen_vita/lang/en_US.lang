@@ -40,3 +40,10 @@ tile.ooen.turtle_bait.name=Turtle Bait
 ooen.bait.need_snow=Needs surrounding snow
 ooen.bait.need_mycelium=Needs surrounding mycelium
 ooen.bait.missing_animal=This animal is unavailable
+
+ooen_vita.config.wateringcan=Watering Can
+ooen_vita.config.wateringcan.intervalticks=Watering Interval (Ticks)
+ooen_vita.config.wateringcan.waterperuse=Water Per Use (mB)
+ooen_vita.config.features=Features
+ooen_vita.config.features.enableanimalbaits=Enable Animal Baits
+ooen_vita.config.features.enablesummoningdolls=Enable Summoning Dolls
