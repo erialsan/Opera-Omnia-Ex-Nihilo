@@ -2,6 +2,7 @@ package ooen
 
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonParser
+import com.gtnewhorizon.gtnhlib.api.thaumcraft.EnhancedInfusionRecipe
 import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import com.gtnewhorizon.gtnhlib.blockstate.properties.BooleanBlockProperty
 import com.gtnewhorizon.gtnhlib.blockstate.properties.IntegerBlockProperty
@@ -411,4 +412,23 @@ private fun checkUtilityHelpers() {
 
     check(BlockMeta(Blocks.stone, 1) == BlockMeta(Blocks.stone, 1))
     check(BlockMeta(Blocks.stone, 1) != BlockMeta(Blocks.stone, 2))
+
+    val replacement =
+        EnhancedInfusionRecipe.Replacement(
+            ItemStack(Items.water_bucket),
+            ItemStack(Items.bucket),
+            false,
+        )
+    val infusion =
+        EnhancedInfusionRecipe(
+            "OOEN_TEST",
+            ItemStack(Blocks.sapling),
+            0,
+            null,
+            ItemStack(Blocks.sapling),
+            arrayOf(ItemStack(Items.water_bucket)),
+            listOf(replacement),
+        )
+    check(infusion.replacements.single() == replacement)
+    check(infusion.replacements.single().output().item === Items.bucket)
 }

@@ -1,7 +1,9 @@
 package ooen.nexus
 
+import com.gtnewhorizon.gtnhlib.api.thaumcraft.EnhancedInfusionRecipe
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.init.Blocks
+import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import thaumcraft.api.ThaumcraftApi
 import thaumcraft.api.aspects.Aspect
@@ -23,7 +25,7 @@ internal fun registerThaumcraftInfusionResearch(matrix: String) {
     val witchWater = GameRegistry.findItem("ooen_transmutatio", "witch_water_bucket") ?: return
     val salisMundus = thaumcraftStack("ItemResource", SALIS_MUNDUS_META) ?: return
     val greatwoodRecipe =
-        ThaumcraftApi.addInfusionCraftingRecipe(
+        EnhancedInfusionRecipe.addEnhancedInfusionCraftingRecipe(
             TREES,
             greatwood,
             TREE_INFUSION_INSTABILITY,
@@ -34,6 +36,13 @@ internal fun registerThaumcraftInfusionResearch(matrix: String) {
                     ItemStack(Blocks.red_flower),
                     ItemStack(Blocks.yellow_flower),
                 ),
+            listOf(
+                EnhancedInfusionRecipe.Replacement(
+                    ItemStack(witchWater),
+                    ItemStack(Items.bucket),
+                    false,
+                )
+            ),
         )
     val silverwoodRecipe =
         ThaumcraftApi.addInfusionCraftingRecipe(
