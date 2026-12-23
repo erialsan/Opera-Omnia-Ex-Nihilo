@@ -1,7 +1,6 @@
 package ooen
 
 import cpw.mods.fml.common.registry.GameRegistry
-import java.io.File
 import net.minecraft.entity.item.EntityItem
 import net.minecraft.entity.passive.EntityChicken
 import net.minecraft.init.Blocks
@@ -11,13 +10,13 @@ import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.util.DamageSource
 import net.minecraft.world.EnumDifficulty
-import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.event.entity.EntityJoinWorldEvent
 import net.minecraftforge.event.entity.living.LivingDeathEvent
 import net.minecraftforge.event.entity.player.AttackEntityEvent
 import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent
 import ooen.compressio.CompressedMobs
+import ooen.compressio.defaultCompressedMobs
 import ooen.industria.AutoCompactorTile
 import ooen.industria.INPUT_SLOT
 import ooen.industria.OUTPUT_SLOTS
@@ -83,9 +82,11 @@ private fun checkChickenStick() {
 
 private fun checkCompressedMobs() {
     val world = FeatureTestWorld()
-    val config = Configuration(File("compressum-regression.cfg"))
-    config.get("compressedMobs", "chance", 1.0).set(1.0)
-    val mobs = CompressedMobs(config)
+    val mobs =
+        CompressedMobs(
+            chanceProvider = { 1f },
+            allowedProvider = { defaultCompressedMobs().toSet() },
+        )
     val original = EntityChicken(world).apply { growingAge = -100 }
     mobs.onJoin(EntityJoinWorldEvent(original, world))
     check(original.hasCustomNameTag() && original.alwaysRenderNameTag)

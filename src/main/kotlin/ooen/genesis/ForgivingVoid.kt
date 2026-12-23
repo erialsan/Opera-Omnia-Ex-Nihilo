@@ -10,112 +10,17 @@ import net.minecraft.network.NetHandlerPlayServer
 import net.minecraft.potion.Potion
 import net.minecraft.potion.PotionEffect
 import net.minecraft.util.DamageSource
-import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.event.entity.living.LivingFallEvent
 
-internal const val FORGIVING_VOID_CATEGORY = "forgivingVoid"
 private const val VOID_FALL_FLAG = "ooen_genesis:forgiving_void_fall"
-private const val MIN_TRIGGER_AT_Y = -64
-private const val DEFAULT_TRIGGER_AT_Y = -32
-private const val DEFAULT_DAMAGE_ON_FALL = 19
-private const val MIN_FALLING_HEIGHT = 256
-private const val DEFAULT_FALLING_HEIGHT = 300
-private const val MAX_FALLING_HEIGHT = 4096
 private const val BLINDNESS_TICKS = 60
 private const val BLINDNESS_AMPLIFIER = 3
 
-internal class ForgivingVoid
-private constructor(private val settings: () -> GenesisConfig.ForgivingVoidSettings) {
-    constructor() : this({ GenesisConfig.forgivingVoid })
-
-    constructor(
-        config: Configuration
-    ) : this(
-        settings =
-            GenesisConfig.ForgivingVoidSettings()
-                .apply {
-                    enabled =
-                        config.getBoolean(
-                            "enabled",
-                            FORGIVING_VOID_CATEGORY,
-                            true,
-                            "Teleport players falling into the void back into the sky.",
-                        )
-                    triggerAtY =
-                        config.getInt(
-                            "triggerAtY",
-                            FORGIVING_VOID_CATEGORY,
-                            DEFAULT_TRIGGER_AT_Y,
-                            MIN_TRIGGER_AT_Y,
-                            0,
-                            "The Y level at which Forgiving Void sends the player back into the sky.",
-                        )
-                    fallingHeight =
-                        config.getInt(
-                            "fallingHeight",
-                            FORGIVING_VOID_CATEGORY,
-                            DEFAULT_FALLING_HEIGHT,
-                            MIN_FALLING_HEIGHT,
-                            MAX_FALLING_HEIGHT,
-                            "The Y level from which the player falls after being rescued from the void.",
-                        )
-                    damageOnFall =
-                        config.getInt(
-                            "damageOnFall",
-                            FORGIVING_VOID_CATEGORY,
-                            DEFAULT_DAMAGE_ON_FALL,
-                            0,
-                            Int.MAX_VALUE,
-                            "The amount of fall damage applied when landing after a void rescue.",
-                        )
-                    preventDeath =
-                        config.getBoolean(
-                            "preventDeath",
-                            FORGIVING_VOID_CATEGORY,
-                            false,
-                            "Limit landing damage after a void rescue to leave at least half a heart.",
-                        )
-                    triggerInOverworld =
-                        config.getBoolean(
-                            "triggerInOverworld",
-                            FORGIVING_VOID_CATEGORY,
-                            true,
-                            "Enable Forgiving Void in the Overworld (dimension 0).",
-                        )
-                    triggerInNether =
-                        config.getBoolean(
-                            "triggerInNether",
-                            FORGIVING_VOID_CATEGORY,
-                            true,
-                            "Enable Forgiving Void in the Nether (dimension -1).",
-                        )
-                    triggerInEnd =
-                        config.getBoolean(
-                            "triggerInEnd",
-                            FORGIVING_VOID_CATEGORY,
-                            true,
-                            "Enable Forgiving Void in the End (dimension 1).",
-                        )
-                    dimensionBlacklist =
-                        config
-                            .get(
-                                FORGIVING_VOID_CATEGORY,
-                                "dimensionBlacklist",
-                                IntArray(0),
-                                "Additional dimension IDs excluded from Forgiving Void; " +
-                                    "vanilla dimension flags take priority.",
-                            )
-                            .intList
-                    dimensionBlacklistIsWhitelist =
-                        config.getBoolean(
-                            "dimensionBlacklistIsWhitelist",
-                            FORGIVING_VOID_CATEGORY,
-                            false,
-                            "Treat dimensionBlacklist as a whitelist; vanilla dimension flags still take priority.",
-                        )
-                }
-                .let { snapshot -> { snapshot } }
-    )
+internal class ForgivingVoid(
+    private val settings: () -> GenesisConfig.ForgivingVoidSettings = {
+        GenesisConfig.forgivingVoid
+    }
+) {
 
     internal val enabled: Boolean
         get() = settings().enabled

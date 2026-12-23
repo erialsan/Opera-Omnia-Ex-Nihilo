@@ -13,7 +13,6 @@ import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import net.minecraft.util.StatCollector
-import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.common.util.FakePlayer
 import net.minecraftforge.event.entity.EntityJoinWorldEvent
 import net.minecraftforge.event.entity.living.LivingDeathEvent
@@ -23,9 +22,6 @@ private const val STATE = "ooen_compressio:mob_compression"
 private const val ORDINARY: Byte = 1
 private const val COMPRESSED: Byte = 2
 private const val DECOMPRESSED: Byte = 3
-private const val MOB_CONFIG = "compressedMobs"
-private const val DEFAULT_COMPRESSION_CHANCE = 0.01f
-private const val MAX_RELEASED_MOBS = 9
 private const val RELEASE_SPREAD = 0.03
 
 internal fun defaultCompressedMobs(): Array<String> =
@@ -38,42 +34,6 @@ internal class CompressedMobs(
     private val countProvider: () -> Int = { CompressioConfig.size },
     private val allowedProvider: () -> Set<String> = { CompressioConfig.allowedMobs.toSet() },
 ) {
-    constructor(
-        config: Configuration
-    ) : this(
-        chanceProvider =
-            config
-                .getFloat(
-                    "chance",
-                    MOB_CONFIG,
-                    DEFAULT_COMPRESSION_CHANCE,
-                    0f,
-                    1f,
-                    "Chance per eligible mob. Set to 0 to disable new compressed mobs.",
-                )
-                .let { value -> { value } },
-        countProvider =
-            config
-                .getInt(
-                    "size",
-                    MOB_CONFIG,
-                    MAX_RELEASED_MOBS,
-                    1,
-                    MAX_RELEASED_MOBS,
-                    "Number of mobs released on a player kill.",
-                )
-                .let { value -> { value } },
-        allowedProvider =
-            config
-                .getStringList(
-                    "allowedMobs",
-                    MOB_CONFIG,
-                    defaultCompressedMobs(),
-                    "Entity IDs from the Minecraft 1.7.10 registry, including capitalization.",
-                )
-                .toSet()
-                .let { value -> { value } },
-    )
 
     private val chance: Float
         get() = chanceProvider()
