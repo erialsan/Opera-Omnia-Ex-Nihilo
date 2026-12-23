@@ -60,7 +60,9 @@ internal fun crucibleRows(wooden: Boolean): List<Row> {
 internal fun crucibleHeatRows(crucible: Item?): List<Row> {
     if (crucible == null) return emptyList()
     return CrucibleHeat.sources()
-        .mapNotNull { (block, metadata) ->
+        .mapNotNull { entry ->
+            val block = entry.block
+            val metadata = entry.blockMeta
             val rate = CrucibleHeat.rate(block, metadata)
             if (rate <= 0) return@mapNotNull null
             val fluid =

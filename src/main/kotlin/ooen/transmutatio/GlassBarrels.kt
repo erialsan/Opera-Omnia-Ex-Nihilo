@@ -2,6 +2,7 @@ package ooen.transmutatio
 
 import com.gtnewhorizon.gtnhlib.blockstate.properties.IntegerBlockProperty
 import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry
+import com.gtnewhorizon.gtnhlib.util.data.BlockMeta
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.block.Block
 import net.minecraft.init.Blocks
@@ -46,5 +47,5 @@ private fun glassBarrel(
     id: String,
     glass: Block,
 ): Block =
-    CompostBarrel(null, id, glass to 0, kind = BarrelMaterial.GLASS)
+    CompostBarrel(null, id, BlockMeta(glass, 0), kind = BarrelMaterial.GLASS)
         .setCreativeTab(Fundamentum.creativeTab)

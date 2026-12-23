@@ -2,10 +2,10 @@ package ooen.fundamentum
 
 import com.gtnewhorizon.gtnhlib.api.IBlockWithOutlineShape
 import com.gtnewhorizon.gtnhlib.api.OutlineShape
+import com.gtnewhorizon.gtnhlib.util.data.ImmutableBlockMeta
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
-import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.creativetab.CreativeTabs
@@ -92,7 +92,7 @@ internal enum class BarrelMaterial(val blockMaterial: Material) {
 internal class CompostBarrel(
     private val wood: VanillaWood?,
     id: String = "barrel${wood?.suffix ?: "_stone"}",
-    private val surface: Pair<Block, Int>? = null,
+    private val surface: ImmutableBlockMeta? = null,
     private val kind: BarrelMaterial =
         if (wood == null) BarrelMaterial.STONE else BarrelMaterial.WOOD,
 ) : EnchantableVesselBlock(kind.blockMaterial), InspectableBlock, IBlockWithOutlineShape {
@@ -103,7 +103,7 @@ internal class CompostBarrel(
         get() = kind == BarrelMaterial.WOOD
 
     override val coloredItem: Boolean
-        get() = surface?.first == Blocks.stained_glass
+        get() = surface?.block === Blocks.stained_glass
 
     override val vesselEnchantments = listOf(Enchantment.efficiency, Enchantment.thorns)
 
@@ -178,9 +178,9 @@ internal class CompostBarrel(
         side: Int,
         metadata: Int,
     ): IIcon =
-        surface?.let { (block, variant) ->
-            block.getIcon(side, if (coloredItem) metadata else variant)
-        } ?: wood?.let { Blocks.planks.getIcon(side, it.metadata) } ?: Blocks.stone.getIcon(side, 0)
+        surface?.let { it.block.getIcon(side, if (coloredItem) metadata else it.blockMeta) }
+            ?: wood?.let { Blocks.planks.getIcon(side, it.metadata) }
+            ?: Blocks.stone.getIcon(side, 0)
 
     @SideOnly(Side.CLIENT)
     override fun getSubBlocks(

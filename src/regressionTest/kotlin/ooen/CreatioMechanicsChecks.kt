@@ -69,7 +69,7 @@ internal fun checkCreatioOptionalRecipes() {
     check(FluidRegistry.registerFluid(hot))
     val fluidBlock = BlockFluidClassic(hot, Material.water)
     check(CrucibleHeat.rate(fluidBlock, 0) == 4)
-    check(CrucibleHeat.sources().any { it.first === fluidBlock })
+    check(CrucibleHeat.sources().any { it.block === fluidBlock })
     check(CrucibleHeat.rate(Blocks.water, 0) == 0)
 }
 

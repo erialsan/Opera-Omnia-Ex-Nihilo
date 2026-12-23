@@ -8,6 +8,7 @@ import com.cleanroommc.modularui.screen.ModularScreen
 import com.cleanroommc.modularui.screen.UISettings
 import com.cleanroommc.modularui.utils.item.ItemStackHandler
 import com.cleanroommc.modularui.value.sync.PanelSyncManager
+import com.gtnewhorizon.gtnhlib.util.ItemUtil
 import cpw.mods.fml.common.Optional
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -69,7 +70,9 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val spec: Machine
             speed: Int,
             fortune: Int,
         ): Boolean {
-            val sameStacks = sameStack(this.input, input) && sameStack(this.tool, tool)
+            val sameStacks =
+                (this.input === input || ItemUtil.areStacksEqual(this.input, input)) &&
+                    (this.tool === tool || ItemUtil.areStacksEqual(this.tool, tool))
             return sameStacks && this.speed == speed && this.fortune == fortune
         }
     }
@@ -395,13 +398,3 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val spec: Machine
         }
     }
 }
-
-private fun sameStack(
-    previous: ItemStack?,
-    current: ItemStack?,
-): Boolean =
-    when {
-        previous == null -> current == null
-        current == null -> false
-        else -> previous.isItemEqual(current) && ItemStack.areItemStackTagsEqual(previous, current)
-    }

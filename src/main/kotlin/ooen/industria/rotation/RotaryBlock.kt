@@ -3,6 +3,7 @@ package ooen.industria.rotation
 import com.gtnewhorizon.gtnhlib.blockstate.properties.AxisBlockProperty.AbstractAxisBlockProperty
 import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry
 import com.gtnewhorizon.gtnhlib.geometry.Axis
+import com.gtnewhorizon.gtnhlib.util.DirectionUtil
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import net.minecraft.block.Block
@@ -12,7 +13,6 @@ import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.ItemStack
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.AxisAlignedBB
-import net.minecraft.util.MathHelper
 import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
@@ -21,7 +21,6 @@ import ooen.fundamentum.Fundamentum
 private var axleRenderId = -1
 
 private const val PLACE_FROM_YAW = 2
-private const val YAW_PER_QUADRANT = 90.0
 private const val AXLE_EDGE = 0.375f
 private const val WHEEL_EDGE = 0.375f
 
@@ -86,7 +85,8 @@ internal class RotaryBlock(val part: RotaryPart) : Block(part.material) {
         stack: ItemStack,
     ) {
         if (world.getBlockMetadata(x, y, z) != PLACE_FROM_YAW) return
-        val axis = MathHelper.floor_double(placer.rotationYaw / YAW_PER_QUADRANT + 0.5) and 1
+        val facing = DirectionUtil.yawToDirection(placer.rotationYaw)
+        val axis = RotationAxis.entries.first { it.connects(facing) }.ordinal
         world.setBlockMetadataWithNotify(x, y, z, axis, 3)
     }
 

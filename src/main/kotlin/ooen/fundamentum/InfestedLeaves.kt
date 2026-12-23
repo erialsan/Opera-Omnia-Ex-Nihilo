@@ -2,6 +2,7 @@ package ooen.fundamentum
 
 import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
+import com.gtnewhorizon.gtnhlib.client.renderer.cel.api.util.ColorMixer
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import java.util.*
@@ -229,13 +230,8 @@ internal class InfestedLeaves : Block(Material.leaves), IShearable, InspectableB
     ): Int {
         val foliage = world.getBiomeGenForCoords(x, z).getBiomeFoliageColor(x, y, z)
         val progress = progressPercent(world, BlockPos(x, y, z)) / 100.0
-        val whitening = progress * progress
-
-        fun tint(shift: Int): Int {
-            val channel = foliage shr shift and 255
-            return (channel + (255 - channel) * whitening).toInt()
-        }
-        return (tint(16) shl 16) or (tint(8) shl 8) or tint(0)
+        val whitening = (progress * progress).toFloat()
+        return ColorMixer.mix(0xFFFFFF, foliage, whitening) and 0xFFFFFF
     }
 
     private fun data(

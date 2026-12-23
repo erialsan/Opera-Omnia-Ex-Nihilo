@@ -1,5 +1,6 @@
 package ooen.industria.rotation
 
+import com.gtnewhorizon.gtnhlib.util.ItemUtil
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import kotlin.math.abs
@@ -140,11 +141,7 @@ internal abstract class RotaryMachine(id: String) :
         var remaining = stack.stackSize
         for (slot in slots) {
             val current = getStackInSlot(slot)
-            if (
-                current != null &&
-                    (!current.isItemEqual(stack) ||
-                        !ItemStack.areItemStackTagsEqual(current, stack))
-            ) {
+            if (current != null && !ItemUtil.areStacksEqual(current, stack)) {
                 continue
             }
             val existing = current?.stackSize ?: 0

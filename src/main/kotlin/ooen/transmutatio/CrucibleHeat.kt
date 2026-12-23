@@ -1,6 +1,8 @@
 package ooen.transmutatio
 
 import com.google.gson.stream.JsonReader
+import com.gtnewhorizon.gtnhlib.util.data.BlockMeta
+import com.gtnewhorizon.gtnhlib.util.data.ImmutableBlockMeta
 import java.util.IdentityHashMap
 import net.minecraft.block.Block
 import net.minecraft.item.Item
@@ -117,32 +119,36 @@ internal object CrucibleHeat {
             ?: fluidTemperatureRate(block)
     }
 
-    fun sources(): Sequence<Pair<Block, Int>> =
+    fun sources(): Sequence<ImmutableBlockMeta> =
         (blockVariants.entries.asSequence().flatMap { (block, table) ->
-                (0..15).asSequence().filter { table[it] > 0 }.map { block to it }
+                (0..15).asSequence().filter { table[it] > 0 }.map { BlockMeta(block, it) }
             } +
                 blocks.keys.asSequence().mapNotNull { block ->
                     val table = blockVariants[block]
-                    (0..15).firstOrNull { table == null || table[it] == 0 }?.let { block to it }
+                    (0..15)
+                        .firstOrNull { table == null || table[it] == 0 }
+                        ?.let { BlockMeta(block, it) }
                 } +
                 fluids.keys.asSequence().mapNotNull { name ->
-                    FluidRegistry.getFluid(name)?.block?.let { it to 0 }
+                    FluidRegistry.getFluid(name)?.block?.let { BlockMeta(it, 0) }
                 } +
                 FluidRegistry.getRegisteredFluids()
                     .values
                     .asSequence()
                     .filter { it.temperature >= FLUID_TEMPERATURE_PER_HEAT }
-                    .mapNotNull { it.block?.let { block -> block to 0 } } +
+                    .mapNotNull { it.block?.let { block -> BlockMeta(block, 0) } } +
                 ores
                     .asSequence()
                     .flatMap { OreDictionary.getOres(it.oreName, false).asSequence() }
                     .map {
-                        Block.getBlockFromItem(it.item) to
-                            (if (it.itemDamage == OreDictionary.WILDCARD_VALUE) {
+                        BlockMeta(
+                            Block.getBlockFromItem(it.item),
+                            if (it.itemDamage == OreDictionary.WILDCARD_VALUE) {
                                 0
                             } else {
                                 it.itemDamage
-                            })
+                            },
+                        )
                     })
             .distinct()
 

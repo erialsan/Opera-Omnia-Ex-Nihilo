@@ -11,13 +11,18 @@ import com.gtnewhorizon.gtnhlib.client.model.loading.ResourceLoc
 import com.gtnewhorizon.gtnhlib.client.model.state.StateDeserializer
 import com.gtnewhorizon.gtnhlib.client.model.state.StateModelMap
 import com.gtnewhorizon.gtnhlib.client.model.unbaked.JSONModel
+import com.gtnewhorizon.gtnhlib.client.renderer.cel.api.util.ColorMixer
 import com.gtnewhorizon.gtnhlib.geometry.Axis
 import com.gtnewhorizon.gtnhlib.geometry.DirectionTransform
+import com.gtnewhorizon.gtnhlib.util.DirectionUtil
+import com.gtnewhorizon.gtnhlib.util.ItemUtil
+import com.gtnewhorizon.gtnhlib.util.data.BlockMeta
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatConfig
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil
 import cpw.mods.fml.common.registry.GameRegistry
 import java.io.InputStreamReader
 import net.minecraft.block.Block
+import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
@@ -53,6 +58,7 @@ internal fun checkGtnhLibIntegrations() {
     checkBlockProperties()
     checkJsonBlockModels()
     checkNumberFormatting(world)
+    checkUtilityHelpers()
 }
 
 private fun checkOreBlockCustomSound(world: FeatureTestWorld) {
@@ -380,4 +386,29 @@ private fun checkNumberFormatting(world: FeatureTestWorld) {
     } finally {
         NumberFormatConfig.useForgeFluidMillibuckets = previousUnit
     }
+}
+
+private fun checkUtilityHelpers() {
+    check(DirectionUtil.yawToDirection(0f) == ForgeDirection.NORTH)
+    check(DirectionUtil.yawToDirection(90f) == ForgeDirection.EAST)
+    check(DirectionUtil.yawToDirection(180f) == ForgeDirection.SOUTH)
+    check(DirectionUtil.yawToDirection(270f) == ForgeDirection.WEST)
+    check(DirectionUtil.yawToDirection(-90f) == ForgeDirection.WEST)
+
+    val foliage = 0x48B518
+    check((ColorMixer.mix(0xFFFFFF, foliage, 0f) and 0xFFFFFF) == foliage)
+    check((ColorMixer.mix(0xFFFFFF, foliage, 1f) and 0xFFFFFF) == 0xFFFFFF)
+
+    val one = ItemStack(Blocks.cobblestone, 1)
+    val stack = ItemStack(Blocks.cobblestone, 64)
+    val tagged =
+        ItemStack(Blocks.cobblestone, 1).apply {
+            tagCompound = NBTTagCompound().apply { setBoolean("Tag", true) }
+        }
+    check(ItemUtil.areStacksEqual(one, stack))
+    check(!ItemUtil.areStacksEqual(one, tagged))
+    check(!ItemUtil.areStacksEqual(null, null))
+
+    check(BlockMeta(Blocks.stone, 1) == BlockMeta(Blocks.stone, 1))
+    check(BlockMeta(Blocks.stone, 1) != BlockMeta(Blocks.stone, 2))
 }

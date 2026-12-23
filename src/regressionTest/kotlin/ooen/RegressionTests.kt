@@ -3,6 +3,7 @@ package ooen
 import codechicken.nei.api.ItemInfo
 import com.google.gson.JsonArray
 import com.google.gson.JsonParser
+import com.gtnewhorizon.gtnhlib.util.data.BlockMeta
 import cpw.mods.fml.common.DummyModContainer
 import cpw.mods.fml.common.LoadController
 import cpw.mods.fml.common.Loader
@@ -767,7 +768,7 @@ internal object RegressionTests {
         CrucibleHeat.load()
         check(CrucibleHeat.rate(airy, 0) == 0)
         check(CrucibleHeat.rate(airy, 1) == 4)
-        check(CrucibleHeat.sources().contains(airy to 1))
+        check(CrucibleHeat.sources().contains(BlockMeta(airy, 1)))
         val cryotheum = Fluid("cryotheum")
         check(FluidRegistry.registerFluid(cryotheum))
         check(CrucibleHeat.rate(BlockFluidClassic(cryotheum, Material.water), 0) == 0)
