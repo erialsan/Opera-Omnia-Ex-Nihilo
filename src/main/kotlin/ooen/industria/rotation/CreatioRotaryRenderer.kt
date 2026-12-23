@@ -1,11 +1,17 @@
 package ooen.industria.rotation
 
+import com.gtnewhorizon.gtnhlib.client.renderer.DirectTessellator
 import com.gtnewhorizon.gtnhlib.client.renderer.TessellatorManager
+import com.gtnewhorizon.gtnhlib.client.renderer.vao.IVertexArrayObject
+import com.gtnewhorizon.gtnhlib.client.renderer.vao.VertexBufferType
+import com.gtnewhorizon.gtnhlib.client.renderer.vertex.DefaultVertexFormat
 import cpw.mods.fml.client.registry.ClientRegistry
 import cpw.mods.fml.client.registry.ISimpleBlockRenderingHandler
 import cpw.mods.fml.client.registry.RenderingRegistry
+import cpw.mods.fml.common.eventhandler.SubscribeEvent
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
+import java.util.EnumMap
 import kotlin.math.cos
 import kotlin.math.sin
 import net.minecraft.block.Block
@@ -21,6 +27,8 @@ import net.minecraftforge.client.IItemRenderer
 import net.minecraftforge.client.IItemRenderer.ItemRenderType
 import net.minecraftforge.client.IItemRenderer.ItemRendererHelper
 import net.minecraftforge.client.MinecraftForgeClient
+import net.minecraftforge.client.event.TextureStitchEvent
+import net.minecraftforge.common.MinecraftForge
 import ooen.cribrum.Sieve
 import org.lwjgl.opengl.GL11
 
@@ -34,16 +42,40 @@ private const val GUI_YAW = 30f
 /** Rendering order and moving parts adapted from Ex Nihilo: Creatio 1.12 under the MIT license. */
 @SideOnly(Side.CLIENT)
 internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRenderer {
-    private val meshes = mutableMapOf<RotaryMesh, CreatioRotaryMesh>()
+    private val meshes = EnumMap<RotaryMesh, CreatioRotaryMesh>(RotaryMesh::class.java)
+    private val buffers = EnumMap<RotaryMesh, IVertexArrayObject>(RotaryMesh::class.java)
+    private var stitchRegistered = false
 
     fun register(parts: Collection<RotaryBlock>): Int {
-        val axleId = RenderingRegistry.getNextAvailableRenderId()
-        RenderingRegistry.registerBlockHandler(CreatioAxleRenderer(axleId, mesh(RotaryMesh.AXLE)))
+        if (!stitchRegistered) {
+            MinecraftForge.EVENT_BUS.register(this)
+            stitchRegistered = true
+        }
+        val staticId = RenderingRegistry.getNextAvailableRenderId()
+        RenderingRegistry.registerBlockHandler(
+            CreatioStaticRotaryRenderer(
+                staticId,
+                mesh(RotaryMesh.AXLE),
+                mesh(RotaryMesh.GRINDER_HOUSING),
+                mesh(RotaryMesh.SIFTER_HOUSING),
+            )
+        )
         ClientRegistry.bindTileEntitySpecialRenderer(RotaryWheel::class.java, this)
         ClientRegistry.bindTileEntitySpecialRenderer(RotaryGrinder::class.java, this)
         ClientRegistry.bindTileEntitySpecialRenderer(RotarySifter::class.java, this)
         parts.forEach { MinecraftForgeClient.registerItemRenderer(Item.getItemFromBlock(it), this) }
-        return axleId
+        return staticId
+    }
+
+    @SubscribeEvent
+    fun onTextureStitch(event: TextureStitchEvent.Post) {
+        // Cached VBOs embed stitched block-atlas UVs and must be rebuilt after atlas reloads.
+        if (event.map.textureType == 0) clearBuffers()
+    }
+
+    private fun clearBuffers() {
+        buffers.values.forEach(IVertexArrayObject::delete)
+        buffers.clear()
     }
 
     private fun mesh(id: RotaryMesh): CreatioRotaryMesh =
@@ -76,12 +108,10 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
                         GL11.glRotatef(-angle, 0f, 1f, 0f)
                         draw(RotaryMesh.GRINDER_GEAR)
                     }
-                    draw(RotaryMesh.GRINDER_HOUSING)
                 }
 
                 RotaryPart.SIFTER -> {
                     drawShaft(RotaryMesh.SIFTER_SHAFT, axis, angle)
-                    draw(RotaryMesh.SIFTER_HOUSING)
                     if (
                         tile.worldObj.getBlock(tile.xCoord, tile.yCoord + 1, tile.zCoord) is Sieve
                     ) {
@@ -153,10 +183,19 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
     }
 
     private fun draw(id: RotaryMesh) {
-        val tessellator = TessellatorManager.get()
-        tessellator.startDrawingQuads()
-        mesh(id).draw(tessellator)
-        tessellator.draw()
+        buffers.getOrPut(id) { compileBuffer(id) }.render()
+    }
+
+    private fun compileBuffer(id: RotaryMesh): IVertexArrayObject {
+        val tessellator =
+            DirectTessellator.startCapturing(DefaultVertexFormat.POSITION_TEXTURE_NORMAL)
+        return try {
+            tessellator.startDrawing(GL11.GL_QUADS)
+            mesh(id).draw(tessellator)
+            tessellator.uploadToVBO(VertexBufferType.IMMUTABLE)
+        } finally {
+            DirectTessellator.stopCapturing()
+        }
     }
 
     private inline fun renderAt(
@@ -190,9 +229,11 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
 }
 
 @SideOnly(Side.CLIENT)
-private class CreatioAxleRenderer(
+private class CreatioStaticRotaryRenderer(
     private val id: Int,
     private val axle: CreatioRotaryMesh,
+    private val grinderHousing: CreatioRotaryMesh,
+    private val sifterHousing: CreatioRotaryMesh,
 ) : ISimpleBlockRenderingHandler {
     override fun getRenderId(): Int = id
 
@@ -215,10 +256,33 @@ private class CreatioAxleRenderer(
         modelId: Int,
         renderer: RenderBlocks,
     ): Boolean {
+        val part = (block as? RotaryBlock)?.part ?: return false
         val tessellator = TessellatorManager.get()
         tessellator.setBrightness(block.getMixedBrightnessForBlock(world, x, y, z))
         tessellator.setColorOpaque_F(1f, 1f, 1f)
-        axle.drawAxle(tessellator, x, y, z, RotationAxis.from(world.getBlockMetadata(x, y, z)))
+        when (part) {
+            RotaryPart.AXLE -> {
+                axle.drawAxle(
+                    tessellator,
+                    x,
+                    y,
+                    z,
+                    RotationAxis.from(world.getBlockMetadata(x, y, z)),
+                )
+            }
+
+            RotaryPart.GRINDER -> {
+                grinderHousing.drawStatic(tessellator, x, y, z)
+            }
+
+            RotaryPart.SIFTER -> {
+                sifterHousing.drawStatic(tessellator, x, y, z)
+            }
+
+            RotaryPart.WHEEL -> {
+                return false
+            }
+        }
         return true
     }
 }

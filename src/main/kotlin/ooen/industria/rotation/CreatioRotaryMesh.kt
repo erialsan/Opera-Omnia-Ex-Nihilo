@@ -51,6 +51,31 @@ internal class CreatioRotaryMesh(mesh: RotaryMesh) {
         }
     }
 
+    fun drawStatic(
+        tessellator: Tessellator,
+        x: Int,
+        y: Int,
+        z: Int,
+    ) {
+        for (group in model.groupObjects) {
+            val icon = materialIcon(group.name)
+            for (face in group.faces) {
+                val normal = face.faceNormal
+                tessellator.setNormal(normal.x, normal.y, normal.z)
+                for ((index, vertex) in face.vertices.withIndex()) {
+                    val uv = face.textureCoordinates[index]
+                    tessellator.addVertexWithUV(
+                        x + 0.5 + vertex.x * 0.5,
+                        y + 0.5 + vertex.y * 0.5,
+                        z + 0.5 + vertex.z * 0.5,
+                        icon.getInterpolatedU(uv.u * 16.0).toDouble(),
+                        icon.getInterpolatedV(uv.v * 16.0).toDouble(),
+                    )
+                }
+            }
+        }
+    }
+
     fun drawAxle(
         tessellator: Tessellator,
         x: Int,

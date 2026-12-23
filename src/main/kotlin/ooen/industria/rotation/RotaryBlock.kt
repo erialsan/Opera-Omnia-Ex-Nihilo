@@ -18,7 +18,7 @@ import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
 import ooen.fundamentum.Fundamentum
 
-private var axleRenderId = -1
+private var staticRenderId = -1
 
 private const val PLACE_FROM_YAW = 2
 private const val AXLE_EDGE = 0.375f
@@ -52,7 +52,7 @@ internal class RotaryBlock(val part: RotaryPart) : Block(part.material) {
 
     override fun renderAsNormalBlock(): Boolean = false
 
-    override fun getRenderType(): Int = if (part == RotaryPart.AXLE) axleRenderId else -1
+    override fun getRenderType(): Int = if (part == RotaryPart.WHEEL) -1 else staticRenderId
 
     override fun hasTileEntity(metadata: Int): Boolean = part != RotaryPart.AXLE
 
@@ -190,5 +190,5 @@ internal fun registerRotaryMachines(side: Side) {
     GameRegistry.registerTileEntity(RotaryWheel::class.java, "ooen_industria:waterwheel")
     GameRegistry.registerTileEntity(RotaryGrinder::class.java, "ooen_industria:rotary_grinder")
     GameRegistry.registerTileEntity(RotarySifter::class.java, "ooen_industria:rotary_sifter")
-    if (side.isClient) axleRenderId = CreatioRotaryRenderer.register(parts.values)
+    if (side.isClient) staticRenderId = CreatioRotaryRenderer.register(parts.values)
 }

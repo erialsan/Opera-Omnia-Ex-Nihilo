@@ -189,6 +189,11 @@ private fun checkOutlineShapes(world: FeatureTestWorld) {
 
 private fun checkBlockProperties() {
     val axle = RotaryBlock(RotaryPart.AXLE)
+    val grinder = RotaryBlock(RotaryPart.GRINDER)
+    val sifter = RotaryBlock(RotaryPart.SIFTER)
+    val wheel = RotaryBlock(RotaryPart.WHEEL)
+    check(wheel.renderType == -1)
+    check(axle.renderType == grinder.renderType && axle.renderType == sifter.renderType)
     val zState = BlockPropertyRegistry.getBlockState(axle, RotationAxis.Z.ordinal)
     val xState = BlockPropertyRegistry.getBlockState(axle, RotationAxis.X.ordinal)
     check(zState.getPropertyValue<Axis>("axis") == Axis.Z)
