@@ -1,22 +1,101 @@
 package ooen.industria
 
 import com.cleanroommc.modularui.factory.GuiFactories
+import com.gtnewhorizon.gtnhlib.api.IBlockWithOutlineShape
+import com.gtnewhorizon.gtnhlib.api.OutlineShape
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.entity.player.EntityPlayerMP
 import net.minecraft.nbt.NBTTagCompound
+import net.minecraft.util.AxisAlignedBB
 import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
 import ooen.vessel.BlockInspectionContext
 import ooen.vessel.InspectableBlock
 import ooen.vessel.inspectionText
 
+private const val LEG_INNER = 1.0 / 16
+private const val LEG_OUTER = 2.0 / 16
+private const val LEG_FAR_INNER = 14.0 / 16
+private const val LEG_FAR_OUTER = 15.0 / 16
+private const val FRAME_BOTTOM = 10.0 / 16
+private const val SCREEN_HEIGHT = 11.0 / 16
+
+internal val AUTO_SIEVE_OUTLINE: OutlineShape =
+    OutlineShape.of(
+        listOf(
+            AxisAlignedBB.getBoundingBox(
+                LEG_INNER,
+                0.0,
+                LEG_INNER,
+                LEG_OUTER,
+                SCREEN_HEIGHT,
+                LEG_OUTER,
+            ),
+            AxisAlignedBB.getBoundingBox(
+                LEG_FAR_INNER,
+                0.0,
+                LEG_INNER,
+                LEG_FAR_OUTER,
+                SCREEN_HEIGHT,
+                LEG_OUTER,
+            ),
+            AxisAlignedBB.getBoundingBox(
+                LEG_INNER,
+                0.0,
+                LEG_FAR_INNER,
+                LEG_OUTER,
+                SCREEN_HEIGHT,
+                LEG_FAR_OUTER,
+            ),
+            AxisAlignedBB.getBoundingBox(
+                LEG_FAR_INNER,
+                0.0,
+                LEG_FAR_INNER,
+                LEG_FAR_OUTER,
+                SCREEN_HEIGHT,
+                LEG_FAR_OUTER,
+            ),
+            AxisAlignedBB.getBoundingBox(0.0, FRAME_BOTTOM, 0.0, 1.0, 1.0, LEG_INNER),
+            AxisAlignedBB.getBoundingBox(0.0, FRAME_BOTTOM, LEG_FAR_OUTER, 1.0, 1.0, 1.0),
+            AxisAlignedBB.getBoundingBox(
+                0.0,
+                FRAME_BOTTOM,
+                LEG_INNER,
+                LEG_INNER,
+                1.0,
+                LEG_FAR_OUTER,
+            ),
+            AxisAlignedBB.getBoundingBox(
+                LEG_FAR_OUTER,
+                FRAME_BOTTOM,
+                LEG_INNER,
+                1.0,
+                1.0,
+                LEG_FAR_OUTER,
+            ),
+            AxisAlignedBB.getBoundingBox(
+                LEG_INNER,
+                SCREEN_HEIGHT,
+                LEG_INNER,
+                LEG_FAR_OUTER,
+                SCREEN_HEIGHT,
+                LEG_FAR_OUTER,
+            ),
+        )
+    )
+
+private val FULL_CUBE_OUTLINE: OutlineShape =
+    OutlineShape.of(listOf(AxisAlignedBB.getBoundingBox(0.0, 0.0, 0.0, 1.0, 1.0, 1.0)))
+
 internal open class AutoMachineBlock(
     id: String,
     private val createTile: () -> AutoMachineTile<*>,
-) : Block(Material.iron), InspectableBlock {
+    private val customRenderer: Boolean = false,
+    private val outline: OutlineShape = FULL_CUBE_OUTLINE,
+) : Block(Material.iron), InspectableBlock, IBlockWithOutlineShape {
     override fun writeInspectionData(
         context: BlockInspectionContext,
         tag: NBTTagCompound,
@@ -62,7 +141,14 @@ internal open class AutoMachineBlock(
 
     override fun renderAsNormalBlock(): Boolean = false
 
-    override fun getRenderType(): Int = -1
+    override fun getRenderType(): Int = if (customRenderer) -1 else 0
+
+    override fun getOutlineShape(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+    ): OutlineShape = outline
 
     override fun hasTileEntity(metadata: Int): Boolean = true
 

@@ -36,8 +36,6 @@ internal class AutoCompactorBlock(private val rationing: Boolean = false) :
 
     override fun renderAsNormalBlock(): Boolean = true
 
-    override fun getRenderType(): Int = 0
-
     @SideOnly(Side.CLIENT)
     override fun registerBlockIcons(register: IIconRegister) {
         super.registerBlockIcons(register)

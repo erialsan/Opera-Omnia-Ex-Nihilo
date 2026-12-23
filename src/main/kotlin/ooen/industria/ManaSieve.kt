@@ -1,7 +1,6 @@
 package ooen.industria
 
 import cpw.mods.fml.common.registry.GameRegistry
-import cpw.mods.fml.relauncher.Side
 import net.minecraft.init.Blocks
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.ShapedOreRecipe
@@ -38,12 +37,12 @@ internal class ManaSieveTile :
     }
 }
 
-internal fun registerManaSieve(side: Side) {
+internal fun registerManaSieve() {
     val sieve =
-        AutoMachineBlock(MANA_SIEVE_ID, ::ManaSieveTile).setCreativeTab(Fundamentum.creativeTab)
+        AutoMachineBlock(MANA_SIEVE_ID, ::ManaSieveTile, outline = AUTO_SIEVE_OUTLINE)
+            .setCreativeTab(Fundamentum.creativeTab)
     GameRegistry.registerBlock(sieve, MANA_SIEVE_ID)
     GameRegistry.registerTileEntity(ManaSieveTile::class.java, "ooen_industria:$MANA_SIEVE_ID")
-    if (side.isClient) AutoSieveRenderer.register(sieve, ManaSieveTile::class.java)
     for (wood in VanillaWood.entries) {
         val manual = GameRegistry.findBlock("ooen_cribrum", "sieve${wood.suffix}") ?: continue
         GameRegistry.addRecipe(

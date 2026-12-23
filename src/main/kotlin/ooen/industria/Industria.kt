@@ -7,6 +7,7 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.block.Block
 import ooen.Tags
+import ooen.client.OpenBlockRenderer
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
 import ooen.fundamentum.Fundamentum
@@ -31,6 +32,7 @@ object Industria {
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         OoenConfigRegistry.register("industria", IndustriaConfig::class.java)
+        if (event.side.isClient) OpenBlockRenderer.registerModels("ooen_industria")
         registerRotaryMachines(event.side)
         val hasRf = Loader.isModLoaded("CoFHCore")
         val hasMana = Loader.isModLoaded("Botania")
@@ -40,14 +42,15 @@ object Industria {
             SieveUpgrade.COMPRESSION.register()
         }
         if (hasRf) registerRfMachines(event)
-        if (hasMana) registerManaSieve(event.side)
+        if (hasMana) registerManaSieve()
     }
 
     private fun registerRfMachines(event: FMLPreInitializationEvent) {
         val sieve =
-            AutoMachineBlock("auto_sieve", ::AutoSieveTile).setCreativeTab(Fundamentum.creativeTab)
+            AutoMachineBlock("auto_sieve", ::AutoSieveTile, outline = AUTO_SIEVE_OUTLINE)
+                .setCreativeTab(Fundamentum.creativeTab)
         val hammer =
-            AutoMachineBlock("auto_hammer", ::AutoHammerTile)
+            AutoMachineBlock("auto_hammer", ::AutoHammerTile, customRenderer = true)
                 .setCreativeTab(Fundamentum.creativeTab)
         val compactor = AutoCompactorBlock().setCreativeTab(Fundamentum.creativeTab)
         registerCompactors(compactor)
@@ -56,7 +59,6 @@ object Industria {
         GameRegistry.registerTileEntity(AutoSieveTile::class.java, "ooen_industria:auto_sieve")
         GameRegistry.registerTileEntity(AutoHammerTile::class.java, "ooen_industria:auto_hammer")
         if (event.side.isClient) {
-            AutoSieveRenderer.register(sieve, AutoSieveTile::class.java)
             AutoHammerRenderer.register(hammer, AutoHammerTile::class.java)
         }
     }

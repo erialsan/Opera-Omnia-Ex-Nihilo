@@ -40,6 +40,7 @@ import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.InfestedLeaves
 import ooen.fundamentum.VanillaWood
+import ooen.industria.AUTO_SIEVE_OUTLINE
 import ooen.industria.AutoMachineBlock
 import ooen.industria.AutoSieveTile
 import ooen.industria.rotation.RotaryAxisProperty
@@ -161,6 +162,29 @@ private fun checkOutlineShapes(world: FeatureTestWorld) {
             Vec3.createVectorHelper(0.5, 9.5, 0.5),
         ) != null
     )
+
+    val autoSieve = AutoMachineBlock("auto_sieve", ::AutoSieveTile, outline = AUTO_SIEVE_OUTLINE)
+    check(autoSieve.renderType == 0)
+    val autoSieveShape = autoSieve.getOutlineShape(world, 0, 10, 0)
+    check(!autoSieveShape.isEmpty && autoSieveShape.lines.isNotEmpty())
+    check(
+        autoSieveShape.rayTrace(
+            0,
+            10,
+            0,
+            Vec3.createVectorHelper(0.5, 11.5, 0.5),
+            Vec3.createVectorHelper(0.5, 9.5, 0.5),
+        ) != null
+    )
+    check(
+        autoSieveShape.rayTrace(
+            0,
+            10,
+            0,
+            Vec3.createVectorHelper(-0.5, 10.3, 0.5),
+            Vec3.createVectorHelper(1.5, 10.3, 0.5),
+        ) == null
+    )
 }
 
 private fun checkBlockProperties() {
@@ -258,6 +282,8 @@ private fun checkJsonBlockModels() {
         woodSuffixes.forEach { add("ooen_cribrum" to "sieve$it") }
         woodSuffixes.forEach { add("ooen_cribrum" to "compressed_sieve$it") }
         woodSuffixes.forEach { add("ooen_cribrum" to "strainer$it") }
+        add("ooen_industria" to "auto_sieve")
+        add("ooen_industria" to "mana_sieve")
         add("ooen_nexus" to "barrel_thaumium")
     }
 
