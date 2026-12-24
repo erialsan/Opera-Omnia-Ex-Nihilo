@@ -131,7 +131,7 @@ internal object RegressionTests {
         registerBlock("concrete_powder")
         registerBlock("magma")
         GameRegistry.registerItem(Item(), "prismarine_shard")
-        GameRegistry.registerItem(Item(), "popped_chorus_fruit")
+        GameRegistry.registerItem(Item(), "chorus_fruit_popped")
         val crystals = Item().also { GameRegistry.registerItem(it, "prismarine_crystals") }
         val moss = registerBlock("moss_block")
         SieveRecipes.load()

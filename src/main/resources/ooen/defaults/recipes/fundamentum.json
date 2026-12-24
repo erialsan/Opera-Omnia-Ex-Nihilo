@@ -40,7 +40,7 @@
       { "id": "blaze", "out": "ooen_fundamentum:blaze_crook", "mat": "minecraft:blaze_rod" },
       { "id": "unfired_clay", "out": "ooen_fundamentum:unfired_clay_crook", "mat": "minecraft:clay_ball" },
       { "id": "compressed", "out": "ooen_fundamentum:compressed_crook", "mat": "ooen_fundamentum:crook@*" },
-      { "id": "purpur", "out": "ooen_fundamentum:purpur_crook", "mat": "etfuturum:popped_chorus_fruit | ore:foodChorusFruitPopped" },
+      { "id": "purpur", "out": "ooen_fundamentum:purpur_crook", "mat": "etfuturum:chorus_fruit_popped | ore:foodChorusFruitPopped" },
       { "id": "prismarine", "out": "ooen_fundamentum:prismarine_crook", "mat": "etfuturum:prismarine_shard | ore:gemPrismarine" }
     ],
     "output": "{out}",

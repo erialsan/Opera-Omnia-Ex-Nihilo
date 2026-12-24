@@ -55,6 +55,7 @@ internal object CompressedCrook :
             target.addVelocity(dx / distance * PUSH_SPEED, lift, dz / distance * PUSH_SPEED)
             target.velocityChanged = true
             stack.damageItem(1, player)
+            if (stack.stackSize <= 0) player.destroyCurrentEquippedItem()
         }
         return true
     }

@@ -167,17 +167,23 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
     val summonSeconds: Int?
         get() = (mode as? BarrelMode.Summoning)?.remainingSeconds
 
+    private var inputIsRemainder = false
+
     override fun setInventorySlotContents(
         slot: Int,
         stack: ItemStack?,
     ) {
+        if (slot == BARREL_INPUT) inputIsRemainder = false
         super.setInventorySlotContents(slot, stack)
         if (slot == BARREL_OUTPUT) sync()
     }
 
     override fun getAccessibleSlotsFromSide(side: Int): IntArray =
         if (side == ForgeDirection.DOWN.ordinal) {
-            if (getStackInSlot(BARREL_INPUT)?.isVesselRemainder() == true) {
+            if (
+                getStackInSlot(BARREL_INPUT)?.let { inputIsRemainder || it.isVesselRemainder() } ==
+                    true
+            ) {
                 intArrayOf(BARREL_OUTPUT, BARREL_INPUT)
             } else {
                 intArrayOf(BARREL_OUTPUT)
@@ -203,7 +209,8 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         side: Int,
     ): Boolean =
         side == ForgeDirection.DOWN.ordinal &&
-            (slot == BARREL_OUTPUT || (slot == BARREL_INPUT && stack.isVesselRemainder()))
+            (slot == BARREL_OUTPUT ||
+                (slot == BARREL_INPUT && (inputIsRemainder || stack.isVesselRemainder())))
 
     fun accepts(stack: ItemStack): Boolean {
         if (product != null || stack.stackSize <= 0) return false
@@ -312,10 +319,11 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         if (world.isRemote) return
         tickCompost()
         getStackInSlot(BARREL_INPUT)?.let { input ->
-            if (process(input)) {
-                val remainder = vesselContainerRemainder(input)
+            val remainder = vesselContainerRemainder(input)
+            if ((remainder == null || input.stackSize == 1) && process(input)) {
                 if (remainder != null) {
                     setInventorySlotContents(BARREL_INPUT, remainder)
+                    inputIsRemainder = true
                 } else {
                     decrStackSize(BARREL_INPUT, 1)
                 }
@@ -342,13 +350,16 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
 
     private fun tickCompost() {
         val compost = mode as? BarrelMode.Composting ?: return
-        if (compost.fill != COMPOST_CAPACITY) return
+        if (compost.fill < COMPOST_CAPACITY) return
+        val previousTicks = compost.ticksRemaining
         compost.ticksRemaining -= efficiencyMultiplier
         if (compost.ticksRemaining <= 0) {
             val result = compost.product
             mode = BarrelMode.Empty
             setInventorySlotContents(BARREL_OUTPUT, result)
-        } else if (compost.ticksRemaining % COMPOST_SYNC_TICKS == 0) {
+        } else if (
+            previousTicks / COMPOST_SYNC_TICKS != compost.ticksRemaining / COMPOST_SYNC_TICKS
+        ) {
             sync()
         } else {
             markDirty()
@@ -404,7 +415,14 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         fluid: FluidStack,
         currentTicks: Int,
     ): Boolean {
-        val witchWater = FluidRegistry.getFluid(WITCH_WATER_NAME) ?: return false
+        val witchWater = FluidRegistry.getFluid(WITCH_WATER_NAME)
+        if (witchWater == null) {
+            if (mode is BarrelMode.Brewing) {
+                mode = BarrelMode.Liquid(fluid)
+                sync()
+            }
+            return false
+        }
         val nearbyMycelium = world.nearbyMycelium()
         if (nearbyMycelium > 0) world.maybeGrowMushroom()
         val step =
@@ -573,11 +591,13 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
     override fun writeToNBT(tag: NBTTagCompound) {
         super.writeToNBT(tag)
         tag.setTag(STATE_TAG, writeBarrelMode(mode))
+        if (inputIsRemainder) tag.setBoolean("InputRemainder", true)
     }
 
     override fun readFromNBT(tag: NBTTagCompound) {
         super.readFromNBT(tag)
         mode = readBarrelMode(tag.getCompoundTag(STATE_TAG))
+        inputIsRemainder = tag.getBoolean("InputRemainder") && getStackInSlot(BARREL_INPUT) != null
     }
 }
 
@@ -674,9 +694,8 @@ private fun readLiquidTag(tag: NBTTagCompound): FluidStack? =
 private fun readBrewingMode(tag: NBTTagCompound): BarrelMode {
     val fluid = readLiquidTag(tag) ?: return BarrelMode.Empty
     val ticks = tag.getInteger("WitchWaterTicks").coerceIn(0, WITCH_WATER_TICKS - 1)
-    return if (
-        fluid.amount == BUCKET_VOLUME && fluid.getFluid() === FluidRegistry.WATER && ticks > 0
-    ) {
+    val fullWater = fluid.amount == BUCKET_VOLUME && fluid.getFluid() === FluidRegistry.WATER
+    return if (fullWater && ticks > 0 && FluidRegistry.isFluidRegistered(WITCH_WATER_NAME)) {
         BarrelMode.Brewing(fluid, ticks)
     } else {
         BarrelMode.Liquid(fluid)
@@ -686,7 +705,9 @@ private fun readBrewingMode(tag: NBTTagCompound): BarrelMode {
 private fun readCurdlingMode(tag: NBTTagCompound): BarrelMode {
     val fluid = readLiquidTag(tag) ?: return BarrelMode.Empty
     val ticks = tag.getInteger("MilkTicks").coerceIn(0, MILK_CURDLE_TICKS - 1)
-    return if (fluid.getFluid().name == MILK_FLUID_NAME && ticks > 0) {
+    return if (
+        fluid.amount == BUCKET_VOLUME && fluid.getFluid().name == MILK_FLUID_NAME && ticks > 0
+    ) {
         BarrelMode.Curdling(fluid, ticks)
     } else {
         BarrelMode.Liquid(fluid)

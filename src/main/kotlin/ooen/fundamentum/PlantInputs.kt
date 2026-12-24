@@ -32,7 +32,13 @@ internal object PlantInputs {
         val product: CompactStack?,
     )
 
-    private var compostOnly = IdentityHashMap<Item, Compost>()
+    internal class CompostEntry(
+        val item: Item,
+        val metadata: Int,
+        val compost: Compost,
+    )
+
+    private var compostOnly = IdentityHashMap<Item, Array<CompostEntry>>()
 
     internal sealed interface PlantEntry {
         data class ItemMeta(val item: Item, val metadata: Int) : PlantEntry
@@ -51,13 +57,19 @@ internal object PlantInputs {
         }
         compilePlants(plantStaged.activeValues())
 
-        val compostStaged = StagedRegistry<Pair<Item, Compost>>()
+        val compostStaged = StagedRegistry<CompostEntry>()
         for (source in
             DataDirectory.directorySources("registries/compost", listOf(COMPOST_RESOURCE))) {
             readCompostSource(source, compostStaged)
         }
-        val compiledCompost = IdentityHashMap<Item, Compost>()
-        for ((item, compost) in compostStaged.activeValues()) compiledCompost[item] = compost
+        val groupedCompost = IdentityHashMap<Item, LinkedHashMap<Int, CompostEntry>>()
+        for (entry in compostStaged.activeValues()) {
+            groupedCompost.getOrPut(entry.item, ::linkedMapOf)[entry.metadata] = entry
+        }
+        val compiledCompost = IdentityHashMap<Item, Array<CompostEntry>>(groupedCompost.size)
+        for ((item, byMeta) in groupedCompost) {
+            compiledCompost[item] = byMeta.values.toTypedArray()
+        }
         compostOnly = compiledCompost
         RefResolver.logMemoryStats(
             "plant_and_compost",
@@ -112,15 +124,28 @@ internal object PlantInputs {
 
     fun acceptsCompost(stack: ItemStack): Boolean = compostUnits(stack) > 0
 
+    private fun findCompost(stack: ItemStack): Compost? {
+        val entries = compostOnly[stack.item] ?: return null
+        return entries.firstOrNull { it.metadata == stack.itemDamage }?.compost
+            ?: entries.firstOrNull { it.metadata == OreDictionary.WILDCARD_VALUE }?.compost
+    }
+
     fun compostUnits(stack: ItemStack): Int =
-        compostOnly[stack.item]?.units?.toInt()
-            ?: if (stack.item === Ash || accepts(stack)) 1 else 0
+        findCompost(stack)?.units?.toInt() ?: if (stack.item === Ash || accepts(stack)) 1 else 0
 
     fun compostProduct(stack: ItemStack): ItemStack =
-        compostOnly[stack.item]?.product?.toItemStack() ?: ItemStack(Blocks.dirt)
+        findCompost(stack)?.product?.toItemStack() ?: ItemStack(Blocks.dirt)
 
     fun compostStacks(): List<ItemStack> =
-        stacks() + ItemStack(Ash) + compostOnly.keys.map(::ItemStack)
+        stacks() +
+            ItemStack(Ash) +
+            compostOnly.values.flatMap { entries ->
+                entries.map { entry ->
+                    val meta =
+                        if (entry.metadata == OreDictionary.WILDCARD_VALUE) 0 else entry.metadata
+                    ItemStack(entry.item, 1, meta)
+                }
+            }
 
     fun stacks(): List<ItemStack> =
         (itemMetas.asSequence().flatMap { (item, metas) ->
@@ -188,9 +213,11 @@ private fun resolvePlantEntry(
     }
 }
 
+private const val MAX_COMPOST_UNITS = 64
+
 private fun readCompostSource(
     source: DataSource,
-    staged: StagedRegistry<Pair<Item, PlantInputs.Compost>>,
+    staged: StagedRegistry<PlantInputs.CompostEntry>,
 ) {
     StreamingJson.forEachObjectInArray(source) { _, reader ->
         val (header, entry) = parseCompostRow(reader)
@@ -202,9 +229,7 @@ private fun readCompostSource(
     }
 }
 
-private fun parseCompostRow(
-    reader: JsonReader
-): Pair<EntryHeader, Pair<Item, PlantInputs.Compost>?> {
+private fun parseCompostRow(reader: JsonReader): Pair<EntryHeader, PlantInputs.CompostEntry?> {
     val header = EntryHeader()
     var itemRef: String? = null
     var units = 1
@@ -233,16 +258,21 @@ private fun resolveCompostEntry(
     itemRef: String?,
     units: Int,
     outputRef: String?,
-): Pair<Item, PlantInputs.Compost>? {
+): PlantInputs.CompostEntry? {
     val rawItem = requireNotNull(itemRef) { "Missing field: item" }
     val resolvedItem = RefResolver.resolveItem(rawItem)
     require(resolvedItem != null || header.isOptional) { "Unknown compost item: $rawItem" }
-    require(units in 1..COMPOST_CAPACITY) { "Invalid compost amount for $rawItem" }
+    require(units in 1..MAX_COMPOST_UNITS) { "Invalid compost amount for $rawItem" }
     val product = resolveCompostProduct(outputRef, header.isOptional)
     return if (resolvedItem == null || (outputRef != null && product == null)) {
         null
     } else {
-        resolvedItem.item to PlantInputs.Compost(units.toByte(), product)
+        val meta = if ('@' in rawItem) resolvedItem.metadata else OreDictionary.WILDCARD_VALUE
+        PlantInputs.CompostEntry(
+            resolvedItem.item,
+            meta,
+            PlantInputs.Compost(units.toByte(), product),
+        )
     }
 }
 

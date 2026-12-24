@@ -4,7 +4,6 @@ import com.google.gson.stream.JsonReader
 import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
 import com.gtnewhorizon.gtnhlib.util.data.ItemId
-import cpw.mods.fml.common.registry.GameRegistry
 import java.util.IdentityHashMap
 import net.minecraft.block.Block
 import net.minecraft.entity.EntityList
@@ -80,43 +79,10 @@ internal object VesselAlchemy {
     private const val FLUID_MIXING_RESOURCE = "/ooen/defaults/registries/fluid_mixing.json"
     private val recipeResources = mutableListOf(RESOURCE)
 
-    private val defaultFluidAboveRules: List<FluidAboveRule> =
-        listOf(
-            FluidAboveRule("water", "lava", { Blocks.stone }, vesselKind = VesselKind.BARREL),
-            FluidAboveRule(
-                "water",
-                "lava",
-                { Blocks.cobblestone },
-                vesselKind = VesselKind.WOODEN_CRUCIBLE,
-            ),
-            FluidAboveRule("lava", "water", { Blocks.obsidian }, vesselKind = VesselKind.BARREL),
-            FluidAboveRule(
-                "water",
-                BRINE_FLUID_NAME,
-                { Blocks.ice },
-                vesselKind = VesselKind.BARREL,
-            ),
-            FluidAboveRule(
-                WITCH_WATER_NAME,
-                "lava",
-                { Blocks.netherrack },
-                consumesAboveSource = true,
-                vesselKind = VesselKind.BARREL,
-            ),
-            FluidAboveRule(
-                "lava",
-                WITCH_WATER_NAME,
-                { GameRegistry.findBlock("etfuturum", "blackstone") },
-                consumesAboveSource = true,
-                vesselKind = VesselKind.BARREL,
-            ),
-        )
-
-    var fluidAboveRules: List<FluidAboveRule> = defaultFluidAboveRules
+    var fluidAboveRules: List<FluidAboveRule> = emptyList()
         private set
 
-    private var fluidAboveByVessel: Map<String, Array<FluidAboveRule>> =
-        defaultFluidAboveRules.groupBy { it.vesselFluidName }.mapValues { it.value.toTypedArray() }
+    private var fluidAboveByVessel: Map<String, Array<FluidAboveRule>> = emptyMap()
 
     sealed interface Result {
         data class Solid(
@@ -236,7 +202,11 @@ internal object VesselAlchemy {
                 "registries/fluid_mixing",
                 listOf(FLUID_MIXING_RESOURCE),
             )
-        if (sources.isEmpty()) return
+        if (sources.isEmpty()) {
+            fluidAboveRules = emptyList()
+            fluidAboveByVessel = emptyMap()
+            return
+        }
         val staged = StagedRegistry<FluidAboveRule>()
         for (source in sources) {
             StreamingJson.forEachObjectInArray(source) { _, reader ->
@@ -345,7 +315,7 @@ private class FluidMixingRow {
         require(resolved != null || header.isOptional) {
             "Unknown fluid mixing output block: $outRef"
         }
-        val block = resolved?.first
+        val block = resolved?.first ?: return null
         return FluidAboveRule(
             vesselFluidName = vFluid,
             aboveFluidName = aFluid,

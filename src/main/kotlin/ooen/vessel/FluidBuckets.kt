@@ -56,8 +56,11 @@ internal fun EntityPlayer.exchangeBucket(
             return
         }
     }
-    if (remainder != null && !inventory.addItemStackToInventory(remainder)) {
-        dropPlayerItemWithRandomChoice(remainder, false)
+    if (remainder != null) {
+        val before = remainder.stackSize
+        inventory.addItemStackToInventory(remainder)
+        if (remainder.stackSize != before) openContainer?.detectAndSendChanges()
+        if (remainder.stackSize > 0) dropPlayerItemWithRandomChoice(remainder, false)
     }
 }
 

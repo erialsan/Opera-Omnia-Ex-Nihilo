@@ -250,7 +250,7 @@ internal class InfestedLeafData : SyncedTileEntity() {
     private var elapsed = 0
 
     val progress: Int
-        get() = elapsed / TICKS_PER_PERCENT
+        get() = (elapsed / TICKS_PER_PERCENT).coerceIn(0, 100)
 
     fun setSource(
         block: Block,
@@ -265,22 +265,31 @@ internal class InfestedLeafData : SyncedTileEntity() {
 
     override fun updateEntity() {
         val world = worldObj
-        if (world.isRemote || progress >= 100) return
-        val block = getBlockType() as? InfestedLeaves ?: return
-        elapsed++
+        if (world.isRemote) return
+        if (progress >= 100) {
+            if (blockMetadata != MATURE) world.setBlockMetadataWithNotify(blockPos(), MATURE, 3)
+        } else {
+            val block = getBlockType() as? InfestedLeaves ?: return
+            elapsed++
+            if (elapsed % TICKS_PER_PERCENT == 0) advancePercent(world, block)
+        }
+    }
+
+    private fun advancePercent(
+        world: World,
+        block: InfestedLeaves,
+    ) {
         markDirty()
-        if (elapsed % TICKS_PER_PERCENT == 0) {
-            val pos = blockPos()
-            if (progress >= 100) {
-                world.setBlockMetadataWithNotify(pos, MATURE, 3)
-            } else {
-                world.markBlockForUpdate(pos.x, pos.y, pos.z)
-                if (
-                    progress > FundamentumConfig.infestedLeaves.spreadMinPercent &&
-                        progress % SPREAD_INTERVAL_PERCENT == 0
-                ) {
-                    block.spread(world, pos)
-                }
+        val pos = blockPos()
+        if (progress >= 100) {
+            world.setBlockMetadataWithNotify(pos, MATURE, 3)
+        } else {
+            world.markBlockForUpdate(pos.x, pos.y, pos.z)
+            if (
+                progress > FundamentumConfig.infestedLeaves.spreadMinPercent &&
+                    progress % SPREAD_INTERVAL_PERCENT == 0
+            ) {
+                block.spread(world, pos)
             }
         }
     }

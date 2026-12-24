@@ -28,7 +28,6 @@ private data class CrookSpec(
     val durability: Int,
     val speed: Float,
     val material: () -> ItemStack,
-    val craftable: Boolean = true,
 )
 
 private data class OptionalCrookSpec(
@@ -86,7 +85,6 @@ internal object Crooks {
                 CLAY_CROOK_DURABILITY,
                 CLAY_CROOK_SPEED,
                 { ItemStack(Items.clay_ball) },
-                craftable = false,
             ),
             CrookSpec(
                 "netherrack_crook",
@@ -104,7 +102,7 @@ internal object Crooks {
 
     private val optionalSpecs =
         listOf(
-            OptionalCrookSpec("purpur_crook", "popped_chorus_fruit", "foodChorusFruitPopped"),
+            OptionalCrookSpec("purpur_crook", "chorus_fruit_popped", "foodChorusFruitPopped"),
             OptionalCrookSpec("prismarine_crook", "prismarine_shard", "gemPrismarine"),
         )
 

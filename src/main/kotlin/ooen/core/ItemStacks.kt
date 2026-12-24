@@ -36,11 +36,13 @@ internal fun EntityPlayer.collectBlockOutput(
     val remaining = stack.copy()
     val automated = this is FakePlayer
     // Automation uses the world drop, and creative insertion can discard an unaccepted stack.
-    if (
-        !automated && !capabilities.isCreativeMode && inventory.addItemStackToInventory(remaining)
-    ) {
-        // Send changed slots before the block-use handler suppresses slot packets.
-        openContainer.detectAndSendChanges()
+    if (!automated && !capabilities.isCreativeMode) {
+        val before = remaining.stackSize
+        inventory.addItemStackToInventory(remaining)
+        if (remaining.stackSize != before) {
+            // Send changed slots before the block-use handler suppresses slot packets.
+            openContainer?.detectAndSendChanges()
+        }
     }
     if (remaining.stackSize <= 0) return null
 

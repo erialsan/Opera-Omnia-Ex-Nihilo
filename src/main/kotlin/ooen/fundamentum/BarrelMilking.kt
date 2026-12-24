@@ -56,9 +56,10 @@ internal object BarrelMilking {
         if (!FundamentumConfig.barrel.enableMilking) return
         val entity = event.entityLiving
         val world = entity.worldObj
-        if (world.isRemote || !entity.isEntityAlive || !entity.onGround) return
-        val barrel =
-            barrelUnder(entity)?.takeIf { entity.ticksExisted % MILK_INTERVAL == 0 } ?: return
+        val ready =
+            entity.isEntityAlive && entity.onGround && entity.ticksExisted % MILK_INTERVAL == 0
+        val barrel = if (!world.isRemote && ready) barrelUnder(entity) else null
+        if (barrel == null) return
         if (!bleed(entity, barrel)) {
             milkFluid(entity)?.let { fluid ->
                 barrel.fill(ForgeDirection.UP, FluidStack(fluid, MILK_PER_INTERVAL), true)

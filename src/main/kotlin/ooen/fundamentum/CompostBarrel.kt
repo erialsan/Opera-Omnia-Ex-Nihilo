@@ -238,7 +238,7 @@ internal class CompostBarrel(
             }
 
             is BarrelState.Composting -> {
-                if (state.fill == COMPOST_CAPACITY) {
+                if (state.fill >= COMPOST_CAPACITY) {
                     tooltip.add(inspectionText("ooen.barrel.working"))
                 } else {
                     tooltip.add(inspectionText("ooen.barrel.fill", state.fill, COMPOST_CAPACITY))
