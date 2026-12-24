@@ -60,12 +60,12 @@ fluid.ooen.brine=塩水
 tile.ooen.blood.name=血液
 tile.ooen.brine.name=塩水
 
-ooen_transmutatio.config.crucible=坩堝
-ooen_transmutatio.config.crucible.porcelaincapacity=磁器坩堝の容量 (mB)
-ooen_transmutatio.config.crucible.woodencapacity=木の坩堝の容量 (mB)
+ooen_transmutatio.config.crucible=るつぼ
+ooen_transmutatio.config.crucible.porcelaincapacity=磁器るつぼの容量 (mB)
+ooen_transmutatio.config.crucible.woodencapacity=木のるつぼの容量 (mB)
 ooen_transmutatio.config.crucible.oreblockmeltamount=鉱石ブロックの融解量 (mB)
 ooen_transmutatio.config.crucible.fluidtemperatureperheat=熱源1あたりの液体温度
-ooen_transmutatio.config.crucible.woodenmeltrate=木の坩堝の融解速度
+ooen_transmutatio.config.crucible.woodenmeltrate=木のるつぼの融解速度
 ooen_transmutatio.config.crucible.enablesaltbottle=塩の瓶の採取を有効化
 ooen_transmutatio.config.endcake=エンドケーキ
 ooen_transmutatio.config.endcake.alloweatingwhilefull=満腹時でも使用を許可

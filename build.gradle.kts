@@ -47,14 +47,16 @@ if (providers.gradleProperty("ooenClientSmoke").isPresent) {
   dependencies {
     val smokeRuntime = clientSmokeSources.runtimeOnlyConfigurationName
     // Resolve Forgelin and GTNHLib's runtime libraries through Gradle for CI.
+    // Keep these smoke-only pins aligned with forgelin-mc1.7.10 and GTNHLib in dependencies.gradle.
     for (module in listOf("stdlib", "stdlib-jdk7", "stdlib-jdk8", "reflect")) {
       add(smokeRuntime, kotlin(module))
     }
+    val kotlinxVersion = "1.11.0"
     for (module in listOf("coroutines-core", "serialization-core")) {
-      add(smokeRuntime, "org.jetbrains.kotlinx:kotlinx-$module:1.11.0@jar")
-      add(smokeRuntime, "org.jetbrains.kotlinx:kotlinx-$module-jvm:1.11.0")
+      add(smokeRuntime, "org.jetbrains.kotlinx:kotlinx-$module:$kotlinxVersion@jar")
+      add(smokeRuntime, "org.jetbrains.kotlinx:kotlinx-$module-jvm:$kotlinxVersion")
     }
-    add(smokeRuntime, "org.jetbrains.kotlinx:kotlinx-coroutines-jdk8:1.11.0")
+    add(smokeRuntime, "org.jetbrains.kotlinx:kotlinx-coroutines-jdk8:$kotlinxVersion")
     add(smokeRuntime, "com.github.GTNewHorizons:DataFixerUpper-J8:10.0.21-2:preshadow")
   }
   val clientSmokeJar =

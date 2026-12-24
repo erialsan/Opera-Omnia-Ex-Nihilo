@@ -19,7 +19,7 @@ item_ids:
 3. Combine a clay ball and bone meal to make porcelain clay. Craft seven pieces in the shape of a cauldron and fire the
    crucible in a furnace. Put a heat source directly underneath and add four cobblestone for a bucket of **lava**.
 
-Add redstone to a lava-filled stone barrel for Nether quartz, or glowstone dust for End Stone.
+Add redstone to a lava-filled stone barrel for Netherrack, or glowstone dust for End Stone.
 
 ## Rainwater and fluid containers
 
@@ -43,8 +43,9 @@ back queued items.
 
 ## Witch Water
 
-Use mycelium spores on dirt. Place a water-filled barrel with one face against the mycelium. The water turns purple
-after about 30 seconds.
+Use mycelium spores on dirt. Place a water-filled barrel near mycelium (within a 5×5 area at barrel level or one block
+below). With one mycelium block it takes 600 seconds (10 minutes), and additional mycelium speeds it up. Adding mycelium
+spores directly to the water converts it immediately.
 
 - Collect Witch Water with an empty bucket.
 - Add sand to make soul sand or a Vinteum Block to make [Liquid Essence](./integrations.md).

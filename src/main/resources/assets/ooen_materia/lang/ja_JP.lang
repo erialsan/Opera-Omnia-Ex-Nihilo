@@ -31,6 +31,8 @@ metal.ooen.thorium=トリウム
 metal.ooen.netherite=ネザライト
 metal.ooen.draconium=ドラコニウム
 metal.ooen.magnesium=マグネシウム
+metal.ooen.zinc=亜鉛
+metal.ooen.yellorium=イエロリウム
 
 ooen_materia.config.materials.registeredextrametals=登録済みの追加金属
 ooen_materia.config.materials.enablejaopcaintegration=JAOPCA 連携を有効化

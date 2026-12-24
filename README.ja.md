@@ -13,9 +13,9 @@ RF 機械で作業を自動化できます。
 
 ## 導入と遊び方
 
-1. Minecraft **1.7.10** と Forge **10.13.4.1614**
-   の環境を用意し、[GitHub Releases](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/latest) から配布 JAR
-   を取得します。
+1. Minecraft **1.7.10** と Forge **10.13.4.1614** の環境を用意し、
+   [GitHub Releases](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/latest) または
+   [CurseForge](https://www.curseforge.com/minecraft/mc-mods/opera-omnia-ex-nihilo) から配布 JAR を取得します。
 2. OOEN **0.1.4 以降**では、OOEN と、Forgelin・GTNHLib・ModularUI2 および各ライブラリが指定する依存 MOD を `mods/`
    に置きます。マルチプレイではクライアントとサーバーの両方に導入します。 [必要バージョンと配布元](docs/getting-started.md#必須依存)
 3. 新規ワールドで **Void World**
@@ -28,15 +28,14 @@ OOEN **0.1.4 以降**では FalsePatternLib は任意です。併用する MOD �
 
 **0.2.0 への更新前に**、ワールドと設定をバックアップし、通常篩・圧縮篩からメッシュと素材を取り出してください。Materia
 の鉱石砂利・砂・塵ブロックは在庫・設置分とも精錬し、Magical Dirt は使い切るか撤去してください。これらの旧ブロック ID
-と篩の中身は移行されません。`config/ooen_materia.cfg`
-は削除せずに引き継いでください。[0.2.0 リリースノート](.changelogs/0.2.0.md)
+と篩の中身は移行されません。現行版の設定は `config/ooen/materia.cfg`（0.2.0 以前は `config/ooen_materia.cfg`）に保存されるため、削除せずに引き継いでください。[0.2.0 リリースノート](.changelogs/0.2.0.md)
 
 **0.1.1 以前からの更新**では、旧ブロックメタデータや旧 NBT
 だけに保存された樽の内容・進捗は引き継がれません。更新前に該当する樽の中身を回収してください。 [0.1.2 リリースノート](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.2)
 
 ## OOEN の長所
 
-- **`!!` なしの純 Kotlin 実装。** MOD 本体のすべてを Kotlin で書き、非 null アサーションを CI で禁止しています。外部 API
+- **`!!` なしの Kotlin 実装。** MOD 本体の実装を Kotlin で書き（GTNHLib の `@Config` 定義のみ仕様上 Java を使用）、非 null アサーションを CI で禁止しています。外部 API
   から値が得られない場面を明示的に扱い、null に強い実装にしています。
 - **必須ライブラリは 100% モダンな 1.7.10 向け。** Forgelin、GTNHLib、ModularUI2
   を採用しています。 [依存関係](docs/getting-started.md#必須依存)

@@ -22,8 +22,7 @@ v3（GPL-3.0-only）を適用する。同梱する第三者素材の著作権表
 - [Creatio の篩の操作と連鎖処理](https://github.com/BloodyMods/ExNihiloCreatio/blob/1.12/src/main/java/exnihilocreatio/blocks/BlockSieve.java)
 - [Creatio の篩のクールダウンと進捗処理](https://github.com/BloodyMods/ExNihiloCreatio/blob/1.12/src/main/java/exnihilocreatio/tiles/TileSieve.java)
 - [小石の排出率の参照元になった Creatio の既定レシピ](https://github.com/BloodyMods/ExNihiloCreatio/blob/1.12/src/main/java/exnihilocreatio/recipes/defaults/ExNihilo.kt)
--
-通常・圧縮篩の枠と脚の寸法を参照した。 [Creatio の篩モデル](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/models/block/block_sieve.json)
+- 通常・圧縮篩の枠と脚の寸法を参照した。 [Creatio の篩モデル](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/models/block/block_sieve.json)
 
 ## じょうろ
 

@@ -85,7 +85,7 @@ config/ooen/
 | `mod:id*count` | `minecraft:iron_ingot*4` | スタック個数指定（`@meta` と併用可: `minecraft:dye@4*2`） |
 | `ore:Name` | `ore:ingotCopper` | OreDictionary キー（クラフト材料では `OreRecipe` の鉱石辞書マッチとして使用） |
 | `fluid:name` | `fluid:witch_water` | Forge `FluidRegistry` の液体 |
-| `metal:<name\|*>:FORM` | `metal:*:CRUSHED_ORE` | `Materia` の金属カタログ参照（`*` はふるいティア対象金属を展開） |
+| `metal:<name\|*>:FORM` | `metal:*:SMALL_GRAVEL` | `Materia` の金属カタログ参照（`*` はふるいティア対象金属を展開。`FORM` は `INGOT`, `DUST`, `GRAVEL`, `SAND`, `POWDER`, `SMALL_GRAVEL`, `SMALL_SAND`, `SMALL_POWDER`） |
 | `$alias` | `$end_crystal` | `config/ooen/aliases.json` のエイリアス展開（個数上書き `$alias*2` も可） |
 | `A \| B` | `etfuturum:raw_ore \| minecraft:iron_ore` | 左から順に解決を試みるフォールバック |
 
@@ -97,15 +97,19 @@ config/ooen/
 
 ```jsonc
 "conditions": [
-  { "type": "mod_loaded", "modid": "etfuturum" },
-  { "type": "config", "key": "cribrum.sieve.enableMeshEnchanting", "equals": true },
-  { "type": "item_exists", "ref": "minecraft:diamond" },
-  { "type": "ore_exists", "ore": "ingotCopper" },
-  { "type": "fluid_exists", "fluid": "witch_water" },
-  { "type": "not", "condition": { "type": "mod_loaded", "modid": "gregtech" } },
-  { "type": "any", "conditions": [ /* いずれか真 */ ] },
-  { "type": "all", "conditions": [ /* すべて真 */ ] },
-  { "type": "preset", "name": "has_etfuturum" }
+  { "modLoaded": "etfuturum" },
+  { "notModLoaded": "gregtech" },
+  { "config": "cribrum.sieve.enableMeshEnchanting", "value": true },
+  { "config": "cribrum.sieve.sieveRange", "min": 1, "max": 6 },
+  { "itemExists": "minecraft:diamond" },
+  { "blockExists": "minecraft:dirt" },
+  { "oreExists": "ingotCopper" },
+  { "fluidExists": "witch_water" },
+  { "entityExists": "Rabbit" },
+  { "not": { "modLoaded": "gregtech" } },
+  { "any": [ /* いずれか真 */ ] },
+  { "preset": "etfuturum" },
+  "etfuturum"
 ]
 ```
 

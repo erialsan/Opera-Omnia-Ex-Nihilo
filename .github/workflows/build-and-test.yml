@@ -53,8 +53,11 @@ jobs:
       - name: Build and test with Nix
         run: nix develop --no-write-lock-file --command scripts/nix-gradle.sh --stacktrace build
 
+      - name: Verify downgraded distribution JAR
+        shell: bash
+        run: scripts/verify-dist-jar.sh
+
       - name: Draw the Minecraft title screen
-        if: inputs.release_version == ''
         timeout-minutes: 15
         run: nix develop .#clientSmoke --no-write-lock-file --command scripts/check-client-startup.sh
 

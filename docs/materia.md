@@ -7,11 +7,11 @@ description: 金属の検出、ホワイトリスト、鉱石素材の登録と�
 # Materia の金属カタログ
 
 タイトル画面の Mods から Materia を選び、Config の「金属のホワイトリスト」で対象を指定する。専用サーバーでは
-`config/ooen_materia.cfg` の `materials.metalWhitelist` を編集する。JAOPCA
+`config/ooen/materia.cfg` の `materials.metalWhitelist` を編集する。JAOPCA
 の素材名を大文字・小文字も含めて指定し、編集後は再起動する。合金や別名で検出された素材にも個別の許可が必要。空のリストでは全素材を無効にできる。
 
 初期値は [同梱ホワイトリスト](../src/main/resources/ooen/materia/metal_whitelist.json) を参照。0.2.0 への更新時も
-`config/ooen_materia.cfg` は削除しない。保存済みのリストはそのまま使われるため、0.2.0 で初期値に加わった金属も使いたい場合は個別に追記する。
+`config/ooen/materia.cfg`（旧版では `config/ooen_materia.cfg`）は削除しない。保存済みのリストはそのまま使われるため、0.2.0 で初期値に加わった金属も使いたい場合は個別に追記する。
 
 同梱リストにある金属の鉱石ブロックと小片は、ホワイトリストから外したりインゴットの供給元がなくなったりしても ID
 が残る。独自に追加した金属は `materials.registeredExtraMetals` に記録する。セーブで使った ID

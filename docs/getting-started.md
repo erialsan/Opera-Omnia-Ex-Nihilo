@@ -9,7 +9,7 @@ description: Minecraft 1.7.10 向けのビルド、開発クライアント・�
 ## 基準構成を起動する
 
 Minecraft **1.7.10**、Forge **10.13.4.1614**、MCP **stable 12** を使う。ビルドは **JDK 25** と同梱の **Gradle 9.7.1**、GTNH
-settings convention **2.0.34**。`gradle.properties` の `enableModernJavaSyntax = jvmDowngrader` で **JvmDowngrader**
+settings convention **2.0.37**。`gradle.properties` の `enableModernJavaSyntax = jvmDowngrader` で **JvmDowngrader**
 を使用する。生成する MOD のベースクラスは Java 8 向けのバイトコードに変換する。GTNH のビルドツールを使うことと、ゲーム側に
 GTNH パックを必須にすることは別である。
 
@@ -124,14 +124,14 @@ Industria の自動篩と自動ハンマーを有効にするには、クライ�
 `./gradlew runClient25 -PooenCoFHCore` で追加できる。
 
 Materia のホワイトリストの初期値は [同梱 JSON](../src/main/resources/ooen/materia/metal_whitelist.json) にある。既存の
-`config/ooen_materia.cfg` にホワイトリストがあれば、その値を使う。
+`config/ooen/materia.cfg` にホワイトリストがあれば、その値を使う。
 
 ## 開発用の依存関係
 
-開発環境では GTNH Maven の Waila 1.20.3 を使う。配布環境では任意で導入でき、虫食い、樽とるつぼ、篩、動物のエサ、RF
+開発環境では GTNH Maven の Waila 1.20.4 を使う。配布環境では任意で導入でき、虫食い、樽とるつぼ、篩、動物のエサ、RF
 機械の状態を照準先の表示で確認できる。[Waila の配布元](https://github.com/GTNewHorizons/waila)
 
-開発実行では、インベントリ整理に [Inventory Bogo Sorter 1.4.0-GTNH](https://github.com/GTNewHorizons/InventoryBogoSorter/releases/tag/1.4.0-GTNH)
+開発実行では、インベントリ整理に [Inventory Bogo Sorter 1.4.2-GTNH](https://github.com/GTNewHorizons/InventoryBogoSorter/releases/tag/1.4.2-GTNH)
 を使う。
 
 `dependencies.gradle` で **BugTorch 1.3.1** と **ArchaicFix 0.8.0** を Modrinth Maven から、**JarJar 0.4.2-beta** を GTNH

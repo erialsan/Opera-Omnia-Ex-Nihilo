@@ -46,12 +46,13 @@ In NEI, hover over the input and press `U` to see the outputs grouped by input b
 you want to find ways to obtain it. Hover over an output to see its chances before Fortune. Each mesh tier above the
 minimum multiplies the base chance cumulatively by 1.20, up to 100%.
 
-| Input  | Common or notable drops                                          |
-|--------|------------------------------------------------------------------|
-| Dirt   | Pebbles, wheat seeds, tree seeds, mycelium spores                |
-| Gravel | Flint, coal, lapis lazuli, ore gravel pieces, diamonds, emeralds |
-| Sand   | Ore sand pieces, Nether quartz                                   |
-| Dust   | Gunpowder, bone meal, redstone, ore dust pieces                  |
+| Input     | Common or notable drops                                          |
+|-----------|------------------------------------------------------------------|
+| Dirt      | Pebbles, wheat seeds, tree seeds, mycelium spores                |
+| Gravel    | Flint, coal, lapis lazuli, ore gravel pieces, diamonds, emeralds |
+| Sand      | Ore sand pieces, cocoa beans, cactus and sugar cane seeds        |
+| Soul Sand | Nether wart, Nether quartz, ghast tears                          |
+| Dust      | Gunpowder, bone meal, redstone, ore dust pieces                  |
 
 Use an anvil to apply Fortune or Efficiency books to meshes. Fortune increases the number of items from a successful
 roll. Efficiency speeds up processing.

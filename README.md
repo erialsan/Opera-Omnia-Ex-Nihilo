@@ -13,12 +13,9 @@ sieve for seeds and ores, then scale up with compression and RF machines.
 
 ## Install and play
 
-# Now Available CurseForge!!!
-
-https://www.curseforge.com/minecraft/mc-mods/opera-omnia-ex-nihilo
-
-1. Set up Minecraft **1.7.10** with Forge **10.13.4.1614**. Download the JAR
-   from [GitHub Releases](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/latest).
+1. Set up Minecraft **1.7.10** with Forge **10.13.4.1614**. Download the JAR from
+   [GitHub Releases](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/latest) or
+   [CurseForge](https://www.curseforge.com/minecraft/mc-mods/opera-omnia-ex-nihilo).
 2. For OOEN **0.1.4 or later**, place OOEN, Forgelin, GTNHLib, ModularUI2, and their required dependencies in `mods/`.
    For multiplayer, install them on both the client and
    server. [Required versions and downloads](docs/getting-started.md#必須依存)
@@ -31,8 +28,9 @@ and Japanese in-game guide, and JAOPCA for metal classification and aliases.
 
 ## What OOEN offers
 
-- **Pure Kotlin without `!!`.** The entire mod is written in Kotlin. CI forbids non-null assertions, and the code
-  explicitly handles missing values at integration points.
+- **Kotlin implementation without `!!`.** All mod logic is written in Kotlin (only GTNHLib `@Config` definitions use
+  Java as required by its field scanner). CI forbids non-null assertions, and the code explicitly handles missing values
+  at integration points.
 - **100% modern Minecraft 1.7.10 libraries for required dependencies.** OOEN uses Forgelin, GTNHLib, and
   ModularUI2. [Dependencies](docs/getting-started.md#必須依存)
 - **Broad mod compatibility and backports from later Ex Nihilo forks.** OOEN supports OreDictionary and optional JAOPCA

@@ -13,8 +13,9 @@ RF 机器扩大生产。
 
 ## 安装与游玩
 
-1. 准备 Minecraft **1.7.10** 和 Forge **10.13.4.1614**
-   ，从 [GitHub Releases](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/latest) 下载 JAR。
+1. 准备 Minecraft **1.7.10** 和 Forge **10.13.4.1614**，从
+   [GitHub Releases](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/latest) 或
+   [CurseForge](https://www.curseforge.com/minecraft/mc-mods/opera-omnia-ex-nihilo) 下载 JAR。
 2. 使用 OOEN **0.1.4 或更高版本**时，将 OOEN、Forgelin、GTNHLib、ModularUI2 及这些库要求的依赖放入 `mods/`
    。多人游戏需要在客户端和服务端同时安装。 [依赖版本和下载地址（日语）](docs/getting-started.md#必須依存)
 3. 新建世界时选择 **Void World**
@@ -26,14 +27,14 @@ RF 机器扩大生产。
 
 **更新到 0.2.0 前**，请备份存档和配置，取出普通筛和压缩筛中的筛网与材料，并熔炼库存及世界中已放置的 Materia
 矿石砂砾、矿砂和矿粉方块。请用完或移除魔法泥土（Magical Dirt）。这些旧方块 ID 和筛中物品不会迁移。更新时请保留
-`config/ooen_materia.cfg`。[0.2.0 发布说明（日语）](.changelogs/0.2.0.md)
+`config/ooen/materia.cfg`（0.2.0 及更早版本为 `config/ooen_materia.cfg`）。[0.2.0 发布说明（日语）](.changelogs/0.2.0.md)
 
 从 **0.1.1 或更早版本**更新前，请取出仅以旧版方块元数据或旧版 NBT
 保存的木桶内容。这些旧格式中的内容和进度无法恢复。 [0.1.2 发布说明（日语）](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/tag/0.1.2)
 
 ## OOEN 的特点
 
-- **纯 Kotlin 实现，完全不使用 `!!`。** CI 禁止非空断言，代码显式处理外部接口可能返回的空值。
+- **Kotlin 核心实现，不使用 `!!`。** 模组核心逻辑全部使用 Kotlin 编写（仅 GTNHLib `@Config` 配置类按其字段扫描要求使用 Java）。CI 禁止非空断言，代码显式处理外部接口可能返回的空值。
 - **必需依赖 100% 采用面向 1.7.10 的现代库。** 使用 Forgelin、GTNHLib 和
   ModularUI2。 [依赖说明（日语）](docs/getting-started.md#必須依存)
 - **广泛的模组兼容与 Ex Nihilo 后续分支的功能移植。** 支持矿物词典与可选的 JAOPCA，并与 AE2、Thermal 系列等联动。移植或参考了

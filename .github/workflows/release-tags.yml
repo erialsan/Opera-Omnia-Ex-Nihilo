@@ -88,7 +88,14 @@ jobs:
               changelog: (.body // ""),
               changelogType: "markdown",
               gameVersionNames: ["1.7.10", "Forge", "Client", "Server"],
-              releaseType: (if .isPrerelease then "beta" else "release" end)
+              releaseType: (if .isPrerelease then "beta" else "release" end),
+              relations: {
+                projects: [
+                  { slug: "forgelin-legacy", type: "requiredDependency" },
+                  { slug: "gtnhlib", type: "requiredDependency" },
+                  { slug: "modularui", type: "requiredDependency" }
+                ]
+              }
             }')
 
           file_id=$(curl --fail-with-body --silent --show-error --max-time 180 \

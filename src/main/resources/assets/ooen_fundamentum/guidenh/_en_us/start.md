@@ -23,8 +23,8 @@ block of dirt and receive a full wooden watering can on first login.
 3. Fill both outside columns with planks and put a matching wooden slab in the bottom-middle slot to craft a barrel. Add
    eight saplings, leaves, crops, or other compostable items. After about ten seconds, right-click with an empty hand to
    collect the dirt.
-4. Craft a sieve with planks in the top-left, top-right and center, and sticks in the bottom corners. Place a stick in
-   the center and surround it with string on all four sides to craft the string mesh.
+4. Craft a sieve with planks in the top-left, top-right, and entire middle row, and sticks in the bottom corners. Place
+   a stick in the center and surround it with string on all four sides to craft the string mesh.
 
 [Sieve your dirt](./sieving.md) to collect tree seeds and pebbles. Combine four pebbles in a 2×2 square to make
 cobblestone.

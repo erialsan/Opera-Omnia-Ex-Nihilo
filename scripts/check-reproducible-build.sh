@@ -10,7 +10,7 @@ work="$(mktemp -d)"
 cleanup() {
     for copy in first second; do
         if [[ -f "$work/$copy/.git" ]]; then
-            git -C "$repo" worktree remove --force "$work/$copy"
+            git -C "$repo" worktree remove --force "$work/$copy" || true
         fi
     done
     rm -rf "$work"
