@@ -29,8 +29,6 @@ internal fun checkDataSystem() {
     val prevRegen = FundamentumConfig.data.regenerateDefaults
     try {
         DataDirectory.rootOverride = tempRoot
-        // Pure Creatio dump: writes missing default, preserves existing user edits, regenerates
-        // only when requested.
         DataDirectory.ensureDefaults(listOf("aliases.json"))
         val aliasesFile = File(tempRoot, "aliases.json")
         check(aliasesFile.isFile) { "aliases.json was not generated" }
@@ -83,7 +81,6 @@ internal fun checkDataSystem() {
                 IllegalArgumentException
         check(cycleFailed) { "Circular alias was not detected" }
 
-        // Conditions + ConfigLookup
         check(
             ConditionEvaluator.evaluateAll(
                 listOf(
@@ -105,7 +102,6 @@ internal fun checkDataSystem() {
             )
         )
 
-        // OreIdSet zero-allocation matching
         val oreSet = OreIdSet.fromNames(listOf("ingotCopper"))
         check(
             oreSet.matches(
@@ -118,7 +114,6 @@ internal fun checkDataSystem() {
         )
         check(!oreSet.matches(ItemStack(Items.stick)))
 
-        // JSONC streaming + StagedRegistry override & disabled + strict toggle
         val sampleJsonc =
             """
             [
@@ -171,7 +166,6 @@ internal fun checkDataSystem() {
                 .isFailure
         check(strictThrew) { "strictRecipeErrors=true did not fail on invalid entry" }
 
-        // regenerateDefaults overwrites existing default and resets flag.
         FundamentumConfig.data.regenerateDefaults = true
         DataDirectory.ensureDefaults(listOf("aliases.json"))
         check(!FundamentumConfig.data.regenerateDefaults)

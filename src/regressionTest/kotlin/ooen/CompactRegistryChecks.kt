@@ -29,8 +29,6 @@ internal fun checkCompactRegistries() {
         DataDirectory.ensureAllDefaults()
         RefResolver.loadAliases()
 
-        // 1. Sieve: custom file adds a drop, overrides another by id, disables a third, supports
-        // custom chances.
         File(tempRoot, "registries/sieve/z_custom.json")
             .writeText(
                 """
@@ -66,7 +64,6 @@ internal fun checkCompactRegistries() {
         check(emeraldDrop.chanceFor(MeshTier.FLINT) == null)
         check(dirtDrops.none { drop -> drop.outputs.any { it.item === Items.diamond } })
 
-        // 2. Crushing: custom override and disable by id.
         File(tempRoot, "registries/crushing/z_custom.json")
             .writeText(
                 """
@@ -81,8 +78,6 @@ internal fun checkCompactRegistries() {
         val crushedStone = CrushingRecipes.output(Blocks.stone, 0)
         check(crushedStone?.item === Items.carrot && crushedStone.stackSize == 3)
 
-        // 3. VesselAlchemy: fluid_mixing.json customization (disable water+lava->stone, add
-        // water+lava->gold_block).
         File(tempRoot, "registries/fluid_mixing/z_custom.json")
             .writeText(
                 """
@@ -113,7 +108,6 @@ internal fun checkCompactRegistries() {
                 ?.item === Item.getItemFromBlock(Blocks.ice)
         )
 
-        // 4. Crucible melting & heat customization.
         File(tempRoot, "registries/crucible_melting/z_custom.json")
             .writeText(
                 """
@@ -138,7 +132,6 @@ internal fun checkCompactRegistries() {
         check(appleFluid?.getFluid() === FluidRegistry.WATER && appleFluid.amount == 500)
         check(CrucibleHeat.rate(Blocks.gold_block, 0) == 12)
 
-        // 5. Plant / compost customization.
         File(tempRoot, "registries/compost/z_custom.json")
             .writeText(
                 """
@@ -155,7 +148,6 @@ internal fun checkCompactRegistries() {
                 Item.getItemFromBlock(Blocks.sand)
         )
 
-        // 6. WitchWaterContact loads cleanly without retaining Gson DOM nodes.
         WitchWaterContact.load()
         for (field in WitchWaterContact::class.java.declaredFields) {
             check(!field.type.name.startsWith("com.google.gson")) {
@@ -163,7 +155,6 @@ internal fun checkCompactRegistries() {
             }
         }
 
-        // 7. Bait attribute customization.
         File(tempRoot, "registries/baits/z_custom.json")
             .writeText("""[{ "id": "cow_bait", "habitat": "MYCELIUM" }]""")
         BaitType.loadCustomizations()

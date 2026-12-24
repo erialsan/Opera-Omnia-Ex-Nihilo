@@ -116,7 +116,6 @@ private fun checkBarrelInProcessStateMachine() {
     val woodBarrel = CompostBarrel(VanillaWood.OAK)
     val stoneBarrel = CompostBarrel(null)
 
-    // 1. Empty -> Composting -> Solid + NBT round-trip
     val compost =
         BarrelContents().apply {
             blockType = woodBarrel
@@ -139,7 +138,6 @@ private fun checkBarrelInProcessStateMachine() {
         (compostReloaded.state as? BarrelState.Solid)?.product?.item === ItemStack(Blocks.dirt).item
     )
 
-    // 2. Water -> Brewing -> Witch Water + mushroom hook + NBT round-trip
     val brewer =
         BarrelContents().apply {
             blockType = woodBarrel
@@ -165,14 +163,12 @@ private fun checkBarrelInProcessStateMachine() {
     val brewed = brewReloaded.state as? BarrelState.Liquid
     check(brewed?.fluid?.getFluid()?.name == WITCH_WATER_NAME)
 
-    // 3. Seepage drains tank via BarrelWorld return value
     world.nearbyMyceliumCount = 0
     world.seepageDrain = BUCKET_VOLUME
     brewReloaded.updateEntity()
     check(brewReloaded.state == BarrelState.Empty)
     world.seepageDrain = 0
 
-    // 4. Milk -> Curdling -> Slime
     val milkFluid = checkNotNull(FluidRegistry.getFluid(MILK_FLUID_NAME))
     val curdler =
         BarrelContents().apply {
@@ -189,7 +185,6 @@ private fun checkBarrelInProcessStateMachine() {
     check(curdler.state is BarrelState.Solid)
     world.myceliumBelow = false
 
-    // 5. Summoning + peaceful pause + NBT round-trip
     val summoner =
         BarrelContents().apply {
             blockType = stoneBarrel
@@ -220,7 +215,6 @@ private fun checkBarrelInProcessStateMachine() {
     repeat(30 * 20) { summonReloaded.updateEntity() }
     check(summonReloaded.state == BarrelState.Empty && world.spawnedDolls.single() === blazeDoll)
 
-    // 6. Buffered SaltBottle leaves empty glass bottle extractable from below
     val salter =
         BarrelContents().apply {
             blockType = woodBarrel

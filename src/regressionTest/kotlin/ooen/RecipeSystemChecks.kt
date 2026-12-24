@@ -24,7 +24,6 @@ internal fun checkRecipeSystem() {
         DataDirectory.ensureAllDefaults()
         RefResolver.loadAliases()
 
-        // Verify all default recipe files exist on disk after dump.
         for (name in
             listOf(
                 "fundamentum.json",
@@ -38,8 +37,6 @@ internal fun checkRecipeSystem() {
             check(File(tempRoot, "recipes/$name").isFile) { "Missing default recipe file: $name" }
         }
 
-        // Custom recipe file: shaped, shapeless, smelting, id override, disabled, remove_crafting,
-        // remove_smelting.
         File(tempRoot, "recipes/z_custom_test.json")
             .writeText(
                 """
@@ -106,12 +103,10 @@ internal fun checkRecipeSystem() {
         val smelted = FurnaceRecipes.smelting().getSmeltingResult(ItemStack(Items.carrot))
         check(smelted?.item === Items.golden_carrot) { "Custom smelting recipe missing" }
 
-        // Aliases were released after loadAll(clearAfter = true) (zero resident memory).
         check(RefResolver.resolveItem("\$end_crystal") == null) {
             "Transient aliases were not cleared after RecipeSystem.loadAll()"
         }
 
-        // Verify mesh_upgrade custom recipe handler registered via cribrum.json.
         for (i in 0..<9) grid.setInventorySlotContents(i, null)
         for (slot in listOf(1, 3, 5, 7)) {
             grid.setInventorySlotContents(slot, ItemStack(Items.flint))
@@ -122,7 +117,6 @@ internal fun checkRecipeSystem() {
             "Expected FLINT mesh from mesh_upgrade recipe, got $upgraded"
         }
 
-        // Verify remove_crafting and remove_smelting.
         File(tempRoot, "recipes/z_remove.json")
             .writeText(
                 """
