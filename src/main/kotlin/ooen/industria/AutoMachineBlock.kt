@@ -4,12 +4,17 @@ import com.cleanroommc.modularui.factory.GuiFactories
 import com.gtnewhorizon.gtnhlib.api.IBlockWithOutlineShape
 import com.gtnewhorizon.gtnhlib.api.OutlineShape
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil
+import cpw.mods.fml.relauncher.Side
+import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
+import net.minecraft.client.particle.EffectRenderer
+import net.minecraft.client.particle.EntityDiggingFX
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.entity.player.EntityPlayerMP
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.util.AxisAlignedBB
+import net.minecraft.util.IIcon
 import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
 import ooen.vessel.BlockInspectionContext
@@ -22,6 +27,7 @@ private const val LEG_FAR_INNER = 14.0 / 16
 private const val LEG_FAR_OUTER = 15.0 / 16
 private const val FRAME_BOTTOM = 10.0 / 16
 private const val SCREEN_HEIGHT = 11.0 / 16
+private const val DESTROY_PARTICLE_GRID = 4
 
 internal val AUTO_SIEVE_OUTLINE: OutlineShape =
     OutlineShape.of(
@@ -142,6 +148,49 @@ internal open class AutoMachineBlock(
     override fun renderAsNormalBlock(): Boolean = false
 
     override fun getRenderType(): Int = if (customRenderer) -1 else 0
+
+    @SideOnly(Side.CLIENT)
+    override fun getIcon(
+        side: Int,
+        metadata: Int,
+    ): IIcon = blockIcon
+
+    @SideOnly(Side.CLIENT)
+    override fun addDestroyEffects(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        meta: Int,
+        effectRenderer: EffectRenderer,
+    ): Boolean {
+        if (world.getBlock(x, y, z) === this) return false
+        for (ix in 0..<DESTROY_PARTICLE_GRID) {
+            for (iy in 0..<DESTROY_PARTICLE_GRID) {
+                for (iz in 0..<DESTROY_PARTICLE_GRID) {
+                    val px = x + (ix + 0.5) / DESTROY_PARTICLE_GRID
+                    val py = y + (iy + 0.5) / DESTROY_PARTICLE_GRID
+                    val pz = z + (iz + 0.5) / DESTROY_PARTICLE_GRID
+                    val fx =
+                        EntityDiggingFX(
+                                world,
+                                px,
+                                py,
+                                pz,
+                                px - x - 0.5,
+                                py - y - 0.5,
+                                pz - z - 0.5,
+                                this,
+                                meta,
+                            )
+                            .applyColourMultiplier(x, y, z)
+                    fx.setParticleIcon(blockIcon)
+                    effectRenderer.addEffect(fx)
+                }
+            }
+        }
+        return true
+    }
 
     override fun getOutlineShape(
         world: World,

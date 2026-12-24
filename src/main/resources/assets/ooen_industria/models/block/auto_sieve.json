@@ -3,7 +3,7 @@
   "textures": {
     "frame": "ooen_industria:blocks/auto_sieve",
     "screen": "ooen_industria:blocks/auto_sieve_screen",
-    "particle": "ooen_industria:blocks/auto_sieve"
+    "particle": "blocks/iron_block"
   },
   "elements": [
     {
