@@ -4,7 +4,6 @@ import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.block.Block
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
-import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.world.World
@@ -17,26 +16,11 @@ import thaumcraft.api.nodes.NodeType
 
 private const val DARK_NODE_ENTROPY = 30
 
-internal fun registerEldritchAltar(resources: Item) {
+internal fun registerEldritchAltar() {
     val altar = GameRegistry.findBlock("Thaumcraft", "blockEldritch") ?: return
     val airy = GameRegistry.findBlock("Thaumcraft", "blockAiry") ?: return
-    val obsidian = GameRegistry.findBlock("Thaumcraft", "blockCosmeticSolid") ?: return
     val kit = EldritchAltarKit(altar, airy)
     GameRegistry.registerItem(kit, "eldritch_altar_kit")
-    GameRegistry.addShapedRecipe(
-        ItemStack(kit),
-        " V ",
-        "SES",
-        "OOO",
-        'V',
-        ItemStack(resources, 1, 16),
-        'S',
-        ItemStack(resources, 1, SALIS_MUNDUS_META),
-        'E',
-        Items.ender_eye,
-        'O',
-        ItemStack(obsidian, 1, 0),
-    )
 }
 
 private class EldritchAltarKit(

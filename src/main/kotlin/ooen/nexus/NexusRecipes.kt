@@ -19,9 +19,6 @@ import ooen.vessel.WITCH_WATER_NAME
 import ooen.vita.Dolls
 
 internal const val SALIS_MUNDUS_META = 14
-private const val MAGIC_TALLOW_META = 4
-private const val QUICKSILVER_META = 3
-private const val AMBER_META = 6
 private const val THAUMIUM_BARREL_HARDNESS = 4f
 private const val THAUMIUM_HAMMER_DURABILITY = 400
 
@@ -73,54 +70,21 @@ internal fun registerFoodPlusSeeds() {
 }
 
 internal fun registerThaumcraftFeatures() {
-    val resources = GameRegistry.findItem("Thaumcraft", "ItemResource") ?: return
-    registerThaumcraftTreeRecipes(resources)
-    val stoneBarrel = GameRegistry.findBlock("ooen_transmutatio", "stone_barrel") ?: return
+    GameRegistry.findItem("Thaumcraft", "ItemResource") ?: return
     val barrel =
         CompostBarrel(null, "barrel_thaumium", BlockMeta(Blocks.iron_block, 0))
             .setHardness(THAUMIUM_BARREL_HARDNESS)
             .setCreativeTab(Fundamentum.creativeTab)
     GameRegistry.registerBlock(barrel, VesselItem::class.java, "barrel_thaumium")
-    GameRegistry.addShapedRecipe(
-        ItemStack(barrel),
-        " T ",
-        "TBT",
-        " T ",
-        'T',
-        ItemStack(resources, 1, 2),
-        'B',
-        stoneBarrel,
-    )
     val hammer =
         Hammer("thaumium_hammer", durability = THAUMIUM_HAMMER_DURABILITY)
             .setTextureName("ooen_malleus:iron_hammer")
             .setCreativeTab(Fundamentum.creativeTab)
     GameRegistry.registerItem(hammer, "thaumium_hammer")
-    GameRegistry.addRecipe(
-        ShapedOreRecipe(
-                ItemStack(hammer),
-                " T ",
-                " ST",
-                "S  ",
-                'T',
-                "ingotThaumium",
-                'S',
-                "stickWood",
-            )
-            .setMirrored(false)
-    )
-    registerMagicalDoll(
-        "pech_doll",
-        "thaumcraft.common.entities.monster.EntityPech",
-        ItemStack(resources, 1, SALIS_MUNDUS_META),
-    )
-    val eldritch = GameRegistry.findItem("Thaumcraft", "ItemEldritchObject") ?: return
-    registerEldritchAltar(resources)
-    registerMagicalDoll(
-        "crimson_doll",
-        "thaumcraft.common.entities.monster.EntityCultistCleric",
-        ItemStack(eldritch, 1, 1),
-    )
+    registerResearchDoll("pech_doll", "thaumcraft.common.entities.monster.EntityPech")
+    GameRegistry.findItem("Thaumcraft", "ItemEldritchObject") ?: return
+    registerEldritchAltar()
+    registerResearchDoll("crimson_doll", "thaumcraft.common.entities.monster.EntityCultistCleric")
 }
 
 internal fun registerWitcherySummoning() {
@@ -129,8 +93,8 @@ internal fun registerWitcherySummoning() {
 }
 
 internal fun registerMagicBeeRecipes() {
-    val hive = GameRegistry.findItem("MagicBees", "hive") ?: return
-    val resource = GameRegistry.findItem("Thaumcraft", "ItemResource") ?: return
+    GameRegistry.findItem("MagicBees", "hive") ?: return
+    GameRegistry.findItem("Thaumcraft", "ItemResource") ?: return
     val trap =
         Item()
             .setUnlocalizedName("ooen.bee_trap")
@@ -157,27 +121,16 @@ internal fun registerMagicBeeRecipes() {
             Blocks.hay_block,
         )
     )
-    val catalysts =
-        listOf(
-            ItemStack(resource, 1, MAGIC_TALLOW_META),
-            ItemStack(resource, 1, QUICKSILVER_META),
-            ItemStack(resource, 1, AMBER_META),
-            ItemStack(Blocks.stone),
-            ItemStack(Blocks.nether_brick),
-            ItemStack(Blocks.end_stone),
-        )
-    for ((variant, catalyst) in catalysts.withIndex()) {
-        GameRegistry.addShapedRecipe(
-            ItemStack(hive, 1, variant),
-            " C ",
-            "CTC",
-            " C ",
-            'C',
-            catalyst,
-            'T',
-            infused,
-        )
-    }
+}
+
+private fun registerResearchDoll(
+    id: String,
+    entityClass: String,
+) {
+    val entity =
+        EntityList.classToStringMapping.entries.firstOrNull { it.key.name == entityClass }?.value
+            ?: return
+    Dolls.registerSummoningItem(id, setOf(WITCH_WATER_NAME), entity, "ooen_vita:porcelain_doll")
 }
 
 private fun registerMagicalDoll(

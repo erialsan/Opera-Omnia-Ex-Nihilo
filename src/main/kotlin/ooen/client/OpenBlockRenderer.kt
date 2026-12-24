@@ -73,8 +73,8 @@ internal object OpenBlockRenderer {
         ) {
             val typed = tile.takeIf(tileClass::isInstance)?.let(tileClass::cast) ?: return
             val surface = surfaceFor(typed) ?: return
-            val world = tile.worldObj
-            val block = tile.blockType
+            val world = tile.worldObj ?: return
+            val block = tile.blockType ?: return
             val brightness =
                 block.getMixedBrightnessForBlock(world, tile.xCoord, tile.yCoord, tile.zCoord)
             bindTexture(TextureMap.locationBlocksTexture)

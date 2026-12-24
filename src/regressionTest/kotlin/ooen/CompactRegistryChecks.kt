@@ -177,5 +177,12 @@ internal fun checkCompactRegistries() {
         DataDirectory.rootOverride = prevRoot
         RefResolver.clearTransientState()
         tempRoot.deleteRecursively()
+        SieveRecipes.load()
+        CrushingRecipes.load()
+        VesselAlchemy.load()
+        CrucibleInputs.load()
+        CrucibleHeat.load()
+        PlantInputs.load()
+        BaitType.loadCustomizations()
     }
 }

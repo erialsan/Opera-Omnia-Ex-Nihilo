@@ -12,6 +12,7 @@ import ic2.api.recipe.RecipeInputItemStack
 import ic2.api.recipe.Recipes
 import ic2.core.BasicMachineRecipeManager
 import java.io.File
+import java.nio.file.Files
 import mekanism.common.recipe.RecipeHandler
 import mekanism.common.recipe.inputs.ItemStackInput
 import mekanism.common.recipe.machines.CrusherRecipe as MekanismCrusherRecipe
@@ -38,38 +39,46 @@ internal fun checkMachineCrushing() {
 }
 
 private fun verifyMachineCrushing() {
-    val ic2 = BasicMachineRecipeManager()
-    Recipes.macerator = ic2
-    ThermalExpansion.config.setConfiguration(Configuration(File("test-pulverizer.cfg")))
-    val sagMill = CrusherRecipeManager.getInstance()
-    val cobble = ItemStack(Blocks.cobblestone)
-    val sand = ItemStack(Blocks.sand)
-    ic2.addRecipe(RecipeInputItemStack(cobble), null, sand.copy())
-    PulverizerManager.addRecipe(3200, cobble.copy(), sand.copy())
-    sagMill.addRecipe(cobble.copy(), 3200, sand.copy())
-    RecipeHandler.addCrusherRecipe(cobble.copy(), sand.copy())
-    EngineeringCrusherRecipe.addRecipe(sand.copy(), cobble.copy(), 3200)
-
-    fun outputs(input: ItemStack): List<Item?> =
-        listOf(
-            ic2.getOutputFor(input, false)?.items?.single()?.item,
-            PulverizerManager.getRecipe(input)?.primaryOutput?.item,
-            sagMill.getRecipeForInput(input)?.outputs?.single()?.output?.item,
-            (RecipeHandler.Recipe.CRUSHER.get()[ItemStackInput(input)] as? MekanismCrusherRecipe)
-                ?.output
-                ?.output
-                ?.item,
-            EngineeringCrusherRecipe.findRecipe(input)?.output?.item,
+    val tempDir = Files.createTempDirectory("ooen-pulverizer-test").toFile()
+    try {
+        val ic2 = BasicMachineRecipeManager()
+        Recipes.macerator = ic2
+        ThermalExpansion.config.setConfiguration(
+            Configuration(File(tempDir, "test-pulverizer.cfg"))
         )
+        val sagMill = CrusherRecipeManager.getInstance()
+        val cobble = ItemStack(Blocks.cobblestone)
+        val sand = ItemStack(Blocks.sand)
+        ic2.addRecipe(RecipeInputItemStack(cobble), null, sand.copy())
+        PulverizerManager.addRecipe(3200, cobble.copy(), sand.copy())
+        sagMill.addRecipe(cobble.copy(), 3200, sand.copy())
+        RecipeHandler.addCrusherRecipe(cobble.copy(), sand.copy())
+        EngineeringCrusherRecipe.addRecipe(sand.copy(), cobble.copy(), 3200)
 
-    registerMachineCrushingRecipes(replace = false)
-    check(outputs(cobble).all { it === sand.item })
-    val dust = Item.getItemFromBlock(GameRegistry.findBlock("ooen_malleus", "dust"))
-    check(outputs(sand).all { it === dust })
+        fun outputs(input: ItemStack): List<Item?> =
+            listOf(
+                ic2.getOutputFor(input, false)?.items?.single()?.item,
+                PulverizerManager.getRecipe(input)?.primaryOutput?.item,
+                sagMill.getRecipeForInput(input)?.outputs?.single()?.output?.item,
+                (RecipeHandler.Recipe.CRUSHER.get()[ItemStackInput(input)]
+                        as? MekanismCrusherRecipe)
+                    ?.output
+                    ?.output
+                    ?.item,
+                EngineeringCrusherRecipe.findRecipe(input)?.output?.item,
+            )
 
-    registerMachineCrushingRecipes(replace = true)
-    check(outputs(cobble).all { it === Item.getItemFromBlock(Blocks.gravel) })
-    val endGravel =
-        Item.getItemFromBlock(GameRegistry.findBlock("ooen_malleus", "crushed_end_stone"))
-    check(outputs(ItemStack(Blocks.end_stone)).all { it === endGravel })
+        registerMachineCrushingRecipes(replace = false)
+        check(outputs(cobble).all { it === sand.item })
+        val dust = Item.getItemFromBlock(GameRegistry.findBlock("ooen_malleus", "dust"))
+        check(outputs(sand).all { it === dust })
+
+        registerMachineCrushingRecipes(replace = true)
+        check(outputs(cobble).all { it === Item.getItemFromBlock(Blocks.gravel) })
+        val endGravel =
+            Item.getItemFromBlock(GameRegistry.findBlock("ooen_malleus", "crushed_end_stone"))
+        check(outputs(ItemStack(Blocks.end_stone)).all { it === endGravel })
+    } finally {
+        tempDir.deleteRecursively()
+    }
 }

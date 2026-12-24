@@ -30,11 +30,13 @@ private data class MachineCrushingRecipe(
 internal fun registerMachineCrushingRecipes(replace: Boolean) {
     val registrars =
         buildList<(MachineCrushingRecipe, Boolean) -> Unit> {
-            if (Loader.isModLoaded("IC2")) add(::registerMaceratorRecipe)
-            if (Loader.isModLoaded("ThermalExpansion")) add(::registerPulverizerRecipe)
-            if (Loader.isModLoaded("EnderIO")) add(::registerSagMillRecipe)
-            if (Loader.isModLoaded("Mekanism")) add(::registerMekanismCrusherRecipe)
-            if (Loader.isModLoaded("ImmersiveEngineering")) add(::registerEngineeringCrusherRecipe)
+            if (Loader.isModLoaded("IC2")) add(Ic2MaceratorRegistrar::register)
+            if (Loader.isModLoaded("ThermalExpansion")) add(ThermalPulverizerRegistrar::register)
+            if (Loader.isModLoaded("EnderIO")) add(EnderIoSagMillRegistrar::register)
+            if (Loader.isModLoaded("Mekanism")) add(MekanismCrusherRegistrar::register)
+            if (Loader.isModLoaded("ImmersiveEngineering")) {
+                add(EngineeringCrusherRegistrar::register)
+            }
         }
     if (registrars.isEmpty()) return
     for (recipe in machineCrushingRecipes()) {
@@ -99,59 +101,86 @@ private class MachineCrushingRow {
     }
 }
 
-private fun registerMaceratorRecipe(
-    recipe: MachineCrushingRecipe,
-    replace: Boolean,
-) {
-    val manager = Recipes.macerator ?: return
-    val existing = manager.recipes.keys.filter { it.matches(recipe.input) }
-    if (existing.isNotEmpty() && !replace) return
-    existing.forEach(manager.recipes::remove)
-    manager.addRecipe(RecipeInputItemStack(recipe.input.copy()), null, recipe.output.copy())
-}
-
-private fun registerPulverizerRecipe(
-    recipe: MachineCrushingRecipe,
-    replace: Boolean,
-) {
-    if (PulverizerManager.recipeExists(recipe.input)) {
-        if (!replace || !PulverizerManager.removeRecipe(recipe.input)) return
+// Keep each optional mod's API types in its own class so linking MachineCrushingRecipesKt never
+// loads absent mod classes.
+private object Ic2MaceratorRegistrar {
+    fun register(
+        recipe: MachineCrushingRecipe,
+        replace: Boolean,
+    ) {
+        val manager = Recipes.macerator ?: return
+        val existing = manager.recipes.keys.filter { it.matches(recipe.input) }
+        if (existing.isNotEmpty() && !replace) return
+        existing.forEach(manager.recipes::remove)
+        manager.addRecipe(RecipeInputItemStack(recipe.input.copy()), null, recipe.output.copy())
     }
-    PulverizerManager.addRecipe(
-        CRUSHING_ENERGY,
-        recipe.input.copy(),
-        recipe.output.copy(),
-        recipe.thermalBonus?.copy(),
-        recipe.thermalBonusChance,
-    )
 }
 
-private fun registerSagMillRecipe(
-    recipe: MachineCrushingRecipe,
-    replace: Boolean,
-) {
-    val manager = CrusherRecipeManager.getInstance()
-    val existing = manager.getRecipeForInput(recipe.input)
-    if (existing != null && (!replace || !manager.recipes.removeIf { it === existing })) return
-    manager.addRecipe(recipe.input.copy(), CRUSHING_ENERGY, recipe.output.copy())
-}
-
-private fun registerMekanismCrusherRecipe(
-    recipe: MachineCrushingRecipe,
-    replace: Boolean,
-) {
-    if (!replace && RecipeHandler.Recipe.CRUSHER.containsRecipe(recipe.input)) return
-    RecipeHandler.addCrusherRecipe(recipe.input.copy(), recipe.output.copy())
-}
-
-private fun registerEngineeringCrusherRecipe(
-    recipe: MachineCrushingRecipe,
-    replace: Boolean,
-) {
-    val existing = EngineeringCrusherRecipe.findRecipe(recipe.input)
-    if (existing != null) {
-        if (!replace) return
-        EngineeringCrusherRecipe.recipeList.remove(existing)
+private object ThermalPulverizerRegistrar {
+    fun register(
+        recipe: MachineCrushingRecipe,
+        replace: Boolean,
+    ) {
+        if (PulverizerManager.recipeExists(recipe.input)) {
+            if (!replace || !PulverizerManager.removeRecipe(recipe.input)) return
+        }
+        PulverizerManager.addRecipe(
+            CRUSHING_ENERGY,
+            recipe.input.copy(),
+            recipe.output.copy(),
+            recipe.thermalBonus?.copy(),
+            recipe.thermalBonusChance,
+        )
     }
-    EngineeringCrusherRecipe.addRecipe(recipe.output.copy(), recipe.input.copy(), CRUSHING_ENERGY)
+}
+
+private object EnderIoSagMillRegistrar {
+    fun register(
+        recipe: MachineCrushingRecipe,
+        replace: Boolean,
+    ) {
+        val manager = CrusherRecipeManager.getInstance()
+        val existing = manager.getRecipeForInput(recipe.input)
+        if (existing != null) {
+            if (!replace) return
+            val iterator = manager.recipes.iterator()
+            var removed = false
+            while (iterator.hasNext()) {
+                if (iterator.next() === existing) {
+                    iterator.remove()
+                    removed = true
+                }
+            }
+            if (!removed) return
+        }
+        manager.addRecipe(recipe.input.copy(), CRUSHING_ENERGY, recipe.output.copy())
+    }
+}
+
+private object MekanismCrusherRegistrar {
+    fun register(
+        recipe: MachineCrushingRecipe,
+        replace: Boolean,
+    ) {
+        if (!replace && RecipeHandler.Recipe.CRUSHER.containsRecipe(recipe.input)) return
+        RecipeHandler.addCrusherRecipe(recipe.input.copy(), recipe.output.copy())
+    }
+}
+
+private object EngineeringCrusherRegistrar {
+    fun register(
+        recipe: MachineCrushingRecipe,
+        replace: Boolean,
+    ) {
+        val existing = EngineeringCrusherRecipe.findRecipe(recipe.input)
+        if (existing != null) {
+            if (!replace) return
+            EngineeringCrusherRecipe.recipeList.remove(existing)
+        }
+        EngineeringCrusherRecipe.addRecipe(
+            recipe.output.copy(),
+            recipe.input.copy(),
+            CRUSHING_ENERGY,
+        )
+    }
 }

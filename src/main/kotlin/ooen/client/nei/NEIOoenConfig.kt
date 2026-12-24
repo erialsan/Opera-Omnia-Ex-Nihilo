@@ -10,6 +10,8 @@ import codechicken.nei.recipe.StackInfo
 import codechicken.nei.recipe.TemplateRecipeHandler
 import com.gtnewhorizon.gtnhlib.util.data.ItemId
 import cpw.mods.fml.common.registry.GameRegistry
+import cpw.mods.fml.relauncher.Side
+import cpw.mods.fml.relauncher.SideOnly
 import java.text.NumberFormat
 import net.minecraft.block.Block
 import net.minecraft.client.Minecraft
@@ -33,6 +35,7 @@ import ooen.materia.MateriaOreBlockItem
 import ooen.materia.OreFragment
 import ooen.vessel.WITCH_WATER_NAME
 
+@SideOnly(Side.CLIENT)
 class NEIOoenConfig : IConfigureNEI {
     override fun getName(): String = "Opera Omnia Ex Nihilo"
 
@@ -89,7 +92,11 @@ private enum class Category(
 
             SIEVE -> {
                 VanillaWood.entries.mapNotNull { GameRegistry.findItem(modId, id + it.suffix) } +
-                    listOfNotNull(GameRegistry.findItem("ooen_industria", "auto_sieve"))
+                    listOfNotNull(
+                        GameRegistry.findItem("ooen_industria", "auto_sieve"),
+                        GameRegistry.findItem("ooen_industria", "mana_sieve"),
+                        GameRegistry.findItem("ooen_industria", "rotary_sifter"),
+                    )
             }
 
             WOODEN_CRUCIBLE,
@@ -135,16 +142,18 @@ internal class Output(
     fun matches(other: ItemStack): Boolean = stackMatches(stack, other)
 }
 
-private fun stackMatches(
+internal fun stackMatches(
     stack: ItemStack,
     other: ItemStack,
 ): Boolean =
-    if (stack.item is ItemFluidDisplay) {
-        StackInfo.getFluid(stack)?.getFluid() == StackInfo.getFluid(other)?.getFluid()
+    if (stack.item is ItemFluidDisplay || other.item is ItemFluidDisplay) {
+        val fluid = StackInfo.getFluid(stack)?.getFluid()
+        fluid != null && fluid == StackInfo.getFluid(other)?.getFluid()
     } else {
         OreDictionary.itemMatches(stack, other, false)
     }
 
+@SideOnly(Side.CLIENT)
 private class ProcessHandler(private val category: Category) : TemplateRecipeHandler() {
     override fun getRecipeName(): String = StatCollector.translateToLocal("ooen.nei.${category.id}")
 

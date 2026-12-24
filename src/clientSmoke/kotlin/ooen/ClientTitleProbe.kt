@@ -17,10 +17,26 @@ import org.apache.logging.log4j.LogManager
     dependencies = "required-after:ooen_fundamentum",
 )
 class ClientTitleProbe {
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun init(event: FMLInitializationEvent) {
         check(!Loader.isModLoaded("falsepatternlib")) {
             "The client startup test must run without the standalone FalsePatternLib mod."
+        }
+        for (modId in
+            listOf(
+                "ooen_fundamentum",
+                "ooen_materia",
+                "ooen_cribrum",
+                "ooen_malleus",
+                "ooen_transmutatio",
+                "ooen_vita",
+                "ooen_genesis",
+                "ooen_nexus",
+                "ooen_compressio",
+                "ooen_industria",
+            )) {
+            check(Loader.isModLoaded(modId)) { "Expected OOEN module to be loaded: $modId" }
         }
         MinecraftForge.EVENT_BUS.register(this)
     }

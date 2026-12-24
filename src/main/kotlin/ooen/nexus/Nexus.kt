@@ -85,12 +85,12 @@ object Nexus {
         registerRubberSeeds()
         registerFoodPlusSeeds()
         registerOtherWoodBarrels()
-        if (NexusConfig.enableThaumcraft) registerThaumcraftFeatures()
         if (NexusConfig.enableForestry && Loader.isModLoaded("Forestry")) {
             registerForestryRecipes()
         }
-        registerMagicBeeRecipes()
         if (NexusConfig.enableThaumcraft && Loader.isModLoaded("Thaumcraft")) {
+            registerThaumcraftFeatures()
+            if (Loader.isModLoaded("MagicBees")) registerMagicBeeRecipes()
             registerThaumcraftResearch()
         }
         registerWitcherySummoning()

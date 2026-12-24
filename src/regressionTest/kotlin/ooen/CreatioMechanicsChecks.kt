@@ -20,6 +20,7 @@ import ooen.core.data.RecipeSystem
 import ooen.cribrum.MeshTier
 import ooen.cribrum.Sieve
 import ooen.cribrum.SieveMeshData
+import ooen.cribrum.SieveRecipes
 import ooen.fundamentum.Crook
 import ooen.fundamentum.Crooks
 import ooen.industria.rotation.*
@@ -126,6 +127,11 @@ private fun checkRotarySifter() {
     val sieve = Sieve(mesh, VanillaWood.OAK)
     GameRegistry.registerBlock(sieve, "regression_rotary_sieve")
     val raw = checkNotNull(GameRegistry.findBlock("ooen_malleus", "crushed_netherrack"))
+    SieveRecipes.addDrops(
+        SieveRecipes.Input(raw),
+        listOf(SieveRecipes.Drop(listOf(ItemStack(Items.apple)), MeshTier.STRING, 100.0)),
+    )
+    SieveRecipes.load()
     for ((x, z) in listOf(0 to 0, 1 to 0, 0 to -2)) {
         check(world.setBlock(x, 65, z, sieve))
         val data = world.getTileEntity(x, 65, z) as SieveMeshData

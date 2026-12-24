@@ -32,7 +32,7 @@ internal object Dolls {
         )
     }
 
-    private fun registerSummoningItem(
+    internal fun registerSummoningItem(
         id: String,
         fluids: Set<String>,
         entity: String,
