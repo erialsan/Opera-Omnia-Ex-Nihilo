@@ -4,8 +4,8 @@ import cpw.mods.fml.common.event.FMLInterModComms
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
+import ooen.core.VanillaWood
 import ooen.fundamentum.Fundamentum
-import ooen.fundamentum.VanillaWood
 
 internal fun registerChiselVariations() {
     for (wood in VanillaWood.entries) {

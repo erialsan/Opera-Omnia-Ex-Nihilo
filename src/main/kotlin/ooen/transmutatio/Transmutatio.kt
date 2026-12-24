@@ -24,10 +24,10 @@ import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
 import ooen.core.SIEVE_NEI_HEIGHT
+import ooen.core.VanillaWood
 import ooen.core.registerNeiMetadata
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
-import ooen.fundamentum.VanillaWood
 import ooen.vessel.VesselAlchemy
 import ooen.vessel.VesselItem
 import ooen.vessel.WITCH_WATER_NAME

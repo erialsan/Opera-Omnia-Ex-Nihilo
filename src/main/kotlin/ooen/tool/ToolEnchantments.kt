@@ -11,6 +11,12 @@ private const val BASE_PROCESSING_WORK = 10
 private const val WORK_PER_EFFICIENCY_LEVEL = 5
 private const val ANVIL_RENAME_LEVEL_COST = 5
 
+internal interface TableEnchantableItem {
+    val tableEnchantments: List<Enchantment>
+
+    fun canApplyAtEnchantingTable(stack: ItemStack): Boolean = stack.isItemEnchantable
+}
+
 internal fun fortuneMultiplier(
     random: Random,
     fortune: Int,
@@ -27,8 +33,8 @@ internal fun processingWork(tool: ItemStack): Int {
 }
 
 internal fun AnvilUpdateEvent.applyBookEnchantments(supported: List<Enchantment>) {
-    val stack = left
-    val book = right
+    val stack = left ?: return
+    val book = right ?: return
     if (output != null || stack.stackSize != 1 || book.item != Items.enchanted_book) return
 
     val bookEnchantments = EnchantmentHelper.getEnchantments(book)
@@ -64,13 +70,26 @@ private fun upgradeEnchantments(
     for (enchantment in supported) {
         val id = enchantment.effectId
         val bookLevel = book[id]?.takeIf { it > 0 } ?: continue
-        val oldLevel = applied[id] ?: 0
-        val combined = if (bookLevel == oldLevel) oldLevel + 1 else maxOf(bookLevel, oldLevel)
-        val level = combined.coerceAtMost(enchantment.maxLevel)
-        if (level > oldLevel) {
-            applied[id] = level
-            cost += 2 * level
+        if (isCompatibleWithApplied(enchantment, applied)) {
+            val oldLevel = applied[id] ?: 0
+            val combined = if (bookLevel == oldLevel) oldLevel + 1 else maxOf(bookLevel, oldLevel)
+            val level = combined.coerceAtMost(enchantment.maxLevel)
+            if (level > oldLevel) {
+                applied[id] = level
+                cost += 2 * level
+            }
         }
     }
     return cost
 }
+
+private fun isCompatibleWithApplied(
+    enchantment: Enchantment,
+    applied: Map<Int, Int>,
+): Boolean =
+    applied.keys.all { existingId ->
+        existingId == enchantment.effectId ||
+            Enchantment.enchantmentsList.getOrNull(existingId)?.let { existing ->
+                enchantment.canApplyTogether(existing) && existing.canApplyTogether(enchantment)
+            } != false
+    }

@@ -24,11 +24,11 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
 import ooen.Tags
 import ooen.compressio.CompressedBlocks
+import ooen.core.VanillaWood
 import ooen.cribrum.COMPRESSED_SIEVE_ROLLS
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveRecipes
 import ooen.fundamentum.CompostBarrel
-import ooen.fundamentum.VanillaWood
 import ooen.materia.MateriaOreBlockItem
 import ooen.materia.OreFragment
 import ooen.vessel.WITCH_WATER_NAME

@@ -9,7 +9,6 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.core.BundledJson
-import ooen.cribrum.SieveRecipes
 import ooen.cribrum.TreeSeed
 import ooen.fundamentum.BarrelMaterial
 import ooen.fundamentum.CompostBarrel
@@ -71,7 +70,6 @@ internal fun registerFoodPlusSeeds() {
     if (saplings.isEmpty()) return
     val id = "fruit_tree_seeds"
     GameRegistry.registerItem(TreeSeed(id, "ooen_nexus:rubber_seeds", saplings), id)
-    SieveRecipes.addRecipeResource("/ooen/nexus/food_plus_seeds.json")
 }
 
 internal fun registerThaumcraftFeatures() {

@@ -22,6 +22,7 @@ import net.minecraft.world.EnumDifficulty
 import net.minecraft.world.World
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidStack
+import ooen.core.VanillaWood
 import ooen.vessel.*
 
 internal val COMPOST_CAPACITY: Int

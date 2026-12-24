@@ -14,6 +14,7 @@ import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
+import ooen.core.VanillaWood
 import ooen.cribrum.StonePebble
 import ooen.cribrum.ThrownPebble
 import ooen.fundamentum.*

@@ -16,7 +16,6 @@ import ooen.client.OpenBlockRenderer
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
 import ooen.core.data.DataDirectory
-import ooen.core.data.RecipeSystem
 import ooen.cribrum.SieveRecipes
 import ooen.cribrum.TreeSeed
 import ooen.fundamentum.PlantInputs
@@ -116,11 +115,13 @@ object Nexus {
         if (NexusConfig.enableMachineCrushing) {
             registerMachineCrushingRecipes(NexusConfig.replaceMachineCrushingRecipes)
         }
-        RecipeSystem.loadAll(clearAfter = true)
     }
 
     internal fun registerRecipeResources() {
         SieveRecipes.addRecipeResource("/ooen/nexus/sieve_drops.json")
+        SieveRecipes.addRecipeResource("/ooen/nexus/ae2_sieve_drops.json")
+        SieveRecipes.addRecipeResource("/ooen/nexus/rubber_seeds.json")
+        SieveRecipes.addRecipeResource("/ooen/nexus/food_plus_seeds.json")
         CrushingRecipes.addRecipeResource("/ooen/nexus/crushing_recipes.json")
         VesselAlchemy.addRecipeResource("/ooen/nexus/barrel_reactions.json")
         PlantInputs.addRecipeResource("/ooen/nexus/plant_inputs.json")
@@ -129,6 +130,18 @@ object Nexus {
         DataDirectory.registerDefault(
             "registries/sieve/nexus_sieve_drops.json",
             "/ooen/nexus/sieve_drops.json",
+        )
+        DataDirectory.registerDefault(
+            "registries/sieve/nexus_ae2_sieve_drops.json",
+            "/ooen/nexus/ae2_sieve_drops.json",
+        )
+        DataDirectory.registerDefault(
+            "registries/sieve/nexus_rubber_seeds.json",
+            "/ooen/nexus/rubber_seeds.json",
+        )
+        DataDirectory.registerDefault(
+            "registries/sieve/nexus_food_plus_seeds.json",
+            "/ooen/nexus/food_plus_seeds.json",
         )
         DataDirectory.registerDefault(
             "registries/crushing/nexus_crushing.json",
@@ -168,7 +181,6 @@ object Nexus {
             TreeSeed("rubber_seeds", "ooen_nexus:rubber_seeds", saplings),
             "rubber_seeds",
         )
-        SieveRecipes.addRecipeResource("/ooen/nexus/rubber_seeds.json")
     }
 
     private fun registerThermalDoll(

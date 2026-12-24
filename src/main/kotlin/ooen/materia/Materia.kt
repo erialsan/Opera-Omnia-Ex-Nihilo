@@ -12,6 +12,7 @@ import ooen.Tags
 import ooen.core.BundledJson
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
+import ooen.core.data.RefResolver
 import org.apache.logging.log4j.LogManager
 
 internal const val MOD_ID = "ooen_materia"
@@ -36,8 +37,17 @@ object Materia {
 
     private var registeredMetals = emptyList<String>()
 
+    internal fun bindRefResolver() {
+        RefResolver.metalResolver = { metalSpec, formName, tierMetals ->
+            val form = MetalForm.valueOf(formName)
+            val metals = if (metalSpec == "*") tierMetals else listOf(metalSpec)
+            metals.mapNotNull { metal -> MetalCatalog.candidates(metal, form).firstOrNull() }
+        }
+    }
+
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
+        bindRefResolver()
         if (MateriaConfig.metalWhitelist.isEmpty()) {
             MateriaConfig.metalWhitelist = defaultMetalWhitelist()
         }

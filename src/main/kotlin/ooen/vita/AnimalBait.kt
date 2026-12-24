@@ -15,12 +15,12 @@ import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.AxisAlignedBB
 import net.minecraft.world.World
 import net.minecraft.world.WorldServer
+import ooen.core.VanillaWood
 import ooen.core.blockExists
 import ooen.core.blockPos
 import ooen.core.getBlock
 import ooen.core.getBlockMetadata
 import ooen.core.setBlockToAir
-import ooen.fundamentum.VanillaWood
 import ooen.vessel.BlockInspectionContext
 import ooen.vessel.InspectableBlock
 import ooen.vessel.inspectionText

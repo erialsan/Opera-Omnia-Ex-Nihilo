@@ -1,4 +1,4 @@
-package ooen.fundamentum
+package ooen.core
 
 import net.minecraft.block.Block
 import net.minecraft.init.Blocks

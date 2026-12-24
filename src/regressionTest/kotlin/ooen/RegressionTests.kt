@@ -35,7 +35,9 @@ import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.client.nei.hideInactiveMateriaItems
+import ooen.compressio.CompressedBlocks
 import ooen.core.BundledJson
+import ooen.core.VanillaWood
 import ooen.core.concreteOreStacks
 import ooen.core.data.RecipeSystem
 import ooen.core.data.RefResolver
@@ -69,6 +71,9 @@ internal object RegressionTests {
             .apply { isAccessible = true }
             .set(null, Side.SERVER)
         Bootstrap.func_151354_b()
+        Fundamentum.bindCoreHooks()
+        Materia.bindRefResolver()
+        CrushingRecipes.compressedVariantMatcher = CompressedBlocks::hasVariant
         FluidRegistry.registerFluid(Fluid(WITCH_WATER_NAME))
 
         val loader = Loader.instance()

@@ -4,15 +4,14 @@ import com.google.gson.stream.JsonReader
 import net.minecraft.block.Block
 import net.minecraft.init.Blocks
 import net.minecraft.item.Item
+import net.minecraft.item.ItemStack
 import net.minecraft.nbt.JsonToNBT
+import net.minecraft.nbt.NBTException
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.oredict.OreDictionary
 import ooen.core.concreteOreStacks
-import ooen.fundamentum.FundamentumConfig
-import ooen.materia.MetalCatalog
-import ooen.materia.MetalForm
 import org.apache.logging.log4j.LogManager
 
 private const val BYTES_PER_MIB = 1024L * 1024L
@@ -20,6 +19,9 @@ private const val BYTES_PER_MIB = 1024L * 1024L
 internal object RefResolver {
     private val logger = LogManager.getLogger("ooen_data")
     private val aliases = hashMapOf<String, String>()
+    internal var metalResolver: (String, String, List<String>) -> List<ItemStack> = { _, _, _ ->
+        emptyList()
+    }
 
     fun loadAliases() {
         aliases.clear()
@@ -47,7 +49,7 @@ internal object RefResolver {
         phase: String,
         counts: Map<String, Int>,
     ) {
-        if (!FundamentumConfig.data.logMemoryStats) return
+        if (!DataSettings.logMemoryStats()) return
         val rt = Runtime.getRuntime()
         val usedMb = (rt.totalMemory() - rt.freeMemory()) / BYTES_PER_MIB
         logger.info("OOEN data [{}]: counts={} usedHeap={}MiB", phase, counts, usedMb)
@@ -63,6 +65,8 @@ internal object RefResolver {
         }
     }
 
+    fun hasCountSuffix(ref: String): Boolean = RefLookup.splitCount(ref).second != null
+
     fun resolveItems(
         expression: String,
         tierMetals: List<String> = emptyList(),
@@ -73,7 +77,7 @@ internal object RefResolver {
             .firstNotNullOfOrNull { candidate ->
                 val resolved =
                     if (candidate.startsWith("metal:")) {
-                        RefLookup.resolveMetalItems(candidate, tierMetals)
+                        RefLookup.resolveMetalItems(candidate, tierMetals, nbt)
                     } else {
                         listOfNotNull(RefLookup.resolveSingleItem(candidate, nbt))
                     }
@@ -129,7 +133,7 @@ private fun expandCandidates(
             aliases[aliasName]?.let { target ->
                 for (expanded in expandCandidates(target, aliases, visiting)) {
                     add(
-                        if (countOverride != null && '*' !in expanded) {
+                        if (countOverride != null && !RefResolver.hasCountSuffix(expanded)) {
                             "$expanded*$countOverride"
                         } else {
                             expanded
@@ -193,7 +197,7 @@ private object RefLookup {
             }
 
             body.startsWith("metal:") -> {
-                resolveMetalItems(candidate, emptyList()).firstOrNull()
+                resolveMetalItems(candidate, emptyList(), nbt).firstOrNull()
             }
 
             else -> {
@@ -231,18 +235,21 @@ private object RefLookup {
     fun resolveMetalItems(
         candidate: String,
         tierMetals: List<String>,
+        nbt: NBTTagCompound?,
     ): List<CompactStack> {
         val (body, count) = splitCount(candidate)
         val amount = (count ?: 1).also { require(it in 1..64) { "Invalid stack count: $it" } }
         val parts = body.removePrefix("metal:").split(':')
         require(parts.size == 2) { "Invalid metal ref (expected metal:<name|*>:FORM): $candidate" }
         val metalSpec = parts[0]
-        val form = MetalForm.valueOf(parts[1])
-        val metals = if (metalSpec == "*") tierMetals else listOf(metalSpec)
-        return metals.mapNotNull { metal ->
-            MetalCatalog.candidates(metal, form).firstOrNull()?.let { stack ->
-                CompactStack(stack.item, stack.itemDamage.toShort(), amount.toByte())
-            }
+        val formName = parts[1]
+        return RefResolver.metalResolver(metalSpec, formName, tierMetals).map { stack ->
+            CompactStack(
+                item = stack.item,
+                meta = stack.itemDamage.toShort(),
+                count = amount.toByte(),
+                nbt = nbt ?: (stack.tagCompound?.copy() as? NBTTagCompound),
+            )
         }
     }
 
@@ -258,8 +265,13 @@ private object RefLookup {
         return if (at < 0) ref to null else ref.substring(0, at) to ref.substring(at + 1)
     }
 
-    fun parseNbt(raw: String): NBTTagCompound =
-        requireNotNull(JsonToNBT.func_150315_a(raw) as? NBTTagCompound) {
-            "Expected compound NBT tag: $raw"
-        }
+    fun parseNbt(raw: String): NBTTagCompound {
+        val parsed =
+            try {
+                JsonToNBT.func_150315_a(raw)
+            } catch (exception: NBTException) {
+                throw IllegalArgumentException("Invalid NBT: $raw", exception)
+            }
+        return requireNotNull(parsed as? NBTTagCompound) { "Expected compound NBT tag: $raw" }
+    }
 }

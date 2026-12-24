@@ -11,6 +11,7 @@ import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import ooen.core.VanillaWood
 import ooen.fundamentum.*
 import ooen.transmutatio.CRUCIBLE_INPUT
 import ooen.transmutatio.Crucible

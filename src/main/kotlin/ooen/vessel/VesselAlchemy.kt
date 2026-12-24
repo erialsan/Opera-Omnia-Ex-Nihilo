@@ -37,13 +37,14 @@ import ooen.core.getBlockMetadata
 import ooen.core.isAirBlock
 import ooen.core.setBlock
 import ooen.core.setBlockToAir
-import ooen.fundamentum.FundamentumConfig
+
+private const val DEFAULT_WITCH_WATER_TICKS = 12_000
 
 internal const val WITCH_WATER_NAME = "witch_water"
 internal const val BLOOD_FLUID_NAME = "ooen_blood"
 internal const val BRINE_FLUID_NAME = "ooen_brine"
 internal val WITCH_WATER_TICKS: Int
-    get() = FundamentumConfig.barrel.witchWaterBrewTicks
+    get() = VesselAlchemy.witchWaterBrewTicksProvider()
 internal val WITCH_WATER_SECONDS: Int
     get() = WITCH_WATER_TICKS / 20
 
@@ -74,6 +75,7 @@ internal data class BrewStep(
 )
 
 internal object VesselAlchemy {
+    internal var witchWaterBrewTicksProvider: () -> Int = { DEFAULT_WITCH_WATER_TICKS }
     private const val RESOURCE = "/ooen/transmutatio/barrel_reactions.json"
     private const val FLUID_MIXING_RESOURCE = "/ooen/defaults/registries/fluid_mixing.json"
     private val recipeResources = mutableListOf(RESOURCE)
@@ -508,7 +510,12 @@ private class ReactionRow {
 
     private fun resolveFallbackSolid(): CompactStack? {
         val fb = fallbackOutput ?: return null
-        val fbRef = if (fallbackOutputCount > 1 && '*' !in fb) "$fb*$fallbackOutputCount" else fb
+        val fbRef =
+            if (fallbackOutputCount > 1 && !RefResolver.hasCountSuffix(fb)) {
+                "$fb*$fallbackOutputCount"
+            } else {
+                fb
+            }
         return RefResolver.resolveItem(fbRef)
     }
 }

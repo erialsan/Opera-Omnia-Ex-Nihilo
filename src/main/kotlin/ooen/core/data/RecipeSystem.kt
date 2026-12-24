@@ -10,9 +10,9 @@ import net.minecraft.item.crafting.IRecipe
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
 import net.minecraftforge.oredict.ShapelessOreRecipe
+import ooen.core.VanillaWood
 import ooen.core.data.StreamingJson.nextFloatFinite
 import ooen.core.data.StreamingJson.nextStringList
-import ooen.fundamentum.VanillaWood
 
 private const val LOG2_WOOD_META_START = 4
 
@@ -180,8 +180,14 @@ private fun readRecipeSource(
         val draft = RecipeDraft()
         while (reader.hasNext()) draft.readField(reader.nextName(), reader)
         val variants = draft.variants
-        if (draft.header.disabled && variants == null) {
-            staged.disable(draft.header.id)
+        if (draft.header.disabled) {
+            if (variants == null) {
+                staged.disable(draft.header.id)
+            } else {
+                for (vars in variants) {
+                    staged.disable(draft.header.id?.let { substituteVars(it, vars) })
+                }
+            }
             return@forEachObjectInArray
         }
         val base = draft.toEntry()
@@ -190,11 +196,7 @@ private fun readRecipeSource(
         } else {
             for (vars in variants) {
                 val expanded = expandVariant(base, vars)
-                if (expanded.disabled) {
-                    staged.disable(expanded.id)
-                } else {
-                    staged.put(expanded.id, location to expanded)
-                }
+                staged.put(expanded.id, location to expanded)
             }
         }
     }
@@ -255,25 +257,28 @@ private fun presetVariants(preset: String): List<Map<String, String>> =
         }
     }
 
+private fun substituteVars(
+    text: String,
+    vars: Map<String, String>,
+): String {
+    var out = text
+    for ((k, v) in vars) out = out.replace("{$k}", v)
+    return out
+}
+
 private fun expandVariant(
     base: RawRecipeEntry,
     vars: Map<String, String>,
-): RawRecipeEntry {
-    fun sub(text: String): String {
-        var out = text
-        for ((k, v) in vars) out = out.replace("{$k}", v)
-        return out
-    }
-    return base.copy(
-        id = base.id?.let(::sub),
-        output = base.output?.let(::sub),
-        nbt = base.nbt?.let(::sub),
-        input = base.input?.let(::sub),
-        keys = base.keys.mapValues { (_, v) -> sub(v) },
-        ingredients = base.ingredients.map(::sub),
-        extra = base.extra.mapValues { (_, v) -> sub(v) },
+): RawRecipeEntry =
+    base.copy(
+        id = base.id?.let { substituteVars(it, vars) },
+        output = base.output?.let { substituteVars(it, vars) },
+        nbt = base.nbt?.let { substituteVars(it, vars) },
+        input = base.input?.let { substituteVars(it, vars) },
+        keys = base.keys.mapValues { (_, v) -> substituteVars(v, vars) },
+        ingredients = base.ingredients.map { substituteVars(it, vars) },
+        extra = base.extra.mapValues { (_, v) -> substituteVars(v, vars) },
     )
-}
 
 private object RecipeApplier {
     fun dispatch(
@@ -395,9 +400,21 @@ private object RecipeApplier {
             failOrSkip(entry, location, "Missing field: output")
             return null
         }
-        val stack = RefResolver.resolveItem(outRef, entry.nbt)?.toItemStack()
-        if (stack == null) failOrSkip(entry, location, "Unresolved recipe output: $outRef")
-        return stack
+        val result = runCatching { RefResolver.resolveItem(outRef, entry.nbt)?.toItemStack() }
+        val failure = result.exceptionOrNull()
+        return if (failure != null) {
+            if (failure !is IllegalArgumentException) throw failure
+            StreamingJson.reportError(
+                location,
+                failure.message ?: "Invalid recipe output: $outRef",
+                failure,
+            )
+            null
+        } else {
+            result.getOrNull().also {
+                if (it == null) failOrSkip(entry, location, "Unresolved recipe output: $outRef")
+            }
+        }
     }
 
     private fun applySmelting(
@@ -421,7 +438,7 @@ private object RecipeApplier {
         val target =
             RefResolver.resolveItem(outRef)
                 ?: return failOrSkip(entry, location, "Unresolved target output: $outRef")
-        @Suppress("UNCHECKED_CAST")
+        @Suppress("UNCHECKED_CAST") // Forge 1.7.10 exposes CraftingManager.recipeList as raw List.
         val list = CraftingManager.getInstance().recipeList as MutableList<IRecipe>
         val iterator = list.iterator()
         var removedAny = false
@@ -444,7 +461,7 @@ private object RecipeApplier {
         if (inputTarget == null && outputTarget == null) {
             return failOrSkip(entry, location, "remove_smelting needs resolvable input or output")
         }
-        @Suppress("UNCHECKED_CAST")
+        @Suppress("UNCHECKED_CAST") // Forge 1.7.10 exposes FurnaceRecipes.smeltingList as raw Map.
         val map = FurnaceRecipes.smelting().smeltingList as MutableMap<ItemStack, ItemStack>
         val iterator = map.entries.iterator()
         var removedAny = false

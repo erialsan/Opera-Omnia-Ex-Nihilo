@@ -14,6 +14,7 @@ import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import ooen.core.VanillaWood
 import ooen.core.data.RecipeSystem
 import ooen.fundamentum.*
 import ooen.vessel.WITCH_WATER_NAME

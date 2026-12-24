@@ -6,7 +6,6 @@ import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.ShapelessOreRecipe
-import ooen.cribrum.SieveRecipes
 import ooen.malleus.Malleus
 
 internal const val AE2_MOD_ID = "appliedenergistics2"
@@ -24,7 +23,6 @@ internal fun registerAe2Recipes() {
 
     GameRegistry.findBlock(AE2_MOD_ID, "tile.BlockSkyStone") ?: return
     Malleus.registerCrushedRock(CRUSHED_SKY_STONE, SKY_STONE_TINT)
-    SieveRecipes.addRecipeResource("/ooen/nexus/ae2_sieve_drops.json")
 }
 
 private fun registerPressRecipes(materials: Item) {

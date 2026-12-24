@@ -4,8 +4,8 @@ import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.init.Blocks
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.ShapedOreRecipe
+import ooen.core.VanillaWood
 import ooen.fundamentum.Fundamentum
-import ooen.fundamentum.VanillaWood
 import vazkii.botania.api.mana.IManaReceiver
 
 private const val MANA_SIEVE_ID = "mana_sieve"

@@ -33,13 +33,13 @@ import net.minecraft.util.Vec3
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import ooen.core.VanillaWood
 import ooen.cribrum.Sieve
 import ooen.cribrum.Strainer
 import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.InfestedLeaves
-import ooen.fundamentum.VanillaWood
 import ooen.industria.AUTO_SIEVE_OUTLINE
 import ooen.industria.AutoMachineBlock
 import ooen.industria.AutoSieveTile

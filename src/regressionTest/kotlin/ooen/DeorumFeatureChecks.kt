@@ -32,6 +32,7 @@ import net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent
 import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import ooen.core.VanillaWood
 import ooen.cribrum.Sieve
 import ooen.cribrum.SieveMeshData
 import ooen.cribrum.StrainerContents

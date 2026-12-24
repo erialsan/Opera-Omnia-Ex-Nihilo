@@ -10,6 +10,7 @@ import net.minecraft.item.ItemCloth
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.world.World
+import ooen.tool.TableEnchantableItem
 
 internal abstract class ProcessingVessel(
     name: String,
@@ -137,13 +138,16 @@ internal abstract class EnchantableVesselBlock(material: Material) : Block(mater
     }
 }
 
-internal class VesselItem(block: Block) : ItemCloth(block) {
+internal class VesselItem(block: Block) : ItemCloth(block), TableEnchantableItem {
     private val vessel =
         requireNotNull(block as? EnchantableVesselBlock) {
             "VesselItem requires EnchantableVesselBlock, got ${block.javaClass.name}"
         }
     val enchantments: List<Enchantment>
         get() = vessel.vesselEnchantments
+
+    override val tableEnchantments: List<Enchantment>
+        get() = enchantments
 
     init {
         setHasSubtypes(vessel.coloredItem)

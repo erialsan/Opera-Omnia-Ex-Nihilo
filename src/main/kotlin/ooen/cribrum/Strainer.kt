@@ -17,9 +17,9 @@ import net.minecraft.world.World
 import net.minecraftforge.common.FishingHooks
 import ooen.client.OpenBlockRenderer
 import ooen.client.OpenBlockRenderer.Surface
+import ooen.core.VanillaWood
 import ooen.core.blockPos
 import ooen.fundamentum.Fundamentum
-import ooen.fundamentum.VanillaWood
 import ooen.vessel.ProcessingInventory
 
 private val MIN_CATCH_SECONDS: Int

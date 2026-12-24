@@ -50,6 +50,7 @@ object Vita {
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         OoenConfigRegistry.register("vita", VitaConfig::class.java)
+        Fundamentum.addCreativeTabPostProcessor(::groupAnimalBaits)
         Dolls.register()
         GameRegistry.registerTileEntity(BaitSpawner::class.java, "ooen_vita:bait")
         for ((type, bait) in baits) {

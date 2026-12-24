@@ -19,10 +19,10 @@ import net.minecraft.world.World
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import ooen.core.VanillaWood
 import ooen.core.getBlock
 import ooen.core.getBlockMetadata
 import ooen.fundamentum.PlantInputs
-import ooen.fundamentum.VanillaWood
 import ooen.vessel.*
 
 private const val WOOD_CRUCIBLE_HARDNESS = 1.5f

@@ -3,6 +3,7 @@
     "input": "minecraft:dirt",
     "output": "ooen_nexus:rubber_seeds",
     "percent": 5,
-    "minimumMesh": "FLINT"
+    "minimumMesh": "FLINT",
+    "optional": true
   }
 ]

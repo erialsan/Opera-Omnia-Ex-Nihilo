@@ -9,17 +9,21 @@ import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
 import ooen.core.SIEVE_NEI_HEIGHT
+import ooen.core.VanillaWood
+import ooen.core.data.RecipeSystem
 import ooen.core.registerNeiMetadata
 import ooen.cribrum.Sieve
 import ooen.fundamentum.Fundamentum
-import ooen.fundamentum.VanillaWood
+import ooen.malleus.CrushingRecipes
 
 @Mod(
     modid = "ooen_compressio",
     name = "Opera Omnia Ex Nihilo: Compressio",
     version = Tags.VERSION,
     acceptedMinecraftVersions = "[1.7.10]",
-    dependencies = "required-after:ooen_cribrum;after:*;$COMMON_DEPENDENCIES",
+    dependencies =
+        "required-after:ooen_cribrum;after:ooen_nexus;after:ooen_industria;after:*;" +
+            COMMON_DEPENDENCIES,
     guiFactory = "ooen.compressio.CompressioGuiFactory",
 )
 object Compressio {
@@ -34,6 +38,7 @@ object Compressio {
             CompressioConfig.allowedMobs = defaultCompressedMobs()
         }
         OoenConfigRegistry.register("compressio", CompressioConfig::class.java)
+        CrushingRecipes.compressedVariantMatcher = CompressedBlocks::hasVariant
         MinecraftForge.EVENT_BUS.register(CompressedMobs())
         val mesh = requireNotNull(GameRegistry.findItem("ooen_cribrum", "string_mesh"))
         for (wood in VanillaWood.entries) {
@@ -50,5 +55,6 @@ object Compressio {
     @Mod.EventHandler
     fun onLoadComplete(event: FMLLoadCompleteEvent) {
         CompressedBlocks.register()
+        RecipeSystem.loadAll(clearAfter = true)
     }
 }

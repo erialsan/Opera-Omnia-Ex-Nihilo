@@ -4,34 +4,59 @@
     "output": "appliedenergistics2:item.ItemMultiMaterial",
     "metadata": 45,
     "minimumMesh": "FLINT",
-    "percent": 10
+    "percent": 10,
+    "optional": true,
+    "conditions": [
+      { "config": "nexus.enableAe2", "value": true },
+      { "modLoaded": "appliedenergistics2" }
+    ]
   },
   {
     "input": "ooen_malleus:dust",
     "output": "appliedenergistics2:item.ItemMultiMaterial",
     "metadata": 2,
     "minimumMesh": "IRON",
-    "percent": 15
+    "percent": 15,
+    "optional": true,
+    "conditions": [
+      { "config": "nexus.enableAe2", "value": true },
+      { "modLoaded": "appliedenergistics2" }
+    ]
   },
   {
     "input": "ooen_malleus:dust",
     "output": "appliedenergistics2:item.ItemMultiMaterial",
     "metadata": 8,
     "minimumMesh": "DIAMOND",
-    "percent": 3
+    "percent": 3,
+    "optional": true,
+    "conditions": [
+      { "config": "nexus.enableAe2", "value": true },
+      { "modLoaded": "appliedenergistics2" }
+    ]
   },
   {
     "input": "ooen_nexus:crushed_sky_stone",
     "output": "appliedenergistics2:item.ItemMultiMaterial",
     "metadata": 0,
     "minimumMesh": "IRON",
-    "percent": 70
+    "percent": 70,
+    "optional": true,
+    "conditions": [
+      { "config": "nexus.enableAe2", "value": true },
+      { "modLoaded": "appliedenergistics2" }
+    ]
   },
   {
     "input": "ooen_nexus:crushed_sky_stone",
     "output": "appliedenergistics2:item.ItemMultiMaterial",
     "metadata": 1,
     "minimumMesh": "DIAMOND",
-    "percent": 10
+    "percent": 10,
+    "optional": true,
+    "conditions": [
+      { "config": "nexus.enableAe2", "value": true },
+      { "modLoaded": "appliedenergistics2" }
+    ]
   }
 ]

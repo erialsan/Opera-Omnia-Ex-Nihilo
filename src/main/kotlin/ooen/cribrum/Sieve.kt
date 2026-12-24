@@ -26,13 +26,13 @@ import net.minecraftforge.common.util.FakePlayer
 import net.minecraftforge.event.ForgeEventFactory
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.Action
 import ooen.client.OpenBlockRenderer.Surface
+import ooen.core.VanillaWood
 import ooen.core.blockExists
 import ooen.core.blockPos
 import ooen.core.canMineBlock
 import ooen.core.getBlock
 import ooen.core.getBlockMetadata
 import ooen.core.getTileEntity
-import ooen.fundamentum.VanillaWood
 import ooen.tool.processingWork
 import ooen.vessel.BlockInspectionContext
 import ooen.vessel.InspectableBlock

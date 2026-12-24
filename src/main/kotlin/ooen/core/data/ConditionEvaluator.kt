@@ -4,6 +4,7 @@ import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import cpw.mods.fml.common.Loader
 import net.minecraft.block.Block
+import net.minecraft.entity.EntityList
 import net.minecraft.item.Item
 import net.minecraftforge.fluids.FluidRegistry
 import ooen.core.OoenConfigRegistry
@@ -21,6 +22,8 @@ internal sealed interface Condition {
     data class FluidExists(val name: String) : Condition
 
     data class OreExists(val ore: String) : Condition
+
+    data class EntityExists(val entity: String) : Condition
 
     data class ConfigValue(
         val key: String,
@@ -65,6 +68,8 @@ internal object ConditionEvaluator {
             is Condition.BlockExists -> Block.blockRegistry.containsKey(condition.id)
             is Condition.FluidExists -> FluidRegistry.isFluidRegistered(condition.name)
             is Condition.OreExists -> concreteOreStacks(condition.ore).any()
+            is Condition.EntityExists ->
+                EntityList.stringToClassMapping.containsKey(condition.entity)
             is Condition.ConfigValue -> evaluateConfig(condition)
             is Condition.Preset -> evaluatePreset(condition.name, visitingPresets)
             is Condition.AnyOf -> condition.children.any { evaluate(it, visitingPresets) }
@@ -115,16 +120,26 @@ private class ConditionDraft {
         reader: JsonReader,
     ) {
         when (name) {
-            "config" -> configKey = reader.nextString()
+            "config" -> {
+                require(configKey == null) { "Duplicate 'config' key in condition object" }
+                configKey = reader.nextString()
+            }
             "value" -> configExpected = readScalarAsString(reader)
             "min" -> configMin = reader.nextDouble()
             "max" -> configMax = reader.nextDouble()
-            else -> primary = readPrimaryCondition(name, reader) ?: primary
+            else -> {
+                val parsed = readPrimaryCondition(name, reader) ?: return
+                require(primary == null) { "Multiple condition keys in one condition object" }
+                primary = parsed
+            }
         }
     }
 
     fun build(): Condition {
         val key = configKey
+        require(key == null || primary == null) {
+            "Cannot combine 'config' with another condition key"
+        }
         return when {
             key != null -> Condition.ConfigValue(key, configExpected, configMin, configMax)
             primary != null -> requireNotNull(primary)
@@ -144,6 +159,7 @@ private fun readPrimaryCondition(
         "blockExists" -> Condition.BlockExists(reader.nextString())
         "fluidExists" -> Condition.FluidExists(reader.nextString())
         "oreExists" -> Condition.OreExists(reader.nextString())
+        "entityExists" -> Condition.EntityExists(reader.nextString())
         "preset" -> Condition.Preset(reader.nextString())
         "any" -> Condition.AnyOf(ConditionEvaluator.readConditionList(reader))
         "not" -> Condition.Not(ConditionEvaluator.readCondition(reader))

@@ -15,13 +15,13 @@ import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.BlockFluidClassic
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidRegistry
+import ooen.core.VanillaWood
 import ooen.core.data.RecipeSystem
 import ooen.cribrum.MeshTier
 import ooen.cribrum.Sieve
 import ooen.cribrum.SieveMeshData
 import ooen.fundamentum.Crook
 import ooen.fundamentum.Crooks
-import ooen.fundamentum.VanillaWood
 import ooen.industria.rotation.*
 import ooen.malleus.CrushingRecipes
 import ooen.transmutatio.CrucibleHeat

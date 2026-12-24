@@ -6,8 +6,6 @@ import java.util.Random
 import net.minecraft.block.Block
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
-import ooen.compressio.COMPRESSION_AMOUNT
-import ooen.compressio.CompressedBlocks
 import ooen.core.addStackCopies
 import ooen.core.data.CompactStack
 import ooen.core.data.DataDirectory
@@ -32,8 +30,12 @@ private val BASE_ORE_FRAGMENTS: Int
 private val BASE_SAWDUST: Int
     get() = MalleusConfig.baseSawdust
 private const val SAWDUST_VARIATION = 3
+private const val COMPRESSION_AMOUNT = 9
 
 internal object CrushingRecipes {
+    internal var compressedVariantMatcher: (Block, Int?, Block, Int?) -> Boolean = { _, _, _, _ ->
+        false
+    }
     private const val RESOURCE = "/ooen/malleus/crushing_recipes.json"
     private val recipeResources = mutableListOf(RESOURCE)
 
@@ -111,7 +113,7 @@ internal object CrushingRecipes {
     ): ItemStack? =
         compressible
             .firstOrNull {
-                CompressedBlocks.hasVariant(it.input, it.explicitMetadata, input, metadata)
+                compressedVariantMatcher(it.input, it.explicitMetadata, input, metadata)
             }
             ?.output
             ?.toItemStack()

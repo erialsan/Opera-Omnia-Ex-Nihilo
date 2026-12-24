@@ -2,10 +2,7 @@ package ooen.fundamentum.mixin
 
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.item.ItemStack
-import ooen.cribrum.CribrumConfig
-import ooen.cribrum.MESH_ENCHANTMENTS
-import ooen.cribrum.StringMesh
-import ooen.vessel.VesselItem
+import ooen.tool.TableEnchantableItem
 import org.spongepowered.asm.mixin.Mixin
 import org.spongepowered.asm.mixin.injection.At
 import org.spongepowered.asm.mixin.injection.Inject
@@ -20,22 +17,13 @@ abstract class EnchantmentMixin {
         cancellable = true,
         remap = false,
     )
-    private fun allowMeshEnchantments(stack: ItemStack, result: CallbackInfoReturnable<Boolean>) {
-        val supported =
-            when (val item = stack.item) {
-                is StringMesh -> {
-                    if (!CribrumConfig.sieve.enableMeshEnchanting) {
-                        result.returnValue = false
-                        return
-                    }
-                    MESH_ENCHANTMENTS
-                }
-
-                is VesselItem -> item.enchantments
-
-                else -> return
-            }
+    private fun allowMeshEnchantments(
+        stack: ItemStack?,
+        result: CallbackInfoReturnable<Boolean>,
+    ) {
+        val item = stack?.item as? TableEnchantableItem ?: return
         val enchantment = Enchantment::class.java.cast(this)
-        result.returnValue = stack.isItemEnchantable && enchantment in supported
+        result.returnValue =
+            item.canApplyAtEnchantingTable(stack) && enchantment in item.tableEnchantments
     }
 }

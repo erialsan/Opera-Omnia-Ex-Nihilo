@@ -19,13 +19,13 @@ import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
 import ooen.core.SIEVE_NEI_HEIGHT
+import ooen.core.VanillaWood
 import ooen.core.data.RecipeSystem
 import ooen.core.data.RefResolver
 import ooen.core.data.StreamingJson
 import ooen.core.netheriteIngots
 import ooen.core.registerNeiMetadata
 import ooen.fundamentum.Fundamentum
-import ooen.fundamentum.VanillaWood
 import ooen.tool.applyBookEnchantments
 
 private const val PEBBLE_TRACKING_RANGE = 64

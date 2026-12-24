@@ -6,7 +6,6 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.Reader
 import java.math.BigDecimal
-import ooen.fundamentum.FundamentumConfig
 import org.apache.logging.log4j.LogManager
 
 // Shared envelope fields parsed identically across all OOEN JSONC registries and recipes.
@@ -68,7 +67,7 @@ internal object StreamingJson {
         cause: Throwable? = null,
     ) {
         val full = "$location: $message"
-        if (FundamentumConfig.data.strictRecipeErrors) {
+        if (DataSettings.strictRecipeErrors()) {
             throw IllegalArgumentException(full, cause)
         }
         if (cause != null) {
@@ -97,7 +96,7 @@ internal object StreamingJson {
         strictOverride: Boolean? = null,
         onEntry: (location: String, reader: JsonReader) -> Unit,
     ) {
-        val strict = strictOverride ?: FundamentumConfig.data.strictRecipeErrors
+        val strict = strictOverride ?: DataSettings.strictRecipeErrors()
         try {
             source.open().use { stream -> readArrayStream(stream, source.label, strict, onEntry) }
         } catch (exception: StrictEntryException) {
@@ -115,7 +114,7 @@ internal object StreamingJson {
         label: String,
         exception: Exception,
     ): Nothing? {
-        if (FundamentumConfig.data.strictRecipeErrors) {
+        if (DataSettings.strictRecipeErrors()) {
             throw IllegalArgumentException("$label: ${exception.message}", exception)
         }
         logger.warn("Failed to parse {}: {}", label, exception.message)
@@ -166,8 +165,10 @@ internal object StreamingJson {
     }
 }
 
-private fun openReader(stream: InputStream): JsonReader =
-    JsonReader(JsoncReader(stream.bufferedReader(Charsets.UTF_8))).apply { isLenient = true }
+private fun openReader(stream: InputStream): DepthTrackingJsonReader =
+    DepthTrackingJsonReader(JsoncReader(stream.bufferedReader(Charsets.UTF_8))).apply {
+        isLenient = true
+    }
 
 private fun readArrayStream(
     stream: InputStream,
@@ -188,7 +189,7 @@ private fun readArrayStream(
 }
 
 private fun readArrayElement(
-    reader: JsonReader,
+    reader: DepthTrackingJsonReader,
     location: String,
     strict: Boolean,
     onEntry: (location: String, reader: JsonReader) -> Unit,
@@ -204,24 +205,25 @@ private fun readArrayElement(
         )
         return
     }
+    val entryDepth = reader.depth
     reader.beginObject()
     try {
         onEntry(location, reader)
         drainObject(reader)
     } catch (exception: IllegalArgumentException) {
-        recoverObject(reader)
+        recoverObject(reader, entryDepth)
         StreamingJson.handleEntryError(location, exception.message.orEmpty(), exception, strict)
     } catch (exception: IllegalStateException) {
-        recoverObject(reader)
+        recoverObject(reader, entryDepth)
         StreamingJson.handleEntryError(location, exception.message.orEmpty(), exception, strict)
     } catch (exception: UnsupportedOperationException) {
-        recoverObject(reader)
+        recoverObject(reader, entryDepth)
         StreamingJson.handleEntryError(location, exception.message.orEmpty(), exception, strict)
     } catch (exception: ArithmeticException) {
-        recoverObject(reader)
+        recoverObject(reader, entryDepth)
         StreamingJson.handleEntryError(location, exception.message.orEmpty(), exception, strict)
     } catch (exception: IOException) {
-        recoverObject(reader)
+        recoverObject(reader, entryDepth)
         StreamingJson.handleEntryError(location, exception.message.orEmpty(), exception, strict)
     }
 }
@@ -234,13 +236,45 @@ private fun drainObject(reader: JsonReader) {
     reader.endObject()
 }
 
-private fun recoverObject(reader: JsonReader) {
+private fun recoverObject(
+    reader: DepthTrackingJsonReader,
+    targetDepth: Int,
+) {
     runCatching {
-        while (reader.peek() != JsonToken.END_OBJECT) {
-            if (reader.peek() == JsonToken.NAME) reader.nextName()
-            reader.skipValue()
+        while (reader.depth > targetDepth) {
+            when (reader.peek()) {
+                JsonToken.END_DOCUMENT -> return
+                JsonToken.NAME -> reader.nextName()
+                JsonToken.END_ARRAY -> reader.endArray()
+                JsonToken.END_OBJECT -> reader.endObject()
+                else -> reader.skipValue()
+            }
         }
-        reader.endObject()
+    }
+}
+
+private class DepthTrackingJsonReader(source: Reader) : JsonReader(source) {
+    var depth = 0
+        private set
+
+    override fun beginObject() {
+        super.beginObject()
+        depth++
+    }
+
+    override fun endObject() {
+        super.endObject()
+        depth--
+    }
+
+    override fun beginArray() {
+        super.beginArray()
+        depth++
+    }
+
+    override fun endArray() {
+        super.endArray()
+        depth--
     }
 }
 

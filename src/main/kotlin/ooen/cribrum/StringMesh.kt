@@ -12,10 +12,12 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite
 import net.minecraft.client.renderer.texture.TextureMap
 import net.minecraft.client.resources.IResourceManager
 import net.minecraft.creativetab.CreativeTabs
+import net.minecraft.enchantment.Enchantment
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.util.IIcon
 import net.minecraft.util.ResourceLocation
+import ooen.tool.TableEnchantableItem
 import org.apache.logging.log4j.LogManager
 
 private const val SIZE = 16
@@ -23,8 +25,14 @@ private const val MESH_BORDER_START = 2
 private const val MESH_BORDER_END = SIZE - MESH_BORDER_START - 1
 private val logger = LogManager.getLogger("ooen_cribrum")
 
-internal class StringMesh : Item() {
+internal class StringMesh : Item(), TableEnchantableItem {
     private lateinit var icons: List<IIcon>
+
+    override val tableEnchantments: List<Enchantment>
+        get() = MESH_ENCHANTMENTS
+
+    override fun canApplyAtEnchantingTable(stack: ItemStack): Boolean =
+        CribrumConfig.sieve.enableMeshEnchanting && stack.isItemEnchantable
 
     init {
         setUnlocalizedName("ooen.string_mesh")
@@ -37,8 +45,12 @@ internal class StringMesh : Item() {
         return "item.ooen.${tier.key}"
     }
 
-    override fun getItemEnchantability(stack: ItemStack): Int =
-        MeshTier.fromMetadata(stack.itemDamage)?.takeIf(MeshTier::isAvailable)?.enchantability ?: 0
+    override fun getItemEnchantability(stack: ItemStack): Int {
+        if (!CribrumConfig.sieve.enableMeshEnchanting) return 0
+        return MeshTier.fromMetadata(stack.itemDamage)
+            ?.takeIf(MeshTier::isAvailable)
+            ?.enchantability ?: 0
+    }
 
     override fun isItemTool(stack: ItemStack): Boolean =
         stack.stackSize == 1 && getItemEnchantability(stack) > 0
