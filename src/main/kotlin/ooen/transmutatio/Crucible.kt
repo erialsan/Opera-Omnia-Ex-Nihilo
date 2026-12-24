@@ -279,7 +279,7 @@ internal class Crucible(private val wood: VanillaWood?) :
         }
         contents.witchWaterProgress?.let { tooltip.add(inspectionText("ooen.barrel.brewing", it)) }
         if (contents.pending > 0) {
-            val heatRate = rate(context.world, context.pos)
+            val heatRate = contents.effectiveMeltRate(context.world, context.pos, this)
             tooltip.add(
                 inspectionText(
                     "ooen.crucible.pending",

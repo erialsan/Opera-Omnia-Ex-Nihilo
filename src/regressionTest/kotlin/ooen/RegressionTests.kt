@@ -831,7 +831,7 @@ internal object RegressionTests {
         GameRegistry.registerItem(porcelain, "porcelain_clay")
         val witchWater = FluidRegistry.getFluid(WITCH_WATER_NAME)
         GameRegistry.registerBlock(WitchWaterBlock(witchWater), null, "witch_water")
-        registerPorcelainBuckets(porcelain, witchWater)
+        registerPorcelainBuckets(witchWater)
         RefResolver.loadAliases()
         RecipeSystem.loadFile("recipes/transmutatio.json")
 

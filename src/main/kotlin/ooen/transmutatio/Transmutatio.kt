@@ -130,11 +130,11 @@ object Transmutatio {
     }
 
     private fun registerPorcelainCrucible(fluid: Fluid) {
-        val porcelain = ingredient("porcelain_clay")
+        ingredient("porcelain_clay")
         ingredient("unfired_crucible")
         val fired = Crucible(null).setCreativeTab(Fundamentum.creativeTab)
         GameRegistry.registerBlock(fired, VesselItem::class.java, "fired_crucible")
-        registerPorcelainBuckets(porcelain, fluid)
+        registerPorcelainBuckets(fluid)
     }
 
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.

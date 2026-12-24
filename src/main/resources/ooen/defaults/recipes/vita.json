@@ -70,16 +70,58 @@
       { "id": "squid_bait", "a": "minecraft:fish@*", "b": "minecraft:fish@*" },
       { "id": "horse_bait", "a": "minecraft:golden_apple", "b": "minecraft:golden_apple" },
       { "id": "donkey_bait", "a": "minecraft:golden_carrot", "b": "minecraft:golden_carrot" },
-      { "id": "mooshroom_bait", "a": "minecraft:red_mushroom", "b": "minecraft:wheat" },
-      { "id": "rabbit_bait", "a": "minecraft:carrot", "b": "minecraft:melon_seeds" },
-      { "id": "polar_bear_bait", "a": "minecraft:snowball", "b": "minecraft:fish@*" },
-      { "id": "llama_bait", "a": "minecraft:wheat", "b": "minecraft:sugar" },
-      { "id": "parrot_bait", "a": "minecraft:dye@1", "b": "minecraft:dye@2" },
-      { "id": "cat_bait", "a": "minecraft:lead", "b": "minecraft:fish@*" },
-      { "id": "fox_bait", "a": "etfuturum:rabbit | minecraft:chicken", "b": "etfuturum:sweet_berries | minecraft:apple" },
-      { "id": "turtle_bait", "a": "minecraft:wheat_seeds", "b": "minecraft:reeds" }
+      { "id": "mooshroom_bait", "a": "minecraft:red_mushroom", "b": "minecraft:wheat" }
     ],
     "output": "ooen_vita:{id}",
     "ingredients": ["{a}", "{b}"]
+  },
+  {
+    "id": "ooen:crafting/rabbit_bait",
+    "type": "shapeless",
+    "conditions": [{ "entityExists": "rabbit" }],
+    "output": "ooen_vita:rabbit_bait",
+    "ingredients": ["minecraft:carrot", "minecraft:melon_seeds"]
+  },
+  {
+    "id": "ooen:crafting/polar_bear_bait",
+    "type": "shapeless",
+    "conditions": [{ "entityExists": "polar_bear" }],
+    "output": "ooen_vita:polar_bear_bait",
+    "ingredients": ["minecraft:snowball", "minecraft:fish@*"]
+  },
+  {
+    "id": "ooen:crafting/llama_bait",
+    "type": "shapeless",
+    "conditions": [{ "entityExists": "llama" }],
+    "output": "ooen_vita:llama_bait",
+    "ingredients": ["minecraft:wheat", "minecraft:sugar"]
+  },
+  {
+    "id": "ooen:crafting/parrot_bait",
+    "type": "shapeless",
+    "conditions": [{ "entityExists": "parrot" }],
+    "output": "ooen_vita:parrot_bait",
+    "ingredients": ["minecraft:dye@1", "minecraft:dye@2"]
+  },
+  {
+    "id": "ooen:crafting/cat_bait",
+    "type": "shapeless",
+    "conditions": [{ "entityExists": "cat" }],
+    "output": "ooen_vita:cat_bait",
+    "ingredients": ["minecraft:lead", "minecraft:fish@*"]
+  },
+  {
+    "id": "ooen:crafting/fox_bait",
+    "type": "shapeless",
+    "conditions": [{ "entityExists": "fox" }],
+    "output": "ooen_vita:fox_bait",
+    "ingredients": ["etfuturum:rabbit | minecraft:chicken", "etfuturum:sweet_berries | minecraft:apple"]
+  },
+  {
+    "id": "ooen:crafting/turtle_bait",
+    "type": "shapeless",
+    "conditions": [{ "entityExists": "turtle" }],
+    "output": "ooen_vita:turtle_bait",
+    "ingredients": ["minecraft:wheat_seeds", "minecraft:reeds"]
   }
 ]

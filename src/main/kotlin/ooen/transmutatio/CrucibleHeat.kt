@@ -1,10 +1,12 @@
 package ooen.transmutatio
 
 import com.google.gson.stream.JsonReader
+import com.gtnewhorizon.gtnhlib.util.ItemUtil
 import com.gtnewhorizon.gtnhlib.util.data.BlockMeta
 import com.gtnewhorizon.gtnhlib.util.data.ImmutableBlockMeta
 import java.util.IdentityHashMap
 import net.minecraft.block.Block
+import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.fluids.FluidRegistry
@@ -140,15 +142,21 @@ internal object CrucibleHeat {
                 ores
                     .asSequence()
                     .flatMap { OreDictionary.getOres(it.oreName, false).asSequence() }
-                    .map {
-                        BlockMeta(
-                            Block.getBlockFromItem(it.item),
-                            if (it.itemDamage == OreDictionary.WILDCARD_VALUE) {
-                                0
-                            } else {
-                                it.itemDamage
-                            },
-                        )
+                    .filterNot(ItemUtil::isStackInvalid)
+                    .mapNotNull { stack ->
+                        val block = Block.getBlockFromItem(stack.item)
+                        if (block === Blocks.air) {
+                            null
+                        } else {
+                            BlockMeta(
+                                block,
+                                if (stack.itemDamage == OreDictionary.WILDCARD_VALUE) {
+                                    0
+                                } else {
+                                    stack.itemDamage
+                                },
+                            )
+                        }
                     })
             .distinct()
 

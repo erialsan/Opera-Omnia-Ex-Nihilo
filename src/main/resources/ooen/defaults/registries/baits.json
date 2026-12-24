@@ -17,5 +17,5 @@
   { "id": "parrot_bait", "habitat": "JUNGLE" },
   { "id": "cat_bait", "habitat": "GRASS" },
   { "id": "fox_bait", "habitat": "GRASS" },
-  { "id": "turtle_bait", "habitat": "WATER" }
+  { "id": "turtle_bait", "habitat": "GRASS" }
 ]

@@ -30,10 +30,7 @@ import ooen.vessel.placeBucketLiquid
 private const val PORCELAIN_LAVA_BUCKET_BURN_TICKS = 20_000
 internal const val PORCELAIN_SMELTING_XP = 0.1f
 
-internal fun registerPorcelainBuckets(
-    @Suppress("UnusedParameter") porcelain: Item,
-    witchWater: Fluid,
-) {
+internal fun registerPorcelainBuckets(witchWater: Fluid) {
     registerBucket(Item(), "unfired_porcelain_bucket", "unfired_bucket")
     val bucket = PorcelainBucket(Blocks.air)
     registerBucket(bucket.setMaxStackSize(16), "porcelain_bucket", "clay_bucket_base")

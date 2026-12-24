@@ -68,8 +68,7 @@ internal object ConditionEvaluator {
             is Condition.BlockExists -> Block.blockRegistry.containsKey(condition.id)
             is Condition.FluidExists -> FluidRegistry.isFluidRegistered(condition.name)
             is Condition.OreExists -> concreteOreStacks(condition.ore).any()
-            is Condition.EntityExists ->
-                EntityList.stringToClassMapping.containsKey(condition.entity)
+            is Condition.EntityExists -> entityExists(condition.entity)
             is Condition.ConfigValue -> evaluateConfig(condition)
             is Condition.Preset -> evaluatePreset(condition.name, visitingPresets)
             is Condition.AnyOf -> condition.children.any { evaluate(it, visitingPresets) }
@@ -179,6 +178,16 @@ private fun readScalarAsString(reader: JsonReader): String =
             ""
         }
     }
+
+private fun entityExists(target: String): Boolean {
+    val entities = EntityList.stringToClassMapping
+    if (entities.containsKey(target)) return true
+    val normalized = target.replace("_", "").lowercase()
+    return entities.keys.any { key ->
+        key.substringAfterLast(':').substringAfterLast('.').replace("_", "").lowercase() ==
+            normalized
+    }
+}
 
 private fun evaluateConfig(check: Condition.ConfigValue): Boolean {
     val raw = OoenConfigRegistry.get(check.key) ?: return false

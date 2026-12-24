@@ -32,12 +32,22 @@ internal val ENERGY_CAPACITY: Int
 internal val ENERGY_PER_TICK: Int
     get() = IndustriaConfig.machines.baseEnergyPerTick
 private const val ENERGY_TRANSFER_PER_TICK = 200
+private const val ENERGY_RECEIVE_DIVISOR = 10
 private val SPEED_UPGRADE_ENERGY_PER_TICK: Int
     get() = IndustriaConfig.machines.speedUpgradeExtraRf
 private val FORTUNE_UPGRADE_ENERGY_PER_TICK: Int
     get() = IndustriaConfig.machines.fortuneUpgradeExtraRf
 internal val WORK_PER_BATCH: Int
     get() = IndustriaConfig.machines.workPerBatch
+
+internal enum class MachineStatus(val langKey: String) {
+    IDLE("ooen.machine.status.idle"),
+    RUNNING("ooen.machine.status.running"),
+    OUTPUT_BLOCKED("ooen.machine.output_blocked"),
+    NO_POWER("ooen.machine.status.no_power"),
+    NO_TOOL("ooen.machine.status.no_tool"),
+    REDSTONE_PAUSED("ooen.machine.status.redstone_paused"),
+}
 
 @Optional.Interface(modid = "CoFHCore", iface = "cofh.api.energy.IEnergyReceiver")
 internal abstract class AutoMachineTile<Recipe : Any>(internal val spec: MachineSpec) :
@@ -121,8 +131,9 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val spec: Machine
         object : ItemStackHandler(upgradeSlot(upgrades.size)) {
             override fun getSlotLimit(slot: Int): Int =
                 when {
+                    slot !in 0..<slots -> 0
                     slot == TOOL_SLOT -> 1
-                    slot >= upgradeSlot(0) -> upgrades[slot - upgradeSlot(0)].limit
+                    slot >= upgradeSlot(0) -> upgrades.getOrNull(slot - upgradeSlot(0))?.limit ?: 0
                     else -> 64
                 }
 
@@ -171,22 +182,47 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val spec: Machine
     internal val outputBlocked: Boolean
         get() = pending.isNotEmpty()
 
+    internal val status: MachineStatus
+        get() {
+            if (outputBlocked) return MachineStatus.OUTPUT_BLOCKED
+            if (!redstoneEnabled) return MachineStatus.REDSTONE_PAUSED
+            val input = slots.getStackInSlot(INPUT_SLOT)?.takeIf { it.stackSize > 0 }
+            val tool =
+                if (usesTool) slots.getStackInSlot(TOOL_SLOT)?.takeIf { it.stackSize > 0 } else null
+            return when {
+                usesTool && tool == null -> MachineStatus.NO_TOOL
+                input == null -> MachineStatus.IDLE
+                energy.stored < energyCostPerTick -> MachineStatus.NO_POWER
+                findRecipe(input, tool) == null -> MachineStatus.IDLE
+                batch != null || input.stackSize >= spec.retainedInput + 1 -> MachineStatus.RUNNING
+                else -> MachineStatus.IDLE
+            }
+        }
+
+    private val redstoneEnabled: Boolean
+        get() {
+            val mode =
+                when (val policy = spec.redstone) {
+                    RedstonePolicy.Configurable -> redstoneMode
+                    is RedstonePolicy.Fixed -> policy.mode
+                }
+            val world = worldObj ?: return mode == RedstoneMode.IGNORE
+            return mode == RedstoneMode.IGNORE ||
+                world.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord) ==
+                    (mode == RedstoneMode.HIGH)
+        }
+
+    private val energyCostPerTick: Int
+        get() =
+            spec.power.basePerTick +
+                SPEED_UPGRADE_ENERGY_PER_TICK * upgradeLevel(SieveUpgrade.SPEED) +
+                FORTUNE_UPGRADE_ENERGY_PER_TICK * upgradeLevel(SieveUpgrade.FORTUNE)
+
     override fun updateEntity() {
         if (worldObj.isRemote) return
         if (outputBlocked) flushOutput()
         if (outputBlocked) return
-        val mode =
-            when (val policy = spec.redstone) {
-                RedstonePolicy.Configurable -> redstoneMode
-                is RedstonePolicy.Fixed -> policy.mode
-            }
-        if (
-            mode == RedstoneMode.IGNORE ||
-                worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord) ==
-                    (mode == RedstoneMode.HIGH)
-        ) {
-            workOnBatch()
-        }
+        if (redstoneEnabled) workOnBatch()
     }
 
     private fun workOnBatch() {
@@ -259,7 +295,8 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val spec: Machine
         simulate: Boolean,
     ): Int {
         if (!canConnectEnergy(from) || amount <= 0 || worldObj?.isRemote == true) return 0
-        val received = minOf(amount, ENERGY_TRANSFER_PER_TICK, energy.capacity - energy.stored)
+        val maxReceive = maxOf(ENERGY_TRANSFER_PER_TICK, energy.capacity / ENERGY_RECEIVE_DIVISOR)
+        val received = minOf(amount, maxReceive, energy.capacity - energy.stored)
         if (!simulate) energy.stored += received
         if (received > 0 && !simulate) markDirty()
         return received
@@ -271,21 +308,41 @@ internal abstract class AutoMachineTile<Recipe : Any>(internal val spec: Machine
 
     override fun getSizeInventory(): Int = slots.slots
 
-    override fun getStackInSlot(slot: Int): ItemStack? = slots.getStackInSlot(slot)
+    override fun getStackInSlot(slot: Int): ItemStack? =
+        if (slot in 0..<sizeInventory) slots.getStackInSlot(slot) else null
 
     override fun decrStackSize(
         slot: Int,
         count: Int,
-    ): ItemStack? = if (count > 0) slots.extractItem(slot, count, false) else null
+    ): ItemStack? =
+        if (slot in 0..<sizeInventory && count > 0) slots.extractItem(slot, count, false) else null
 
     override fun getStackInSlotOnClosing(slot: Int): ItemStack? =
-        slots.getStackInSlot(slot)?.also { slots.setStackInSlot(slot, null) }
+        if (slot in 0..<sizeInventory) {
+            slots.getStackInSlot(slot)?.also { slots.setStackInSlot(slot, null) }
+        } else {
+            null
+        }
 
     override fun setInventorySlotContents(
         slot: Int,
         stack: ItemStack?,
     ) {
-        slots.setStackInSlot(slot, stack)
+        if (slot !in 0..<sizeInventory) return
+        val normalized =
+            stack
+                ?.takeIf { it.stackSize > 0 }
+                ?.let {
+                    val limit = minOf(it.maxStackSize, slots.getSlotLimit(slot))
+                    if (limit <= 0) {
+                        null
+                    } else if (it.stackSize > limit) {
+                        it.copy().apply { stackSize = limit }
+                    } else {
+                        it
+                    }
+                }
+        slots.setStackInSlot(slot, normalized)
     }
 
     override fun getInventoryName(): String = "tile.ooen.$id.name"

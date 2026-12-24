@@ -113,7 +113,9 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
                 RotaryPart.SIFTER -> {
                     drawShaft(RotaryMesh.SIFTER_SHAFT, axis, angle)
                     if (
-                        tile.worldObj.getBlock(tile.xCoord, tile.yCoord + 1, tile.zCoord) is Sieve
+                        (tile.worldObj?.getBlock(tile.xCoord, tile.yCoord + 1, tile.zCoord)
+                                as? Sieve)
+                            ?.compressed == false
                     ) {
                         withMatrix {
                             val radians = Math.toRadians(angle.toDouble())

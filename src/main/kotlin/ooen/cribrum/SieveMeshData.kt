@@ -86,10 +86,13 @@ internal class SieveMeshData : SyncedTileEntity() {
         sync()
     }
 
-    fun advance(amount: Int): Boolean {
+    fun advance(
+        amount: Int,
+        bypassCooldown: Boolean = false,
+    ): Boolean {
         val tick = worldObj.totalWorldTime
-        if (tick < nextSiftTick) return false
-        nextSiftTick = tick + SIFT_INTERVAL_TICKS
+        if (!bypassCooldown && tick < nextSiftTick) return false
+        if (!bypassCooldown) nextSiftTick = tick + SIFT_INTERVAL_TICKS
         progress = (progress + amount).coerceAtMost(SIFT_COMPLETE_PROGRESS)
         markDirty()
         return true

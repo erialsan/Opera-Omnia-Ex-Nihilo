@@ -43,6 +43,7 @@ object Industria {
         }
         if (hasRf) registerRfMachines(event)
         if (hasMana) registerManaSieve()
+        if (Loader.isModLoaded("EnderIO")) registerElectricalSteelNuggetItem()
     }
 
     private fun registerRfMachines(event: FMLPreInitializationEvent) {
@@ -80,7 +81,7 @@ object Industria {
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun loadRecipes(event: FMLLoadCompleteEvent) {
-        if (Loader.isModLoaded("EnderIO")) registerElectricalSteelNugget()
+        if (Loader.isModLoaded("EnderIO")) registerElectricalSteelNuggetRecipes()
         val sieve = GameRegistry.findBlock("ooen_industria", "auto_sieve") ?: return
         val hammer = GameRegistry.findBlock("ooen_industria", "auto_hammer") ?: return
         registerMachineIntegrationRecipes(sieve, hammer)

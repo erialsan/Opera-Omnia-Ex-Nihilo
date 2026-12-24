@@ -398,7 +398,11 @@ internal class Sieve(
         val world = data.worldObj
         val installedMesh = data.mesh ?: return false
         val haste = player?.getActivePotionEffect(Potion.digSpeed)?.let { it.amplifier + 1 } ?: 0
-        val advanced = data.advance(processingWork(installedMesh) * (1 + haste))
+        val advanced =
+            data.advance(
+                processingWork(installedMesh) * (1 + haste),
+                bypassCooldown = player == null,
+            )
         if (advanced && data.progress == SIFT_COMPLETE_PROGRESS) {
             val batches = if (compressed) COMPRESSED_SIEVE_ROLLS else 1
             val hasWater = data.hasWaterAbove()

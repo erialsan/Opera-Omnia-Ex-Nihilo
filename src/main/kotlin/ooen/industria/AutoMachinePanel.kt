@@ -7,7 +7,6 @@ import com.cleanroommc.modularui.drawable.GuiTextures
 import com.cleanroommc.modularui.drawable.UITexture
 import com.cleanroommc.modularui.screen.ModularPanel
 import com.cleanroommc.modularui.value.DoubleValue
-import com.cleanroommc.modularui.value.sync.BooleanSyncValue
 import com.cleanroommc.modularui.value.sync.DoubleSyncValue
 import com.cleanroommc.modularui.value.sync.IntSyncValue
 import com.cleanroommc.modularui.value.sync.PanelSyncManager
@@ -25,10 +24,10 @@ internal fun autoMachinePanel(
 ): ModularPanel {
     val energy = IntSyncValue { tile.getEnergyStored(ForgeDirection.UNKNOWN) }
     val progress = DoubleSyncValue { tile.progress }
-    val outputBlocked = BooleanSyncValue { tile.outputBlocked }
+    val status = IntSyncValue { tile.status.ordinal }
     sync.syncValue("energy", energy)
     sync.syncValue("progress", progress)
-    sync.syncValue("output_blocked", outputBlocked)
+    sync.syncValue("status", status)
     sync.registerSlotGroup("inputs", 2)
 
     val slotBackground =
@@ -38,11 +37,12 @@ internal fun autoMachinePanel(
             .subAreaXYWH(7, 34, 18, 18)
             .build()
 
+    val isMana = tile.spec.power.kind == PowerKind.MANA
     val energyBar = machineEnergyBar(energy, tile.spec.power.capacity, tile.spec.power.kind)
     val panel =
         ModularPanel.defaultPanel("ooen_${tile.id}", 176, 176)
             .child(IKey.lang(tile.inventoryName).asWidget().pos(8, 7))
-            .child(IKey.lang("container.inventory").asWidget().pos(8, 83))
+            .child(IKey.lang("container.inventory").asWidget().pos(if (isMana) 32 else 8, 83))
             .child(energyBar)
             .child(
                 ItemSlot()
@@ -50,15 +50,8 @@ internal fun autoMachinePanel(
                     .background(slotBackground)
                     .pos(36, if (tile.usesTool) 31 else 43)
             )
-    if (tile.usesTool) {
-        panel.child(
-            ItemSlot()
-                .slot(ModularSlot(tile.slots, TOOL_SLOT).slotGroup("inputs"))
-                .background(slotBackground)
-                .pos(36, 60)
-        )
-    }
-    panel.child(machineProgressBar(outputBlocked))
+    if (tile.usesTool) panel.child(toolSlotWidget(tile, slotBackground))
+    panel.child(machineProgressBar(status))
     if (tile.hasRedstoneControl) panel.child(redstoneControl(tile, sync))
     panel.child(
         SlotGroupWidget.playerInventory(7, true) { _, slot -> slot.background(slotBackground) }
@@ -82,6 +75,20 @@ internal fun autoMachinePanel(
     }
     return panel
 }
+
+private fun toolSlotWidget(
+    tile: AutoMachineTile<*>,
+    slotBackground: UITexture,
+): ItemSlot =
+    ItemSlot()
+        .slot(ModularSlot(tile.slots, TOOL_SLOT).slotGroup("inputs"))
+        .background(slotBackground)
+        .pos(36, 60)
+        .tooltipDynamic { tooltip ->
+            if (tile.slots.getStackInSlot(TOOL_SLOT) == null) {
+                tooltip.addLine(IKey.lang("ooen.machine.tool_slot"))
+            }
+        }
 
 private fun redstoneControl(
     tile: AutoMachineTile<*>,
@@ -111,13 +118,14 @@ private fun machineEnergyBar(
     capacity: Int,
     power: PowerKind,
 ): ProgressWidget {
-    // CoFHCore's 32×64 RF sprite contains the empty and full 16×42 bars side by side.
-    val energyBarHeight = 42
+    // CoFHCore's 32×64 RF sprite is 16×42; Mana Sieve's gauge sprite is 16×70.
+    val barHeight = if (power == PowerKind.MANA) 70 else 42
+    val barY = if (power == PowerKind.MANA) 16 else 28
     val (empty, full) =
         when (power) {
             PowerKind.RF -> {
                 val rf = UITexture.fullImage("cofh", "textures/gui/elements/Energy.png")
-                val heightRatio = energyBarHeight / 64f
+                val heightRatio = barHeight / 64f
                 rf.getSubArea(0f, 0f, 0.5f, heightRatio) to rf.getSubArea(0.5f, 0f, 1f, heightRatio)
             }
 
@@ -126,11 +134,11 @@ private fun machineEnergyBar(
             }
         }
     return ProgressWidget()
-        .texture(empty, full, energyBarHeight)
+        .texture(empty, full, barHeight)
         .direction(ProgressWidget.Direction.UP)
         .value(DoubleValue.Dynamic({ energy.intValue.toDouble() / capacity }, null))
-        .size(16, energyBarHeight)
-        .pos(8, 28)
+        .size(16, barHeight)
+        .pos(8, barY)
         .tooltipDynamic { tooltip ->
             tooltip.addLine(
                 IKey.lang(
@@ -152,14 +160,13 @@ private fun manaBarArea(
         .subAreaXYWH(x, y, 16, 70)
         .build()
 
-private fun machineProgressBar(outputBlocked: BooleanSyncValue): ProgressWidget =
+private fun machineProgressBar(status: IntSyncValue): ProgressWidget =
     ProgressWidget()
         .texture(GuiTextures.PROGRESS_ARROW, 20)
         .syncHandler("progress")
         .size(24, 16)
         .pos(72, 43)
         .tooltipDynamic { tooltip ->
-            if (outputBlocked.boolValue) {
-                tooltip.addLine(IKey.lang("ooen.machine.output_blocked"))
-            }
+            val current = MachineStatus.entries.getOrNull(status.intValue) ?: MachineStatus.IDLE
+            tooltip.addLine(IKey.lang(current.langKey))
         }

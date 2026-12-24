@@ -95,7 +95,11 @@ internal class EndCake(private val allowEatingWhileFull: () -> Boolean) : BlockC
         val held = player.currentEquippedItem
         val pos = BlockPos(x, y, z)
         val bites = world.getBlockMetadata(x, y, z)
-        return if (held != null) refill(world, pos, bites, held) else eat(world, pos, bites, player)
+        return if (held != null) {
+            refill(world, pos, bites, held, player)
+        } else {
+            eat(world, pos, bites, player)
+        }
     }
 
     private fun refill(
@@ -103,10 +107,11 @@ internal class EndCake(private val allowEatingWhileFull: () -> Boolean) : BlockC
         pos: BlockPos,
         bites: Int,
         held: ItemStack,
+        player: EntityPlayer,
     ): Boolean {
         if (held.item != Items.ender_eye || bites <= 0) return false
         if (!world.isRemote && world.setBlockMetadataWithNotify(pos, bites - 1, 3)) {
-            held.stackSize--
+            if (!player.capabilities.isCreativeMode) held.stackSize--
         }
         return true
     }
@@ -117,7 +122,8 @@ internal class EndCake(private val allowEatingWhileFull: () -> Boolean) : BlockC
         bites: Int,
         player: EntityPlayer,
     ): Boolean {
-        val canTravel = player.ridingEntity == null && player.dimension != 1
+        val canTravel =
+            player.ridingEntity == null && player.riddenByEntity == null && player.dimension != 1
         return when {
             player.capabilities.isCreativeMode && canTravel -> {
                 if (!world.isRemote) player.travelToDimension(1)

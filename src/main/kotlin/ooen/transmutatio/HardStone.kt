@@ -78,7 +78,7 @@ internal class HardStoneCuring : TileEntity() {
         if (worldObj.isRemote) return
         if (ticks < CURING_TICKS) {
             ticks++
-            markDirty()
+            if (ticks % 20 == 0 || ticks == CURING_TICKS) markDirty()
         }
         if (ticks == CURING_TICKS) worldObj.setBlock(xCoord, yCoord, zCoord, Blocks.bedrock)
     }

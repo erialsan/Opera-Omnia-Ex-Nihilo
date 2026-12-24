@@ -393,6 +393,8 @@ private object ContactApplier {
         if (result is EntityZombie) result.setChild(source.isChild)
         if (world.spawnEntityInWorld(result)) {
             if (source is EntityHorse && result is EntityHorse) source.dropChestItems()
+            source.riddenByEntity?.mountEntity(null)
+            source.mountEntity(null)
             source.setDead()
         }
     }

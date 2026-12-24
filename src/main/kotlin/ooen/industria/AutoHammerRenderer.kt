@@ -90,8 +90,10 @@ internal object AutoHammerRenderer : TileEntitySpecialRenderer(), IItemRenderer 
         y: Double,
         z: Double,
     ) {
+        GL11.glPushAttrib(GL11.GL_CURRENT_BIT)
         GL11.glPushMatrix()
         try {
+            GL11.glColor4f(1f, 1f, 1f, 1f)
             GL11.glTranslated(x, y, z)
             val textures = Minecraft.getMinecraft().textureManager
             textures.bindTexture(baseTexture)
@@ -100,6 +102,7 @@ internal object AutoHammerRenderer : TileEntitySpecialRenderer(), IItemRenderer 
             arm.render()
         } finally {
             GL11.glPopMatrix()
+            GL11.glPopAttrib()
         }
     }
 }

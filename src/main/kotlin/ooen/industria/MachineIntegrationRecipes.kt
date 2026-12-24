@@ -18,14 +18,22 @@ private const val ELECTRUM_GEAR_METADATA = 135
 private const val NUGGETS_PER_INGOT = 9
 private const val PULSATING_CRYSTAL_METADATA = 7
 
-internal fun registerElectricalSteelNugget() {
-    val hasOtherNugget = available(ELECTRICAL_NUGGET)
+internal fun registerElectricalSteelNuggetItem(): Item {
+    GameRegistry.findItem("ooen_industria", "electrical_steel_nugget")?.let {
+        return it
+    }
     val nugget =
         Item()
             .setUnlocalizedName("ooen.electrical_steel_nugget")
             .setTextureName("ooen_materia:small_ore_gravel_template")
     GameRegistry.registerItem(nugget, "electrical_steel_nugget")
     OreDictionary.registerOre(ELECTRICAL_NUGGET, nugget)
+    return nugget
+}
+
+internal fun registerElectricalSteelNuggetRecipes() {
+    val nugget = GameRegistry.findItem("ooen_industria", "electrical_steel_nugget") ?: return
+    val hasOtherNugget = concreteOreStacks(ELECTRICAL_NUGGET).any { it.item !== nugget }
     if (hasOtherNugget) return
     val ingot = GameRegistry.findItem(ENDER_IO, "itemAlloy") ?: return
     nugget.setCreativeTab(Fundamentum.creativeTab)
@@ -33,6 +41,11 @@ internal fun registerElectricalSteelNugget() {
     GameRegistry.addRecipe(
         ShapedOreRecipe(ItemStack(ingot), "NNN", "NNN", "NNN", 'N', ELECTRICAL_NUGGET)
     )
+}
+
+internal fun registerElectricalSteelNugget() {
+    registerElectricalSteelNuggetItem()
+    registerElectricalSteelNuggetRecipes()
 }
 
 internal fun registerMachineIntegrationRecipes(

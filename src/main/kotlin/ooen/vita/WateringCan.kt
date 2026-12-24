@@ -148,11 +148,14 @@ internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME
         fun waterColumn(pos: IBlockPos): Boolean {
             if (!world.blockExists(pos)) return false
             val soil = pos.down()
-            val farmland = world.getBlock(soil) == Blocks.farmland && canEdit(soil)
-            if (farmland && world.getBlockMetadata(soil) < MAX_FARMLAND_MOISTURE) {
+            val hydrated =
+                world.getBlock(soil) == Blocks.farmland &&
+                    canEdit(soil) &&
+                    world.getBlockMetadata(soil) < MAX_FARMLAND_MOISTURE
+            if (hydrated) {
                 world.setBlockMetadataWithNotify(soil, MAX_FARMLAND_MOISTURE, 2)
             }
-            return waterPlant(pos) || farmland
+            return waterPlant(pos) || hydrated
         }
 
         private fun waterPlant(pos: IBlockPos): Boolean {

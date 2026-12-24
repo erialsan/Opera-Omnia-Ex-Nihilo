@@ -68,7 +68,7 @@
     "output": "ooen_industria:waterwheel",
     "pattern": ["P P", "PAP", "P P"],
     "keys": {
-      "P": "minecraft:planks",
+      "P": "ore:plankWood",
       "A": "ooen_industria:axle"
     }
   },
@@ -97,7 +97,7 @@
     "output": "ooen_industria:rotary_sifter",
     "pattern": ["PAP", "PIP", "PHP"],
     "keys": {
-      "P": "minecraft:planks",
+      "P": "ore:plankWood",
       "A": "ooen_industria:axle",
       "I": "minecraft:iron_ingot",
       "H": "minecraft:hopper"
