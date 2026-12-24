@@ -22,6 +22,7 @@ import net.minecraft.item.ItemStack
 import net.minecraft.world.World
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.event.AnvilUpdateEvent
+import net.minecraftforge.event.world.BlockEvent.BreakEvent
 import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
@@ -176,12 +177,23 @@ object Malleus {
 
     @SubscribeEvent
     fun enchantHammer(event: AnvilUpdateEvent) {
-        if (
-            event.left.item is Hammer ||
-                event.left.item is PoweredHammer ||
-                event.left.item is OreSmasher
-        ) {
+        val item = event.left?.item ?: return
+        if (item is Hammer || item is PoweredHammer || item is OreSmasher) {
             event.applyBookEnchantments(listOf(Enchantment.fortune, Enchantment.efficiency))
+        }
+    }
+
+    @SubscribeEvent
+    fun recordBrokenMetadata(event: BreakEvent) {
+        if (!event.world.isRemote && event.player?.currentEquippedItem?.item is Hammer) {
+            lastBrokenBlock =
+                BrokenBlock(
+                    event.world.provider.dimensionId,
+                    event.x,
+                    event.y,
+                    event.z,
+                    event.blockMetadata,
+                )
         }
     }
 
@@ -244,13 +256,56 @@ private fun replaceHarvestDrops(
 ) {
     if (recipe.kind == CrushingRecipe.Kind.COMPRESSED) {
         event.drops.clear()
-    } else {
+    } else if (recipe.hasPrimaryOutput) {
         val original = Item.getItemFromBlock(event.block)
+        val normalDrop =
+            event.block.getItemDropped(event.blockMetadata, event.world.rand, event.fortuneLevel)
+        val slabDrop =
+            if (event.block == Blocks.double_stone_slab) {
+                Item.getItemFromBlock(Blocks.stone_slab)
+            } else {
+                null
+            }
         event.drops.removeAll { stack ->
-            stack.item == original || (event.block == Blocks.gravel && stack.item == Items.flint)
+            stack.item == original ||
+                (normalDrop != null && stack.item == normalDrop) ||
+                (slabDrop != null && stack.item == slabDrop) ||
+                (event.block == Blocks.gravel && stack.item == Items.flint)
         }
     }
     event.drops.addAll(recipe.roll(event.world.rand, event.fortuneLevel))
+}
+
+private data class BrokenBlock(
+    val dimension: Int,
+    val x: Int,
+    val y: Int,
+    val z: Int,
+    val metadata: Int,
+) {
+    fun matches(
+        dim: Int,
+        bx: Int,
+        by: Int,
+        bz: Int,
+    ): Boolean = dimension == dim && x == bx && y == by && z == bz
+}
+
+private var lastBrokenBlock: BrokenBlock? = null
+
+private fun consumeBrokenMetadata(
+    world: World,
+    x: Int,
+    y: Int,
+    z: Int,
+): Int {
+    val recorded = lastBrokenBlock
+    return if (recorded != null && recorded.matches(world.provider.dimensionId, x, y, z)) {
+        lastBrokenBlock = null
+        recorded.metadata
+    } else {
+        world.getBlockMetadata(x, y, z)
+    }
 }
 
 internal open class Hammer(
@@ -305,7 +360,7 @@ internal open class Hammer(
         user: EntityLivingBase,
     ): Boolean {
         // Forge reads the held hammer when collecting drops. Spend the use in the harvest event.
-        val metadata = world.getBlockMetadata(x, y, z)
+        val metadata = consumeBrokenMetadata(world, x, y, z)
         val handledOnHarvest =
             user is EntityPlayer &&
                 block.canHarvestBlock(user, metadata) &&

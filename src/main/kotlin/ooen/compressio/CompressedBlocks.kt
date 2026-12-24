@@ -157,7 +157,7 @@ private class CompressedBlockRow {
             require(header.isOptional) { "Unknown item ${baseId ?: baseOre}" }
             return null
         }
-        require(oreKeys.isNotEmpty()) { "Missing OreDictionary key for $baseId" }
+        require(oreKeys.isNotEmpty()) { "Missing OreDictionary key for ${baseId ?: baseOre}" }
         val blockId = requireNotNull(header.id) { "Missing field: id" }
         return CompressedBlocks.Definition(
             blockId,

@@ -32,9 +32,6 @@ object Materia {
     @Mod.InstanceFactory
     private fun modInstance(): Materia = this
 
-    internal lateinit var config: Configuration
-        private set
-
     private var registeredMetals = emptyList<String>()
 
     internal fun bindRefResolver() {
@@ -56,7 +53,7 @@ object Materia {
             OreBlock::class.java,
             IntegerBlockProperty.meta("form").map(listOf("gravel", "sand", "powder")),
         )
-        config = ConfigurationManager.getConfig(MateriaConfig::class.java)
+        val config = ConfigurationManager.getConfig(MateriaConfig::class.java)
         registeredMetals = configureMateriaMetals(config)
         if (config.hasChanged()) config.save()
         if (
@@ -107,6 +104,7 @@ internal fun configureMateriaMetals(config: Configuration): List<String> {
             .filter { it.lowercase() !in builtInNames }
             .toTypedArray()
     if (!savedExtras.stringList.contentEquals(extras)) savedExtras.set(extras)
+    MateriaConfig.registeredExtraMetals = extras
 
     val registered = defaults.toList() + extras
     val enabled = validMetalNames(whitelist.asIterable()).toSet()

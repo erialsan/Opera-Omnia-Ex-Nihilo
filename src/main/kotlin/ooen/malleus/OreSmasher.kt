@@ -39,7 +39,7 @@ internal class OreSmasher : Item() {
             super.getDigSpeed(stack, block, metadata)
         }
 
-    override fun onItemUseFirst(
+    override fun onItemUse(
         stack: ItemStack,
         player: EntityPlayer,
         world: World,
@@ -82,7 +82,9 @@ internal class OreSmasher : Item() {
         tryPlace: (ItemStack) -> Boolean,
     ): Boolean {
         val block = placement.output.copy().apply { stackSize = 1 }
-        if (!tryPlace(block) || block.stackSize != 0) return false
+        if (!tryPlace(block) || (!player.capabilities.isCreativeMode && block.stackSize != 0)) {
+            return false
+        }
         if (!player.capabilities.isCreativeMode) {
             for ((slot, count) in placement.ingredients) inventory.decrStackSize(slot, count)
             inventory.markDirty()

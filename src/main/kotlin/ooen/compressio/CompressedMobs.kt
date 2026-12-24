@@ -29,10 +29,23 @@ internal fun defaultCompressedMobs(): Array<String> =
         .map { it.asString }
         .toTypedArray()
 
+private fun defaultAllowedMobsProvider(): () -> Set<String> {
+    var cachedArray: Array<String>? = null
+    var cachedSet: Set<String> = emptySet()
+    return {
+        val current = CompressioConfig.allowedMobs
+        if (current !== cachedArray) {
+            cachedArray = current
+            cachedSet = current.toSet()
+        }
+        cachedSet
+    }
+}
+
 internal class CompressedMobs(
     private val chanceProvider: () -> Float = { CompressioConfig.chance },
     private val countProvider: () -> Int = { CompressioConfig.size },
-    private val allowedProvider: () -> Set<String> = { CompressioConfig.allowedMobs.toSet() },
+    private val allowedProvider: () -> Set<String> = defaultAllowedMobsProvider(),
 ) {
 
     private val chance: Float

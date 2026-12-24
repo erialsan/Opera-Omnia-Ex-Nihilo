@@ -48,6 +48,7 @@ internal object BatZapper : Item() {
         hitY: Float,
         hitZ: Float,
     ): Boolean {
+        if (!MalleusConfig.enableBatZapper) return false
         zap(stack, player, x + 0.5, y + 0.5, z + 0.5)
         return true
     }

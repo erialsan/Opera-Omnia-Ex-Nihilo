@@ -48,16 +48,19 @@ internal object MetalCatalog {
             (materialStacks(metal, MetalForm.INGOT).any() ||
                 materialStacks(metal, MetalForm.DUST).any())
 
+    private val builtInAliases = mapOf("Aluminum" to listOf("Aluminium"))
+
     private fun materialStacks(
         metal: String,
         form: MetalForm,
     ): Sequence<ItemStack> {
-        val aliases =
+        val jaopcaAliases =
             if (MateriaConfig.enableJaopcaIntegration && Loader.isModLoaded("jaopca")) {
                 JaopcaMetals.alternativeNames(metal)
             } else {
                 emptyList()
             }
+        val aliases = (builtInAliases[metal].orEmpty() + jaopcaAliases).distinct()
         val matches = stacks(sequenceOf(metal) + aliases.asSequence(), form)
         return if (metal == "Netherite" && form == MetalForm.INGOT) {
             matches.ifEmpty { netheriteIngots().asSequence().sortedWith(stackOrder) }

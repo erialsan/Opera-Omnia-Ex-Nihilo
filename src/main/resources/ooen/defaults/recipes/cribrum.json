@@ -41,7 +41,7 @@
       { "tier": "GOLD", "material": "minecraft:gold_ingot" },
       { "tier": "DIAMOND", "material": "minecraft:diamond" },
       { "tier": "EMERALD", "material": "minecraft:emerald" },
-      { "tier": "NETHERITE", "material": "ore:ingotNetherite | etfuturum:netherite_ingot" }
+      { "tier": "NETHERITE", "material": "ore:ingotNetherite | ore:NetheriteIngot | etfuturum:netherite_ingot" }
     ],
     "tier": "{tier}",
     "material": "{material}"

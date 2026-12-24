@@ -76,7 +76,8 @@ internal class CropSeed(private val crop: Crop) : Item(), IPlantable {
 
         val canPlant =
             canEditPlantingColumn(world, soil, player, stack) &&
-                world.getBlock(soil).canSustainPlant(world, soil.x, soil.y, soil.z, up, this)
+                world.getBlock(soil).canSustainPlant(world, soil.x, soil.y, soil.z, up, this) &&
+                crop.plant.canBlockStay(world, plant.x, plant.y, plant.z)
         return when {
             !canPlant -> {
                 false

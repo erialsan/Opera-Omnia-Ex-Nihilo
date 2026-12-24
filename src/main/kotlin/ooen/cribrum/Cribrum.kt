@@ -115,33 +115,45 @@ object Cribrum {
 
     internal fun registerMeshUpgradeRecipeType() {
         RecipeSystem.registerCustomType("mesh_upgrade") { entry, location ->
-            val tierName = entry.extra["tier"]
-            val materialRef = entry.extra["material"]
-            if (tierName == null || materialRef == null) {
-                if (entry.required) {
-                    StreamingJson.reportError(location, "mesh_upgrade requires tier and material")
-                }
-                false
-            } else {
-                val tier = MeshTier.valueOf(tierName)
-                val resolved = RefResolver.resolveItem(materialRef)?.toItemStack()
-                if (resolved == null) {
-                    if (entry.required) {
-                        StreamingJson.reportError(
-                            location,
-                            "Unresolved mesh_upgrade material: $materialRef",
-                        )
-                    }
-                    false
-                } else {
-                    registerUpgrade(tier, resolved)
-                    true
-                }
-            }
+            applyMeshUpgradeEntry(
+                entry.extra["tier"],
+                entry.extra["material"],
+                entry.required,
+                location,
+            )
         }
     }
 
-    @Suppress("UnusedParameter")
+    private fun applyMeshUpgradeEntry(
+        tierName: String?,
+        materialRef: String?,
+        required: Boolean,
+        location: String,
+    ): Boolean {
+        val tier = tierName?.let { name -> MeshTier.entries.firstOrNull { it.name == name } }
+        val resolved =
+            if (tier?.previous() != null && materialRef != null) {
+                RefResolver.resolveIngredient(materialRef)
+            } else {
+                null
+            }
+        return if (tier != null && tier.previous() != null && resolved != null) {
+            registerUpgrade(tier, resolved)
+            true
+        } else {
+            val message =
+                when {
+                    tierName == null || materialRef == null ->
+                        "mesh_upgrade requires tier and material"
+                    tier?.previous() == null -> "Invalid mesh_upgrade tier: $tierName"
+                    else -> "Unresolved mesh_upgrade material: $materialRef"
+                }
+            if (required || tier?.previous() == null) StreamingJson.reportError(location, message)
+            false
+        }
+    }
+
+    @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
     @Mod.EventHandler
     fun registerBackportRecipes(event: FMLPostInitializationEvent) {
         registerNyliumSpores()
@@ -184,7 +196,7 @@ object Cribrum {
 
     @SubscribeEvent
     fun enchantMesh(event: AnvilUpdateEvent) {
-        if (CribrumConfig.sieve.enableMeshEnchanting && event.left.item == mesh) {
+        if (CribrumConfig.sieve.enableMeshEnchanting && event.left?.item == mesh) {
             event.applyBookEnchantments(MESH_ENCHANTMENTS)
         }
     }
@@ -198,7 +210,7 @@ object Cribrum {
 
     private fun registerUpgrade(
         tier: MeshTier,
-        material: ItemStack,
+        material: Any,
     ) {
         val previous = requireNotNull(tier.previous())
         GameRegistry.addRecipe(

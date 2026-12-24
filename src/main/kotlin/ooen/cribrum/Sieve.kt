@@ -343,18 +343,17 @@ internal class Sieve(
         val input = center.input ?: return
         val recipe = recipeInput(input, tier, center.hasWaterAbove()) ?: return
         val progress = center.progress
-        if (sift(center, recipe, tier, player)) {
-            val world = center.worldObj
-            val sound = recipe.block.stepSound
-            world.playSoundEffect(
-                center.xCoord + 0.5,
-                center.yCoord + 0.5,
-                center.zCoord + 0.5,
-                sound.stepResourcePath,
-                (sound.volume + 1.0f) / 8.0f,
-                sound.pitch * 0.5f,
-            )
-        }
+        if (!sift(center, recipe, tier, player)) return
+        val world = center.worldObj
+        val sound = recipe.block.stepSound
+        world.playSoundEffect(
+            center.xCoord + 0.5,
+            center.yCoord + 0.5,
+            center.zCoord + 0.5,
+            sound.stepResourcePath,
+            (sound.volume + 1.0f) / 8.0f,
+            sound.pitch * 0.5f,
+        )
         forEachNeighbor(center, player) { data ->
             fun matches() =
                 !data.hasPendingOutput &&

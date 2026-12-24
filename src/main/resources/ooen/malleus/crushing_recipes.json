@@ -84,7 +84,7 @@
     "outputMetadata": 15,
     "additional": true,
     "chance": 0.125,
-    "fortuneChance": 2
+    "fortuneChance": 0.125
   },
   {
     "input": "etfuturum:concrete",
@@ -100,7 +100,7 @@
     "outputMetadata": 14,
     "additional": true,
     "chance": 0.125,
-    "fortuneChance": 2
+    "fortuneChance": 0.125
   },
   {
     "input": "etfuturum:concrete",
@@ -116,7 +116,7 @@
     "outputMetadata": 13,
     "additional": true,
     "chance": 0.125,
-    "fortuneChance": 2
+    "fortuneChance": 0.125
   },
   {
     "input": "etfuturum:concrete",
@@ -132,7 +132,7 @@
     "outputMetadata": 12,
     "additional": true,
     "chance": 0.125,
-    "fortuneChance": 2
+    "fortuneChance": 0.125
   },
   {
     "input": "etfuturum:concrete",
@@ -148,7 +148,7 @@
     "outputMetadata": 11,
     "additional": true,
     "chance": 0.125,
-    "fortuneChance": 2
+    "fortuneChance": 0.125
   },
   {
     "input": "etfuturum:concrete",
@@ -164,7 +164,7 @@
     "outputMetadata": 10,
     "additional": true,
     "chance": 0.125,
-    "fortuneChance": 2
+    "fortuneChance": 0.125
   },
   {
     "input": "etfuturum:concrete",
@@ -180,7 +180,7 @@
     "outputMetadata": 9,
     "additional": true,
     "chance": 0.125,
-    "fortuneChance": 2
+    "fortuneChance": 0.125
   },
   {
     "input": "etfuturum:concrete",
@@ -196,7 +196,7 @@
     "outputMetadata": 8,
     "additional": true,
     "chance": 0.125,
-    "fortuneChance": 2
+    "fortuneChance": 0.125
   },
   {
     "input": "etfuturum:concrete",
@@ -212,7 +212,7 @@
     "outputMetadata": 7,
     "additional": true,
     "chance": 0.125,
-    "fortuneChance": 2
+    "fortuneChance": 0.125
   },
   {
     "input": "etfuturum:concrete",
@@ -228,7 +228,7 @@
     "outputMetadata": 6,
     "additional": true,
     "chance": 0.125,
-    "fortuneChance": 2
+    "fortuneChance": 0.125
   },
   {
     "input": "etfuturum:concrete",
@@ -244,7 +244,7 @@
     "outputMetadata": 5,
     "additional": true,
     "chance": 0.125,
-    "fortuneChance": 2
+    "fortuneChance": 0.125
   },
   {
     "input": "etfuturum:concrete",
@@ -260,7 +260,7 @@
     "outputMetadata": 4,
     "additional": true,
     "chance": 0.125,
-    "fortuneChance": 2
+    "fortuneChance": 0.125
   },
   {
     "input": "etfuturum:concrete",
@@ -276,7 +276,7 @@
     "outputMetadata": 3,
     "additional": true,
     "chance": 0.125,
-    "fortuneChance": 2
+    "fortuneChance": 0.125
   },
   {
     "input": "etfuturum:concrete",
@@ -292,7 +292,7 @@
     "outputMetadata": 2,
     "additional": true,
     "chance": 0.125,
-    "fortuneChance": 2
+    "fortuneChance": 0.125
   },
   {
     "input": "etfuturum:concrete",
@@ -308,7 +308,7 @@
     "outputMetadata": 1,
     "additional": true,
     "chance": 0.125,
-    "fortuneChance": 2
+    "fortuneChance": 0.125
   },
   {
     "input": "etfuturum:concrete",
@@ -324,7 +324,7 @@
     "outputMetadata": 0,
     "additional": true,
     "chance": 0.125,
-    "fortuneChance": 2
+    "fortuneChance": 0.125
   },
   {
     "input": "etfuturum:concrete",
@@ -422,22 +422,25 @@
     "optional": true
   },
   {
-    "input": "minecraft:stone",
+    "input": "etfuturum:stone",
     "inputMetadata": 1,
     "output": "minecraft:gravel",
-    "compressed": true
+    "compressed": true,
+    "optional": true
   },
   {
-    "input": "minecraft:stone",
+    "input": "etfuturum:stone",
     "inputMetadata": 3,
     "output": "minecraft:gravel",
-    "compressed": true
+    "compressed": true,
+    "optional": true
   },
   {
-    "input": "minecraft:stone",
+    "input": "etfuturum:stone",
     "inputMetadata": 5,
     "output": "minecraft:gravel",
-    "compressed": true
+    "compressed": true,
+    "optional": true
   },
   {
     "input": "minecraft:glass",

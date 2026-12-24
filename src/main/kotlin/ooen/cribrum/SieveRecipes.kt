@@ -38,7 +38,7 @@ private const val SIEVE_METAL_TIERS = "/ooen/cribrum/metal_tiers.json"
 // Vanilla fish metadata, repeated in proportion to each catch's weight.
 private val fishByRoll = intArrayOf(0, 0, 0, 1, 1, 2, 3)
 
-internal data class DropSpec(
+internal class DropSpec(
     val metaMask: Short,
     val minimumMesh: MeshTier,
     val basePercent: Double,
@@ -124,6 +124,9 @@ internal object SieveRecipes {
                 else -> outputsArray[random.nextInt(outputsArray.size)]
             }
 
+        internal fun withMetaMask(mask: Short): Drop =
+            Drop(mask, minTierOrdinal, basePercent, customChances, requiresWater, outputsArray)
+
         companion object {
             internal fun fromCompact(
                 compactOutputs: List<CompactStack>,
@@ -179,12 +182,7 @@ internal object SieveRecipes {
                 metaMask(input.metadata)
             }
         val wrapped = recipes.map { drop ->
-            if (drop.metaMask == mask) {
-                drop
-            } else {
-                val tier = MeshTier.entries.first { drop.chanceFor(it) != null }
-                Drop(drop.outputs, tier, drop.chances.values.first(), drop.requiresWater, mask)
-            }
+            if (drop.metaMask == mask) drop else drop.withMetaMask(mask)
         }
         additionalDrops.getOrPut(input, ::mutableListOf).addAll(wrapped)
     }

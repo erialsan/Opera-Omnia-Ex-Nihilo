@@ -58,9 +58,19 @@ internal fun checkCreatioOptionalRecipes() {
             checkNotNull(CrushingRecipes.find(concrete, meta, false)).roll(Random(0), 0).single()
         check(returned.item === powder && returned.itemDamage == meta)
         val wool = checkNotNull(CrushingRecipes.find(Blocks.wool, meta, false))
-        val drops = wool.roll(Random(0), fortune = 2)
-        check(drops.filter { it.item === Items.string }.sumOf { it.stackSize } == 4)
-        check(drops.single { it.item === Items.dye }.itemDamage == 15 - meta)
+        val random = Random(0)
+        var sawDye = false
+        repeat(20) {
+            val drops = wool.roll(random, fortune = 2)
+            check(drops.filter { it.item === Items.string }.sumOf { it.stackSize } == 4)
+            drops
+                .firstOrNull { it.item === Items.dye }
+                ?.let {
+                    check(it.itemDamage == 15 - meta)
+                    sawDye = true
+                }
+        }
+        check(sawDye)
     }
     CrucibleHeat.load()
     val magma = checkNotNull(GameRegistry.findBlock("etfuturum", "magma"))

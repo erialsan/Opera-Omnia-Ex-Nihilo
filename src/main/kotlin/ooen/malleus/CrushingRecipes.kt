@@ -81,13 +81,16 @@ internal object CrushingRecipes {
     fun output(
         input: Block,
         metadata: Int?,
-    ): ItemStack? = matchingOutputs(input, metadata).firstOrNull()?.toItemStack()
+    ): ItemStack? {
+        val (primary, extras) = matchingOutputs(input, metadata)
+        return (primary ?: extras.firstOrNull())?.toItemStack()
+    }
 
     private fun matchingOutputs(
         input: Block,
         metadata: Int?,
-    ): List<CrushingDrop> {
-        val list = byInput[input] ?: return emptyList()
+    ): Pair<CrushingDrop?, List<CrushingDrop>> {
+        val list = byInput[input] ?: return null to emptyList()
         var primary: CrushingDrop? = null
         var extras: MutableList<CrushingDrop>? = null
         for (recipe in list) {
@@ -99,12 +102,7 @@ internal object CrushingRecipes {
                 extras.add(recipe.output)
             }
         }
-        return when {
-            primary == null && extras == null -> emptyList()
-            primary != null && extras == null -> listOf(primary)
-            primary == null -> extras.orEmpty()
-            else -> listOf(primary) + extras.orEmpty()
-        }
+        return primary to extras.orEmpty()
     }
 
     fun compressedOutput(
@@ -136,9 +134,12 @@ internal object CrushingRecipes {
             }
 
             else -> {
-                val drops = matchingOutputs(block, metadata)
-                val primary = drops.firstOrNull() ?: return woodRecipe(block, metadata)
-                CrushingRecipe(primary.toItemStack(), CrushingRecipe.Kind.NORMAL, drops.drop(1))
+                val (primary, extras) = matchingOutputs(block, metadata)
+                if (primary == null && extras.isEmpty()) {
+                    woodRecipe(block, metadata)
+                } else {
+                    CrushingRecipe(primary?.toItemStack(), CrushingRecipe.Kind.NORMAL, extras)
+                }
             }
         }
     }
@@ -320,10 +321,13 @@ private fun woodRecipe(
     }
 
 internal class CrushingRecipe(
-    private val output: ItemStack,
+    private val output: ItemStack?,
     val kind: Kind,
     private val additionalOutputs: List<CrushingDrop> = emptyList(),
 ) {
+    val hasPrimaryOutput: Boolean
+        get() = output != null
+
     enum class Kind {
         NORMAL,
         COMPRESSED,
@@ -334,33 +338,34 @@ internal class CrushingRecipe(
     fun roll(
         random: Random,
         fortune: Int,
-    ): List<ItemStack> {
-        val quantity =
-            when (kind) {
-                Kind.NORMAL -> {
-                    output.stackSize
-                }
+    ): List<ItemStack> = buildList {
+        if (output != null) {
+            val quantity =
+                when (kind) {
+                    Kind.NORMAL -> {
+                        output.stackSize
+                    }
 
-                Kind.COMPRESSED -> {
-                    COMPRESSION_AMOUNT
-                }
+                    Kind.COMPRESSED -> {
+                        COMPRESSION_AMOUNT
+                    }
 
-                Kind.ORE -> {
-                    (BASE_ORE_FRAGMENTS + random.nextInt(2)) * fortuneMultiplier(random, fortune)
-                }
+                    Kind.ORE -> {
+                        (BASE_ORE_FRAGMENTS + random.nextInt(2)) *
+                            fortuneMultiplier(random, fortune)
+                    }
 
-                Kind.SAWDUST -> {
-                    BASE_SAWDUST +
-                        random.nextInt(SAWDUST_VARIATION) +
-                        random.nextInt(fortune.coerceAtLeast(0) + 1)
+                    Kind.SAWDUST -> {
+                        BASE_SAWDUST +
+                            random.nextInt(SAWDUST_VARIATION) +
+                            random.nextInt(fortune.coerceAtLeast(0) + 1)
+                    }
                 }
-            }
-        return buildList {
             addStackCopies(output, quantity)
-            for (drop in additionalOutputs) {
-                if (drop.rolls(random, fortune)) {
-                    addStackCopies(drop.toItemStack(), drop.stackSize)
-                }
+        }
+        for (drop in additionalOutputs) {
+            if (drop.rolls(random, fortune)) {
+                addStackCopies(drop.toItemStack(), drop.stackSize)
             }
         }
     }

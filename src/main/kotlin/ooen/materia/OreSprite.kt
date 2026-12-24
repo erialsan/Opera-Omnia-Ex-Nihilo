@@ -28,7 +28,12 @@ internal fun registerOreIcon(
 ): IIcon {
     if (register !is TextureMap) return register.registerIcon("$MOD_ID:${form.texture}")
     val name = "$MOD_ID:${form.texture}_${metal.lowercase()}"
-    val jaopcaTint = if (Loader.isModLoaded("jaopca")) JaopcaOreColors.color(metal) else null
+    val jaopcaTint =
+        if (MateriaConfig.enableJaopcaIntegration && Loader.isModLoaded("jaopca")) {
+            JaopcaOreColors.color(metal)
+        } else {
+            null
+        }
     return register.getTextureExtry(name)
         ?: OreSprite(name, "textures/$directory/${form.texture}", jaopcaTint ?: tint).also {
             register.setTextureEntry(name, it)

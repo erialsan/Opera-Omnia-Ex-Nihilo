@@ -39,7 +39,7 @@ internal object ChickenStick : Item() {
         block: Block,
         metadata: Int,
     ): CrushingRecipe? {
-        if (metadata != 0) return null
+        if (!MalleusConfig.enableChickenStick || metadata != 0) return null
         return when (block) {
             Blocks.cobblestone,
             Blocks.gravel,
