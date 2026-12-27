@@ -94,12 +94,13 @@ internal class CreatioRotaryMesh(mesh: RotaryMesh) {
                     if (alongX) -normal.x else normal.z,
                 )
                 for ((index, vertex) in face.vertices.withIndex()) {
-                    val across = vertex.x * 0.5
+                    // Creatio renders stone_axle.obj at scale 1.0 (cross-section [-0.1875, 0.1875]).
+                    val across = vertex.x.toDouble()
                     val along = (vertex.z - minZ) / spanZ
                     val uv = face.textureCoordinates[index]
                     tessellator.addVertexWithUV(
                         x + if (alongX) along.toDouble() else 0.5 + across,
-                        y + 0.5 + vertex.y * 0.5,
+                        y + 0.5 + vertex.y.toDouble(),
                         z + if (alongX) 0.5 - across else along.toDouble(),
                         icon.getInterpolatedU(uv.u * 16.0).toDouble(),
                         icon.getInterpolatedV(uv.v * 16.0).toDouble(),

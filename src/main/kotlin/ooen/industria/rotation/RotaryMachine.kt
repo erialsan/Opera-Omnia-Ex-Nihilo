@@ -167,7 +167,10 @@ internal abstract class RotaryMachine(id: String) :
 }
 
 private fun TileEntity.shaftTorque(): Int =
-    worldObj.rotaryPower(blockPos(), RotationAxis.from(blockMetadata))
+    worldObj.rotaryPower(
+        blockPos(),
+        RotationAxis.from(worldObj.getBlockMetadata(xCoord, yCoord, zCoord)),
+    )
 
 internal class RotaryGrinder : RotaryMachine("rotary_grinder") {
     override fun accepts(stack: ItemStack): Boolean = crushingRecipe(stack) != null

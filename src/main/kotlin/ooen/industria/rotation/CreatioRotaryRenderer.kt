@@ -32,6 +32,7 @@ import net.minecraftforge.common.MinecraftForge
 import ooen.cribrum.Sieve
 import org.lwjgl.opengl.GL11
 
+private const val FULL_SCALE = 1.0
 private const val HALF_BLOCK = 0.5
 private const val QUARTER_TURN = 90f
 private const val SIFTER_PISTON_HEIGHT = 0.8
@@ -95,8 +96,13 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
                 is RotaryMachine -> tile.animation.angle(tick)
                 else -> return
             }
-        val axis = RotationAxis.from(tile.blockMetadata)
-        renderAt(x + HALF_BLOCK, y + HALF_BLOCK, z + HALF_BLOCK) {
+        // Read live world metadata because TileEntity.blockMetadata can stay stale after placement.
+        val meta =
+            tile.worldObj?.getBlockMetadata(tile.xCoord, tile.yCoord, tile.zCoord)
+                ?: tile.blockMetadata
+        val axis = RotationAxis.from(meta)
+        val scale = if (part == RotaryPart.WHEEL) FULL_SCALE else HALF_BLOCK
+        renderAt(x + HALF_BLOCK, y + HALF_BLOCK, z + HALF_BLOCK, scale) {
             when (part) {
                 RotaryPart.WHEEL -> {
                     drawShaft(RotaryMesh.WHEEL, axis, angle)
@@ -175,7 +181,8 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
 
                 else -> 0.0
             }
-        renderAt(offset, offset, offset) {
+        val scale = if (part == RotaryPart.AXLE) FULL_SCALE else HALF_BLOCK
+        renderAt(offset, offset, offset, scale) {
             if (type == ItemRenderType.INVENTORY) {
                 GL11.glRotatef(GUI_PITCH, 1f, 0f, 0f)
                 GL11.glRotatef(GUI_YAW, 0f, 1f, 0f)
@@ -204,13 +211,14 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
         x: Double,
         y: Double,
         z: Double,
+        scale: Double,
         action: () -> Unit,
     ) = withMatrix {
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT or GL11.GL_CURRENT_BIT)
         try {
             Minecraft.getMinecraft().textureManager.bindTexture(TextureMap.locationBlocksTexture)
             GL11.glTranslated(x, y, z)
-            GL11.glScaled(HALF_BLOCK, HALF_BLOCK, HALF_BLOCK)
+            GL11.glScaled(scale, scale, scale)
             GL11.glDisable(GL11.GL_CULL_FACE)
             GL11.glEnable(GL11.GL_NORMALIZE)
             GL11.glColor4f(1f, 1f, 1f, 1f)

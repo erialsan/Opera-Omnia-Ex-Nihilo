@@ -21,7 +21,8 @@ import ooen.fundamentum.Fundamentum
 private var staticRenderId = -1
 
 private const val PLACE_FROM_YAW = 2
-private const val AXLE_EDGE = 0.375f
+// Matches stone_axle.obj cross-section [-0.1875, 0.1875] at Creatio's 1.0 scale.
+private const val AXLE_EDGE = 0.3125f
 private const val WHEEL_EDGE = 0.375f
 
 internal enum class RotaryPart(
@@ -88,6 +89,7 @@ internal class RotaryBlock(val part: RotaryPart) : Block(part.material) {
         val facing = DirectionUtil.yawToDirection(placer.rotationYaw)
         val axis = RotationAxis.entries.first { it.connects(facing) }.ordinal
         world.setBlockMetadataWithNotify(x, y, z, axis, 3)
+        world.getTileEntity(x, y, z)?.updateContainingBlockInfo()
     }
 
     override fun setBlockBoundsBasedOnState(

@@ -12,13 +12,14 @@ internal class RotaryWheel : TileEntity() {
 
     @SideOnly(Side.CLIENT)
     override fun getRenderBoundingBox(): AxisAlignedBB =
+        // waterwheel_centered.obj spans [-1, 1] in its plane at Creatio's 1.0 scale.
         AxisAlignedBB.getBoundingBox(
-            xCoord.toDouble(),
-            yCoord.toDouble(),
-            zCoord.toDouble(),
-            xCoord + 1.0,
-            yCoord + 1.0,
-            zCoord + 1.0,
+            xCoord - 1.0,
+            yCoord - 1.0,
+            zCoord - 1.0,
+            xCoord + 2.0,
+            yCoord + 2.0,
+            zCoord + 2.0,
         )
 
     override fun updateEntity() {
