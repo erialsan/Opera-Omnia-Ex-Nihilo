@@ -94,7 +94,7 @@ internal class CreatioRotaryMesh(mesh: RotaryMesh) {
                     if (alongX) -normal.x else normal.z,
                 )
                 for ((index, vertex) in face.vertices.withIndex()) {
-                    // Creatio renders stone_axle.obj at scale 1.0 (cross-section [-0.1875, 0.1875]).
+                    // Creatio renders stone_axle.obj at scale 1.0 (width 0.375).
                     val across = vertex.x.toDouble()
                     val along = (vertex.z - minZ) / spanZ
                     val uv = face.textureCoordinates[index]
