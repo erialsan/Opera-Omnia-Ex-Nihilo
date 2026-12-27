@@ -42,7 +42,7 @@ dependencies {
     compileOnly("curse.maven:jaopca-266936:8859967") { transitive = false } // JAOPCA 1.7.10-W.0.8.32
     compileOnly("com.github.GTNewHorizons:Botania:1.14.5-GTNH:api") { transitive = false }
     compileOnly("com.github.GTNewHorizons:ForestryMC:4.12.4:dev") { transitive = false }
-    compileOnly("com.github.GTNewHorizons:BloodMagic:1.10.7:dev") { transitive = false }
+    compileOnly("com.github.GTNewHorizons:BloodMagic:1.10.9:dev") { transitive = false }
     compileOnly("com.github.GTNewHorizons:TinkersConstruct:1.15.10-GTNH:dev") { transitive = false }
     compileOnly("curse.maven:thaumcraft-223628:2227552") { transitive = false } // Thaumcraft 4.2.3.5 API
     compileOnly("curse.maven:tinkers-steelworks-fork-233076:2283310") { transitive = false }
@@ -71,7 +71,7 @@ dependencies {
     runtimeOnlyNonPublishable(rfg.deobf("maven.modrinth:xTJanN3v:pHrxpfYF")) // ArchaicFix 0.8.0
     runtimeOnlyNonPublishable("com.mitchej123:JarJar:0.4.2-beta:dev")
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:CraftTweaker:3.5.0:dev") { transitive = false }
-    runtimeOnlyNonPublishable("com.github.GTNewHorizons:Hodgepodge:2.8.33:dev") { transitive = false }
+    runtimeOnlyNonPublishable("com.github.GTNewHorizons:Hodgepodge:2.8.36:dev") { transitive = false }
     // Match the ChunkAPI and EndlessIDs versions ArchaicFix 0.8.0 was compiled against.
     runtimeOnlyNonPublishable("com.falsepattern:chunkapi-mc1.7.10:0.8.1:dev") { transitive = false }
     // Keep ID conflict protection in development. The startup test verifies OOEN without FalsePatternLib.
