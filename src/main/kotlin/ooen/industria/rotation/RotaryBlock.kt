@@ -23,7 +23,6 @@ private var staticRenderId = -1
 private const val PLACE_FROM_YAW = 4
 // Matches stone_axle.obj cross-section [-0.1875, 0.1875] at Creatio's 1.0 scale.
 private const val AXLE_EDGE = 0.3125f
-private const val WHEEL_EDGE = 0.375f
 
 internal enum class RotaryPart(
     val id: String,
@@ -121,12 +120,6 @@ internal class RotaryBlock(val part: RotaryPart) : Block(part.material), IBlockW
 
     private fun setBoundsFor(axis: RotationAxis) {
         when (part) {
-            RotaryPart.WHEEL -> {
-                val x = if (axis == RotationAxis.X) WHEEL_EDGE else 0f
-                val z = if (axis == RotationAxis.Z) WHEEL_EDGE else 0f
-                setBlockBounds(x, 0f, z, 1f - x, 1f, 1f - z)
-            }
-
             RotaryPart.AXLE -> {
                 val x = if (axis == RotationAxis.Z) AXLE_EDGE else 0f
                 val z = if (axis == RotationAxis.X) AXLE_EDGE else 0f
@@ -134,6 +127,7 @@ internal class RotaryBlock(val part: RotaryPart) : Block(part.material), IBlockW
             }
 
             else -> {
+                // waterwheel_centered.obj spans [-1, 1] x [-1, 1] x [-0.5, 0.5] (full 1x1x1 block).
                 setBlockBounds(0f, 0f, 0f, 1f, 1f, 1f)
             }
         }
