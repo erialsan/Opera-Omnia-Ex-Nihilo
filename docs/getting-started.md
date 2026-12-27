@@ -107,7 +107,7 @@ OOEN の配布版を使う場合は、Minecraft 1.7.10 向けの以下の MOD �
 
 - [Forgelin](https://github.com/LegacyModdingMC/Forgelin/releases/tag/2.4.3-2.4.10)（最低 `2.4.3-2.4.10`）：Kotlin
   コンパイラは提供されるランタイムと同じ 2.4.10 を使う。通常版は初回起動時に Kotlin ランタイムを取得する。
-- [GTNHLib](https://www.curseforge.com/minecraft/mc-mods/gtnhlib)（最低 `0.12.11`、開発時は `0.12.26`）：全 10 モジュールの必須依存（コンフィグ GUI・同期、JSON モデル、VBO/VAO、JvmDowngrader スタブ等）。手動導入時は GTNHLib が指定する GTNHExtLib と UniMixins も入れる。
+- [GTNHLib](https://www.curseforge.com/minecraft/mc-mods/gtnhlib)（最低 `0.12.26`）：全 10 モジュールの必須依存（コンフィグ GUI・同期、新 BlockState API、JSON モデル、VBO/VAO、JvmDowngrader スタブ等）。手動導入時は GTNHLib が指定する GTNHExtLib と UniMixins も入れる。
 - [ModularUI2](https://github.com/GTNewHorizons/ModularUI2)（最低 `2.4.4-1.7.10`、開発時は `2.4.9-1.7.10`）：Industria の機械 GUI に使う必須依存。
 
 単体の [FalsePatternLib](https://github.com/FalsePattern/FalsePatternLib) は、EndlessIDs など同時に使う MOD が要求する場合に追加する。

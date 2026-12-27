@@ -1,7 +1,5 @@
 package ooen.transmutatio
 
-import com.gtnewhorizon.gtnhlib.blockstate.properties.IntegerBlockProperty
-import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
@@ -55,14 +53,9 @@ object Transmutatio {
 
     private var fluidBuckets = emptyMap<Block, Item>()
 
-    @Suppress("DEPRECATION") // Keep GTNHLib 0.12.11+ compatibility for BlockPropertyRegistry.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         OoenConfigRegistry.register("transmutatio", TransmutatioConfig::class.java)
-        BlockPropertyRegistry.registerProperty(
-            EndCake::class.java,
-            IntegerBlockProperty.meta("bites"),
-        )
         if (event.side.isClient) {
             CrucibleRenderer.register()
             registerNeiMetadata("ooen_transmutatio", "wooden_crucible", SIEVE_NEI_HEIGHT)

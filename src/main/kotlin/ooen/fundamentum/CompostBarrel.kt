@@ -90,7 +90,7 @@ internal enum class BarrelMaterial(val blockMaterial: Material) {
     GLASS(Material.glass),
 }
 
-internal class CompostBarrel(
+internal open class CompostBarrel(
     private val wood: VanillaWood?,
     id: String = "barrel${wood?.suffix ?: "_stone"}",
     private val surface: ImmutableBlockMeta? = null,

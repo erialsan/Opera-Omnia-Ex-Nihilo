@@ -1,8 +1,6 @@
 package ooen.fundamentum
 
 import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
-import com.gtnewhorizon.gtnhlib.blockstate.properties.BooleanBlockProperty
-import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
@@ -102,15 +100,10 @@ object Fundamentum {
             .setTextureName("ooen_fundamentum:silkworm")
             .setCreativeTab(creativeTab)
 
-    @Suppress("DEPRECATION") // Keep GTNHLib 0.12.11+ compatibility for BlockPropertyRegistry.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         OoenConfigRegistry.register("fundamentum", FundamentumConfig::class.java)
         bindCoreHooks()
-        BlockPropertyRegistry.registerProperty(
-            InfestedLeaves::class.java,
-            BooleanBlockProperty.flag("mature", 1),
-        )
         crook.maxDamage =
             (WOODEN_CROOK_DURABILITY * FundamentumConfig.crook.durabilityMultiplier)
                 .toInt()

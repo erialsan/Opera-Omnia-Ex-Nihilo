@@ -2,10 +2,11 @@ package ooen.cribrum
 
 import com.gtnewhorizon.gtnhlib.api.IBlockWithOutlineShape
 import com.gtnewhorizon.gtnhlib.api.OutlineShape
+import com.gtnewhorizon.gtnhlib.api.blockstate.ContextualProperty
+import com.gtnewhorizon.gtnhlib.api.blockstate.IBlockWithProperties
+import com.gtnewhorizon.gtnhlib.api.blockstate.PropertyDefinition
 import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockProperty
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockPropertyTrait
 import cpw.mods.fml.common.eventhandler.Event.Result
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -116,35 +117,31 @@ private val SIEVE_OUTLINE: OutlineShape =
             )
     )
 
-@Suppress("DEPRECATION") // Keep GTNHLib 0.12.11+ compatibility for BlockProperty.
-internal object SieveStage : BlockProperty<String> {
-    override fun getName(): String = "stage"
+internal enum class SieveStage {
+    FRAME,
+    MESH,
+    LOADED,
+}
 
-    override fun getType(): Class<String> = String::class.java
-
-    override fun hasTrait(trait: BlockPropertyTrait): Boolean =
-        trait == BlockPropertyTrait.SupportsWorld
-
-    override fun getValue(
-        world: IBlockAccess,
-        x: Int,
-        y: Int,
-        z: Int,
-    ): String {
+internal val SIEVE_STAGE: ContextualProperty<SieveStage> =
+    ContextualProperty.ofEnum("stage", SieveStage.FRAME) { world, x, y, z, _ ->
         val data = world.getTileEntity(x, y, z) as? SieveMeshData
-        return when {
-            data?.input != null -> "loaded"
-            data?.mesh != null -> "mesh"
-            else -> "frame"
+        when {
+            data?.input != null -> SieveStage.LOADED
+            data?.mesh != null -> SieveStage.MESH
+            else -> SieveStage.FRAME
         }
     }
-}
 
 internal class Sieve(
     private val mesh: Item,
     private val wood: VanillaWood,
     private val compressedBase: ((ItemStack) -> ItemStack?)? = null,
-) : Block(Material.wood), InspectableBlock, IBlockWithOutlineShape {
+) : Block(Material.wood), InspectableBlock, IBlockWithOutlineShape, IBlockWithProperties {
+    override fun defineProperties(builder: PropertyDefinition.Builder) {
+        builder.add(SIEVE_STAGE)
+    }
+
     override fun writeInspectionData(
         context: BlockInspectionContext,
         tag: NBTTagCompound,

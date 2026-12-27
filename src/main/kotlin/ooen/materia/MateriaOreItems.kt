@@ -1,6 +1,9 @@
 package ooen.materia
 
 import com.gtnewhorizon.gtnhlib.api.IBlockWithCustomSound
+import com.gtnewhorizon.gtnhlib.api.blockstate.IBlockWithProperties
+import com.gtnewhorizon.gtnhlib.api.blockstate.MetaProperty
+import com.gtnewhorizon.gtnhlib.api.blockstate.PropertyDefinition
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -119,10 +122,23 @@ internal class OreFragment(
     }
 }
 
+internal enum class OreForm {
+    GRAVEL,
+    SAND,
+    POWDER,
+}
+
+internal val ORE_FORM: MetaProperty<OreForm> =
+    MetaProperty.ofEnum("form", MetaProperty.bits(0, 1), *OreForm.entries.toTypedArray())
+
 internal class OreBlock(
     val metal: String,
     private val color: Int,
-) : Block(Material.sand), IBlockWithCustomSound {
+) : Block(Material.sand), IBlockWithCustomSound, IBlockWithProperties {
+    override fun defineProperties(builder: PropertyDefinition.Builder) {
+        builder.add(ORE_FORM)
+    }
+
     private var oreIcons: List<IIcon> = emptyList()
 
     init {

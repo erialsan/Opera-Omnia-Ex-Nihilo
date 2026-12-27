@@ -1,10 +1,8 @@
-@file:Suppress("DEPRECATION") // Keep GTNHLib 0.12.11+ compatibility for BlockPropertyRegistry.
-
 package ooen.industria.rotation
 
-import com.gtnewhorizon.gtnhlib.blockstate.properties.AxisBlockProperty.AbstractAxisBlockProperty
-import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry
-import com.gtnewhorizon.gtnhlib.geometry.Axis
+import com.gtnewhorizon.gtnhlib.api.blockstate.IBlockWithProperties
+import com.gtnewhorizon.gtnhlib.api.blockstate.MetaProperty
+import com.gtnewhorizon.gtnhlib.api.blockstate.PropertyDefinition
 import com.gtnewhorizon.gtnhlib.util.DirectionUtil
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
@@ -39,7 +37,14 @@ internal enum class RotaryPart(
     SIFTER("rotary_sifter", Material.wood, "planks_oak", ::RotarySifter),
 }
 
-internal class RotaryBlock(val part: RotaryPart) : Block(part.material) {
+internal val ROTARY_AXIS: MetaProperty<RotationAxis> =
+    MetaProperty.ofEnum("axis", MetaProperty.bit(0), RotationAxis.Z, RotationAxis.X)
+
+internal class RotaryBlock(val part: RotaryPart) : Block(part.material), IBlockWithProperties {
+    override fun defineProperties(builder: PropertyDefinition.Builder) {
+        builder.add(ROTARY_AXIS)
+    }
+
     val conducts: Boolean
         get() = part.machine == null
 
@@ -166,27 +171,7 @@ internal class RotaryBlock(val part: RotaryPart) : Block(part.material) {
     }
 }
 
-internal object RotaryAxisProperty : AbstractAxisBlockProperty("axis") {
-    override fun isValidAxis(value: Axis): Boolean = value == Axis.X || value == Axis.Z
-
-    override fun needsExisting(): Boolean = false
-
-    override fun getMeta(
-        value: Axis,
-        existing: Int,
-    ): Int =
-        when (value) {
-            Axis.X -> RotationAxis.X.ordinal
-            Axis.Z -> RotationAxis.Z.ordinal
-            else -> existing
-        }
-
-    override fun getValue(meta: Int): Axis =
-        if (RotationAxis.from(meta) == RotationAxis.X) Axis.X else Axis.Z
-}
-
 internal fun registerRotaryMachines(side: Side) {
-    BlockPropertyRegistry.registerProperty(RotaryBlock::class.java, RotaryAxisProperty)
     val parts =
         RotaryPart.entries.associateWith { part ->
             RotaryBlock(part).also { GameRegistry.registerBlock(it, part.id) }

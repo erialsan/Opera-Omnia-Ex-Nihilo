@@ -1,5 +1,8 @@
 package ooen.fundamentum
 
+import com.gtnewhorizon.gtnhlib.api.blockstate.IBlockWithProperties
+import com.gtnewhorizon.gtnhlib.api.blockstate.MetaProperty
+import com.gtnewhorizon.gtnhlib.api.blockstate.PropertyDefinition
 import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.api.util.ColorMixer
@@ -42,7 +45,15 @@ private const val LEAF_HARDNESS = 0.2f
 private const val STRING_CHANCE_DIVISOR_WITHOUT_CROOK = 40_000f
 private const val SPREAD_INTERVAL_PERCENT = 5
 
-internal class InfestedLeaves : Block(Material.leaves), IShearable, InspectableBlock {
+internal val INFESTED_MATURE: MetaProperty<Boolean> =
+    MetaProperty.ofBoolean("mature", MetaProperty.bit(0))
+
+internal class InfestedLeaves :
+    Block(Material.leaves), IShearable, InspectableBlock, IBlockWithProperties {
+    override fun defineProperties(builder: PropertyDefinition.Builder) {
+        builder.add(INFESTED_MATURE)
+    }
+
     override fun appendInspectionTooltip(
         context: BlockInspectionContext,
         tooltip: MutableList<String>,

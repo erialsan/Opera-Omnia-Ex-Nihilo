@@ -1,6 +1,5 @@
 package ooen.cribrum
 
-import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPostInitializationEvent
@@ -72,11 +71,9 @@ object Cribrum {
     internal var netheriteAvailable = false
         private set
 
-    @Suppress("DEPRECATION") // Keep GTNHLib 0.12.11+ compatibility for BlockPropertyRegistry.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         OoenConfigRegistry.register("cribrum", CribrumConfig::class.java)
-        BlockPropertyRegistry.registerProperty(Sieve::class.java, SieveStage)
         if (event.side.isClient) {
             SieveRenderer.register()
             StrainerRenderer.register()

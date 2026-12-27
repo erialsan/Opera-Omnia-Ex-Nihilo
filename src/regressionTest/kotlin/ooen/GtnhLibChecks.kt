@@ -2,19 +2,16 @@ package ooen
 
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonParser
+import com.gtnewhorizon.gtnhlib.api.blockstate.IBlockWithProperties
+import com.gtnewhorizon.gtnhlib.api.blockstate.PropertyDefinition
 import com.gtnewhorizon.gtnhlib.api.thaumcraft.EnhancedInfusionRecipe
 import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
-import com.gtnewhorizon.gtnhlib.blockstate.properties.BooleanBlockProperty
-import com.gtnewhorizon.gtnhlib.blockstate.properties.IntegerBlockProperty
-import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry
 import com.gtnewhorizon.gtnhlib.client.model.loading.ModelDeserializer
 import com.gtnewhorizon.gtnhlib.client.model.loading.ResourceLoc
 import com.gtnewhorizon.gtnhlib.client.model.state.StateDeserializer
 import com.gtnewhorizon.gtnhlib.client.model.state.StateModelMap
 import com.gtnewhorizon.gtnhlib.client.model.unbaked.JSONModel
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.api.util.ColorMixer
-import com.gtnewhorizon.gtnhlib.geometry.Axis
-import com.gtnewhorizon.gtnhlib.geometry.DirectionTransform
 import com.gtnewhorizon.gtnhlib.util.DirectionUtil
 import com.gtnewhorizon.gtnhlib.util.ItemUtil
 import com.gtnewhorizon.gtnhlib.util.data.BlockMeta
@@ -25,7 +22,6 @@ import java.io.InputStreamReader
 import net.minecraft.block.Block
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
-import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.util.StringTranslate
@@ -34,24 +30,32 @@ import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import ooen.core.VanillaWood
+import ooen.cribrum.SIEVE_STAGE
 import ooen.cribrum.Sieve
+import ooen.cribrum.SieveStage
 import ooen.cribrum.Strainer
 import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.Fundamentum
+import ooen.fundamentum.INFESTED_MATURE
 import ooen.fundamentum.InfestedLeaves
 import ooen.industria.AUTO_SIEVE_OUTLINE
 import ooen.industria.AutoMachineBlock
 import ooen.industria.AutoSieveTile
-import ooen.industria.rotation.RotaryAxisProperty
+import ooen.industria.rotation.ROTARY_AXIS
 import ooen.industria.rotation.RotaryBlock
 import ooen.industria.rotation.RotaryPart
 import ooen.industria.rotation.RotationAxis
+import ooen.materia.ORE_FORM
 import ooen.materia.OreBlock
+import ooen.materia.OreForm
 import ooen.transmutatio.Crucible
 import ooen.transmutatio.CrucibleContents
+import ooen.transmutatio.END_CAKE_BITES
 import ooen.transmutatio.EndCake
+import ooen.transmutatio.STAINED_GLASS_COLOR
 import ooen.transmutatio.STAINED_GLASS_COLORS
+import ooen.transmutatio.StainedGlassColor
 import ooen.vessel.BlockInspectionContext
 
 internal fun checkGtnhLibIntegrations() {
@@ -194,57 +198,54 @@ private fun checkBlockProperties() {
     val wheel = RotaryBlock(RotaryPart.WHEEL)
     check(wheel.renderType == -1)
     check(axle.renderType == grinder.renderType && axle.renderType == sifter.renderType)
-    val zState = BlockPropertyRegistry.getBlockState(axle, RotationAxis.Z.ordinal)
-    val xState = BlockPropertyRegistry.getBlockState(axle, RotationAxis.X.ordinal)
-    check(zState.getPropertyValue<Axis>("axis") == Axis.Z)
-    check(xState.getPropertyValue<Axis>("axis") == Axis.X)
-    val rotateY = DirectionTransform.rotate(ForgeDirection.UP, 1)
-    check(RotaryAxisProperty.transform(Axis.Z, rotateY) == Axis.X)
-    check(RotaryAxisProperty.transform(Axis.X, rotateY) == Axis.Z)
-    check(!RotaryAxisProperty.isValidAxis(Axis.Y))
-
-    BlockPropertyRegistry.registerProperty(
-        InfestedLeaves::class.java,
-        BooleanBlockProperty.flag("mature", 1),
-    )
     val leaves = InfestedLeaves()
-    check(
-        BlockPropertyRegistry.getBlockState(leaves, 0).getPropertyValue<Boolean>("mature") == false
-    )
-    check(
-        BlockPropertyRegistry.getBlockState(leaves, 1).getPropertyValue<Boolean>("mature") == true
-    )
-
-    BlockPropertyRegistry.registerProperty(
-        OreBlock::class.java,
-        IntegerBlockProperty.meta("form").map(listOf("gravel", "sand", "powder")),
-    )
     val ore = OreBlock("Iron", 0xFFFFFF)
-    check(BlockPropertyRegistry.getBlockState(ore, 0).getPropertyValue<String>("form") == "gravel")
-    check(BlockPropertyRegistry.getBlockState(ore, 1).getPropertyValue<String>("form") == "sand")
-    check(BlockPropertyRegistry.getBlockState(ore, 2).getPropertyValue<String>("form") == "powder")
-
-    BlockPropertyRegistry.registerProperty(EndCake::class.java, IntegerBlockProperty.meta("bites"))
     val cake = EndCake(false)
-    check(BlockPropertyRegistry.getBlockState(cake, 3).getPropertyValue<Int>("bites") == 3)
-
     val stained = checkNotNull(GameRegistry.findBlock("ooen_transmutatio", "stained_glass_barrel"))
+
+    // BlockStates.<clinit> casts BlockAir to GTNHLib's mixin interface, which is absent in
+    // headless regression tests. Verify each IBlockWithProperties definition directly.
+    fun definitionOf(block: Block): PropertyDefinition {
+        check(block is IBlockWithProperties) { "${block.javaClass.name} must declare properties" }
+        val ctor = PropertyDefinition.Builder::class.java.getDeclaredConstructor(String::class.java)
+        ctor.isAccessible = true
+        val builder = ctor.newInstance(block.unlocalizedName)
+        block.defineProperties(builder)
+        val build = PropertyDefinition.Builder::class.java.getDeclaredMethod("build")
+        build.isAccessible = true
+        return build.invoke(builder) as PropertyDefinition
+    }
+
+    check(definitionOf(axle).hasProperty(ROTARY_AXIS))
+    check(ROTARY_AXIS.values == listOf(RotationAxis.Z, RotationAxis.X))
+    check(ROTARY_AXIS.getValueName(RotationAxis.Z) == "z")
+    check(ROTARY_AXIS.getValueName(RotationAxis.X) == "x")
+
+    check(definitionOf(leaves).hasProperty(INFESTED_MATURE))
+    check(INFESTED_MATURE.values == listOf(false, true))
+
+    check(definitionOf(ore).hasProperty(ORE_FORM))
+    check(ORE_FORM.values == listOf(OreForm.GRAVEL, OreForm.SAND, OreForm.POWDER))
+    check(ORE_FORM.getValueName(OreForm.GRAVEL) == "gravel")
+    check(ORE_FORM.getValueName(OreForm.SAND) == "sand")
+    check(ORE_FORM.getValueName(OreForm.POWDER) == "powder")
+
+    check(definitionOf(cake).hasProperty(END_CAKE_BITES))
+    check(END_CAKE_BITES.values.containsAll(listOf(0, 3, 6, 15)))
+
+    check(definitionOf(stained).hasProperty(STAINED_GLASS_COLOR))
+    check(STAINED_GLASS_COLOR.getValueName(StainedGlassColor.WHITE) == "white")
+    check(STAINED_GLASS_COLOR.getValueName(StainedGlassColor.SILVER) == "silver")
+    check(STAINED_GLASS_COLOR.getValueName(StainedGlassColor.RED) == "red")
+    check(STAINED_GLASS_COLOR.getValueName(StainedGlassColor.BLACK) == "black")
     check(
-        BlockPropertyRegistry.getBlockState(stained, 0).getPropertyValue<String>("color") == "white"
+        STAINED_GLASS_COLOR.values.map { STAINED_GLASS_COLOR.getValueName(it) } ==
+            STAINED_GLASS_COLORS
     )
-    check(
-        BlockPropertyRegistry.getBlockState(stained, 8).getPropertyValue<String>("color") ==
-            "silver"
-    )
-    check(
-        BlockPropertyRegistry.getBlockState(stained, 15).getPropertyValue<String>("color") ==
-            "black"
-    )
-    val stainedItem = checkNotNull(Item.getItemFromBlock(stained))
-    check(
-        BlockPropertyRegistry.getBlockState(ItemStack(stainedItem, 1, 14))
-            .getPropertyValue<String>("color") == "red"
-    )
+
+    val sieve = Sieve(Items.string, VanillaWood.OAK)
+    check(definitionOf(sieve).hasProperty(SIEVE_STAGE))
+    check(SIEVE_STAGE.values == listOf(SieveStage.FRAME, SieveStage.MESH, SieveStage.LOADED))
 }
 
 private fun checkJsonBlockModels() {

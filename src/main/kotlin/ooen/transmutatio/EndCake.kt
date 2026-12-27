@@ -1,5 +1,8 @@
 package ooen.transmutatio
 
+import com.gtnewhorizon.gtnhlib.api.blockstate.IBlockWithProperties
+import com.gtnewhorizon.gtnhlib.api.blockstate.MetaProperty
+import com.gtnewhorizon.gtnhlib.api.blockstate.PropertyDefinition
 import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -22,7 +25,15 @@ private val END_REFILL_TICKS: Int
     get() = TransmutatioConfig.endCake.regenTicks
 private const val ARRIVAL_RESISTANCE_TICKS = 200
 
-internal class EndCake(private val allowEatingWhileFull: () -> Boolean) : BlockCake() {
+internal val END_CAKE_BITES: MetaProperty<Int> =
+    MetaProperty.ofInteger("bites", 0, 15, MetaProperty.bits(0, 3))
+
+internal class EndCake(private val allowEatingWhileFull: () -> Boolean) :
+    BlockCake(), IBlockWithProperties {
+    override fun defineProperties(builder: PropertyDefinition.Builder) {
+        builder.add(END_CAKE_BITES)
+    }
+
     constructor(allowEatingWhileFull: Boolean) : this({ allowEatingWhileFull })
 
     init {
