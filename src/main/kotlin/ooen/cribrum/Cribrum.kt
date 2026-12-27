@@ -72,6 +72,7 @@ object Cribrum {
     internal var netheriteAvailable = false
         private set
 
+    @Suppress("DEPRECATION") // Keep GTNHLib 0.12.11+ compatibility for BlockPropertyRegistry.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         OoenConfigRegistry.register("cribrum", CribrumConfig::class.java)

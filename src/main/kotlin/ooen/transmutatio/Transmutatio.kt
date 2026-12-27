@@ -55,6 +55,7 @@ object Transmutatio {
 
     private var fluidBuckets = emptyMap<Block, Item>()
 
+    @Suppress("DEPRECATION") // Keep GTNHLib 0.12.11+ compatibility for BlockPropertyRegistry.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         OoenConfigRegistry.register("transmutatio", TransmutatioConfig::class.java)

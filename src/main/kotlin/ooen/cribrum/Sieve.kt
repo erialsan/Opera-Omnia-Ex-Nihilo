@@ -116,6 +116,7 @@ private val SIEVE_OUTLINE: OutlineShape =
             )
     )
 
+@Suppress("DEPRECATION") // Keep GTNHLib 0.12.11+ compatibility for BlockProperty.
 internal object SieveStage : BlockProperty<String> {
     override fun getName(): String = "stage"
 

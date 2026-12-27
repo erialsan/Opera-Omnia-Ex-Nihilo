@@ -42,6 +42,7 @@ object Materia {
         }
     }
 
+    @Suppress("DEPRECATION") // Keep GTNHLib 0.12.11+ compatibility for BlockPropertyRegistry.
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         bindRefResolver()

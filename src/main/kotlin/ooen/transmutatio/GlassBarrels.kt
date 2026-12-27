@@ -31,6 +31,7 @@ internal val STAINED_GLASS_COLORS =
         "black",
     )
 
+@Suppress("DEPRECATION") // Keep GTNHLib 0.12.11+ compatibility for BlockPropertyRegistry.
 internal fun registerGlassBarrels() {
     val glass = glassBarrel("glass_barrel", Blocks.glass)
     GameRegistry.registerBlock(glass, VesselItem::class.java, "glass_barrel")
