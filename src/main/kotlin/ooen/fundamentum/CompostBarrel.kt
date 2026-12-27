@@ -37,9 +37,15 @@ private const val BARREL_OUTER_MIN = 2.0 / 16
 private const val BARREL_OUTER_MAX = 14.0 / 16
 internal const val BARREL_INNER_MIN = 3.0 / 16
 internal const val BARREL_INNER_MAX = 13.0 / 16
+// Keep visual outer bounds [2/16..14/16] while giving a 0.6-wide player room to step inside.
+private const val BARREL_COLLISION_INNER_MIN = 2.25 / 16
+private const val BARREL_COLLISION_INNER_MAX = 13.75 / 16
 internal const val BARREL_FLOOR_TOP = 2.0 / 16
 
-internal val BARREL_PARTS: List<AxisAlignedBB> =
+private fun barrelShell(
+    innerMin: Double,
+    innerMax: Double,
+): List<AxisAlignedBB> =
     listOf(
         AxisAlignedBB.getBoundingBox(
             BARREL_OUTER_MIN,
@@ -55,12 +61,12 @@ internal val BARREL_PARTS: List<AxisAlignedBB> =
             BARREL_OUTER_MIN,
             BARREL_OUTER_MAX,
             1.0,
-            BARREL_INNER_MIN,
+            innerMin,
         ),
         AxisAlignedBB.getBoundingBox(
             BARREL_OUTER_MIN,
             BARREL_FLOOR_TOP,
-            BARREL_INNER_MAX,
+            innerMax,
             BARREL_OUTER_MAX,
             1.0,
             BARREL_OUTER_MAX,
@@ -68,20 +74,25 @@ internal val BARREL_PARTS: List<AxisAlignedBB> =
         AxisAlignedBB.getBoundingBox(
             BARREL_OUTER_MIN,
             BARREL_FLOOR_TOP,
-            BARREL_INNER_MIN,
-            BARREL_INNER_MIN,
+            innerMin,
+            innerMin,
             1.0,
-            BARREL_INNER_MAX,
+            innerMax,
         ),
         AxisAlignedBB.getBoundingBox(
-            BARREL_INNER_MAX,
+            innerMax,
             BARREL_FLOOR_TOP,
-            BARREL_INNER_MIN,
+            innerMin,
             BARREL_OUTER_MAX,
             1.0,
-            BARREL_INNER_MAX,
+            innerMax,
         ),
     )
+
+internal val BARREL_PARTS: List<AxisAlignedBB> = barrelShell(BARREL_INNER_MIN, BARREL_INNER_MAX)
+
+private val BARREL_COLLISION_PARTS: List<AxisAlignedBB> =
+    barrelShell(BARREL_COLLISION_INNER_MIN, BARREL_COLLISION_INNER_MAX)
 
 private val BARREL_OUTLINE: OutlineShape = OutlineShape.of(BARREL_PARTS)
 
@@ -158,7 +169,7 @@ internal open class CompostBarrel(
         list: MutableList<AxisAlignedBB>,
         collidingEntity: Entity?,
     ) {
-        for (part in BARREL_PARTS) {
+        for (part in BARREL_COLLISION_PARTS) {
             val box = part.getOffsetBoundingBox(x.toDouble(), y.toDouble(), z.toDouble())
             if (mask.intersectsWith(box)) list.add(box)
         }
