@@ -42,8 +42,9 @@ import ooen.fundamentum.InfestedLeaves
 import ooen.industria.AUTO_SIEVE_OUTLINE
 import ooen.industria.AutoMachineBlock
 import ooen.industria.AutoSieveTile
-import ooen.industria.rotation.ROTARY_AXIS
+import ooen.industria.rotation.ROTARY_FACING
 import ooen.industria.rotation.RotaryBlock
+import ooen.industria.rotation.RotaryFacing
 import ooen.industria.rotation.RotaryPart
 import ooen.industria.rotation.RotationAxis
 import ooen.materia.ORE_FORM
@@ -216,10 +217,17 @@ private fun checkBlockProperties() {
         return build.invoke(builder) as PropertyDefinition
     }
 
-    check(definitionOf(axle).hasProperty(ROTARY_AXIS))
-    check(ROTARY_AXIS.values == listOf(RotationAxis.Z, RotationAxis.X))
-    check(ROTARY_AXIS.getValueName(RotationAxis.Z) == "z")
-    check(ROTARY_AXIS.getValueName(RotationAxis.X) == "x")
+    check(definitionOf(axle).hasProperty(ROTARY_FACING))
+    check(
+        ROTARY_FACING.values ==
+            listOf(RotaryFacing.SOUTH, RotaryFacing.EAST, RotaryFacing.NORTH, RotaryFacing.WEST)
+    )
+    check(ROTARY_FACING.getValueName(RotaryFacing.NORTH) == "north")
+    check(ROTARY_FACING.getValueName(RotaryFacing.SOUTH) == "south")
+    check(RotationAxis.from(RotaryFacing.SOUTH.ordinal) == RotationAxis.Z)
+    check(RotationAxis.from(RotaryFacing.NORTH.ordinal) == RotationAxis.Z)
+    check(RotationAxis.from(RotaryFacing.EAST.ordinal) == RotationAxis.X)
+    check(RotationAxis.from(RotaryFacing.WEST.ordinal) == RotationAxis.X)
 
     check(definitionOf(leaves).hasProperty(INFESTED_MATURE))
     check(INFESTED_MATURE.values == listOf(false, true))

@@ -20,7 +20,7 @@ import ooen.fundamentum.Fundamentum
 
 private var staticRenderId = -1
 
-private const val PLACE_FROM_YAW = 2
+private const val PLACE_FROM_YAW = 4
 // Matches stone_axle.obj cross-section [-0.1875, 0.1875] at Creatio's 1.0 scale.
 private const val AXLE_EDGE = 0.3125f
 private const val WHEEL_EDGE = 0.375f
@@ -37,12 +37,12 @@ internal enum class RotaryPart(
     SIFTER("rotary_sifter", Material.wood, "planks_oak", ::RotarySifter),
 }
 
-internal val ROTARY_AXIS: MetaProperty<RotationAxis> =
-    MetaProperty.ofEnum("axis", MetaProperty.bit(0), RotationAxis.Z, RotationAxis.X)
+internal val ROTARY_FACING: MetaProperty<RotaryFacing> =
+    MetaProperty.ofEnum("facing", MetaProperty.bits(0, 1), *RotaryFacing.entries.toTypedArray())
 
 internal class RotaryBlock(val part: RotaryPart) : Block(part.material), IBlockWithProperties {
     override fun defineProperties(builder: PropertyDefinition.Builder) {
-        builder.add(ROTARY_AXIS)
+        builder.add(ROTARY_FACING)
     }
 
     val conducts: Boolean
@@ -81,7 +81,7 @@ internal class RotaryBlock(val part: RotaryPart) : Block(part.material), IBlockW
         metadata: Int,
     ): Int {
         val face = ForgeDirection.getOrientation(side)
-        return RotationAxis.entries.firstOrNull { it.connects(face) }?.ordinal ?: PLACE_FROM_YAW
+        return RotaryFacing.fromDirection(face.opposite)?.ordinal ?: PLACE_FROM_YAW
     }
 
     override fun onBlockPlacedBy(
@@ -93,9 +93,10 @@ internal class RotaryBlock(val part: RotaryPart) : Block(part.material), IBlockW
         stack: ItemStack,
     ) {
         if (world.getBlockMetadata(x, y, z) != PLACE_FROM_YAW) return
-        val facing = DirectionUtil.yawToDirection(placer.rotationYaw)
-        val axis = RotationAxis.entries.first { it.connects(facing) }.ordinal
-        world.setBlockMetadataWithNotify(x, y, z, axis, 3)
+        val look = DirectionUtil.yawToDirection(placer.rotationYaw)
+        val facing =
+            RotaryFacing.fromDirection(look.opposite)?.ordinal ?: RotaryFacing.SOUTH.ordinal
+        world.setBlockMetadataWithNotify(x, y, z, facing, 3)
         world.getTileEntity(x, y, z)?.updateContainingBlockInfo()
     }
 

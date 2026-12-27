@@ -34,7 +34,6 @@ import org.lwjgl.opengl.GL11
 
 private const val FULL_SCALE = 1.0
 private const val HALF_BLOCK = 0.5
-private const val QUARTER_TURN = 90f
 private const val SIFTER_PISTON_HEIGHT = 0.8
 private const val SIFTER_PISTON_TRAVEL = 0.03125
 private const val GUI_PITCH = 20f
@@ -100,16 +99,16 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
         val meta =
             tile.worldObj?.getBlockMetadata(tile.xCoord, tile.yCoord, tile.zCoord)
                 ?: tile.blockMetadata
-        val axis = RotationAxis.from(meta)
+        val facing = RotaryFacing.from(meta)
         val scale = if (part == RotaryPart.WHEEL) FULL_SCALE else HALF_BLOCK
         renderAt(x + HALF_BLOCK, y + HALF_BLOCK, z + HALF_BLOCK, scale) {
             when (part) {
                 RotaryPart.WHEEL -> {
-                    drawShaft(RotaryMesh.WHEEL, axis, angle)
+                    drawShaft(RotaryMesh.WHEEL, facing, angle)
                 }
 
                 RotaryPart.GRINDER -> {
-                    drawShaft(RotaryMesh.GRINDER_SHAFT, axis, angle)
+                    drawShaft(RotaryMesh.GRINDER_SHAFT, facing, angle)
                     withMatrix {
                         GL11.glRotatef(-angle, 0f, 1f, 0f)
                         draw(RotaryMesh.GRINDER_GEAR)
@@ -117,7 +116,7 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
                 }
 
                 RotaryPart.SIFTER -> {
-                    drawShaft(RotaryMesh.SIFTER_SHAFT, axis, angle)
+                    drawShaft(RotaryMesh.SIFTER_SHAFT, facing, angle)
                     if (
                         (tile.worldObj?.getBlock(tile.xCoord, tile.yCoord + 1, tile.zCoord)
                                 as? Sieve)
@@ -142,10 +141,10 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
 
     private fun drawShaft(
         id: RotaryMesh,
-        axis: RotationAxis,
+        facing: RotaryFacing,
         angle: Float,
     ) = withMatrix {
-        if (axis == RotationAxis.X) GL11.glRotatef(QUARTER_TURN, 0f, 1f, 0f)
+        GL11.glRotatef(facing.yawDegrees, 0f, 1f, 0f)
         GL11.glRotatef(angle, 0f, 0f, 1f)
         draw(id)
     }

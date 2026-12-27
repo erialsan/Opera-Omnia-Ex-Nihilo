@@ -22,7 +22,29 @@ internal enum class RotationAxis(
         side.offsetY == 0 && (side.offsetX != 0 && dx != 0 || side.offsetZ != 0 && dz != 0)
 
     companion object {
-        fun from(metadata: Int): RotationAxis = if (metadata == X.ordinal) X else Z
+        fun from(metadata: Int): RotationAxis = if (metadata and 1 == X.ordinal) X else Z
+    }
+}
+
+internal enum class RotaryFacing(
+    val axis: RotationAxis,
+    val direction: ForgeDirection,
+    val yawDegrees: Float,
+) {
+    // Ordinality keeps 0=Z and 1=X compatible with RotationAxis metadata checks.
+    // OpenGL +Y rotation turns local +Z toward: 0=+Z(SOUTH), 90=+X(EAST), 180=-Z(NORTH),
+    // -90=-X(WEST).
+    SOUTH(RotationAxis.Z, ForgeDirection.SOUTH, 0f),
+    EAST(RotationAxis.X, ForgeDirection.EAST, 90f),
+    NORTH(RotationAxis.Z, ForgeDirection.NORTH, 180f),
+    WEST(RotationAxis.X, ForgeDirection.WEST, -90f);
+
+    companion object {
+        fun from(metadata: Int): RotaryFacing = entries.getOrElse(metadata and 3) { SOUTH }
+
+        fun fromDirection(direction: ForgeDirection): RotaryFacing? = entries.firstOrNull {
+            it.direction == direction
+        }
     }
 }
 
