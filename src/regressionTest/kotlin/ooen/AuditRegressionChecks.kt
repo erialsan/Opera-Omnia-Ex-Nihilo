@@ -154,11 +154,12 @@ private fun checkConfigAndCatalogHardening() {
             "MateriaConfig.registeredExtraMetals was not synced with Configuration"
         }
 
+        // Aluminum and Aluminium must stay distinct (GregTech treats them as separate materials).
         val dummyAlu = Item().also { GameRegistry.registerItem(it, "audit_test_aluminium_ingot") }
         OreDictionary.registerOre("ingotAluminium", ItemStack(dummyAlu))
-        MetalCatalog.configure(setOf("Aluminum"))
-        check("Aluminum" in MetalCatalog.names()) {
-            "Aluminum should resolve ingotAluminium alias without duplicate whitelist entry"
+        MetalCatalog.configure(setOf("Aluminum", "Aluminium"))
+        check("Aluminum" !in MetalCatalog.names() && "Aluminium" in MetalCatalog.names()) {
+            "Aluminum must not alias ingotAluminium; keep Aluminum and Aluminium separate"
         }
 
         FundamentumConfig.barrel.compostCapacity = 4
