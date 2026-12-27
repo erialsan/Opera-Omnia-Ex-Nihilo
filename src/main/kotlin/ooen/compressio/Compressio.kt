@@ -6,6 +6,7 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraftforge.common.MinecraftForge
 import ooen.Tags
+import ooen.client.OpenBlockRenderer
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
 import ooen.core.SIEVE_NEI_HEIGHT
@@ -47,6 +48,7 @@ object Compressio {
             GameRegistry.registerBlock(sieve, "compressed_sieve${wood.suffix}")
         }
         if (event.side.isClient) {
+            OpenBlockRenderer.registerModels("ooen_compressio")
             registerNeiMetadata("ooen_compressio", "compressed_sieve", SIEVE_NEI_HEIGHT)
         }
     }

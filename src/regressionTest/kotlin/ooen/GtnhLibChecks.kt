@@ -313,7 +313,7 @@ private fun checkJsonBlockModels() {
         add("ooen_transmutatio" to "fired_crucible")
         woodSuffixes.forEach { add("ooen_transmutatio" to "wooden_crucible$it") }
         woodSuffixes.forEach { add("ooen_cribrum" to "sieve$it") }
-        woodSuffixes.forEach { add("ooen_cribrum" to "compressed_sieve$it") }
+        woodSuffixes.forEach { add("ooen_compressio" to "compressed_sieve$it") }
         woodSuffixes.forEach { add("ooen_cribrum" to "strainer$it") }
         add("ooen_industria" to "auto_sieve")
         add("ooen_industria" to "mana_sieve")
