@@ -1,7 +1,9 @@
 ---
 type: Development Guide
 title: 開発環境と起動
-description: Minecraft 1.7.10 向けのビルド、開発クライアント・サーバーの起動、依存関係。
+description: Minecraft 1.7.10 向けのビルド、開発クライアント・サーバーの起動、静的解析、CI・リリース、依存関係。
+tags: [development, build, ci, release, dependencies]
+generated: { by: "antigravity/gemini", at: "2026-12-27T04:16:00Z" }
 ---
 
 # 開発環境と起動
@@ -31,9 +33,6 @@ GTNH パックを必須にすることは別である。
 。Fundamentum、Materia、Cribrum、Malleus、Transmutatio、Vita、Genesis、Nexus、Compressio、Industria がこの1本に入る。版番号の後ろにさらに
 `-dev`、`-predowngrade`、`-sources` が付く JAR は開発用。
 
-Kotlin 移行後の実測（2026-11-26）：`build` と `runClient25` が成功。Forgelin が Kotlin 2.4.10 をロードし、Materia のロード完了時に
-`ingotIron entries=1` を確認した。MaterialsLib・JAOPCA は未導入。`runServer25` は初回の EULA 確認で停止したため、専用サーバーは未検証。
-
 ## Kotlin の静的解析
 
 CI は Nix 開発シェルの Detekt で `src/main/kotlin` を解析する。リポジトリのルートで次を実行すると、同じチェックを再現できる。指摘がある場合の終了コードは
@@ -49,13 +48,20 @@ nix develop .#lint --command detekt --input src/main/kotlin \
 
 ## CI とリリース
 
-`./gradlew regressionTest` は画面やワールドを起動せず、Forge のクラスを使用してメッシュ番号、樽と粉砕の JSON レシピ、樽の
-NBT、RF 機械の進捗と搬出待ちを検証する。`check` と `build` からも実行される。
+`./gradlew regressionTest` は画面やワールドを起動せず、Forge のクラスを使用してメッシュ・エンチャント、JSONC データ／レシピシステム、GTNHLib コンフィグ、樽の状態と NBT、粉砕・機械連携、RF 機械の進捗と搬出待ち、奈落救済、テクスチャスプライトなどを検証する。`check` と `build` からも実行される。
 
-PR と `main`・`master` への push では、CI の `build-and-test` ジョブが Nix 環境でビルドと回帰テストを行い、続けてクライアントを起動する。Linux
-で同じ起動確認を行うには次を実行する。
+PR と `main`・`master` への push では、CI の `build-and-test` ジョブが以下を順に実行する。
+
+1. Kotlin ファイル（`.kt`・`.kts`）内の非 null アサーション `!!` を禁止チェック（コメントや文字列内も検出）
+2. Nix 環境での Detekt 静的解析（`nix develop .#lint`）
+3. Nix 環境での Gradle ビルドと回帰テスト（`scripts/nix-gradle.sh --stacktrace build`）
+4. 配布用 JAR の構成および Java 8 バイトコード（major 52 以下）の検証（`scripts/verify-dist-jar.sh`）
+5. Wayland ヘッドレス環境でのクライアント起動確認（`nix develop .#clientSmoke --command scripts/check-client-startup.sh`）
+
+Linux で同じ配布 JAR 検証とクライアント起動確認を行うには次を実行する。
 
 ```sh
+scripts/verify-dist-jar.sh
 nix develop .#clientSmoke --command scripts/check-client-startup.sh
 ```
 
@@ -78,21 +84,18 @@ Gradle と依存ライブラリの取得にネット接続を使い、2回目は
 
 外部 GitHub Actions はコミット SHA に固定している。Dependabot が毎週 GitHub Actions の更新を確認し、更新 PR を作成する。
 
-`main`・`master` への push と両ブランチを対象にしたプルリクエストで、Kotlin ファイル（`.kt`・`.kts`）内の `!!` を検査してから
-JDK 25 で `./gradlew build` を実行する。検査ではコメントや文字列内の `!!` も検出する。
-
-GitHub の **Actions → Release → Run workflow** で対象ブランチを選び、`version` に `0.1.0` などを入力する。同じ形式のタグを
-push しても実行できる。CI の通過後、ワークフローを実行したコミットに対応するタグで、JAR 付きの GitHub Release を公開する。
-`0.1.0-rc.1` のように接尾辞が付く版はプレリリースになる。
+GitHub の **Actions → Release → Run workflow** で対象ブランチを選び、`version` に `0.3.5` や `0.3.5-rc.1` などを入力する。同じ形式のタグを
+push しても実行できる。`build-and-test.yml` の全検証（Detekt・ビルド・回帰テスト・配布 JAR の Java 8 バイトコード検証・クライアント起動確認）を通過後、ワークフローを実行したコミットに対応するタグで JAR 付きの GitHub Release を公開する。
+`0.3.5-rc.1` のように接尾辞が付く版はプレリリースになる。
 
 GitHub Release の公開後、同じ配布用 JAR
-と変更履歴を [CurseForge のプロジェクト](https://www.curseforge.com/minecraft/mc-mods/opera-omnia-ex-nihilo)
+と変更履歴、および必須依存メタデータ（`forgelin-legacy`、`gtnhlib`、`modularui`）を [CurseForge のプロジェクト](https://www.curseforge.com/minecraft/mc-mods/opera-omnia-ex-nihilo)
 にアップロードする。認証には GitHub Actions のシークレット `CF_API_TOKEN` を使う。通常版は Release、プレリリースは Beta
 として登録する。アップロードに失敗した場合は、CurseForge の Files に対象版が登録済みかを確認してから `publish-curseforge`
 ジョブを再実行する。
 
 **Update Gradle** は毎週月曜 9:23（日本時間）に既定ブランチで実行する。**Actions → Update Gradle → Run workflow**
-から手動でも実行できる。`updateBuildScript` と `updateDependencies` を順に実行し、差分がありビルドが通ったら、レビュー用 PR
+から手動でも実行できる。`updateBuildScript` と `updateDependencies` を順に実行し、差分があれば Detekt とビルドを通してからレビュー用 PR（`codex/gtnh-updates`）
 を作成または更新する。依存関係の更新対象は GTNHGradle が対応する GTNH Maven の依存に限る。
 
 更新 PR の作成には、リポジトリの **Settings → Actions → General → Workflow permissions** で **Allow GitHub Actions to
@@ -100,15 +103,12 @@ create and approve pull requests** を有効にする必要がある。更新 PR
 
 ## 必須依存
 
-OOEN 0.1.4 以降の配布版を使う場合は、Minecraft 1.7.10 向けの以下の MOD をクライアント・専用サーバーの両方に入れる（記載は最低バージョン）。開発時は
-Gradle が dev JAR を取得する。
+OOEN の配布版を使う場合は、Minecraft 1.7.10 向けの以下の MOD をクライアント・専用サーバーの両方に入れる（括弧内はコード上の最低バージョン、開発環境のビルド時バージョンは [`dependencies.gradle`](../dependencies.gradle) を参照）。
 
-- [Forgelin 2.4.3-2.4.10](https://github.com/LegacyModdingMC/Forgelin/releases/tag/2.4.3-2.4.10)：Kotlin
+- [Forgelin](https://github.com/LegacyModdingMC/Forgelin/releases/tag/2.4.3-2.4.10)（最低 `2.4.3-2.4.10`）：Kotlin
   コンパイラは提供されるランタイムと同じ 2.4.10 を使う。通常版は初回起動時に Kotlin ランタイムを取得する。
-- [GTNHLib 0.12.11](https://www.curseforge.com/minecraft/mc-mods/gtnhlib/files/9830849)：Fundamentum、Cribrum、Materia
-  の必須依存。手動導入時は GTNHLib が指定する GTNHExtLib と UniMixins も入れる。
-- [ModularUI2 2.4.4-1.7.10](https://github.com/GTNewHorizons/ModularUI2/releases/tag/2.4.4-1.7.10) は Industria
-  の画面に使う必須依存。
+- [GTNHLib](https://www.curseforge.com/minecraft/mc-mods/gtnhlib)（最低 `0.12.11`、開発時は `0.12.26`）：全 10 モジュールの必須依存（コンフィグ GUI・同期、JSON モデル、VBO/VAO、JvmDowngrader スタブ等）。手動導入時は GTNHLib が指定する GTNHExtLib と UniMixins も入れる。
+- [ModularUI2](https://github.com/GTNewHorizons/ModularUI2)（最低 `2.4.4-1.7.10`、開発時は `2.4.9-1.7.10`）：Industria の機械 GUI に使う必須依存。
 
 単体の [FalsePatternLib](https://github.com/FalsePattern/FalsePatternLib) は、EndlessIDs など同時に使う MOD が要求する場合に追加する。
 
@@ -128,11 +128,10 @@ Materia のホワイトリストの初期値は [同梱 JSON](../src/main/resour
 
 ## 開発用の依存関係
 
-開発環境では GTNH Maven の Waila 1.20.4 を使う。配布環境では任意で導入でき、虫食い、樽とるつぼ、篩、動物のエサ、RF
-機械の状態を照準先の表示で確認できる。[Waila の配布元](https://github.com/GTNewHorizons/waila)
+開発環境では GTNH Maven の Waila `1.20.4` と NotEnoughItems `2.9.38-GTNH` を使う。配布環境では任意で導入でき、Waila で虫食い、樽とるつぼ、篩、動物のエサ、RF 機械の状態を照準先に表示できる。[Waila の配布元](https://github.com/GTNewHorizons/waila)
 
 開発実行では、インベントリ整理に [Inventory Bogo Sorter 1.4.2-GTNH](https://github.com/GTNewHorizons/InventoryBogoSorter/releases/tag/1.4.2-GTNH)
-を使う。
+を使い、描画・最適化・検証用に Angelica `2.2.61`、Hodgepodge `2.8.36`、CoreTweaks `0.3.7-GTNH`、CraftTweaker `3.5.0`、ModularUI `1.4.2`、Baubles-Expanded `2.3.2-GTNH` も読み込む。
 
 `dependencies.gradle` で **BugTorch 1.3.1** と **ArchaicFix 0.8.0** を Modrinth Maven から、**JarJar 0.4.2-beta** を GTNH
 Maven から取得する。いずれも `runtimeOnlyNonPublishable` で開発環境の実行時に使う。
@@ -145,4 +144,4 @@ Maven から取得する。いずれも `runtimeOnlyNonPublishable` で開発環
 
 JarJar の動作確認には、RetroFuturaBootstrap を使う `./gradlew runClient25` または `./gradlew runServer25` を使用する。
 
-ゲーム内の操作は [テストプレイ](playtest.md)、金属の検出と設定は [Materia の金属カタログ](materia.md) を参照。
+ゲーム内の操作は [プレイガイド](playtest.md)、データ設定は [カスタマイズとデータ設定](customization.md)、金属の検出と設定は [Materia の金属カタログ](materia.md) を参照。

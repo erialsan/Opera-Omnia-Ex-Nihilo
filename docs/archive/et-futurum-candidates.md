@@ -1,4 +1,16 @@
+---
+type: Design Note
+title: Et Futurum Requiem 互換の検討用リスト
+description: Ex Deorum 5.1 から Et Futurum Requiem 連携候補を洗い出した検討メモ。1.7.10 向け要素は実装済み。
+tags: [archive, et-futurum, compatibility]
+status: deprecated
+superseded_by: /playtest.md
+generated: { by: "antigravity/gemini", at: "2026-12-27T04:16:00Z" }
+---
+
 # Et Futurum Requiem 互換の検討用リスト
+
+> **アーカイブ注記**: 1.7.10 の Et Futurum Requiem で利用できる要素（岩種別の小石、粉砕深層岩・粉砕ブラックストーン、真紅・歪んだナイリウムの胞子、苔ブロックの篩・圧縮レシピなど）は実装済みです。現行の仕様は [プレイガイド](../playtest.md) を参照してください。
 
 Ex Deorum 5.1（Minecraft 26.2）の要素のうち、Minecraft 1.7.10 より新しい素材やエンティティを使い、Et Futurum Requiem
 連携を検討するときに参照できるものを挙げる。

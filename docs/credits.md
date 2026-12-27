@@ -2,6 +2,8 @@
 type: Credits
 title: クレジットとライセンス
 description: 同梱テクスチャと参照した実装の出所、クレジット、適用ライセンス。
+tags: [credits, license, assets]
+generated: { by: "antigravity/gemini", at: "2026-12-27T04:16:00Z" }
 ---
 
 # クレジットとライセンス
@@ -188,10 +190,10 @@ OOEN
 の既存の圧縮画像から作成した。 [Ex Deorum 3.12](https://github.com/thedarkcolour/ExDeorum/tree/9b7b15d52d4be942335aac333e8cd402e28cc92d) · [GPL v3](https://github.com/thedarkcolour/ExDeorum/blob/9b7b15d52d4be942335aac333e8cd402e28cc92d/LICENSE.md)
 
 Fabricae Ex Nihilo 2.0.0 の血液・塩水・塩のテクスチャは MIT ライセンスのもとで収録した。著作権表示とライセンス全文は JAR
-の `META-INF/licenses/FabricaeExNihilo.txt`
+の [FabricaeExNihilo.txt](../src/main/resources/META-INF/licenses/FabricaeExNihilo.txt)
 に同梱する。 [Fabricae Ex Nihilo のライセンス](https://github.com/LordDeatHunter/FabricaeExNihilo/blob/333b0fa/LICENSE)
 
 水車、石の回転軸、回転粉砕機、回転篩の設置・インベントリ表示には **Ex Nihilo: Creatio 1.12** の OBJ と MTL
 を変更せずに収録して使う。材質には上流の指定どおり、バニラの丸石・オークの板材・原木のテクスチャを割り当てる。回転部の描画順と動きは上流のレンダラーをもとに
-Kotlin と Forge 1.7.10 に移植した。著作権表示と MIT ライセンスは JAR の `META-INF/licenses/ExNihiloCreatio-MIT.txt`
+Kotlin と Forge 1.7.10 に移植した。著作権表示と MIT ライセンスは JAR の [ExNihiloCreatio-MIT.txt](../src/main/resources/META-INF/licenses/ExNihiloCreatio-MIT.txt)
 に同梱する。 [モデルと材質](https://github.com/BloodyMods/ExNihiloCreatio/tree/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/resources/assets/exnihilocreatio/models/block/obj) · [描画コード](https://github.com/BloodyMods/ExNihiloCreatio/tree/75f60692a4257a62ba9f6831866e456d8526ec9d/src/main/java/exnihilocreatio/client/renderers) · [MIT ライセンス](https://github.com/BloodyMods/ExNihiloCreatio/blob/75f60692a4257a62ba9f6831866e456d8526ec9d/LICENSE)

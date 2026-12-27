@@ -2,6 +2,8 @@
 type: Reference
 title: カスタマイズとデータ設定
 description: config/ooen/ 配下のコンフィグ、JSONC レジストリ、レシピシステム、条件分岐、メモリ設計。
+tags: [configuration, customization, jsonc, recipes]
+generated: { by: "antigravity/gemini", at: "2026-12-27T04:16:00Z" }
 ---
 
 # カスタマイズとデータ設定
@@ -14,8 +16,8 @@ OOEN は **Ex Nihilo Creatio 方式の自動生成・直接編集** と **EnderI
 
 ```text
 config/ooen/
-├── general.cfg           # Fundamentum 共通設定・データ読み込み設定・樽／フック等
-├── materia.cfg           # 金属ホワイトリスト・ドロップ倍率・JAOPCA
+├── general.cfg           # Fundamentum 共通設定・データ読み込み設定・樽／クローク等
+├── materia.cfg           # 金属ホワイトリスト・動的鉱石レシピ・JAOPCA
 ├── cribrum.cfg           # ふるい・メッシュ・エンチャント・ストレーナー
 ├── malleus.cfg           # ハンマー・圧縮ハンマー・Bat Zapper
 ├── transmutatio.cfg      # 坩堝・熱源倍率・魔女水・磁器バケツ

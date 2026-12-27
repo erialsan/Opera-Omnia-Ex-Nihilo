@@ -2,31 +2,32 @@
 type: Module Guide
 title: Materia の金属カタログ
 description: 金属の検出、ホワイトリスト、鉱石素材の登録と加工。
+tags: [materia, metals, oredictionary, jaopca]
+generated: { by: "antigravity/gemini", at: "2026-12-27T04:16:00Z" }
 ---
 
 # Materia の金属カタログ
 
-タイトル画面の Mods から Materia を選び、Config の「金属のホワイトリスト」で対象を指定する。専用サーバーでは
-`config/ooen/materia.cfg` の `materials.metalWhitelist` を編集する。JAOPCA
-の素材名を大文字・小文字も含めて指定し、編集後は再起動する。合金や別名で検出された素材にも個別の許可が必要。空のリストでは全素材を無効にできる。
+タイトル画面の **Mods → Opera Omnia Ex Nihilo: Materia → Config** から「金属のホワイトリスト」や動的レシピ・JAOPCA 連携を設定できる。専用サーバーでは `config/ooen/materia.cfg` の `materials` カテゴリを編集し、再起動する。
 
-初期値は [同梱ホワイトリスト](../src/main/resources/ooen/materia/metal_whitelist.json) を参照。0.2.0 への更新時も
-`config/ooen/materia.cfg`（旧版では `config/ooen_materia.cfg`）は削除しない。保存済みのリストはそのまま使われるため、0.2.0 で初期値に加わった金属も使いたい場合は個別に追記する。
+- `metalWhitelist`: 有効にする金属名（大文字・小文字を区別）。合金や別名で検出された素材にも個別の許可が必要。空のリストでは全素材を無効にできる。
+- `registeredExtraMetals`: 独自に追加した金属 ID をセーブ互換のため保持する内部リスト（GUI 非表示）。セーブで使った ID を残すため削除しない。
+- `enableJaopcaIntegration`: JAOPCA 導入時に鉱石色と素材別名を連携する（既定 `true`）。
+- `enableDynamicOreRecipes`: 小片の 2×2 合成と鉱石の精錬レシピを自動登録する（既定 `true`）。
 
-同梱リストにある金属の鉱石ブロックと小片は、ホワイトリストから外したりインゴットの供給元がなくなったりしても ID
-が残る。独自に追加した金属は `materials.registeredExtraMetals` に記録する。セーブで使った ID
-を残すため、この項目は消さない。マルチプレイでは同じ設定ファイルをクライアントとサーバーで使う。
+ホワイトリストの初期値は [同梱ホワイトリスト](../src/main/resources/ooen/materia/metal_whitelist.json) を参照。既存環境で `config/ooen/materia.cfg` を引き継いでいる場合、更新後に初期値へ加わった金属を使いたいときは手動で追記する。マルチプレイでは同じ設定ファイルをクライアントとサーバーで使う。
+
+同梱リストにある金属の鉱石ブロックと小片は、ホワイトリストから外したりインゴットの供給元がなくなったりしても ID が残る。
 
 ホワイトリストにあり、鉱石辞書で対応するインゴットか粉が見つかった素材は、篩のドロップ、鉱石辞書への登録、Materia
-の加工レシピ、クリエイティブタブや NEI の表示の対象になる。JAOPCA がある場合は素材の別名も参照する。Forge
+の加工レシピ、クリエイティブタブや NEI の表示の対象になる。JAOPCA がある場合は素材の別名も参照する（`Aluminum` / `Aluminium` のような表記ゆれは重複登録しない）。Forge
 がインゴット扱いするバニラのレンガは対象外。
 
 同じ素材・形態の小片アイテム4個を 2×2 に並べると、Materia の鉱石砂利・鉱石砂・鉱石塵ブロックになる。篩やハンマーによる粉砕からは
 Materia の小片が出る。OreDictionary に登録された他 MOD の小片もクラフトに使える。かまどの精錬レシピは対応するインゴットがある場合に登録し、同じ
 OreDictionary キーではバニラを優先して、登録 ID とメタデータの順で精錬先を決める。
 
-0.2.0 の鉱石ブロックは金属ごとに1つの登録 ID を使う。たとえば銅は `ooen_materia:copper_ore` で、メタデータは砂利が0、砂が1、塵が2。小片の
-ID と OreDictionary のキーは従来どおり。
+鉱石ブロックは金属ごとに1つの登録 ID を使う。たとえば銅は `ooen_materia:copper_ore` で、メタデータは砂利が0、砂が1、塵が2。
 
 `MetalCatalog.candidates("Iron", MetalForm.GRAVEL)` のように素材名と形態を指定して候補を取得できる。鉱石ブロックの場合は
 Materia のブロックが返る。ブロックは `ooenOreGravel`、`ooenOreSand`、`ooenOrePowder`、小片は `ooenSmallOreGravel`、

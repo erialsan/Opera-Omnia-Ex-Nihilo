@@ -1,24 +1,18 @@
----
-type: Project Overview
-title: Opera Omnia Ex Nihilo
-description: Installation, gameplay, and modules for a Minecraft 1.7.10 SkyBlock mod.
----
-
 # Opera Omnia Ex Nihilo
 
 **English** · [日本語](README.ja.md) · [简体中文](README.cn.md)
 
 **Opera Omnia Ex Nihilo (OOEN)** is a Minecraft 1.7.10 SkyBlock mod. Start with wood and leaves, make string and dirt,
-sieve for seeds and ores, then scale up with compression and RF machines.
+sieve for seeds and ores, then scale up with compression, rotary power, and RF machines.
 
 ## Install and play
 
 1. Set up Minecraft **1.7.10** with Forge **10.13.4.1614**. Download the JAR from
    [GitHub Releases](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases/latest) or
    [CurseForge](https://www.curseforge.com/minecraft/mc-mods/opera-omnia-ex-nihilo).
-2. For OOEN **0.1.4 or later**, place OOEN, Forgelin, GTNHLib, ModularUI2, and their required dependencies in `mods/`.
+2. Place OOEN, Forgelin, GTNHLib, ModularUI2, and their required dependencies in `mods/`.
    For multiplayer, install them on both the client and
-   server. [Required versions and downloads](docs/getting-started.md#必須依存)
+   server. [Required versions and downloads (Japanese)](docs/getting-started.md#必須依存)
 3. Choose **Void World** to start from a single tree, or play in a regular world. Use a crook on leaves to find
    silkworms, make a string mesh, compost dirt, and run it through your first
    sieve. [Play guide (Japanese)](docs/playtest.md)
@@ -33,9 +27,11 @@ and Japanese in-game guide, and JAOPCA for metal classification and aliases.
   at integration points.
 - **100% modern Minecraft 1.7.10 libraries for required dependencies.** OOEN uses Forgelin, GTNHLib, and
   ModularUI2. [Dependencies](docs/getting-started.md#必須依存)
+- **Data-driven JSONC customization and GTNHLib configs.** All 10 modules expose synced GTNHLib configs and streaming
+  JSONC registries and conditional recipes under `config/ooen/`. [Customization guide (Japanese)](docs/customization.md)
 - **Broad mod compatibility and backports from later Ex Nihilo forks.** OOEN supports OreDictionary and optional JAOPCA
-  and integrates with mods such as AE2 and the Thermal series. Features include Creatio sieving and conversions, Ex
-  Compressum-style compression and animal bait, and watering inspired by Ex
+  and integrates with mods such as AE2 and the Thermal series. Features include Creatio sieving, rotary power, and
+  conversions, Ex Compressum-style compression and animal bait, and watering inspired by Ex
   Deorum. [Credits and sources](docs/credits.md)
 
 ## Modules
@@ -45,19 +41,19 @@ All ten modules ship together in one JAR. Integrations become available when the
 | Module           | What it does                                                                                                                               |
 |------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
 | **Fundamentum**  | Crooks, silkworms, infested leaves, and compost barrels turn wood and leaves into string and dirt.                                         |
-| **Cribrum**      | Manual sieves and upgradeable meshes recover seeds and resources from dirt, sand, gravel, dust, and leaves.                                |
+| **Cribrum**      | Manual sieves, strainers, and upgradeable meshes recover seeds and resources from dirt, sand, gravel, dust, and leaves.                    |
 | **Materia**      | The metal catalogue and allowlist govern ore fragments and ore blocks, which can be smelted into ingots.                                   |
 | **Malleus**      | Hammers and the Ore Smasher crush stone and process ore blocks.                                                                            |
-| **Transmutatio** | Stone barrels, wooden and porcelain crucibles, witch water, and End Cake provide conversions and access to the End.                        |
-| **Industria**    | Automatic sieves and hammers run on RF with CoFH Core and support hopper automation.                                                       |
-| **Compressio**   | Compressed blocks, sieves, and hammers process materials in batches.                                                                       |
+| **Transmutatio** | Stone and glass barrels, wooden and porcelain crucibles, witch water, and End Cake provide conversions and access to the End.              |
+| **Industria**    | Rotary power, Mana Sieve, and CoFH Core RF machines (Auto Sieve, Auto Hammer, Auto Compactor) automate processing with hopper support.     |
+| **Compressio**   | Compressed blocks, compressed mobs, sieves, and hammers process materials in batches.                                                      |
 | **Vita**         | Watering cans, animal bait, and summoning dolls support farming and mob spawning.                                                          |
-| **Genesis**      | Void World starts you with one tree. Dedicated servers can use `level-type=ooen_void`.                                                     |
+| **Genesis**      | Void World starts you with one tree, with configurable void dimensions and Forgiving Void. Dedicated servers use `level-type=ooen_void`.   |
 | **Nexus**        | Integrations include AE2 presses and sky stone, Thermal dolls, Redstone Arsenal tools, and rubber trees from IC2 and MineFactory Reloaded. |
 
 ## Docs and development
 
-[Play guide](docs/playtest.md) · [Documentation index](docs/index.md) · [Changelog](docs/log.md) · [Credits and licenses](docs/credits.md) · [OKF bundle](index.md)
+[Documentation (OKF v0.3 bundle)](docs/index.md) · [Play guide](docs/playtest.md) · [Customization](docs/customization.md) · [Changelog](docs/log.md) · [Credits and licenses](docs/credits.md)
 
 Run the development client with JDK 25. [Development setup (Japanese)](docs/getting-started.md)
 

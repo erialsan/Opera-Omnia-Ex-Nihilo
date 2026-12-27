@@ -1,8 +1,11 @@
 ---
 type: Project Plan
 title: Opera Omnia Ex Nihilo 開発計画書 v0.2
-description: OOEN の確定事項、現行のモジュール構成案、素材設計の未決事項、実装順をまとめる。
-status: draft
+description: 初期設計時の確定事項、モジュール構成案、素材設計の未決事項、実装順の記録。
+tags: [archive, planning]
+status: deprecated
+superseded_by: /getting-started.md
+generated: { by: "antigravity/gemini", at: "2026-12-27T04:16:00Z" }
 x-ooen-plan-version: "0.2"
 sources:
   - id: discussion
@@ -21,10 +24,10 @@ sources:
 
 # Opera Omnia Ex Nihilo 開発計画書 v0.2
 
-2026-11-25 · レビュー用
+2026-11-25 · アーカイブ済み
 
-初期設計の記録です。現行リリースのモジュールと依存関係は、[README](../README.ja.md)
-と [開発環境と起動](getting-started.md) を参照してください。
+初期設計の記録です。現行リリースのモジュールと依存関係は、[README](../../README.ja.md)
+と [開発環境と起動](../getting-started.md) を参照してください。
 
 Ex Nihilo 系の SkyBlock 向け資源獲得・加工をモジュール単位で刷新する。最初は、篩で得た素材を粉砕・加工して使えるところまでを一つの動作経路として検証する。
 

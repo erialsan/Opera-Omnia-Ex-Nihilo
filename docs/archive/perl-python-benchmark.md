@@ -1,3 +1,12 @@
+---
+type: Benchmark
+title: 一時スクリプトの Perl・Python 計測結果
+description: コミット 9f24205d 時点でエージェント用一時スクリプトの Perl・Python 実行時間を比較した計測記録。
+tags: [archive, benchmark, tooling]
+status: deprecated
+generated: { by: "antigravity/gemini", at: "2026-12-27T04:16:00Z" }
+---
+
 # 一時スクリプトの Perl・Python 計測結果
 
 エージェントが開発中のファイルを編集・調査する場面を想定し、短いスクリプトの起動時間と処理時間を計測した。Linux x86_64 の環境で Perl 5.40.1 と Python 3.12.14 を使い、リポジトリの実ファイルを一時コピーして比較した。[計測対象コミット](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/tree/9f24205d06b6e3f4aff9ed48fe63db38db2e7a77)
