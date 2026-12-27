@@ -81,27 +81,23 @@ internal class CreatioRotaryMesh(mesh: RotaryMesh) {
         x: Int,
         y: Int,
         z: Int,
-        axis: RotationAxis,
+        facing: RotaryFacing,
     ) {
-        val alongX = axis == RotationAxis.X
         for (group in model.groupObjects) {
             val icon = materialIcon(group.name)
             for (face in group.faces) {
                 val normal = face.faceNormal
-                tessellator.setNormal(
-                    if (alongX) normal.z else normal.x,
-                    normal.y,
-                    if (alongX) -normal.x else normal.z,
-                )
+                val (nx, nz) = rotateY(normal.x, normal.z, facing)
+                tessellator.setNormal(nx, normal.y, nz)
                 for ((index, vertex) in face.vertices.withIndex()) {
                     // Creatio renders stone_axle.obj at scale 1.0 (width 0.375).
-                    val across = vertex.x.toDouble()
-                    val along = (vertex.z - minZ) / spanZ
+                    val along = (vertex.z - minZ) / spanZ - 0.5f
+                    val (rx, rz) = rotateY(vertex.x, along, facing)
                     val uv = face.textureCoordinates[index]
                     tessellator.addVertexWithUV(
-                        x + if (alongX) along.toDouble() else 0.5 + across,
+                        x + 0.5 + rx.toDouble(),
                         y + 0.5 + vertex.y.toDouble(),
-                        z + if (alongX) 0.5 - across else along.toDouble(),
+                        z + 0.5 + rz.toDouble(),
                         icon.getInterpolatedU(uv.u * 16.0).toDouble(),
                         icon.getInterpolatedV(uv.v * 16.0).toDouble(),
                     )
@@ -109,6 +105,18 @@ internal class CreatioRotaryMesh(mesh: RotaryMesh) {
             }
         }
     }
+
+    private fun rotateY(
+        x: Float,
+        z: Float,
+        facing: RotaryFacing,
+    ): Pair<Float, Float> =
+        when (facing) {
+            RotaryFacing.SOUTH -> x to z
+            RotaryFacing.EAST -> z to -x
+            RotaryFacing.NORTH -> -x to -z
+            RotaryFacing.WEST -> -z to x
+        }
 
     private fun materialIcon(material: String): IIcon =
         // Material names and textures are from Creatio's basic_materials.mtl.

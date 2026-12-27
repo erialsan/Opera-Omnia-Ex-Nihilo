@@ -276,7 +276,7 @@ private class CreatioStaticRotaryRenderer(
                     x,
                     y,
                     z,
-                    RotationAxis.from(world.getBlockMetadata(x, y, z)),
+                    RotaryFacing.from(world.getBlockMetadata(x, y, z)),
                 )
             }
 
