@@ -6,6 +6,7 @@ import com.gtnewhorizon.gtnhlib.api.blockstate.IBlockWithProperties
 import com.gtnewhorizon.gtnhlib.api.blockstate.PropertyDefinition
 import com.gtnewhorizon.gtnhlib.api.thaumcraft.EnhancedInfusionRecipe
 import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
+import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry
 import com.gtnewhorizon.gtnhlib.client.model.loading.ModelDeserializer
 import com.gtnewhorizon.gtnhlib.client.model.loading.ResourceLoc
 import com.gtnewhorizon.gtnhlib.client.model.state.StateDeserializer
@@ -22,6 +23,7 @@ import java.io.InputStreamReader
 import net.minecraft.block.Block
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
+import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.util.StringTranslate
@@ -250,10 +252,27 @@ private fun checkBlockProperties() {
         STAINED_GLASS_COLOR.values.map { STAINED_GLASS_COLOR.getValueName(it) } ==
             STAINED_GLASS_COLORS
     )
+    checkLegacyStainedGlassColor(stained)
 
     val sieve = Sieve(Items.string, VanillaWood.OAK)
     check(definitionOf(sieve).hasProperty(SIEVE_STAGE))
     check(SIEVE_STAGE.values == listOf(SieveStage.FRAME, SieveStage.MESH, SieveStage.LOADED))
+}
+
+@Suppress("DEPRECATION")
+private fun checkLegacyStainedGlassColor(stained: Block) {
+    check(
+        BlockPropertyRegistry.getBlockState(stained, 0).getPropertyValue<String>("color") == "white"
+    )
+    check(
+        BlockPropertyRegistry.getBlockState(stained, 15).getPropertyValue<String>("color") ==
+            "black"
+    )
+    val stainedItem = checkNotNull(Item.getItemFromBlock(stained))
+    check(
+        BlockPropertyRegistry.getBlockState(ItemStack(stainedItem, 1, 14))
+            .getPropertyValue<String>("color") == "red"
+    )
 }
 
 private fun checkJsonBlockModels() {

@@ -32,14 +32,15 @@ internal enum class RotaryFacing(
     val axis: RotationAxis,
     val direction: ForgeDirection,
     val yawDegrees: Float,
+    val spinDirection: Float,
 ) {
     // Ordinality keeps 0=Z and 1=X compatible with RotationAxis metadata checks.
     // OpenGL +Y rotation turns local +Z toward: 0=+Z(SOUTH), 90=+X(EAST), 180=-Z(NORTH),
     // -90=-X(WEST).
-    SOUTH(RotationAxis.Z, ForgeDirection.SOUTH, 0f),
-    EAST(RotationAxis.X, ForgeDirection.EAST, QUARTER_TURN),
-    NORTH(RotationAxis.Z, ForgeDirection.NORTH, HALF_TURN),
-    WEST(RotationAxis.X, ForgeDirection.WEST, -QUARTER_TURN);
+    SOUTH(RotationAxis.Z, ForgeDirection.SOUTH, 0f, 1f),
+    EAST(RotationAxis.X, ForgeDirection.EAST, QUARTER_TURN, 1f),
+    NORTH(RotationAxis.Z, ForgeDirection.NORTH, HALF_TURN, -1f),
+    WEST(RotationAxis.X, ForgeDirection.WEST, -QUARTER_TURN, -1f);
 
     companion object {
         fun from(metadata: Int): RotaryFacing = entries.getOrElse(metadata and 3) { SOUTH }

@@ -13,6 +13,7 @@ import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.client.renderer.texture.IIconRegister
+import net.minecraft.entity.Entity
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.item.Item
@@ -47,6 +48,7 @@ internal const val SIEVE_INNER_MAX = 15.0 / 16
 private const val SIEVE_NEAR_LEG_END = 2.0 / 16
 private const val SIEVE_FAR_LEG_START = 14.0 / 16
 private const val SIEVE_RIM_BASE = 11.0 / 16
+private const val SIEVE_MESH_FLOOR_MIN = 12.5 / 16
 internal const val SIEVE_MESH_HEIGHT = 13.5 / 16
 
 private val SIEVE_FRAME: List<AxisAlignedBB> =
@@ -102,6 +104,17 @@ private val SIEVE_FRAME: List<AxisAlignedBB> =
             SIEVE_INNER_MAX,
         ),
     )
+
+private val SIEVE_COLLISION_PARTS: List<AxisAlignedBB> =
+    SIEVE_FRAME +
+        AxisAlignedBB.getBoundingBox(
+            SIEVE_INNER_MIN,
+            SIEVE_MESH_FLOOR_MIN,
+            SIEVE_INNER_MIN,
+            SIEVE_INNER_MAX,
+            SIEVE_MESH_HEIGHT,
+            SIEVE_INNER_MAX,
+        )
 
 // Include a clickable mesh plane so right-clicking the open center still targets the sieve.
 private val SIEVE_OUTLINE: OutlineShape =
@@ -187,6 +200,21 @@ internal class Sieve(
         y: Int,
         z: Int,
     ): OutlineShape = SIEVE_OUTLINE
+
+    override fun addCollisionBoxesToList(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        mask: AxisAlignedBB,
+        list: MutableList<AxisAlignedBB>,
+        collidingEntity: Entity?,
+    ) {
+        for (part in SIEVE_COLLISION_PARTS) {
+            val box = part.getOffsetBoundingBox(x.toDouble(), y.toDouble(), z.toDouble())
+            if (mask.intersectsWith(box)) list.add(box)
+        }
+    }
 
     override fun canSilkHarvest(): Boolean = false
 

@@ -1,19 +1,5 @@
 [
   {
-    "metal": "Aluminum",
-    "fluids": [
-      "aluminium.molten",
-      "molten.aluminium"
-    ]
-  },
-  {
-    "metal": "Aluminium",
-    "fluids": [
-      "aluminum.molten",
-      "molten.aluminum"
-    ]
-  },
-  {
     "metal": "Platinum",
     "fluids": [
       "shiny.molten",

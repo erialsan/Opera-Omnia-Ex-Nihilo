@@ -10,6 +10,7 @@ import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.client.particle.EffectRenderer
 import net.minecraft.client.particle.EntityDiggingFX
+import net.minecraft.entity.Entity
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.entity.player.EntityPlayerMP
 import net.minecraft.nbt.NBTTagCompound
@@ -29,59 +30,74 @@ private const val FRAME_BOTTOM = 10.0 / 16
 private const val SCREEN_HEIGHT = 11.0 / 16
 private const val DESTROY_PARTICLE_GRID = 4
 
+private val AUTO_SIEVE_FRAME: List<AxisAlignedBB> =
+    listOf(
+        AxisAlignedBB.getBoundingBox(
+            LEG_INNER,
+            0.0,
+            LEG_INNER,
+            LEG_OUTER,
+            SCREEN_HEIGHT,
+            LEG_OUTER,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            LEG_FAR_INNER,
+            0.0,
+            LEG_INNER,
+            LEG_FAR_OUTER,
+            SCREEN_HEIGHT,
+            LEG_OUTER,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            LEG_INNER,
+            0.0,
+            LEG_FAR_INNER,
+            LEG_OUTER,
+            SCREEN_HEIGHT,
+            LEG_FAR_OUTER,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            LEG_FAR_INNER,
+            0.0,
+            LEG_FAR_INNER,
+            LEG_FAR_OUTER,
+            SCREEN_HEIGHT,
+            LEG_FAR_OUTER,
+        ),
+        AxisAlignedBB.getBoundingBox(0.0, FRAME_BOTTOM, 0.0, 1.0, 1.0, LEG_INNER),
+        AxisAlignedBB.getBoundingBox(0.0, FRAME_BOTTOM, LEG_FAR_OUTER, 1.0, 1.0, 1.0),
+        AxisAlignedBB.getBoundingBox(
+            0.0,
+            FRAME_BOTTOM,
+            LEG_INNER,
+            LEG_INNER,
+            1.0,
+            LEG_FAR_OUTER,
+        ),
+        AxisAlignedBB.getBoundingBox(
+            LEG_FAR_OUTER,
+            FRAME_BOTTOM,
+            LEG_INNER,
+            1.0,
+            1.0,
+            LEG_FAR_OUTER,
+        ),
+    )
+
+private val AUTO_SIEVE_COLLISION_PARTS: List<AxisAlignedBB> =
+    AUTO_SIEVE_FRAME +
+        AxisAlignedBB.getBoundingBox(
+            LEG_INNER,
+            FRAME_BOTTOM,
+            LEG_INNER,
+            LEG_FAR_OUTER,
+            SCREEN_HEIGHT,
+            LEG_FAR_OUTER,
+        )
+
 internal val AUTO_SIEVE_OUTLINE: OutlineShape =
     OutlineShape.of(
-        listOf(
-            AxisAlignedBB.getBoundingBox(
-                LEG_INNER,
-                0.0,
-                LEG_INNER,
-                LEG_OUTER,
-                SCREEN_HEIGHT,
-                LEG_OUTER,
-            ),
-            AxisAlignedBB.getBoundingBox(
-                LEG_FAR_INNER,
-                0.0,
-                LEG_INNER,
-                LEG_FAR_OUTER,
-                SCREEN_HEIGHT,
-                LEG_OUTER,
-            ),
-            AxisAlignedBB.getBoundingBox(
-                LEG_INNER,
-                0.0,
-                LEG_FAR_INNER,
-                LEG_OUTER,
-                SCREEN_HEIGHT,
-                LEG_FAR_OUTER,
-            ),
-            AxisAlignedBB.getBoundingBox(
-                LEG_FAR_INNER,
-                0.0,
-                LEG_FAR_INNER,
-                LEG_FAR_OUTER,
-                SCREEN_HEIGHT,
-                LEG_FAR_OUTER,
-            ),
-            AxisAlignedBB.getBoundingBox(0.0, FRAME_BOTTOM, 0.0, 1.0, 1.0, LEG_INNER),
-            AxisAlignedBB.getBoundingBox(0.0, FRAME_BOTTOM, LEG_FAR_OUTER, 1.0, 1.0, 1.0),
-            AxisAlignedBB.getBoundingBox(
-                0.0,
-                FRAME_BOTTOM,
-                LEG_INNER,
-                LEG_INNER,
-                1.0,
-                LEG_FAR_OUTER,
-            ),
-            AxisAlignedBB.getBoundingBox(
-                LEG_FAR_OUTER,
-                FRAME_BOTTOM,
-                LEG_INNER,
-                1.0,
-                1.0,
-                LEG_FAR_OUTER,
-            ),
+        AUTO_SIEVE_FRAME +
             AxisAlignedBB.getBoundingBox(
                 LEG_INNER,
                 SCREEN_HEIGHT,
@@ -89,8 +105,7 @@ internal val AUTO_SIEVE_OUTLINE: OutlineShape =
                 LEG_FAR_OUTER,
                 SCREEN_HEIGHT,
                 LEG_FAR_OUTER,
-            ),
-        )
+            )
     )
 
 private val FULL_CUBE_OUTLINE: OutlineShape =
@@ -198,6 +213,25 @@ internal open class AutoMachineBlock(
         y: Int,
         z: Int,
     ): OutlineShape = outline
+
+    override fun addCollisionBoxesToList(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        mask: AxisAlignedBB,
+        list: MutableList<AxisAlignedBB>,
+        collidingEntity: Entity?,
+    ) {
+        if (outline !== AUTO_SIEVE_OUTLINE) {
+            super.addCollisionBoxesToList(world, x, y, z, mask, list, collidingEntity)
+            return
+        }
+        for (part in AUTO_SIEVE_COLLISION_PARTS) {
+            val box = part.getOffsetBoundingBox(x.toDouble(), y.toDouble(), z.toDouble())
+            if (mask.intersectsWith(box)) list.add(box)
+        }
+    }
 
     override fun hasTileEntity(metadata: Int): Boolean = true
 

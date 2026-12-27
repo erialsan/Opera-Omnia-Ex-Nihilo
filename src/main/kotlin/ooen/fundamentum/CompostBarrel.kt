@@ -112,6 +112,14 @@ internal open class CompostBarrel(
 
     init {
         setBlockName("ooen.$id")
+        setBlockBounds(
+            BARREL_OUTER_MIN.toFloat(),
+            0f,
+            BARREL_OUTER_MIN.toFloat(),
+            BARREL_OUTER_MAX.toFloat(),
+            1f,
+            BARREL_OUTER_MAX.toFloat(),
+        )
         when (kind) {
             BarrelMaterial.WOOD -> {
                 setHardness(WOOD_BARREL_HARDNESS).setStepSound(soundTypeWood)

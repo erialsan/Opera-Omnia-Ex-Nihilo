@@ -145,7 +145,7 @@ internal object CreatioRotaryRenderer : TileEntitySpecialRenderer(), IItemRender
         angle: Float,
     ) = withMatrix {
         GL11.glRotatef(facing.yawDegrees, 0f, 1f, 0f)
-        GL11.glRotatef(angle, 0f, 0f, 1f)
+        GL11.glRotatef(angle * facing.spinDirection, 0f, 0f, 1f)
         draw(id)
     }
 
