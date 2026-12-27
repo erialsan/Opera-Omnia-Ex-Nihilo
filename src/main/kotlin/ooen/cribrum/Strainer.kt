@@ -8,6 +8,7 @@ import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.client.renderer.texture.IIconRegister
+import net.minecraft.entity.Entity
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
@@ -33,6 +34,7 @@ private const val STRAINER_HARDNESS = 1.5f
 private const val STRAINER_POST_WIDTH = 2.0 / 16
 private const val STRAINER_FAR_POST = 1.0 - STRAINER_POST_WIDTH
 private const val STRAINER_BASKET_BOTTOM = 3.0 / 16
+private const val STRAINER_BASKET_FLOOR_MIN = 2.0 / 16
 private const val STRAINER_BASKET_TOP = 14.0 / 16
 
 private val STRAINER_FRAME: List<AxisAlignedBB> =
@@ -75,6 +77,17 @@ private val STRAINER_FRAME: List<AxisAlignedBB> =
         ),
     )
 
+private val STRAINER_COLLISION_PARTS: List<AxisAlignedBB> =
+    STRAINER_FRAME +
+        AxisAlignedBB.getBoundingBox(
+            STRAINER_POST_WIDTH,
+            STRAINER_BASKET_FLOOR_MIN,
+            STRAINER_POST_WIDTH,
+            STRAINER_FAR_POST,
+            STRAINER_BASKET_BOTTOM,
+            STRAINER_FAR_POST,
+        )
+
 private val STRAINER_OUTLINE: OutlineShape =
     OutlineShape.of(
         STRAINER_FRAME +
@@ -115,6 +128,21 @@ internal class Strainer(private val wood: VanillaWood) :
         y: Int,
         z: Int,
     ): OutlineShape = STRAINER_OUTLINE
+
+    override fun addCollisionBoxesToList(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        mask: AxisAlignedBB,
+        list: MutableList<AxisAlignedBB>,
+        collidingEntity: Entity?,
+    ) {
+        for (part in STRAINER_COLLISION_PARTS) {
+            val box = part.getOffsetBoundingBox(x.toDouble(), y.toDouble(), z.toDouble())
+            if (mask.intersectsWith(box)) list.add(box)
+        }
+    }
 
     override fun hasTileEntity(metadata: Int): Boolean = true
 
