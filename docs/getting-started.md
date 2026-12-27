@@ -133,7 +133,7 @@ Materia のホワイトリストの初期値は [同梱 JSON](../src/main/resour
 開発実行では、インベントリ整理に [Inventory Bogo Sorter 1.4.2-GTNH](https://github.com/GTNewHorizons/InventoryBogoSorter/releases/tag/1.4.2-GTNH)
 を使い、描画・最適化・検証用に Angelica `2.2.61`、Hodgepodge `2.8.36`、CoreTweaks `0.3.7-GTNH`、CraftTweaker `3.5.0`、ModularUI `1.4.2`、Baubles-Expanded `2.3.2-GTNH` も読み込む。
 
-`dependencies.gradle` で **BugTorch 1.3.1** と **ArchaicFix 0.8.0** を Modrinth Maven から、**JarJar 0.4.2-beta** と **Supernova 0.1.3** を GTNH
+`dependencies.gradle` で **BugTorch 1.3.1** と **ArchaicFix 0.8.0** を Modrinth Maven から、**JarJar 0.4.2-beta**、**Supernova 0.1.3**、プロファイラ用の **sparkNH 1.0.7**（`com.github.GTNewHorizons:spark`）を GTNH
 Maven から取得する。いずれも `runtimeOnlyNonPublishable` で開発環境の実行時に使う。
 
 通常の開発実行では、テスト用 MOD 間の ID 競合を防ぐため EndlessIDs 1.7.1 と、その依存先の FalsePatternLib 1.12.2
