@@ -129,7 +129,13 @@ internal enum class OreForm {
 }
 
 internal val ORE_FORM: MetaProperty<OreForm> =
-    MetaProperty.ofEnum("form", MetaProperty.bits(0, 1), *OreForm.entries.toTypedArray())
+    MetaProperty.ofEnum(
+        "form",
+        MetaProperty.bits(0, 1),
+        OreForm.GRAVEL,
+        OreForm.SAND,
+        OreForm.POWDER,
+    )
 
 internal class OreBlock(
     val metal: String,

@@ -8,6 +8,8 @@ import ooen.core.getBlock
 import ooen.core.getBlockMetadata
 
 private const val SHAFT_REACH = 16
+private const val QUARTER_TURN = 90f
+private const val HALF_TURN = 180f
 
 internal enum class RotationAxis(
     val dx: Int,
@@ -35,9 +37,9 @@ internal enum class RotaryFacing(
     // OpenGL +Y rotation turns local +Z toward: 0=+Z(SOUTH), 90=+X(EAST), 180=-Z(NORTH),
     // -90=-X(WEST).
     SOUTH(RotationAxis.Z, ForgeDirection.SOUTH, 0f),
-    EAST(RotationAxis.X, ForgeDirection.EAST, 90f),
-    NORTH(RotationAxis.Z, ForgeDirection.NORTH, 180f),
-    WEST(RotationAxis.X, ForgeDirection.WEST, -90f);
+    EAST(RotationAxis.X, ForgeDirection.EAST, QUARTER_TURN),
+    NORTH(RotationAxis.Z, ForgeDirection.NORTH, HALF_TURN),
+    WEST(RotationAxis.X, ForgeDirection.WEST, -QUARTER_TURN);
 
     companion object {
         fun from(metadata: Int): RotaryFacing = entries.getOrElse(metadata and 3) { SOUTH }

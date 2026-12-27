@@ -37,7 +37,14 @@ internal enum class RotaryPart(
 }
 
 internal val ROTARY_FACING: MetaProperty<RotaryFacing> =
-    MetaProperty.ofEnum("facing", MetaProperty.bits(0, 1), *RotaryFacing.entries.toTypedArray())
+    MetaProperty.ofEnum(
+        "facing",
+        MetaProperty.bits(0, 1),
+        RotaryFacing.SOUTH,
+        RotaryFacing.EAST,
+        RotaryFacing.NORTH,
+        RotaryFacing.WEST,
+    )
 
 internal class RotaryBlock(val part: RotaryPart) : Block(part.material), IBlockWithProperties {
     override fun defineProperties(builder: PropertyDefinition.Builder) {

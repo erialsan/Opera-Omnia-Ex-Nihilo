@@ -35,6 +35,9 @@ internal enum class StainedGlassColor {
 
 internal val STAINED_GLASS_COLORS = StainedGlassColor.entries.map { it.name.lowercase() }
 
+@Suppress(
+    "SpreadOperator"
+) // One-time startup registration; GTNHLib MetaProperty.ofEnum takes varargs.
 internal val STAINED_GLASS_COLOR: MetaProperty<StainedGlassColor> =
     MetaProperty.ofEnum(
         "color",
@@ -61,7 +64,7 @@ private fun registerLegacyStainedGlassColor(stained: Block) {
     )
 }
 
-private class StainedGlassBarrel :
+internal class StainedGlassBarrel :
     CompostBarrel(
         null,
         "stained_glass_barrel",
