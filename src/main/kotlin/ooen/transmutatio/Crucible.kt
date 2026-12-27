@@ -9,6 +9,7 @@ import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.material.Material
 import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.enchantment.Enchantment
+import net.minecraft.entity.Entity
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
@@ -184,6 +185,21 @@ internal class Crucible(private val wood: VanillaWood?) :
         y: Int,
         z: Int,
     ): OutlineShape = CRUCIBLE_OUTLINE
+
+    override fun addCollisionBoxesToList(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        mask: AxisAlignedBB,
+        list: MutableList<AxisAlignedBB>,
+        collidingEntity: Entity?,
+    ) {
+        for (part in CRUCIBLE_PARTS) {
+            val box = part.getOffsetBoundingBox(x.toDouble(), y.toDouble(), z.toDouble())
+            if (mask.intersectsWith(box)) list.add(box)
+        }
+    }
 
     override fun hasTileEntity(metadata: Int): Boolean = true
 

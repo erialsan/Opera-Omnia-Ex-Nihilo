@@ -10,6 +10,7 @@ import net.minecraft.block.material.Material
 import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.creativetab.CreativeTabs
 import net.minecraft.enchantment.Enchantment
+import net.minecraft.entity.Entity
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.item.Item
@@ -139,6 +140,21 @@ internal open class CompostBarrel(
         y: Int,
         z: Int,
     ): OutlineShape = BARREL_OUTLINE
+
+    override fun addCollisionBoxesToList(
+        world: World,
+        x: Int,
+        y: Int,
+        z: Int,
+        mask: AxisAlignedBB,
+        list: MutableList<AxisAlignedBB>,
+        collidingEntity: Entity?,
+    ) {
+        for (part in BARREL_PARTS) {
+            val box = part.getOffsetBoundingBox(x.toDouble(), y.toDouble(), z.toDouble())
+            if (mask.intersectsWith(box)) list.add(box)
+        }
+    }
 
     @SideOnly(Side.CLIENT)
     override fun getRenderBlockPass(): Int = if (kind == BarrelMaterial.GLASS) 1 else 0

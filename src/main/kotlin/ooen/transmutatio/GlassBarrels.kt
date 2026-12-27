@@ -3,6 +3,8 @@ package ooen.transmutatio
 import com.gtnewhorizon.gtnhlib.api.blockstate.IBlockWithProperties
 import com.gtnewhorizon.gtnhlib.api.blockstate.MetaProperty
 import com.gtnewhorizon.gtnhlib.api.blockstate.PropertyDefinition
+import com.gtnewhorizon.gtnhlib.blockstate.properties.IntegerBlockProperty
+import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry
 import com.gtnewhorizon.gtnhlib.util.data.BlockMeta
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.block.Block
@@ -46,6 +48,17 @@ internal fun registerGlassBarrels() {
 
     val stained = StainedGlassBarrel().setCreativeTab(Fundamentum.creativeTab)
     GameRegistry.registerBlock(stained, VesselItem::class.java, "stained_glass_barrel")
+    // GTNHLib 0.12.26 ModelRegistry/StateModelMap still reads legacy BlockPropertyRegistry
+    // states for JSON blockstate variant selection (color=...).
+    registerLegacyStainedGlassColor(stained)
+}
+
+@Suppress("DEPRECATION")
+private fun registerLegacyStainedGlassColor(stained: Block) {
+    BlockPropertyRegistry.registerBlockItemProperty(
+        stained,
+        IntegerBlockProperty.meta("color").map(STAINED_GLASS_COLORS),
+    )
 }
 
 private class StainedGlassBarrel :
