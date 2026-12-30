@@ -1,16 +1,23 @@
 package ooen.industria
 
+import cpw.mods.fml.common.FMLCommonHandler
 import cpw.mods.fml.common.Loader
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
+import cpw.mods.fml.common.eventhandler.SubscribeEvent
+import cpw.mods.fml.common.gameevent.PlayerEvent
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.block.Block
 import ooen.Tags
 import ooen.client.OpenBlockRenderer
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.core.OoenConfigRegistry
 import ooen.fundamentum.Fundamentum
+import ooen.industria.rotation.RotaryBlock
+import ooen.industria.rotation.RotaryPart
 import ooen.industria.rotation.registerRotaryMachines
 
 @Mod(
@@ -32,6 +39,7 @@ object Industria {
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         OoenConfigRegistry.register("industria", IndustriaConfig::class.java)
+        FMLCommonHandler.instance().bus().register(IndustriaAchievementEvents)
         if (event.side.isClient) OpenBlockRenderer.registerModels("ooen_industria")
         registerRotaryMachines(event.side)
         val hasRf = Loader.isModLoaded("CoFHCore")
@@ -85,5 +93,16 @@ object Industria {
         val sieve = GameRegistry.findBlock("ooen_industria", "auto_sieve") ?: return
         val hammer = GameRegistry.findBlock("ooen_industria", "auto_hammer") ?: return
         registerMachineIntegrationRecipes(sieve, hammer)
+    }
+}
+
+private object IndustriaAchievementEvents {
+    @SubscribeEvent
+    fun onItemCrafted(event: PlayerEvent.ItemCraftedEvent) {
+        val item = event.crafting?.item ?: return
+        val rotary = Block.getBlockFromItem(item) as? RotaryBlock ?: return
+        if (rotary.part == RotaryPart.WHEEL) {
+            OoenAchievements.grant(event.player, OoenAchievement.WATERWHEEL)
+        }
     }
 }

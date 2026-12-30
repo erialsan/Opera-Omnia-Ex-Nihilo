@@ -106,6 +106,7 @@ internal object ChickenStick : Item() {
         event.harvester?.let {
             cluck(it)
             OoenAchievements.grant(it, OoenAchievement.HAMMER)
+            OoenAchievements.grant(it, OoenAchievement.CHICKEN_STICK)
         }
         if (world.rand.nextFloat() < CHICKEN_SPAWN_CHANCE) {
             val chicken = EntityChicken(world)

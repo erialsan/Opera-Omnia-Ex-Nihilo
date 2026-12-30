@@ -404,4 +404,11 @@ private object MalleusAchievementEvents {
             OoenAchievements.grant(event.player, OoenAchievement.COMPRESSED_HAMMER)
         }
     }
+
+    @SubscribeEvent
+    fun onItemPickup(event: PlayerEvent.ItemPickupEvent) {
+        if (event.pickedUp?.entityItem?.item === ChickenStick) {
+            OoenAchievements.grant(event.player, OoenAchievement.CHICKEN_STICK)
+        }
+    }
 }

@@ -17,6 +17,8 @@ import net.minecraftforge.common.util.FakePlayer
 import net.minecraftforge.event.entity.EntityJoinWorldEvent
 import net.minecraftforge.event.entity.living.LivingDeathEvent
 import ooen.core.BundledJson
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 
 private const val STATE = "ooen_compressio:mob_compression"
 private const val ORDINARY: Byte = 1
@@ -83,7 +85,10 @@ internal class CompressedMobs(
         val id = EntityList.getEntityString(mob) ?: return
         val compressed = !mob.worldObj.isRemote && mob.entityData.getByte(STATE) == COMPRESSED
         val playerKill = killer !is FakePlayer && !EnchantmentHelper.getSilkTouchModifier(killer)
-        if (compressed && playerKill) releaseMobs(mob, id)
+        if (compressed && playerKill) {
+            releaseMobs(mob, id)
+            OoenAchievements.grant(killer, OoenAchievement.COMPRESSED_MOB)
+        }
     }
 
     private fun releaseMobs(

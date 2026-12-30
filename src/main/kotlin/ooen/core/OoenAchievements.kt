@@ -14,6 +14,7 @@ private const val ROW_HIGH = -4
 private const val ROW_TOP = -2
 private const val ROW_MAIN = 0
 private const val ROW_BOTTOM = 2
+private const val ROW_DEEP = 4
 private const val COL_INDEPENDENT = -2
 private const val COL_START = 0
 private const val COL_EARLY = 2
@@ -30,6 +31,7 @@ private const val MESH_META_IRON = 2
 private const val MESH_META_GOLD = 3
 private const val MESH_META_DIAMOND = 4
 private const val MESH_META_EMERALD = 5
+private const val SKULL_META_ZOMBIE = 2
 
 internal data class AchievementPos(val column: Int, val row: Int)
 
@@ -58,11 +60,29 @@ internal enum class OoenAchievement(
         hidden = true,
         special = true,
     ),
+    COMPRESSED_MOB(
+        id = "compressed_mob",
+        pos = AchievementPos(COL_INDEPENDENT, ROW_BOTTOM),
+        parent = null,
+        icon = AchievementIcon("minecraft", "skull", SKULL_META_ZOMBIE),
+    ),
+    CHICKEN_STICK(
+        id = "chicken_stick",
+        pos = AchievementPos(COL_INDEPENDENT, ROW_DEEP),
+        parent = null,
+        icon = AchievementIcon("ooen_malleus", "chicken_stick"),
+    ),
     CROOK(
         id = "crook",
         pos = AchievementPos(COL_START, ROW_MAIN),
         parent = null,
         icon = AchievementIcon("ooen_fundamentum", "crook"),
+    ),
+    COOKED_SILKWORM(
+        id = "cooked_silkworm",
+        pos = AchievementPos(COL_START, ROW_HIGH),
+        parent = CROOK,
+        icon = AchievementIcon("ooen_fundamentum", "cooked_silkworm"),
     ),
     COMPOST_BARREL(
         id = "compost_barrel",
@@ -82,6 +102,12 @@ internal enum class OoenAchievement(
         pos = AchievementPos(COL_START, ROW_BOTTOM),
         parent = CROOK,
         icon = AchievementIcon("ooen_transmutatio", "wooden_crucible"),
+    ),
+    WATERWHEEL(
+        id = "waterwheel",
+        pos = AchievementPos(COL_START, ROW_DEEP),
+        parent = WOODEN_CRUCIBLE,
+        icon = AchievementIcon("ooen_industria", "waterwheel"),
     ),
     WITCH_WATER(
         id = "witch_water",

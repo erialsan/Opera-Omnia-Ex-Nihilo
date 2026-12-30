@@ -270,6 +270,15 @@ private class CookedSilkworm : ItemFood(2, COOKED_SILKWORM_SATURATION, false) {
     @SideOnly(Side.CLIENT)
     override fun getCreativeTabs(): Array<CreativeTabs> =
         arrayOf(Fundamentum.creativeTab, CreativeTabs.tabFood)
+
+    override fun onFoodEaten(
+        stack: ItemStack,
+        world: World,
+        player: EntityPlayer,
+    ) {
+        super.onFoodEaten(stack, world, player)
+        OoenAchievements.grant(player, OoenAchievement.COOKED_SILKWORM)
+    }
 }
 
 internal open class Crook(
