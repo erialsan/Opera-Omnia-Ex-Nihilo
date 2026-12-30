@@ -2,11 +2,13 @@ package ooen.fundamentum
 
 import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager
+import cpw.mods.fml.common.FMLCommonHandler
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPostInitializationEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.eventhandler.SubscribeEvent
+import cpw.mods.fml.common.gameevent.PlayerEvent
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -25,6 +27,8 @@ import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent
 import net.minecraftforge.oredict.OreDictionary
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.core.OoenConfigRegistry
 import ooen.core.VanillaWood
 import ooen.core.data.DataDirectory
@@ -139,6 +143,8 @@ object Fundamentum {
     @Mod.EventHandler
     fun registerOptionalCrooks(event: FMLPostInitializationEvent) {
         Crooks.registerOptional()
+        OoenAchievements.register()
+        FMLCommonHandler.instance().bus().register(OoenAchievementEvents)
     }
 
     @Suppress("UnusedParameter") // Forge dispatches the handler by its event parameter type.
@@ -249,6 +255,7 @@ private class Silkworm(private val leaves: InfestedLeaves) : Item() {
 
             else -> {
                 if (!player.capabilities.isCreativeMode) stack.stackSize--
+                OoenAchievements.grant(player, OoenAchievement.INFESTED_LEAVES)
                 true
             }
         }
@@ -288,3 +295,34 @@ private fun matchesOre(
     oreName: String,
 ): Boolean =
     OreDictionary.getOres(oreName, false).any { OreDictionary.itemMatches(it, stack, false) }
+
+private object OoenAchievementEvents {
+    private val witchWaterBuckets: Set<Item> by lazy {
+        setOfNotNull(
+            GameRegistry.findItem("ooen_transmutatio", "witch_water_bucket"),
+            GameRegistry.findItem("ooen_transmutatio", "porcelain_witch_water_bucket"),
+        )
+    }
+
+    @SubscribeEvent
+    fun onItemCrafted(event: PlayerEvent.ItemCraftedEvent) {
+        if (event.crafting?.item is Crook) {
+            OoenAchievements.grant(event.player, OoenAchievement.CROOK)
+        }
+    }
+
+    @SubscribeEvent
+    fun onItemSmelted(event: PlayerEvent.ItemSmeltedEvent) {
+        if (event.smelting?.item is Crook) {
+            OoenAchievements.grant(event.player, OoenAchievement.CROOK)
+        }
+    }
+
+    @SubscribeEvent
+    fun onItemPickup(event: PlayerEvent.ItemPickupEvent) {
+        val item = event.pickedUp?.entityItem?.item ?: return
+        if (item in witchWaterBuckets) {
+            OoenAchievements.grant(event.player, OoenAchievement.WITCH_WATER)
+        }
+    }
+}

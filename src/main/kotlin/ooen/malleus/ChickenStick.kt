@@ -17,6 +17,8 @@ import net.minecraft.world.EnumDifficulty
 import net.minecraft.world.World
 import net.minecraftforge.event.entity.player.AttackEntityEvent
 import net.minecraftforge.event.world.BlockEvent
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.fundamentum.Fundamentum
 
 private const val ANGRY_STICK = "IsAngry"
@@ -101,7 +103,10 @@ internal object ChickenStick : Item() {
         event.drops.clear()
         event.drops.addAll(recipe.roll(world.rand, 0))
         event.dropChance = 1f
-        event.harvester?.let(::cluck)
+        event.harvester?.let {
+            cluck(it)
+            OoenAchievements.grant(it, OoenAchievement.HAMMER)
+        }
         if (world.rand.nextFloat() < CHICKEN_SPAWN_CHANCE) {
             val chicken = EntityChicken(world)
             chicken.setPosition(event.x + 0.5, event.y + 0.5, event.z + 0.5)

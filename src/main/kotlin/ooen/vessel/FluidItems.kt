@@ -26,8 +26,9 @@ internal fun EntityPlayer.useFluidContainer(
         return false
     }
     if (!worldObj.isRemote) {
-        moveContainerFluid(held, tank, side)?.let { (result, intoTank) ->
+        moveContainerFluid(held, tank, side)?.let { (result, fluid, intoTank) ->
             if (!intoTank || !capabilities.isCreativeMode) exchangeBucket(held, result)
+            if (!intoTank) (tank as? ProcessingInventory)?.onFluidDrained(this, fluid)
         }
     }
     return true
@@ -35,6 +36,7 @@ internal fun EntityPlayer.useFluidContainer(
 
 internal data class FluidItemResult(
     val stack: ItemStack,
+    val fluid: Fluid,
     val intoTank: Boolean,
 )
 
@@ -55,7 +57,7 @@ internal fun moveContainerFluid(
     return transfer?.let { (fluid, result, intoTank) ->
         val moved =
             if (intoTank) tank.fill(side, fluid, true) else tank.drain(side, fluid, true)?.amount
-        FluidItemResult(result, intoTank).takeIf { moved == fluid.amount }
+        FluidItemResult(result, fluid.getFluid(), intoTank).takeIf { moved == fluid.amount }
     }
 }
 

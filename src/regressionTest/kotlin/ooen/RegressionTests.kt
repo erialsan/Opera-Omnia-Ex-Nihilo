@@ -152,6 +152,7 @@ internal object RegressionTests {
         checkRecipeSystem()
         checkGtnhLibIntegrations()
         checkAuditFixes()
+        checkAchievements(controller)
         println("Passed Forge regression checks.")
     }
 

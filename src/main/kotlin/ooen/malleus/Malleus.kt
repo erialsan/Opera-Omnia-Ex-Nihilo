@@ -26,6 +26,8 @@ import net.minecraftforge.event.world.BlockEvent.BreakEvent
 import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.core.OoenConfigRegistry
 import ooen.core.netheriteIngots
 import ooen.fundamentum.Fundamentum
@@ -232,6 +234,7 @@ private fun applyCrushing(
     }
     if (!event.isSilkTouching && (powered == null || powered.consumeHarvestEnergy(tool))) {
         replaceHarvestDrops(event, recipe)
+        OoenAchievements.grant(player, OoenAchievement.HAMMER)
     }
 }
 

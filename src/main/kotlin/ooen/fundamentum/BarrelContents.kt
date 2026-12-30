@@ -2,6 +2,7 @@ package ooen.fundamentum
 
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.block.Block
+import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
@@ -9,6 +10,8 @@ import net.minecraft.nbt.NBTTagCompound
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.*
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.core.blockPos
 import ooen.vessel.*
 
@@ -168,14 +171,40 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         get() = (mode as? BarrelMode.Summoning)?.remainingSeconds
 
     private var inputIsRemainder = false
+    private var outputFromCompost = false
+
+    internal val isCompostOutput: Boolean
+        get() = outputFromCompost && product != null
 
     override fun setInventorySlotContents(
         slot: Int,
         stack: ItemStack?,
     ) {
         if (slot == BARREL_INPUT) inputIsRemainder = false
+        if (slot == BARREL_OUTPUT && (stack == null || stack.stackSize <= 0)) {
+            outputFromCompost = false
+        }
         super.setInventorySlotContents(slot, stack)
         if (slot == BARREL_OUTPUT) sync()
+    }
+
+    override fun onSlotCollected(
+        slot: Int,
+        player: EntityPlayer,
+        stack: ItemStack,
+    ) {
+        if (slot == BARREL_OUTPUT && outputFromCompost) {
+            OoenAchievements.grant(player, OoenAchievement.COMPOST_BARREL)
+        }
+    }
+
+    override fun onFluidDrained(
+        player: EntityPlayer,
+        fluid: Fluid,
+    ) {
+        if (fluid.name == WITCH_WATER_NAME) {
+            OoenAchievements.grant(player, OoenAchievement.WITCH_WATER)
+        }
     }
 
     override fun getAccessibleSlotsFromSide(side: Int): IntArray =
@@ -308,6 +337,7 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         } else {
             val output = reaction.output(stack.itemDamage) ?: return false
             mode = BarrelMode.Empty
+            outputFromCompost = false
             setInventorySlotContents(BARREL_OUTPUT, output.copy())
             reaction.mob?.let { barrelWorld?.spawnReactionMobs(it) }
         }
@@ -356,6 +386,7 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         if (compost.ticksRemaining <= 0) {
             val result = compost.product
             mode = BarrelMode.Empty
+            outputFromCompost = true
             setInventorySlotContents(BARREL_OUTPUT, result)
         } else if (
             previousTicks / COMPOST_SYNC_TICKS != compost.ticksRemaining / COMPOST_SYNC_TICKS
@@ -377,6 +408,7 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
             when {
                 mixed != null -> {
                     mode = BarrelMode.Empty
+                    outputFromCompost = false
                     setInventorySlotContents(BARREL_OUTPUT, ItemStack(mixed))
                     true
                 }
@@ -463,6 +495,7 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         if (nextTicks >= MILK_CURDLE_TICKS) {
             val slime = GameRegistry.findBlock("etfuturum", "slime")
             mode = BarrelMode.Empty
+            outputFromCompost = false
             setInventorySlotContents(
                 BARREL_OUTPUT,
                 slime?.let(::ItemStack) ?: ItemStack(Items.slime_ball, SLIME_BLOCK_BALLS),
@@ -592,12 +625,14 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         super.writeToNBT(tag)
         tag.setTag(STATE_TAG, writeBarrelMode(mode))
         if (inputIsRemainder) tag.setBoolean("InputRemainder", true)
+        if (outputFromCompost && product != null) tag.setBoolean("OutputFromCompost", true)
     }
 
     override fun readFromNBT(tag: NBTTagCompound) {
         super.readFromNBT(tag)
         mode = readBarrelMode(tag.getCompoundTag(STATE_TAG))
         inputIsRemainder = tag.getBoolean("InputRemainder") && getStackInSlot(BARREL_INPUT) != null
+        outputFromCompost = tag.getBoolean("OutputFromCompost") && product != null
     }
 }
 

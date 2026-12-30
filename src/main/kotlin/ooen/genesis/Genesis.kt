@@ -30,6 +30,8 @@ import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.event.world.WorldEvent
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.core.OoenConfigRegistry
 import ooen.vita.Vita
 
@@ -116,6 +118,7 @@ object Genesis {
     fun giveStarterItems(event: PlayerLoggedInEvent) {
         val player = event.player as? EntityPlayerMP ?: return
         if (player.serverForPlayer.worldInfo.terrainType !== skyblock) return
+        OoenAchievements.grant(player, OoenAchievement.EX_NIHILO)
 
         val data = player.entityData
         val persisted = data.getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG)

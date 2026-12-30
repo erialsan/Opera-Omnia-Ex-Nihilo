@@ -1,0 +1,150 @@
+package ooen.core
+
+import cpw.mods.fml.common.registry.GameRegistry
+import java.util.EnumMap
+import net.minecraft.entity.player.EntityPlayer
+import net.minecraft.init.Blocks
+import net.minecraft.item.Item
+import net.minecraft.item.ItemStack
+import net.minecraft.stats.Achievement
+import net.minecraftforge.common.AchievementPage
+import net.minecraftforge.common.util.FakePlayer
+
+private const val ROW_TOP = -2
+private const val ROW_MAIN = 0
+private const val ROW_BOTTOM = 2
+private const val COL_START = 0
+private const val COL_EARLY = 2
+private const val COL_SIEVE = 4
+private const val COL_MID = 6
+private const val COL_CRUCIBLE = 8
+private const val COL_DOLL = 10
+private const val COL_END = 12
+
+internal data class AchievementPos(val column: Int, val row: Int)
+
+internal data class AchievementIcon(val modId: String, val name: String, val meta: Int = 0)
+
+internal enum class OoenAchievement(
+    val id: String,
+    val pos: AchievementPos,
+    val parent: OoenAchievement?,
+    val icon: AchievementIcon,
+    val hidden: Boolean = false,
+    val special: Boolean = false,
+) {
+    EX_NIHILO(
+        id = "ex_nihilo",
+        pos = AchievementPos(COL_START, ROW_TOP),
+        parent = null,
+        icon = AchievementIcon("minecraft", "sapling"),
+        hidden = true,
+    ),
+    CROOK(
+        id = "crook",
+        pos = AchievementPos(COL_START, ROW_MAIN),
+        parent = null,
+        icon = AchievementIcon("ooen_fundamentum", "crook"),
+    ),
+    COMPOST_BARREL(
+        id = "compost_barrel",
+        pos = AchievementPos(COL_EARLY, ROW_TOP),
+        parent = CROOK,
+        icon = AchievementIcon("ooen_fundamentum", "barrel"),
+    ),
+    INFESTED_LEAVES(
+        id = "infested_leaves",
+        pos = AchievementPos(COL_EARLY, ROW_MAIN),
+        parent = CROOK,
+        icon = AchievementIcon("ooen_fundamentum", "silkworm"),
+    ),
+    SIEVE(
+        id = "sieve",
+        pos = AchievementPos(COL_SIEVE, ROW_MAIN),
+        parent = INFESTED_LEAVES,
+        icon = AchievementIcon("ooen_cribrum", "sieve"),
+    ),
+    WITCH_WATER(
+        id = "witch_water",
+        pos = AchievementPos(COL_MID, ROW_BOTTOM),
+        parent = SIEVE,
+        icon = AchievementIcon("ooen_transmutatio", "witch_water_bucket"),
+    ),
+    HAMMER(
+        id = "hammer",
+        pos = AchievementPos(COL_MID, ROW_MAIN),
+        parent = SIEVE,
+        icon = AchievementIcon("ooen_malleus", "stone_hammer"),
+    ),
+    CRUCIBLE_LAVA(
+        id = "crucible_lava",
+        pos = AchievementPos(COL_CRUCIBLE, ROW_MAIN),
+        parent = HAMMER,
+        icon = AchievementIcon("ooen_transmutatio", "fired_crucible"),
+    ),
+    SUMMONING_DOLL(
+        id = "summoning_doll",
+        pos = AchievementPos(COL_DOLL, ROW_MAIN),
+        parent = CRUCIBLE_LAVA,
+        icon = AchievementIcon("ooen_vita", "blazing_doll"),
+    ),
+    END_CAKE(
+        id = "end_cake",
+        pos = AchievementPos(COL_END, ROW_MAIN),
+        parent = SUMMONING_DOLL,
+        icon = AchievementIcon("ooen_transmutatio", "end_cake"),
+    ),
+}
+
+internal object OoenAchievements {
+    const val PAGE_NAME = "Opera Omnia Ex Nihilo"
+
+    private val registered = EnumMap<OoenAchievement, Achievement>(OoenAchievement::class.java)
+    private val hiddenAchievements = hashSetOf<Achievement>()
+    private var initialized = false
+
+    fun register() {
+        if (initialized) return
+        val page = AchievementPage(PAGE_NAME)
+        for (entry in OoenAchievement.entries) {
+            val parent = entry.parent?.let { registered[it] }
+            val achievement =
+                Achievement(
+                    "achievement.ooen.${entry.id}",
+                    "ooen.${entry.id}",
+                    entry.pos.column,
+                    entry.pos.row,
+                    resolveIcon(entry.icon),
+                    parent,
+                )
+            if (parent == null) achievement.initIndependentStat()
+            if (entry.special) achievement.setSpecial()
+            achievement.registerStat()
+            registered[entry] = achievement
+            if (entry.hidden) hiddenAchievements.add(achievement)
+            page.achievements.add(achievement)
+        }
+        AchievementPage.registerAchievementPage(page)
+        initialized = true
+    }
+
+    fun grant(
+        player: EntityPlayer?,
+        key: OoenAchievement,
+    ) {
+        if (player == null || player is FakePlayer || player.worldObj?.isRemote != false) return
+        val achievement = registered[key] ?: return
+        player.triggerAchievement(achievement)
+    }
+
+    fun achievement(key: OoenAchievement): Achievement? = registered[key]
+
+    fun isHidden(achievement: Achievement): Boolean = achievement in hiddenAchievements
+
+    private fun resolveIcon(icon: AchievementIcon): ItemStack {
+        val item =
+            GameRegistry.findItem(icon.modId, icon.name)
+                ?: GameRegistry.findBlock(icon.modId, icon.name)?.let(Item::getItemFromBlock)
+        return item?.let { ItemStack(it, 1, icon.meta) } ?: ItemStack(Blocks.sapling)
+    }
+}

@@ -8,6 +8,7 @@ import net.minecraft.network.NetworkManager
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity
 import net.minecraft.tileentity.TileEntity
 import net.minecraftforge.common.util.ForgeDirection
+import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.IFluidHandler
 import ooen.core.blockPos
 import ooen.core.collectBlockOutput
@@ -86,6 +87,17 @@ internal abstract class ProcessingInventory(
     override fun getStackInSlotOnClosing(slot: Int): ItemStack? =
         decrStackSize(slot, inventoryStackLimit)
 
+    protected open fun onSlotCollected(
+        slot: Int,
+        player: EntityPlayer,
+        stack: ItemStack,
+    ) {}
+
+    open fun onFluidDrained(
+        player: EntityPlayer,
+        fluid: Fluid,
+    ) {}
+
     fun collectSlot(
         slot: Int,
         player: EntityPlayer,
@@ -96,6 +108,7 @@ internal abstract class ProcessingInventory(
             try {
                 val remaining = player.collectBlockOutput(worldObj, blockPos(), stack)
                 if (remaining?.stackSize != stack.stackSize) {
+                    onSlotCollected(slot, player, stack)
                     setInventorySlotContents(slot, remaining)
                 }
             } finally {

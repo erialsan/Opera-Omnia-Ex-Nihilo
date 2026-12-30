@@ -19,11 +19,14 @@ import net.minecraft.world.World
 import net.minecraftforge.event.entity.player.FillBucketEvent
 import net.minecraftforge.fluids.*
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.core.getBlock
 import ooen.core.getBlockMetadata
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.MILK_FLUID_NAME
 import ooen.vessel.EmptyBucketItem
+import ooen.vessel.WITCH_WATER_NAME
 import ooen.vessel.exchangeBucket
 import ooen.vessel.placeBucketLiquid
 
@@ -102,18 +105,21 @@ internal class PorcelainBucket(
 
     private fun pickUp(event: FillBucketEvent): ItemStack? {
         val hit = event.target?.takeIf { it.typeOfHit == MovingObjectType.BLOCK } ?: return null
+        val fluid = liquidSource(event, hit) ?: return null
         val filled =
-            liquidSource(event, hit)?.let { fluid ->
-                FluidContainerRegistry.fillFluidContainer(
-                    FluidStack(fluid, BUCKET_VOLUME),
-                    event.current,
-                )
-            }
-        return filled?.takeIf {
+            FluidContainerRegistry.fillFluidContainer(
+                FluidStack(fluid, BUCKET_VOLUME),
+                event.current,
+            ) ?: return null
+        val taken =
             event.world.isRemote ||
                 event.entityPlayer.capabilities.isCreativeMode ||
                 event.world.setBlockToAir(hit.blockX, hit.blockY, hit.blockZ)
+        if (!taken) return null
+        if (!event.world.isRemote && fluid.name == WITCH_WATER_NAME) {
+            OoenAchievements.grant(event.entityPlayer, OoenAchievement.WITCH_WATER)
         }
+        return filled
     }
 
     private fun liquidSource(

@@ -20,6 +20,8 @@ import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.IFluidBlock
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.core.OoenConfigRegistry
 import ooen.core.SIEVE_NEI_HEIGHT
 import ooen.core.VanillaWood
@@ -166,6 +168,9 @@ object Transmutatio {
                 player.canPlayerEdit(x, y, z, hit.sideHit, event.current)
         if (!canEdit) return
         if (world.isRemote || player.capabilities.isCreativeMode || world.setBlockToAir(x, y, z)) {
+            if (!world.isRemote && block === witchWater) {
+                OoenAchievements.grant(player, OoenAchievement.WITCH_WATER)
+            }
             event.result = ItemStack(bucket)
             event.setResult(Result.ALLOW)
         } else {

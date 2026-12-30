@@ -23,6 +23,8 @@ import net.minecraft.world.EnumDifficulty
 import net.minecraft.world.World
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidStack
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.core.VanillaWood
 import ooen.vessel.*
 
@@ -202,7 +204,13 @@ internal open class CompostBarrel(
             val slot = if (player.isSneaking) BARREL_INPUT else BARREL_OUTPUT
             contents.collectSlot(slot, player)
         } else {
-            contents.useProcessingInput(player, held, side, contents::accepts, contents::process)
+            contents.useProcessingInput(player, held, side, contents::accepts) { stack ->
+                val processed = contents.process(stack)
+                if (processed && stack.item is SummoningDoll) {
+                    OoenAchievements.grant(player, OoenAchievement.SUMMONING_DOLL)
+                }
+                processed
+            }
         }
     }
 

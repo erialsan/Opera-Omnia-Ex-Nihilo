@@ -3,12 +3,15 @@ package ooen.transmutatio
 import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
 import net.minecraft.enchantment.Enchantment
+import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.*
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.core.blockPos
 import ooen.vessel.*
 
@@ -121,6 +124,21 @@ internal class CrucibleContents :
         if (slot == CRUCIBLE_INPUT) inputIsRemainder = false
         super.setInventorySlotContents(slot, stack)
         if (slot == CRUCIBLE_OUTPUT) changes(sync = true)
+    }
+
+    override fun onFluidDrained(
+        player: EntityPlayer,
+        fluid: Fluid,
+    ) {
+        when {
+            fluid.name == WITCH_WATER_NAME -> {
+                OoenAchievements.grant(player, OoenAchievement.WITCH_WATER)
+            }
+
+            crucible?.isWooden == false && fluid === FluidRegistry.LAVA -> {
+                OoenAchievements.grant(player, OoenAchievement.CRUCIBLE_LAVA)
+            }
+        }
     }
 
     override fun getAccessibleSlotsFromSide(side: Int): IntArray {

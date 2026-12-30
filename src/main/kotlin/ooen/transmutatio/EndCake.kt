@@ -15,6 +15,8 @@ import net.minecraft.item.ItemStack
 import net.minecraft.potion.Potion
 import net.minecraft.potion.PotionEffect
 import net.minecraft.world.World
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.core.getBlock
 import ooen.core.setBlockMetadataWithNotify
 import ooen.core.setBlockToAir
@@ -137,7 +139,10 @@ internal class EndCake(private val allowEatingWhileFull: () -> Boolean) :
             player.ridingEntity == null && player.riddenByEntity == null && player.dimension != 1
         return when {
             player.capabilities.isCreativeMode && canTravel -> {
-                if (!world.isRemote) player.travelToDimension(1)
+                if (!world.isRemote) {
+                    OoenAchievements.grant(player, OoenAchievement.END_CAKE)
+                    player.travelToDimension(1)
+                }
                 true
             }
 
@@ -162,6 +167,7 @@ internal class EndCake(private val allowEatingWhileFull: () -> Boolean) :
     ) {
         player.foodStats.addStats(2, SLICE_SATURATION)
         if (canTravel) {
+            OoenAchievements.grant(player, OoenAchievement.END_CAKE)
             if (!BlockEndPortal.field_149948_a) {
                 player.addPotionEffect(
                     PotionEffect(Potion.resistance.id, ARRIVAL_RESISTANCE_TICKS, 1)
