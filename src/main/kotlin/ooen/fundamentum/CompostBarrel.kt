@@ -4,6 +4,7 @@ import com.gtnewhorizon.gtnhlib.api.IBlockWithOutlineShape
 import com.gtnewhorizon.gtnhlib.api.OutlineShape
 import com.gtnewhorizon.gtnhlib.util.data.ImmutableBlockMeta
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil
+import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.material.Material
@@ -13,6 +14,7 @@ import net.minecraft.enchantment.Enchantment
 import net.minecraft.entity.Entity
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
+import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
@@ -205,9 +207,17 @@ internal open class CompostBarrel(
             contents.collectSlot(slot, player)
         } else {
             contents.useProcessingInput(player, held, side, contents::accepts) { stack ->
+                val wasWitchWater = contents.liquid?.getFluid()?.name == WITCH_WATER_NAME
                 val processed = contents.process(stack)
-                if (processed && stack.item is SummoningDoll) {
-                    OoenAchievements.grant(player, OoenAchievement.SUMMONING_DOLL)
+                if (processed) {
+                    if (stack.item is SummoningDoll) {
+                        OoenAchievements.grant(player, OoenAchievement.SUMMONING_DOLL)
+                    } else if (wasWitchWater) {
+                        OoenAchievements.grant(player, OoenAchievement.WITCH_WATER_TRANSFORM)
+                    }
+                    if (contents.product?.isBarrelSlimeOutput() == true) {
+                        OoenAchievements.grant(player, OoenAchievement.SLIME_BARREL)
+                    }
                 }
                 processed
             }
@@ -320,3 +330,6 @@ private fun appendBarrelLiquidTooltip(
         tooltip.add(inspectionText("ooen.barrel.peaceful"))
     }
 }
+
+internal fun ItemStack.isBarrelSlimeOutput(): Boolean =
+    item === Items.slime_ball || item === GameRegistry.findItem("etfuturum", "slime")

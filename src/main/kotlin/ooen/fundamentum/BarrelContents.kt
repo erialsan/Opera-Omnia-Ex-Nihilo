@@ -193,8 +193,11 @@ internal class BarrelContents : ProcessingVessel("tile.ooen.barrel.name", 2), IF
         player: EntityPlayer,
         stack: ItemStack,
     ) {
-        if (slot == BARREL_OUTPUT && outputFromCompost) {
-            OoenAchievements.grant(player, OoenAchievement.COMPOST_BARREL)
+        if (slot == BARREL_OUTPUT) {
+            if (outputFromCompost) OoenAchievements.grant(player, OoenAchievement.COMPOST_BARREL)
+            if (stack.isBarrelSlimeOutput()) {
+                OoenAchievements.grant(player, OoenAchievement.SLIME_BARREL)
+            }
         }
     }
 

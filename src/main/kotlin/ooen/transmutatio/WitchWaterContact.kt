@@ -18,6 +18,8 @@ import net.minecraft.potion.Potion
 import net.minecraft.potion.PotionEffect
 import net.minecraft.util.DamageSource
 import net.minecraft.world.World
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.core.data.DataDirectory
 import ooen.core.data.DataSource
 import ooen.core.data.EntryHeader
@@ -334,8 +336,23 @@ private object ContactApplier {
         action.attackDamage?.let {
             result.getEntityAttribute(SharedMonsterAttributes.attackDamage)?.baseValue = it
         }
-        if (result !== entity) replaceEntity(world, entity, result)
+        if (result !== entity) {
+            if (!replaceEntity(world, entity, result)) return false
+        }
+        grantNearbyTransformAchievement(world, result)
         return true
+    }
+
+    private fun grantNearbyTransformAchievement(
+        world: World,
+        entity: EntityLivingBase,
+    ) {
+        val area = entity.boundingBox.expand(16.0, 16.0, 16.0)
+        for (player in world.getEntitiesWithinAABB(EntityPlayer::class.java, area)) {
+            if (player is EntityPlayer) {
+                OoenAchievements.grant(player, OoenAchievement.WITCH_WATER_TRANSFORM)
+            }
+        }
     }
 
     private fun applyTags(
@@ -371,7 +388,7 @@ private object ContactApplier {
         world: World,
         source: EntityLivingBase,
         result: EntityLivingBase,
-    ) {
+    ): Boolean {
         result.setLocationAndAngles(
             source.posX,
             source.boundingBox.minY,
@@ -391,11 +408,13 @@ private object ContactApplier {
             result.growingAge = source.growingAge
         }
         if (result is EntityZombie) result.setChild(source.isChild)
-        if (world.spawnEntityInWorld(result)) {
+        val spawned = world.spawnEntityInWorld(result)
+        if (spawned) {
             if (source is EntityHorse && result is EntityHorse) source.dropChestItems()
             source.riddenByEntity?.mountEntity(null)
             source.mountEntity(null)
             source.setDead()
         }
+        return spawned
     }
 }

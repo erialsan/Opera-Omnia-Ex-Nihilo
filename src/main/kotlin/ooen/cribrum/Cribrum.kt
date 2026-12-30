@@ -15,6 +15,7 @@ import net.minecraft.init.Blocks
 import net.minecraft.item.ItemStack
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.event.AnvilUpdateEvent
+import net.minecraftforge.event.entity.player.AnvilRepairEvent
 import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.RecipeSorter
 import ooen.Tags
@@ -104,6 +105,7 @@ object Cribrum {
         if (event.side.isClient) pebble.registerRenderer()
         registerSeeds()
         MinecraftForge.EVENT_BUS.register(this)
+        MinecraftForge.EVENT_BUS.register(CribrumAchievementEvents)
         FMLCommonHandler.instance().bus().register(CribrumAchievementEvents)
         RecipeSorter.register(
             "ooen_cribrum:mesh_upgrade",
@@ -229,6 +231,14 @@ object Cribrum {
 
 private object CribrumAchievementEvents {
     @SubscribeEvent
+    fun onAnvilEnchantMesh(event: AnvilRepairEvent) {
+        val output = event.output ?: return
+        if (output.item === Cribrum.mesh && output.isItemEnchanted) {
+            OoenAchievements.grant(event.entityPlayer, OoenAchievement.ENCHANTED_MESH)
+        }
+    }
+
+    @SubscribeEvent
     fun onItemCrafted(event: PlayerEvent.ItemCraftedEvent) {
         val crafted = event.crafting ?: return
         val item = crafted.item ?: return
@@ -244,6 +254,9 @@ private object CribrumAchievementEvents {
             item is StringMesh -> {
                 MeshTier.fromMetadata(crafted.itemDamage)?.achievement()?.let {
                     OoenAchievements.grant(event.player, it)
+                }
+                if (crafted.isItemEnchanted) {
+                    OoenAchievements.grant(event.player, OoenAchievement.ENCHANTED_MESH)
                 }
             }
         }

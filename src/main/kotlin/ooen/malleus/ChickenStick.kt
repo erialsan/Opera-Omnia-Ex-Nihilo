@@ -107,6 +107,10 @@ internal object ChickenStick : Item() {
             cluck(it)
             OoenAchievements.grant(it, OoenAchievement.HAMMER)
             OoenAchievements.grant(it, OoenAchievement.CHICKEN_STICK)
+            val dust = Malleus.dustItem
+            if (dust != null && event.drops.any { drop -> drop.item === dust }) {
+                OoenAchievements.grant(it, OoenAchievement.DUST)
+            }
         }
         if (world.rand.nextFloat() < CHICKEN_SPAWN_CHANCE) {
             val chicken = EntityChicken(world)

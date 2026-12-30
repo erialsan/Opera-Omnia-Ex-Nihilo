@@ -13,10 +13,15 @@ import net.minecraft.client.renderer.texture.TextureMap
 import net.minecraft.client.resources.IResourceManager
 import net.minecraft.creativetab.CreativeTabs
 import net.minecraft.enchantment.Enchantment
+import net.minecraft.entity.Entity
+import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.util.IIcon
 import net.minecraft.util.ResourceLocation
+import net.minecraft.world.World
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.tool.TableEnchantableItem
 import org.apache.logging.log4j.LogManager
 
@@ -54,6 +59,19 @@ internal class StringMesh : Item(), TableEnchantableItem {
 
     override fun isItemTool(stack: ItemStack): Boolean =
         stack.stackSize == 1 && getItemEnchantability(stack) > 0
+
+    override fun onUpdate(
+        stack: ItemStack,
+        world: World,
+        entity: Entity,
+        slot: Int,
+        isSelected: Boolean,
+    ) {
+        if (world.isRemote || !stack.isItemEnchanted) return
+        if (entity is EntityPlayer && entity.ticksExisted % 20 == 0) {
+            OoenAchievements.grant(entity, OoenAchievement.ENCHANTED_MESH)
+        }
+    }
 
     @SideOnly(Side.CLIENT)
     override fun getSubItems(

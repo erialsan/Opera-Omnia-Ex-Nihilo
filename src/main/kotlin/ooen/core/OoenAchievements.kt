@@ -2,6 +2,7 @@ package ooen.core
 
 import cpw.mods.fml.common.registry.GameRegistry
 import java.util.EnumMap
+import net.minecraft.enchantment.Enchantment
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Blocks
 import net.minecraft.item.Item
@@ -15,15 +16,16 @@ private const val ROW_TOP = -2
 private const val ROW_MAIN = 0
 private const val ROW_BOTTOM = 2
 private const val ROW_DEEP = 4
-private const val COL_INDEPENDENT = -2
+private const val COL_INDEPENDENT = -4
+private const val COL_LEFT = -2
 private const val COL_START = 0
 private const val COL_EARLY = 2
 private const val COL_SIEVE = 4
 private const val COL_MID = 6
-private const val COL_CRUCIBLE = 8
-private const val COL_DOLL = 10
-private const val COL_END = 12
-private const val COL_EMERALD = 14
+private const val COL_DUST = 8
+private const val COL_CRUCIBLE = 10
+private const val COL_DOLL = 12
+private const val COL_END = 14
 
 private const val MESH_META_STRING = 0
 private const val MESH_META_FLINT = 1
@@ -35,7 +37,12 @@ private const val SKULL_META_ZOMBIE = 2
 
 internal data class AchievementPos(val column: Int, val row: Int)
 
-internal data class AchievementIcon(val modId: String, val name: String, val meta: Int = 0)
+internal data class AchievementIcon(
+    val modId: String,
+    val name: String,
+    val meta: Int = 0,
+    val enchanted: Boolean = false,
+)
 
 internal enum class OoenAchievement(
     val id: String,
@@ -80,22 +87,28 @@ internal enum class OoenAchievement(
     ),
     COOKED_SILKWORM(
         id = "cooked_silkworm",
-        pos = AchievementPos(COL_START, ROW_HIGH),
+        pos = AchievementPos(COL_LEFT, ROW_MAIN),
         parent = CROOK,
         icon = AchievementIcon("ooen_fundamentum", "cooked_silkworm"),
     ),
     COMPOST_BARREL(
         id = "compost_barrel",
-        pos = AchievementPos(COL_EARLY, ROW_TOP),
+        pos = AchievementPos(COL_START, ROW_TOP),
         parent = CROOK,
         icon = AchievementIcon("ooen_fundamentum", "barrel"),
     ),
     EMERALD_WATERING_CAN(
         id = "emerald_watering_can",
-        pos = AchievementPos(COL_EARLY, ROW_HIGH),
+        pos = AchievementPos(COL_START, ROW_HIGH),
         parent = COMPOST_BARREL,
         icon = AchievementIcon("ooen_vita", "emerald_watering_can"),
         special = true,
+    ),
+    SLIME_BARREL(
+        id = "slime_barrel",
+        pos = AchievementPos(COL_EARLY, ROW_TOP),
+        parent = COMPOST_BARREL,
+        icon = AchievementIcon("minecraft", "slime_ball"),
     ),
     WOODEN_CRUCIBLE(
         id = "wooden_crucible",
@@ -114,6 +127,12 @@ internal enum class OoenAchievement(
         pos = AchievementPos(COL_EARLY, ROW_BOTTOM),
         parent = WOODEN_CRUCIBLE,
         icon = AchievementIcon("ooen_transmutatio", "witch_water_bucket"),
+    ),
+    WITCH_WATER_TRANSFORM(
+        id = "witch_water_transform",
+        pos = AchievementPos(COL_EARLY, ROW_DEEP),
+        parent = WITCH_WATER,
+        icon = AchievementIcon("minecraft", "soul_sand"),
     ),
     INFESTED_LEAVES(
         id = "infested_leaves",
@@ -139,6 +158,12 @@ internal enum class OoenAchievement(
         parent = SIEVE,
         icon = AchievementIcon("ooen_cribrum", "string_mesh", MESH_META_STRING),
     ),
+    ENCHANTED_MESH(
+        id = "enchanted_mesh",
+        pos = AchievementPos(COL_SIEVE, ROW_HIGH),
+        parent = MESH_STRING,
+        icon = AchievementIcon("ooen_cribrum", "string_mesh", MESH_META_STRING, enchanted = true),
+    ),
     MESH_FLINT(
         id = "mesh_flint",
         pos = AchievementPos(COL_MID, ROW_TOP),
@@ -147,25 +172,25 @@ internal enum class OoenAchievement(
     ),
     MESH_IRON(
         id = "mesh_iron",
-        pos = AchievementPos(COL_CRUCIBLE, ROW_TOP),
+        pos = AchievementPos(COL_DUST, ROW_TOP),
         parent = MESH_FLINT,
         icon = AchievementIcon("ooen_cribrum", "string_mesh", MESH_META_IRON),
     ),
     MESH_GOLD(
         id = "mesh_gold",
-        pos = AchievementPos(COL_DOLL, ROW_TOP),
+        pos = AchievementPos(COL_CRUCIBLE, ROW_TOP),
         parent = MESH_IRON,
         icon = AchievementIcon("ooen_cribrum", "string_mesh", MESH_META_GOLD),
     ),
     MESH_DIAMOND(
         id = "mesh_diamond",
-        pos = AchievementPos(COL_END, ROW_TOP),
+        pos = AchievementPos(COL_DOLL, ROW_TOP),
         parent = MESH_GOLD,
         icon = AchievementIcon("ooen_cribrum", "string_mesh", MESH_META_DIAMOND),
     ),
     MESH_EMERALD(
         id = "mesh_emerald",
-        pos = AchievementPos(COL_EMERALD, ROW_TOP),
+        pos = AchievementPos(COL_END, ROW_TOP),
         parent = MESH_DIAMOND,
         icon = AchievementIcon("ooen_cribrum", "string_mesh", MESH_META_EMERALD),
         special = true,
@@ -182,10 +207,16 @@ internal enum class OoenAchievement(
         parent = HAMMER,
         icon = AchievementIcon("ooen_malleus", "compressed_stone_hammer"),
     ),
+    DUST(
+        id = "dust",
+        pos = AchievementPos(COL_DUST, ROW_MAIN),
+        parent = HAMMER,
+        icon = AchievementIcon("ooen_malleus", "dust"),
+    ),
     CRUCIBLE_LAVA(
         id = "crucible_lava",
         pos = AchievementPos(COL_CRUCIBLE, ROW_MAIN),
-        parent = HAMMER,
+        parent = DUST,
         icon = AchievementIcon("ooen_transmutatio", "fired_crucible"),
     ),
     SUMMONING_DOLL(
@@ -251,6 +282,8 @@ internal object OoenAchievements {
         val item =
             GameRegistry.findItem(icon.modId, icon.name)
                 ?: GameRegistry.findBlock(icon.modId, icon.name)?.let(Item::getItemFromBlock)
-        return item?.let { ItemStack(it, 1, icon.meta) } ?: ItemStack(Blocks.sapling)
+        val stack = item?.let { ItemStack(it, 1, icon.meta) } ?: ItemStack(Blocks.sapling)
+        if (icon.enchanted) stack.addEnchantment(Enchantment.fortune, 1)
+        return stack
     }
 }

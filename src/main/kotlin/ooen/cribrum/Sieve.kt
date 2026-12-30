@@ -319,6 +319,9 @@ internal class Sieve(
             data.installMesh(stack)
             if (!player.capabilities.isCreativeMode) stack.stackSize--
             tier.achievement()?.let { OoenAchievements.grant(player, it) }
+            if (stack.isItemEnchanted) {
+                OoenAchievements.grant(player, OoenAchievement.ENCHANTED_MESH)
+            }
         }
         return true
     }

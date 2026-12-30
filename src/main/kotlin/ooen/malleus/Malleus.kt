@@ -99,6 +99,9 @@ object Malleus {
             .setHardness(0.5f)
             .setStepSound(Block.soundTypeSand)
 
+    internal val dustItem: Item?
+        get() = Item.getItemFromBlock(dust) ?: GameRegistry.findItem("ooen_malleus", "dust")
+
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         OoenConfigRegistry.register("malleus", MalleusConfig::class.java)
@@ -240,6 +243,10 @@ private fun applyCrushing(
         OoenAchievements.grant(player, OoenAchievement.HAMMER)
         if (recipe.kind == CrushingRecipe.Kind.COMPRESSED) {
             OoenAchievements.grant(player, OoenAchievement.COMPRESSED_HAMMER)
+        }
+        val dust = Malleus.dustItem
+        if (dust != null && event.drops.any { it.item === dust }) {
+            OoenAchievements.grant(player, OoenAchievement.DUST)
         }
     }
 }
@@ -407,8 +414,12 @@ private object MalleusAchievementEvents {
 
     @SubscribeEvent
     fun onItemPickup(event: PlayerEvent.ItemPickupEvent) {
-        if (event.pickedUp?.entityItem?.item === ChickenStick) {
+        val stack = event.pickedUp?.entityItem ?: return
+        val dust = Malleus.dustItem
+        if (stack.item === ChickenStick) {
             OoenAchievements.grant(event.player, OoenAchievement.CHICKEN_STICK)
+        } else if (dust != null && stack.item === dust) {
+            OoenAchievements.grant(event.player, OoenAchievement.DUST)
         }
     }
 }
