@@ -17,6 +17,7 @@ import net.minecraftforge.fluids.FluidStack
 import ooen.core.OoenAchievement
 import ooen.core.OoenAchievements
 import ooen.core.VanillaWood
+import ooen.cribrum.MeshTier
 import ooen.fundamentum.BARREL_OUTPUT
 import ooen.fundamentum.BarrelContents
 import ooen.fundamentum.BarrelWorld
@@ -76,11 +77,25 @@ internal fun checkAchievements(controller: LoadController) {
             checkNotNull(OoenAchievements.achievement(OoenAchievement.EX_NIHILO))
         )
     )
+    val forgivingVoid = checkNotNull(OoenAchievements.achievement(OoenAchievement.FORGIVING_VOID))
+    check(OoenAchievements.isHidden(forgivingVoid) && forgivingVoid.special)
     check(
         !OoenAchievements.isHidden(
             checkNotNull(OoenAchievements.achievement(OoenAchievement.CROOK))
         )
     )
+    for (tier in MeshTier.progression) {
+        val mapped = tier.achievement()
+        if (tier == MeshTier.NETHERITE) {
+            check(mapped == null)
+        } else {
+            val entry = checkNotNull(mapped) { "Missing mesh achievement for $tier" }
+            check(entry.icon.meta == tier.metadata) { "Mesh icon meta mismatch for $tier" }
+            check(entry.special == (tier == MeshTier.EMERALD)) {
+                "Only emerald mesh should be special: $tier"
+            }
+        }
+    }
     checkNoAchievementOnConnectingLines()
     checkAchievementLangFiles()
     checkBarrelCompostAchievementFlag()

@@ -21,6 +21,14 @@ private const val COL_MID = 6
 private const val COL_CRUCIBLE = 8
 private const val COL_DOLL = 10
 private const val COL_END = 12
+private const val COL_EMERALD = 14
+
+private const val MESH_META_STRING = 0
+private const val MESH_META_FLINT = 1
+private const val MESH_META_IRON = 2
+private const val MESH_META_GOLD = 3
+private const val MESH_META_DIAMOND = 4
+private const val MESH_META_EMERALD = 5
 
 internal data class AchievementPos(val column: Int, val row: Int)
 
@@ -40,6 +48,14 @@ internal enum class OoenAchievement(
         parent = null,
         icon = AchievementIcon("minecraft", "sapling"),
         hidden = true,
+    ),
+    FORGIVING_VOID(
+        id = "forgiving_void",
+        pos = AchievementPos(COL_INDEPENDENT, ROW_MAIN),
+        parent = null,
+        icon = AchievementIcon("minecraft", "feather"),
+        hidden = true,
+        special = true,
     ),
     CROOK(
         id = "crook",
@@ -64,6 +80,43 @@ internal enum class OoenAchievement(
         pos = AchievementPos(COL_SIEVE, ROW_MAIN),
         parent = INFESTED_LEAVES,
         icon = AchievementIcon("ooen_cribrum", "sieve"),
+    ),
+    MESH_STRING(
+        id = "mesh_string",
+        pos = AchievementPos(COL_SIEVE, ROW_TOP),
+        parent = SIEVE,
+        icon = AchievementIcon("ooen_cribrum", "string_mesh", MESH_META_STRING),
+    ),
+    MESH_FLINT(
+        id = "mesh_flint",
+        pos = AchievementPos(COL_MID, ROW_TOP),
+        parent = MESH_STRING,
+        icon = AchievementIcon("ooen_cribrum", "string_mesh", MESH_META_FLINT),
+    ),
+    MESH_IRON(
+        id = "mesh_iron",
+        pos = AchievementPos(COL_CRUCIBLE, ROW_TOP),
+        parent = MESH_FLINT,
+        icon = AchievementIcon("ooen_cribrum", "string_mesh", MESH_META_IRON),
+    ),
+    MESH_GOLD(
+        id = "mesh_gold",
+        pos = AchievementPos(COL_DOLL, ROW_TOP),
+        parent = MESH_IRON,
+        icon = AchievementIcon("ooen_cribrum", "string_mesh", MESH_META_GOLD),
+    ),
+    MESH_DIAMOND(
+        id = "mesh_diamond",
+        pos = AchievementPos(COL_END, ROW_TOP),
+        parent = MESH_GOLD,
+        icon = AchievementIcon("ooen_cribrum", "string_mesh", MESH_META_DIAMOND),
+    ),
+    MESH_EMERALD(
+        id = "mesh_emerald",
+        pos = AchievementPos(COL_EMERALD, ROW_TOP),
+        parent = MESH_DIAMOND,
+        icon = AchievementIcon("ooen_cribrum", "string_mesh", MESH_META_EMERALD),
+        special = true,
     ),
     WITCH_WATER(
         id = "witch_water",

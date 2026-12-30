@@ -1,12 +1,15 @@
 package ooen.cribrum
 
+import cpw.mods.fml.common.FMLCommonHandler
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPostInitializationEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.eventhandler.SubscribeEvent
+import cpw.mods.fml.common.gameevent.PlayerEvent
 import cpw.mods.fml.common.registry.EntityRegistry
 import cpw.mods.fml.common.registry.GameRegistry
+import net.minecraft.block.Block
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.init.Blocks
 import net.minecraft.item.ItemStack
@@ -16,6 +19,8 @@ import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.RecipeSorter
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.core.OoenConfigRegistry
 import ooen.core.SIEVE_NEI_HEIGHT
 import ooen.core.VanillaWood
@@ -99,6 +104,7 @@ object Cribrum {
         if (event.side.isClient) pebble.registerRenderer()
         registerSeeds()
         MinecraftForge.EVENT_BUS.register(this)
+        FMLCommonHandler.instance().bus().register(CribrumAchievementEvents)
         RecipeSorter.register(
             "ooen_cribrum:mesh_upgrade",
             MeshUpgradeRecipe::class.java,
@@ -218,5 +224,24 @@ object Cribrum {
                 ItemStack(mesh, 1, previous.metadata),
             )
         )
+    }
+}
+
+private object CribrumAchievementEvents {
+    @SubscribeEvent
+    fun onItemCrafted(event: PlayerEvent.ItemCraftedEvent) {
+        val crafted = event.crafting ?: return
+        val item = crafted.item ?: return
+        when {
+            Block.getBlockFromItem(item) is Sieve -> {
+                OoenAchievements.grant(event.player, OoenAchievement.SIEVE)
+            }
+
+            item is StringMesh -> {
+                MeshTier.fromMetadata(crafted.itemDamage)?.achievement()?.let {
+                    OoenAchievements.grant(event.player, it)
+                }
+            }
+        }
     }
 }

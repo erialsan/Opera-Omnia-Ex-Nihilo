@@ -13,6 +13,8 @@ import net.minecraft.potion.PotionEffect
 import net.minecraft.util.DamageSource
 import net.minecraft.util.MathHelper
 import net.minecraftforge.event.entity.living.LivingFallEvent
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 
 private const val VOID_FALL_FLAG = "ooen_genesis:forgiving_void_fall"
 private const val VOID_FALL_DIM = "ooen_genesis:forgiving_void_dim"
@@ -128,6 +130,7 @@ internal class ForgivingVoid(
         )
         player.entityData.setBoolean(VOID_FALL_FLAG, true)
         player.entityData.setInteger(VOID_FALL_DIM, player.dimension)
+        OoenAchievements.grant(player, OoenAchievement.FORGIVING_VOID)
     }
 
     private fun rescueY(player: EntityPlayerMP): Double? {

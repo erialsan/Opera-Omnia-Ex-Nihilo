@@ -28,7 +28,6 @@ import net.minecraftforge.common.util.FakePlayer
 import net.minecraftforge.event.ForgeEventFactory
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.Action
 import ooen.client.OpenBlockRenderer.Surface
-import ooen.core.OoenAchievement
 import ooen.core.OoenAchievements
 import ooen.core.VanillaWood
 import ooen.core.blockExists
@@ -312,15 +311,13 @@ internal class Sieve(
         held: ItemStack?,
         player: EntityPlayer,
     ): Boolean {
-        val stack =
-            held?.takeIf {
-                it.item == mesh &&
-                    it.stackSize > 0 &&
-                    MeshTier.fromMetadata(it.itemDamage)?.isAvailable() == true
-            } ?: return false
+        val stack = held?.takeIf { it.item == mesh && it.stackSize > 0 } ?: return false
+        val tier =
+            MeshTier.fromMetadata(stack.itemDamage)?.takeIf(MeshTier::isAvailable) ?: return false
         if (!data.worldObj.isRemote) {
             data.installMesh(stack)
             if (!player.capabilities.isCreativeMode) stack.stackSize--
+            tier.achievement()?.let { OoenAchievements.grant(player, it) }
         }
         return true
     }
@@ -437,10 +434,7 @@ internal class Sieve(
             val eligible = SieveRecipes.dropsFor(input).filter { hasWater || !it.requiresWater }
             val drops = SieveRecipes.rollDrops(eligible, tier, world.rand, installedMesh, batches)
             data.finishSifting(drops)
-            player?.let {
-                data.collectOutput(it)
-                OoenAchievements.grant(it, OoenAchievement.SIEVE)
-            }
+            player?.let(data::collectOutput)
         }
         return advanced
     }

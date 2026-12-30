@@ -1,5 +1,7 @@
 package ooen.cribrum
 
+import ooen.core.OoenAchievement
+
 // Metadata is shared by mesh items and saved sieves.
 internal enum class MeshTier(
     val metadata: Int,
@@ -18,6 +20,17 @@ internal enum class MeshTier(
     fun isAvailable(): Boolean = this != NETHERITE || Cribrum.netheriteAvailable
 
     fun previous(): MeshTier? = progression.getOrNull(progression.indexOf(this) - 1)
+
+    fun achievement(): OoenAchievement? =
+        when (this) {
+            STRING -> OoenAchievement.MESH_STRING
+            FLINT -> OoenAchievement.MESH_FLINT
+            IRON -> OoenAchievement.MESH_IRON
+            GOLD -> OoenAchievement.MESH_GOLD
+            DIAMOND -> OoenAchievement.MESH_DIAMOND
+            EMERALD -> OoenAchievement.MESH_EMERALD
+            NETHERITE -> null
+        }
 
     companion object {
         val progression = listOf(STRING, FLINT, IRON, GOLD, DIAMOND, EMERALD, NETHERITE)
