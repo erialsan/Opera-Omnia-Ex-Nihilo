@@ -13,6 +13,7 @@ import net.minecraftforge.common.util.FakePlayer
 private const val ROW_TOP = -2
 private const val ROW_MAIN = 0
 private const val ROW_BOTTOM = 2
+private const val COL_INDEPENDENT = -2
 private const val COL_START = 0
 private const val COL_EARLY = 2
 private const val COL_SIEVE = 4
@@ -35,7 +36,7 @@ internal enum class OoenAchievement(
 ) {
     EX_NIHILO(
         id = "ex_nihilo",
-        pos = AchievementPos(COL_START, ROW_TOP),
+        pos = AchievementPos(COL_INDEPENDENT, ROW_TOP),
         parent = null,
         icon = AchievementIcon("minecraft", "sapling"),
         hidden = true,

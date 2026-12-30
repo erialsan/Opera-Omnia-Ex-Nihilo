@@ -81,8 +81,30 @@ internal fun checkAchievements(controller: LoadController) {
             checkNotNull(OoenAchievements.achievement(OoenAchievement.CROOK))
         )
     )
+    checkNoAchievementOnConnectingLines()
     checkAchievementLangFiles()
     checkBarrelCompostAchievementFlag()
+}
+
+private fun checkNoAchievementOnConnectingLines() {
+    // GuiAchievements draws an L-shaped line: (parent.col, parent.row) -> (parent.col, child.row)
+    // -> (child.col, child.row).
+    for (child in OoenAchievement.entries) {
+        val parent = child.parent ?: continue
+        val minCol = minOf(parent.pos.column, child.pos.column)
+        val maxCol = maxOf(parent.pos.column, child.pos.column)
+        val minRow = minOf(parent.pos.row, child.pos.row)
+        val maxRow = maxOf(parent.pos.row, child.pos.row)
+        for (other in OoenAchievement.entries) {
+            if (other == child || other == parent) continue
+            val onHorizontal = other.pos.row == child.pos.row && other.pos.column in minCol..maxCol
+            val onVertical =
+                other.pos.column == parent.pos.column && other.pos.row in minRow..maxRow
+            check(!onHorizontal && !onVertical) {
+                "$other at ${other.pos} lies on connecting line from $parent to $child"
+            }
+        }
+    }
 }
 
 private fun ensureAchievementIcons(controller: LoadController) {
