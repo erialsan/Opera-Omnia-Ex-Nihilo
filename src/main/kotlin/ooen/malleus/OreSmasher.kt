@@ -7,6 +7,8 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.world.World
 import net.minecraftforge.oredict.OreDictionary
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.fundamentum.Fundamentum
 import ooen.materia.FRAGMENTS_PER_ORE_BLOCK
 import ooen.materia.MetalCatalog
@@ -89,6 +91,7 @@ internal class OreSmasher : Item() {
             for ((slot, count) in placement.ingredients) inventory.decrStackSize(slot, count)
             inventory.markDirty()
         }
+        OoenAchievements.grant(player, OoenAchievement.ORE_SMASHER)
         return true
     }
 

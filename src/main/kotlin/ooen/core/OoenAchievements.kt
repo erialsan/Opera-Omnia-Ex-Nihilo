@@ -16,6 +16,7 @@ private const val ROW_TOP = -2
 private const val ROW_MAIN = 0
 private const val ROW_BOTTOM = 2
 private const val ROW_DEEP = 4
+private const val ROW_LOW = 6
 private const val COL_INDEPENDENT = -4
 private const val COL_LEFT = -2
 private const val COL_START = 0
@@ -34,6 +35,7 @@ private const val MESH_META_GOLD = 3
 private const val MESH_META_DIAMOND = 4
 private const val MESH_META_EMERALD = 5
 private const val SKULL_META_ZOMBIE = 2
+private const val STAINED_GLASS_MAGENTA = 2
 
 internal data class AchievementPos(val column: Int, val row: Int)
 
@@ -97,6 +99,13 @@ internal enum class OoenAchievement(
         parent = CROOK,
         icon = AchievementIcon("ooen_fundamentum", "barrel"),
     ),
+    GLASS_BARREL_COMPLETE(
+        id = "glass_barrel_complete",
+        pos = AchievementPos(COL_LEFT, ROW_TOP),
+        parent = COMPOST_BARREL,
+        icon = AchievementIcon("ooen_transmutatio", "stained_glass_barrel", STAINED_GLASS_MAGENTA),
+        special = true,
+    ),
     EMERALD_WATERING_CAN(
         id = "emerald_watering_can",
         pos = AchievementPos(COL_START, ROW_HIGH),
@@ -121,6 +130,12 @@ internal enum class OoenAchievement(
         pos = AchievementPos(COL_START, ROW_DEEP),
         parent = WOODEN_CRUCIBLE,
         icon = AchievementIcon("ooen_industria", "waterwheel"),
+    ),
+    ROTARY_MACHINE(
+        id = "rotary_machine",
+        pos = AchievementPos(COL_START, ROW_LOW),
+        parent = WATERWHEEL,
+        icon = AchievementIcon("ooen_industria", "rotary_grinder"),
     ),
     WITCH_WATER(
         id = "witch_water",
@@ -160,9 +175,16 @@ internal enum class OoenAchievement(
     ),
     ENCHANTED_MESH(
         id = "enchanted_mesh",
-        pos = AchievementPos(COL_SIEVE, ROW_HIGH),
+        pos = AchievementPos(COL_EARLY, ROW_HIGH),
         parent = MESH_STRING,
         icon = AchievementIcon("ooen_cribrum", "string_mesh", MESH_META_STRING, enchanted = true),
+    ),
+    FULL_SIEVE_ARRAY(
+        id = "full_sieve_array",
+        pos = AchievementPos(COL_MID, ROW_HIGH),
+        parent = MESH_STRING,
+        icon = AchievementIcon("ooen_cribrum", "sieve"),
+        special = true,
     ),
     MESH_FLINT(
         id = "mesh_flint",
@@ -203,9 +225,22 @@ internal enum class OoenAchievement(
     ),
     COMPRESSED_HAMMER(
         id = "compressed_hammer",
-        pos = AchievementPos(COL_MID, ROW_BOTTOM),
+        pos = AchievementPos(COL_MID, ROW_DEEP),
         parent = HAMMER,
         icon = AchievementIcon("ooen_malleus", "compressed_stone_hammer"),
+    ),
+    FIRST_METAL(
+        id = "first_metal",
+        pos = AchievementPos(COL_DUST, ROW_BOTTOM),
+        parent = HAMMER,
+        icon = AchievementIcon("minecraft", "iron_ingot"),
+    ),
+    ORE_SMASHER(
+        id = "ore_smasher",
+        pos = AchievementPos(COL_DUST, ROW_DEEP),
+        parent = FIRST_METAL,
+        icon = AchievementIcon("ooen_malleus", "ore_smasher"),
+        special = true,
     ),
     DUST(
         id = "dust",
@@ -218,6 +253,13 @@ internal enum class OoenAchievement(
         pos = AchievementPos(COL_CRUCIBLE, ROW_MAIN),
         parent = DUST,
         icon = AchievementIcon("ooen_transmutatio", "fired_crucible"),
+    ),
+    HARD_STONE_BEDROCK(
+        id = "hard_stone_bedrock",
+        pos = AchievementPos(COL_CRUCIBLE, ROW_BOTTOM),
+        parent = CRUCIBLE_LAVA,
+        icon = AchievementIcon("minecraft", "bedrock"),
+        special = true,
     ),
     SUMMONING_DOLL(
         id = "summoning_doll",

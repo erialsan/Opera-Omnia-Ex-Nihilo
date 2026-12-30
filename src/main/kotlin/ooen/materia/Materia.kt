@@ -1,14 +1,20 @@
 package ooen.materia
 
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager
+import cpw.mods.fml.common.FMLCommonHandler
 import cpw.mods.fml.common.Loader
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
+import cpw.mods.fml.common.eventhandler.SubscribeEvent
+import cpw.mods.fml.common.gameevent.PlayerEvent
 import net.minecraftforge.common.config.Configuration
+import net.minecraftforge.oredict.OreDictionary
 import ooen.Tags
 import ooen.core.BundledJson
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.core.OoenConfigRegistry
 import ooen.core.data.RefResolver
 import org.apache.logging.log4j.LogManager
@@ -43,6 +49,7 @@ object Materia {
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         bindRefResolver()
+        FMLCommonHandler.instance().bus().register(MateriaAchievementEvents)
         if (MateriaConfig.metalWhitelist.isEmpty()) {
             MateriaConfig.metalWhitelist = defaultMetalWhitelist()
         }
@@ -109,4 +116,20 @@ internal fun configureMateriaMetals(config: Configuration): List<String> {
 private fun validMetalNames(names: Iterable<String>): List<String> {
     val validName = Regex("[A-Za-z0-9_.-]+")
     return names.map(String::trim).filter(validName::matches).distinctBy(String::lowercase)
+}
+
+private object MateriaAchievementEvents {
+    @SubscribeEvent
+    fun onItemSmelted(event: PlayerEvent.ItemSmeltedEvent) {
+        val smelted = event.smelting ?: return
+        val isMetalIngot =
+            MetalCatalog.names().any { metal ->
+                MetalCatalog.candidates(metal, MetalForm.INGOT).any {
+                    OreDictionary.itemMatches(it, smelted, false)
+                }
+            }
+        if (isMetalIngot) {
+            OoenAchievements.grant(event.player, OoenAchievement.FIRST_METAL)
+        }
+    }
 }

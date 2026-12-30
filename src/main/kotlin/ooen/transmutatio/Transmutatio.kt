@@ -1,5 +1,6 @@
 package ooen.transmutatio
 
+import cpw.mods.fml.common.FMLCommonHandler
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
@@ -71,6 +72,7 @@ object Transmutatio {
         fluidBuckets = registerFabricaeFluids() + (witchWater to witchWaterBucket)
         MinecraftForge.EVENT_BUS.register(SaltBottle)
         MinecraftForge.EVENT_BUS.register(this)
+        FMLCommonHandler.instance().bus().register(GlassBarrelAchievementEvents)
 
         endCake =
             EndCake { TransmutatioConfig.endCake.allowEatingWhileFull }

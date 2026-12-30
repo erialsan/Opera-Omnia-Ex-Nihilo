@@ -373,6 +373,7 @@ internal class Sieve(
         val recipe = recipeInput(input, tier, center.hasWaterAbove()) ?: return
         val progress = center.progress
         if (!sift(center, recipe, tier, player)) return
+        var siftedCount = 1
         val world = center.worldObj
         val sound = recipe.block.stepSound
         world.playSoundEffect(
@@ -390,9 +391,12 @@ internal class Sieve(
                     data.progress == progress &&
                     ItemStack.areItemStacksEqual(data.input, input)
             if (matches() && canUseNeighbor(data, player, side) && matches()) {
-                recipeInput(input, tier, data.hasWaterAbove())?.let { sift(data, it, tier, player) }
+                recipeInput(input, tier, data.hasWaterAbove())?.let {
+                    if (sift(data, it, tier, player)) siftedCount++
+                }
             }
         }
+        checkFullSieveArrayAchievement(player, compressed, siftedCount)
     }
 
     fun recipeInput(
@@ -514,6 +518,18 @@ internal class Sieve(
             block.getIcon(1, stack.itemDamage)
                 ?: return Surface(installedMeshIcon(tier), height, doubleSided = true)
         return Surface(icon, height, block.getRenderColor(stack.itemDamage), doubleSided = true)
+    }
+}
+
+private fun checkFullSieveArrayAchievement(
+    player: EntityPlayer,
+    compressed: Boolean,
+    siftedCount: Int,
+) {
+    val sideLength = Cribrum.sieveRange * 2 + 1
+    val fullGrid = maxOf(2, sideLength * sideLength)
+    if (!compressed && siftedCount >= fullGrid) {
+        OoenAchievements.grant(player, OoenAchievement.FULL_SIEVE_ARRAY)
     }
 }
 

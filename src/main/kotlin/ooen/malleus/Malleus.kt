@@ -248,6 +248,9 @@ private fun applyCrushing(
         if (dust != null && event.drops.any { it.item === dust }) {
             OoenAchievements.grant(player, OoenAchievement.DUST)
         }
+        if (tool.item is OreSmasher) {
+            OoenAchievements.grant(player, OoenAchievement.ORE_SMASHER)
+        }
     }
 }
 
@@ -406,9 +409,15 @@ internal open class Hammer(
 private object MalleusAchievementEvents {
     @SubscribeEvent
     fun onItemCrafted(event: PlayerEvent.ItemCraftedEvent) {
-        val hammer = event.crafting?.item as? Hammer ?: return
-        if (hammer.compressed) {
-            OoenAchievements.grant(event.player, OoenAchievement.COMPRESSED_HAMMER)
+        val item = event.crafting?.item ?: return
+        when {
+            item is Hammer && item.compressed -> {
+                OoenAchievements.grant(event.player, OoenAchievement.COMPRESSED_HAMMER)
+            }
+
+            item is OreSmasher -> {
+                OoenAchievements.grant(event.player, OoenAchievement.ORE_SMASHER)
+            }
         }
     }
 

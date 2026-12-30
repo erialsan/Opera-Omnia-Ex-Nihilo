@@ -25,6 +25,8 @@ import ooen.fundamentum.COMPOST_CAPACITY
 import ooen.fundamentum.COMPOST_TICKS
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.SummoningDoll
+import ooen.transmutatio.ALL_GLASS_BARRELS_MASK
+import ooen.transmutatio.glassBarrelBit
 import ooen.vessel.VesselAlchemy
 
 internal fun checkAchievements(controller: LoadController) {
@@ -97,8 +99,22 @@ internal fun checkAchievements(controller: LoadController) {
         }
     }
     checkNoAchievementOnConnectingLines()
+    checkGlassBarrelBitmask()
     checkAchievementLangFiles()
     checkBarrelCompostAchievementFlag()
+}
+
+private fun checkGlassBarrelBitmask() {
+    val clear = checkNotNull(GameRegistry.findBlock("ooen_transmutatio", "glass_barrel"))
+    val stained = checkNotNull(GameRegistry.findBlock("ooen_transmutatio", "stained_glass_barrel"))
+    var mask = glassBarrelBit(ItemStack(clear))
+    for (color in 0..15) {
+        mask = mask or glassBarrelBit(ItemStack(stained, 1, color))
+    }
+    check(mask == ALL_GLASS_BARRELS_MASK) {
+        "Glass barrel bitmask mismatch: got $mask, expected $ALL_GLASS_BARRELS_MASK"
+    }
+    check(glassBarrelBit(ItemStack(Blocks.glass)) == 0)
 }
 
 private fun checkNoAchievementOnConnectingLines() {

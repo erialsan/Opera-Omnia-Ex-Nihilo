@@ -101,8 +101,15 @@ private object IndustriaAchievementEvents {
     fun onItemCrafted(event: PlayerEvent.ItemCraftedEvent) {
         val item = event.crafting?.item ?: return
         val rotary = Block.getBlockFromItem(item) as? RotaryBlock ?: return
-        if (rotary.part == RotaryPart.WHEEL) {
-            OoenAchievements.grant(event.player, OoenAchievement.WATERWHEEL)
+        when (rotary.part) {
+            RotaryPart.WHEEL -> OoenAchievements.grant(event.player, OoenAchievement.WATERWHEEL)
+
+            RotaryPart.GRINDER,
+            RotaryPart.SIFTER -> {
+                OoenAchievements.grant(event.player, OoenAchievement.ROTARY_MACHINE)
+            }
+
+            RotaryPart.AXLE -> Unit
         }
     }
 }
