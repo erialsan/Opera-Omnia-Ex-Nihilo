@@ -1,8 +1,11 @@
 package ooen.vita
 
+import cpw.mods.fml.common.FMLCommonHandler
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
+import cpw.mods.fml.common.eventhandler.SubscribeEvent
+import cpw.mods.fml.common.gameevent.PlayerEvent
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.block.BlockDispenser
 import net.minecraft.dispenser.BehaviorDefaultDispenseItem
@@ -14,6 +17,8 @@ import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.core.OoenConfigRegistry
 import ooen.core.netheriteIngots
 import ooen.fundamentum.Fundamentum
@@ -50,6 +55,7 @@ object Vita {
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
         OoenConfigRegistry.register("vita", VitaConfig::class.java)
+        FMLCommonHandler.instance().bus().register(VitaAchievementEvents)
         Fundamentum.addCreativeTabPostProcessor(::groupAnimalBaits)
         Dolls.register()
         GameRegistry.registerTileEntity(BaitSpawner::class.java, "ooen_vita:bait")
@@ -106,6 +112,16 @@ object Vita {
         }
         if (netheriteIngots().isNotEmpty()) {
             wateringCans.getValue(ToolTier.NETHERITE).setCreativeTab(Fundamentum.creativeTab)
+        }
+    }
+}
+
+private object VitaAchievementEvents {
+    @SubscribeEvent
+    fun onItemCrafted(event: PlayerEvent.ItemCraftedEvent) {
+        val can = event.crafting?.item as? WateringCan ?: return
+        if (can.tier == ToolTier.EMERALD) {
+            OoenAchievements.grant(event.player, OoenAchievement.EMERALD_WATERING_CAN)
         }
     }
 }

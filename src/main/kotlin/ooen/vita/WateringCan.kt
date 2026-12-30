@@ -22,6 +22,8 @@ import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.ItemFluidContainer
+import ooen.core.OoenAchievement
+import ooen.core.OoenAchievements
 import ooen.core.blockExists
 import ooen.core.canMineBlock
 import ooen.core.getBlock
@@ -30,7 +32,8 @@ import ooen.core.setBlockMetadataWithNotify
 import ooen.core.setBlockToAir
 import ooen.tool.ToolTier
 
-internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME shl tier.ordinal) {
+internal class WateringCan(val tier: ToolTier) :
+    ItemFluidContainer(0, BUCKET_VOLUME shl tier.ordinal) {
     private val radius = tier.ordinal
 
     init {
@@ -123,6 +126,9 @@ internal class WateringCan(tier: ToolTier) : ItemFluidContainer(0, BUCKET_VOLUME
         if (watered) {
             lastWateringTick[player] = tick
             if (!player.capabilities.isCreativeMode) drain(action.stack, WATER_PER_USE, true)
+            if (tier == ToolTier.EMERALD) {
+                OoenAchievements.grant(player, OoenAchievement.EMERALD_WATERING_CAN)
+            }
             action.world.func_147487_a(
                 "splash",
                 hit.x + 0.5,

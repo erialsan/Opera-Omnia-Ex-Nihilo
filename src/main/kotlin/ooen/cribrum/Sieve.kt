@@ -28,6 +28,7 @@ import net.minecraftforge.common.util.FakePlayer
 import net.minecraftforge.event.ForgeEventFactory
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.Action
 import ooen.client.OpenBlockRenderer.Surface
+import ooen.core.OoenAchievement
 import ooen.core.OoenAchievements
 import ooen.core.VanillaWood
 import ooen.core.blockExists
@@ -434,7 +435,10 @@ internal class Sieve(
             val eligible = SieveRecipes.dropsFor(input).filter { hasWater || !it.requiresWater }
             val drops = SieveRecipes.rollDrops(eligible, tier, world.rand, installedMesh, batches)
             data.finishSifting(drops)
-            player?.let(data::collectOutput)
+            player?.let {
+                data.collectOutput(it)
+                if (compressed) OoenAchievements.grant(it, OoenAchievement.COMPRESSED_SIEVE)
+            }
         }
         return advanced
     }

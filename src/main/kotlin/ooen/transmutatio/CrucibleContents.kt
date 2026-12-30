@@ -135,6 +135,10 @@ internal class CrucibleContents :
                 OoenAchievements.grant(player, OoenAchievement.WITCH_WATER)
             }
 
+            crucible?.isWooden == true && fluid === FluidRegistry.WATER -> {
+                OoenAchievements.grant(player, OoenAchievement.WOODEN_CRUCIBLE)
+            }
+
             crucible?.isWooden == false && fluid === FluidRegistry.LAVA -> {
                 OoenAchievements.grant(player, OoenAchievement.CRUCIBLE_LAVA)
             }

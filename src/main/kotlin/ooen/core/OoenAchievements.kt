@@ -10,6 +10,7 @@ import net.minecraft.stats.Achievement
 import net.minecraftforge.common.AchievementPage
 import net.minecraftforge.common.util.FakePlayer
 
+private const val ROW_HIGH = -4
 private const val ROW_TOP = -2
 private const val ROW_MAIN = 0
 private const val ROW_BOTTOM = 2
@@ -69,6 +70,25 @@ internal enum class OoenAchievement(
         parent = CROOK,
         icon = AchievementIcon("ooen_fundamentum", "barrel"),
     ),
+    EMERALD_WATERING_CAN(
+        id = "emerald_watering_can",
+        pos = AchievementPos(COL_EARLY, ROW_HIGH),
+        parent = COMPOST_BARREL,
+        icon = AchievementIcon("ooen_vita", "emerald_watering_can"),
+        special = true,
+    ),
+    WOODEN_CRUCIBLE(
+        id = "wooden_crucible",
+        pos = AchievementPos(COL_START, ROW_BOTTOM),
+        parent = CROOK,
+        icon = AchievementIcon("ooen_transmutatio", "wooden_crucible"),
+    ),
+    WITCH_WATER(
+        id = "witch_water",
+        pos = AchievementPos(COL_EARLY, ROW_BOTTOM),
+        parent = WOODEN_CRUCIBLE,
+        icon = AchievementIcon("ooen_transmutatio", "witch_water_bucket"),
+    ),
     INFESTED_LEAVES(
         id = "infested_leaves",
         pos = AchievementPos(COL_EARLY, ROW_MAIN),
@@ -80,6 +100,12 @@ internal enum class OoenAchievement(
         pos = AchievementPos(COL_SIEVE, ROW_MAIN),
         parent = INFESTED_LEAVES,
         icon = AchievementIcon("ooen_cribrum", "sieve"),
+    ),
+    COMPRESSED_SIEVE(
+        id = "compressed_sieve",
+        pos = AchievementPos(COL_SIEVE, ROW_BOTTOM),
+        parent = SIEVE,
+        icon = AchievementIcon("ooen_compressio", "compressed_sieve"),
     ),
     MESH_STRING(
         id = "mesh_string",
@@ -118,17 +144,17 @@ internal enum class OoenAchievement(
         icon = AchievementIcon("ooen_cribrum", "string_mesh", MESH_META_EMERALD),
         special = true,
     ),
-    WITCH_WATER(
-        id = "witch_water",
-        pos = AchievementPos(COL_MID, ROW_BOTTOM),
-        parent = SIEVE,
-        icon = AchievementIcon("ooen_transmutatio", "witch_water_bucket"),
-    ),
     HAMMER(
         id = "hammer",
         pos = AchievementPos(COL_MID, ROW_MAIN),
         parent = SIEVE,
         icon = AchievementIcon("ooen_malleus", "stone_hammer"),
+    ),
+    COMPRESSED_HAMMER(
+        id = "compressed_hammer",
+        pos = AchievementPos(COL_MID, ROW_BOTTOM),
+        parent = HAMMER,
+        icon = AchievementIcon("ooen_malleus", "compressed_stone_hammer"),
     ),
     CRUCIBLE_LAVA(
         id = "crucible_lava",

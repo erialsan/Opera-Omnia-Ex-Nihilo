@@ -1,10 +1,12 @@
 package ooen.malleus
 
+import cpw.mods.fml.common.FMLCommonHandler
 import cpw.mods.fml.common.Mod
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent
 import cpw.mods.fml.common.event.FMLPostInitializationEvent
 import cpw.mods.fml.common.event.FMLPreInitializationEvent
 import cpw.mods.fml.common.eventhandler.SubscribeEvent
+import cpw.mods.fml.common.gameevent.PlayerEvent
 import cpw.mods.fml.common.registry.EntityRegistry
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
@@ -112,6 +114,7 @@ object Malleus {
         registerCrushedRock("crushed_netherrack", NETHERRACK_TINT)
         registerCrushedRock("crushed_end_stone", END_STONE_TINT)
         MinecraftForge.EVENT_BUS.register(this)
+        FMLCommonHandler.instance().bus().register(MalleusAchievementEvents)
         GameRegistry.registerItem(ChickenStick, "chicken_stick")
         BatZapper.register()
         Sawdust.register()
@@ -235,6 +238,9 @@ private fun applyCrushing(
     if (!event.isSilkTouching && (powered == null || powered.consumeHarvestEnergy(tool))) {
         replaceHarvestDrops(event, recipe)
         OoenAchievements.grant(player, OoenAchievement.HAMMER)
+        if (recipe.kind == CrushingRecipe.Kind.COMPRESSED) {
+            OoenAchievements.grant(player, OoenAchievement.COMPRESSED_HAMMER)
+        }
     }
 }
 
@@ -387,5 +393,15 @@ internal open class Hammer(
         items: MutableList<ItemStack>,
     ) {
         if (creativeTab != null) super.getSubItems(item, tab, items)
+    }
+}
+
+private object MalleusAchievementEvents {
+    @SubscribeEvent
+    fun onItemCrafted(event: PlayerEvent.ItemCraftedEvent) {
+        val hammer = event.crafting?.item as? Hammer ?: return
+        if (hammer.compressed) {
+            OoenAchievements.grant(event.player, OoenAchievement.COMPRESSED_HAMMER)
+        }
     }
 }

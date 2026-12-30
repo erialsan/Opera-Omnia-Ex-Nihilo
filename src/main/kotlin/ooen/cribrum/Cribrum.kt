@@ -232,9 +232,13 @@ private object CribrumAchievementEvents {
     fun onItemCrafted(event: PlayerEvent.ItemCraftedEvent) {
         val crafted = event.crafting ?: return
         val item = crafted.item ?: return
+        val block = Block.getBlockFromItem(item)
         when {
-            Block.getBlockFromItem(item) is Sieve -> {
+            block is Sieve -> {
                 OoenAchievements.grant(event.player, OoenAchievement.SIEVE)
+                if (block.compressed) {
+                    OoenAchievements.grant(event.player, OoenAchievement.COMPRESSED_SIEVE)
+                }
             }
 
             item is StringMesh -> {
