@@ -122,11 +122,14 @@ internal open class AutoMachineBlock(
         tag: NBTTagCompound,
     ) {
         val machine = context.tile as? AutoMachineTile<*> ?: return
+        val status = machine.status
         tag.setInteger("OoenEnergy", machine.getEnergyStored(ForgeDirection.UNKNOWN))
         tag.setString("OoenPowerKey", machine.spec.power.kind.wailaTooltipKey)
         tag.setInteger("OoenMaxEnergy", machine.getMaxEnergyStored(ForgeDirection.UNKNOWN))
         tag.setInteger("OoenProgress", (machine.progress * 100).toInt())
-        tag.setBoolean("OoenOutputBlocked", machine.outputBlocked)
+        tag.setBoolean("OoenOutputBlocked", status == MachineStatus.OUTPUT_BLOCKED)
+        tag.setInteger("OoenStatus", status.ordinal)
+        tag.setString("OoenStatusKey", machine.spec.statusLangKey(status))
     }
 
     override fun appendInspectionTooltip(
@@ -143,7 +146,16 @@ internal open class AutoMachineBlock(
                 NumberFormatUtil.formatNumber(tag.getInteger("OoenMaxEnergy")),
             )
         )
-        if (tag.getBoolean("OoenOutputBlocked")) {
+        if (tag.hasKey("OoenStatus")) {
+            val status =
+                MachineStatus.entries.getOrNull(tag.getInteger("OoenStatus")) ?: MachineStatus.IDLE
+            if (status == MachineStatus.RUNNING) {
+                tooltip.add(inspectionText("ooen.machine.progress", tag.getInteger("OoenProgress")))
+            } else {
+                val statusKey = tag.getString("OoenStatusKey").ifEmpty { status.langKey }
+                tooltip.add(inspectionText(statusKey))
+            }
+        } else if (tag.getBoolean("OoenOutputBlocked")) {
             tooltip.add(inspectionText("ooen.machine.output_blocked"))
         } else {
             tooltip.add(inspectionText("ooen.machine.progress", tag.getInteger("OoenProgress")))

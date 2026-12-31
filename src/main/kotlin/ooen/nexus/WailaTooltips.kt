@@ -12,9 +12,11 @@ import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.world.World
 import ooen.cribrum.Sieve
+import ooen.cribrum.Strainer
 import ooen.fundamentum.CompostBarrel
 import ooen.fundamentum.InfestedLeaves
 import ooen.industria.AutoMachineBlock
+import ooen.industria.rotation.RotaryBlock
 import ooen.transmutatio.Crucible
 import ooen.vessel.BlockInspectionContext
 import ooen.vessel.InspectableBlock
@@ -30,6 +32,8 @@ internal object WailaTooltips : IWailaDataProvider {
                 CompostBarrel::class.java,
                 Crucible::class.java,
                 Sieve::class.java,
+                Strainer::class.java,
+                RotaryBlock::class.java,
                 AnimalBait::class.java,
             )) {
             registrar.registerBodyProvider(this, blockClass)

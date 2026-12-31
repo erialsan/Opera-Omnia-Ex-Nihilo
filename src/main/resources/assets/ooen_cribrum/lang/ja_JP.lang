@@ -47,7 +47,10 @@ item.ooen.basalt_pebble.name=玄武岩の小石
 item.ooen.crimson_nylium_spores.name=真紅のナイリウムの胞子
 item.ooen.warped_nylium_spores.name=歪んだナイリウムの胞子
 
-ooen.nei.sieve.requires_water=篩の上に水源が必要
+ooen.nei.sieve.requires_water=上に水源が必要
+ooen.strainer.needs_water=真上に水源が必要
+ooen.strainer.catches=保管中：%s/%s スロット
+ooen.strainer.full=満杯（%s/%s スロット）
 
 ooen_cribrum.config.sieve=篩
 ooen_cribrum.config.sieve.sieverange=連動する周囲の篩の半径

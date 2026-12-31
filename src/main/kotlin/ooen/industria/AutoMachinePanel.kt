@@ -51,7 +51,7 @@ internal fun autoMachinePanel(
                     .pos(36, if (tile.usesTool) 31 else 43)
             )
     if (tile.usesTool) panel.child(toolSlotWidget(tile, slotBackground))
-    panel.child(machineProgressBar(status))
+    panel.child(machineProgressBar(tile, status))
     if (tile.hasRedstoneControl) panel.child(redstoneControl(tile, sync))
     panel.child(
         SlotGroupWidget.playerInventory(7, true) { _, slot -> slot.background(slotBackground) }
@@ -65,12 +65,17 @@ internal fun autoMachinePanel(
         )
     }
     for ((index, upgrade) in tile.upgrades.withIndex()) {
+        val slotIndex = tile.upgradeSlot(index)
         panel.child(
             ItemSlot()
-                .slot(ModularSlot(tile.slots, tile.upgradeSlot(index)))
+                .slot(ModularSlot(tile.slots, slotIndex))
                 .background(slotBackground)
                 .pos(63 + index % 2 * 18, if (index < 2) 60 else 24)
-                .tooltipDynamic { it.addLine(IKey.lang("item.ooen.${upgrade.id}.name")) }
+                .tooltipDynamic { tooltip ->
+                    if (tile.slots.getStackInSlot(slotIndex) == null) {
+                        tooltip.addLine(IKey.lang("item.ooen.${upgrade.id}.name"))
+                    }
+                }
         )
     }
     return panel
@@ -86,7 +91,7 @@ private fun toolSlotWidget(
         .pos(36, 60)
         .tooltipDynamic { tooltip ->
             if (tile.slots.getStackInSlot(TOOL_SLOT) == null) {
-                tooltip.addLine(IKey.lang("ooen.machine.tool_slot"))
+                tooltip.addLine(IKey.lang(tile.spec.toolSlotKey))
             }
         }
 
@@ -160,7 +165,10 @@ private fun manaBarArea(
         .subAreaXYWH(x, y, 16, 70)
         .build()
 
-private fun machineProgressBar(status: IntSyncValue): ProgressWidget =
+private fun machineProgressBar(
+    tile: AutoMachineTile<*>,
+    status: IntSyncValue,
+): ProgressWidget =
     ProgressWidget()
         .texture(GuiTextures.PROGRESS_ARROW, 20)
         .syncHandler("progress")
@@ -168,5 +176,5 @@ private fun machineProgressBar(status: IntSyncValue): ProgressWidget =
         .pos(72, 43)
         .tooltipDynamic { tooltip ->
             val current = MachineStatus.entries.getOrNull(status.intValue) ?: MachineStatus.IDLE
-            tooltip.addLine(IKey.lang(current.langKey))
+            tooltip.addLine(IKey.lang(tile.spec.statusLangKey(current)))
         }

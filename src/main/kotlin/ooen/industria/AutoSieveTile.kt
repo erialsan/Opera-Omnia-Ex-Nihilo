@@ -10,11 +10,18 @@ import ooen.cribrum.StringMesh
 
 private const val FORTUNE_EXTRA_BATCH_ODDS = 4
 
+internal val MESH_TOOL_MODE =
+    ToolMode.Required(
+        slotKey = "ooen.machine.mesh_slot",
+        missingKey = "ooen.machine.status.no_mesh",
+    )
+
 internal open class AutoSieveTile(
     spec: MachineSpec =
         MachineSpec(
             id = "auto_sieve",
             upgrades = SieveUpgrade.entries,
+            toolMode = MESH_TOOL_MODE,
         )
 ) : AutoMachineTile<AutoSieveTile.Recipe>(spec) {
     class Recipe(

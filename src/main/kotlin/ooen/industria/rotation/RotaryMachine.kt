@@ -32,6 +32,15 @@ internal abstract class RotaryMachine(id: String) :
     protected val input: ItemStack?
         get() = getStackInSlot(INPUT)
 
+    internal val inputStack: ItemStack?
+        get() = input
+
+    internal val currentTorque: Int
+        get() = abs(shaftTorque())
+
+    internal val occupiedOutputCount: Int
+        get() = outputSlots.count { getStackInSlot(it) != null }
+
     protected abstract fun accepts(stack: ItemStack): Boolean
 
     protected abstract fun canWork(): Boolean

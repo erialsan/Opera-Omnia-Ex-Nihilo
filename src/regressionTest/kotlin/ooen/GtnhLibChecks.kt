@@ -26,6 +26,7 @@ import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
+import net.minecraft.util.StatCollector
 import net.minecraft.util.StringTranslate
 import net.minecraft.util.Vec3
 import net.minecraftforge.common.util.ForgeDirection
@@ -44,6 +45,7 @@ import ooen.fundamentum.InfestedLeaves
 import ooen.industria.AUTO_SIEVE_OUTLINE
 import ooen.industria.AutoMachineBlock
 import ooen.industria.AutoSieveTile
+import ooen.industria.MachineStatus
 import ooen.industria.rotation.ROTARY_FACING
 import ooen.industria.rotation.RotaryBlock
 import ooen.industria.rotation.RotaryFacing
@@ -376,7 +378,15 @@ private fun checkJsonBlockModels() {
 }
 
 private fun checkNumberFormatting(world: FeatureTestWorld) {
-    for (domain in listOf("ooen_fundamentum", "ooen_transmutatio", "ooen_industria", "ooen_vita")) {
+    for (domain in
+        listOf(
+            "ooen_fundamentum",
+            "ooen_cribrum",
+            "ooen_transmutatio",
+            "ooen_industria",
+            "ooen_vita",
+            "ooen_nexus",
+        )) {
         val stream =
             requireNotNull(
                 RegressionTests::class.java.getResourceAsStream("/assets/$domain/lang/en_US.lang")
@@ -449,6 +459,68 @@ private fun checkNumberFormatting(world: FeatureTestWorld) {
             }
         ) {
             "Unexpected machine lines: $machineLines"
+        }
+
+        val noToolTag =
+            NBTTagCompound().apply {
+                setInteger("OoenEnergy", 0)
+                setInteger("OoenMaxEnergy", 10_000)
+                setString("OoenPowerKey", "ooen.machine.energy")
+                setInteger("OoenStatus", MachineStatus.NO_TOOL.ordinal)
+                setString("OoenStatusKey", "ooen.machine.status.no_mesh")
+            }
+        val noToolLines = mutableListOf<String>()
+        machine.appendInspectionTooltip(
+            BlockInspectionContext(world, pos, null, noToolTag),
+            noToolLines,
+        )
+        check(noToolLines.any { it == "Insert a mesh" }) {
+            "Expected missing-mesh Waila status: $noToolLines"
+        }
+
+        val strainer = Strainer(VanillaWood.OAK)
+        val dryStrainerLines = mutableListOf<String>()
+        strainer.appendInspectionTooltip(
+            BlockInspectionContext(
+                world,
+                pos,
+                null,
+                NBTTagCompound().apply {
+                    setBoolean("OoenHasWater", false)
+                    setInteger("OoenCatchSlots", 0)
+                    setInteger("OoenMaxSlots", 8)
+                },
+            ),
+            dryStrainerLines,
+        )
+        check(dryStrainerLines.any { it == "Needs a water source above" }) {
+            "Unexpected strainer lines: $dryStrainerLines"
+        }
+
+        val sifter = RotaryBlock(RotaryPart.SIFTER)
+        val sifterLines = mutableListOf<String>()
+        sifter.appendInspectionTooltip(
+            BlockInspectionContext(
+                world,
+                pos,
+                null,
+                NBTTagCompound().apply {
+                    setBoolean("OoenNeedsSieve", true)
+                    setInteger("OoenTorque", 0)
+                },
+            ),
+            sifterLines,
+        )
+        check(
+            sifterLines.contains("Place a regular sieve above") &&
+                sifterLines.contains("No rotary power")
+        ) {
+            "Unexpected rotary sifter lines: $sifterLines"
+        }
+
+        for (doll in listOf("pech_doll", "crimson_doll", "coven_doll")) {
+            val key = "item.ooen.$doll.desc"
+            check(StatCollector.canTranslate(key)) { "Missing doll tooltip key: $key" }
         }
     } finally {
         NumberFormatConfig.useForgeFluidMillibuckets = previousUnit

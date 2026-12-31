@@ -2,6 +2,7 @@ package ooen.nexus
 
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.item.ItemStack
+import net.minecraft.util.StatCollector
 import ooen.tool.TinkersHarvestModifier
 import tconstruct.library.crafting.ModifyBuilder
 import tconstruct.library.tools.ToolCore
@@ -29,7 +30,7 @@ internal fun registerTinkersHarvestModifiers() {
             ItemStack(crook),
             TinkersHarvestModifier.CROOKING,
             "\u00a77",
-            "Crooking",
+            StatCollector.translateToLocal("ooen.modifier.crooking"),
             sharedTools,
         )
     )
@@ -37,8 +38,8 @@ internal fun registerTinkersHarvestModifiers() {
         HarvestModifier(
             ItemStack(hammer),
             TinkersHarvestModifier.SMASHING,
-            "\u00a79",
-            "Smashing",
+            "\u00a7b",
+            StatCollector.translateToLocal("ooen.modifier.smashing"),
             sharedTools + setOf("Hammer", "Excavator", "Shovel"),
         )
     )

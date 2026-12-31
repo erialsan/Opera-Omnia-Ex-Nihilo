@@ -47,7 +47,10 @@ item.ooen.basalt_pebble.name=Basalt Pebble
 item.ooen.crimson_nylium_spores.name=Crimson Nylium Spores
 item.ooen.warped_nylium_spores.name=Warped Nylium Spores
 
-ooen.nei.sieve.requires_water=Requires a water source above the sieve
+ooen.nei.sieve.requires_water=Water above required
+ooen.strainer.needs_water=Needs a water source above
+ooen.strainer.catches=Stored: %s/%s slots
+ooen.strainer.full=Full (%s/%s slots)
 
 ooen_cribrum.config.sieve=Sieve
 ooen_cribrum.config.sieve.sieverange=Neighbor Sieve Range

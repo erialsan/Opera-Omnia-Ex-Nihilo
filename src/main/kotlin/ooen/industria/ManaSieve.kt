@@ -19,6 +19,7 @@ internal class ManaSieveTile :
             upgrades = listOf(SieveUpgrade.COMPRESSION),
             power = PowerSpec(PowerKind.MANA, MANA_CAPACITY, MANA_PER_TICK),
             redstone = RedstonePolicy.Fixed(RedstoneMode.IGNORE),
+            toolMode = MESH_TOOL_MODE,
         )
     ),
     IManaReceiver {

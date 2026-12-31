@@ -21,7 +21,8 @@ internal class SummoningDoll(
         tooltip: MutableList<String>,
         advanced: Boolean,
     ) {
-        tooltip.add(StatCollector.translateToLocal("$unlocalizedName.desc"))
+        val key = "$unlocalizedName.desc"
+        if (StatCollector.canTranslate(key)) tooltip.add(StatCollector.translateToLocal(key))
     }
 }
 

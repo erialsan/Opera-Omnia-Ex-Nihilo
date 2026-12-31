@@ -15,6 +15,7 @@ import cpw.mods.fml.relauncher.SideOnly
 import java.text.NumberFormat
 import net.minecraft.block.Block
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.FontRenderer
 import net.minecraft.client.gui.Gui
 import net.minecraft.init.Items
 import net.minecraft.item.Item
@@ -65,6 +66,9 @@ private const val OUTPUT_COLUMNS = 7
 internal const val OUTPUTS_PER_PAGE = OUTPUT_COLUMNS * 4
 private const val SLOT_EDGE = 17
 private const val LABEL_COLOR = 0x404040
+private const val OUTPUT_GRID_LABEL_Y = 82
+private const val OUTPUT_GRID_MAX_WIDTH = 154
+private const val PAGE_LABEL_GAP = 6
 
 private enum class Category(
     val id: String,
@@ -165,9 +169,25 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
 
     override fun newInstance(): TemplateRecipeHandler = ProcessHandler(category)
 
+    private fun outputGridDetailLines(
+        font: FontRenderer,
+        display: Display,
+    ): List<String> {
+        if (display.details.isEmpty()) return emptyList()
+        val reserved = display.pageLabel?.let { font.getStringWidth(it) + PAGE_LABEL_GAP } ?: 0
+        val maxWidth = (OUTPUT_GRID_MAX_WIDTH - reserved).coerceAtLeast(1)
+        return font.listFormattedStringToWidth(display.details, maxWidth)
+    }
+
     private fun display(recipe: Int): Display? = arecipes.getOrNull(recipe) as? Display
 
-    override fun getRecipeHeight(recipe: Int): Int = display(recipe)?.height ?: 0
+    override fun getRecipeHeight(recipe: Int): Int {
+        val display = display(recipe) ?: return 0
+        if (display.layout != Layout.OUTPUT_GRID) return display.height
+        val font = Minecraft.getMinecraft().fontRenderer
+        val lines = outputGridDetailLines(font, display)
+        return if (lines.size <= 1) 0 else OUTPUT_GRID_LABEL_Y + lines.size * font.FONT_HEIGHT + 3
+    }
 
     override fun loadCraftingRecipes(
         outputId: String,
@@ -239,9 +259,21 @@ private class ProcessHandler(private val category: Category) : TemplateRecipeHan
 
             Layout.OUTPUT_GRID -> {
                 font.drawString("→", 26, 24, LABEL_COLOR)
-                font.drawString(display.details, 6, 82, LABEL_COLOR)
+                for ((line, text) in outputGridDetailLines(font, display).withIndex()) {
+                    font.drawString(
+                        text,
+                        6,
+                        OUTPUT_GRID_LABEL_Y + line * font.FONT_HEIGHT,
+                        LABEL_COLOR,
+                    )
+                }
                 display.pageLabel?.let {
-                    font.drawString(it, 160 - font.getStringWidth(it), 82, LABEL_COLOR)
+                    font.drawString(
+                        it,
+                        160 - font.getStringWidth(it),
+                        OUTPUT_GRID_LABEL_Y,
+                        LABEL_COLOR,
+                    )
                 }
             }
 

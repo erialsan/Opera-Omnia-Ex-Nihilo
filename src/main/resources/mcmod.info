@@ -6,10 +6,10 @@
 		"description": "Early SkyBlock tools and composting.",
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}",
-		"url": "",
+		"url": "https://github.com/erialsan/Opera-Omnia-Ex-Nihilo",
 		"updateUrl": "",
-		"authorList": [],
-		"credits": "",
+		"authorList": ["erialsan"],
+		"credits": "See docs/credits.md and META-INF/licenses/ for third-party asset and code credits.",
 		"logoFile": "",
 		"screenshots": [],
 		"parent": "",
@@ -26,7 +26,7 @@
 	}, {
 		"modid": "ooen_cribrum",
 		"name": "Opera Omnia Ex Nihilo: Cribrum",
-		"description": "Manual sieves and meshes.",
+		"description": "Manual sieves, strainers, meshes, and seeds.",
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}"
 	}, {
@@ -38,7 +38,7 @@
 	}, {
 		"modid": "ooen_industria",
 		"name": "Opera Omnia Ex Nihilo: Industria",
-		"description": "RF-powered SkyBlock automation.",
+		"description": "Rotary power, Mana Sieve, and RF-powered SkyBlock automation.",
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}"
 	}, {

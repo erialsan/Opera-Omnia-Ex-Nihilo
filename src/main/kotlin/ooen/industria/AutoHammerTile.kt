@@ -15,6 +15,11 @@ internal class AutoHammerTile :
         MachineSpec(
             id = "auto_hammer",
             upgrades = SieveUpgrade.entries,
+            toolMode =
+                ToolMode.Required(
+                    slotKey = "ooen.machine.hammer_slot",
+                    missingKey = "ooen.machine.status.no_hammer",
+                ),
         )
     ) {
     private fun supportsCompressed(tool: ItemStack?): Boolean =

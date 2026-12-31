@@ -21,7 +21,10 @@ import ooen.client.OpenBlockRenderer.Surface
 import ooen.core.VanillaWood
 import ooen.core.blockPos
 import ooen.fundamentum.Fundamentum
+import ooen.vessel.BlockInspectionContext
+import ooen.vessel.InspectableBlock
 import ooen.vessel.ProcessingInventory
+import ooen.vessel.inspectionText
 
 private val MIN_CATCH_SECONDS: Int
     get() = CribrumConfig.strainer.minCatchSeconds
@@ -111,7 +114,35 @@ internal fun registerStrainers() {
 }
 
 internal class Strainer(private val wood: VanillaWood) :
-    Block(Material.wood), IBlockWithOutlineShape {
+    Block(Material.wood), InspectableBlock, IBlockWithOutlineShape {
+    override fun writeInspectionData(
+        context: BlockInspectionContext,
+        tag: NBTTagCompound,
+    ) {
+        val contents = context.tile as? StrainerContents ?: return
+        val used = (0..<contents.sizeInventory).count { contents.getStackInSlot(it) != null }
+        tag.setBoolean("OoenHasWater", context.world.hasWaterSource(context.pos.up()))
+        tag.setInteger("OoenCatchSlots", used)
+        tag.setInteger("OoenMaxSlots", contents.sizeInventory)
+    }
+
+    override fun appendInspectionTooltip(
+        context: BlockInspectionContext,
+        tooltip: MutableList<String>,
+    ) {
+        val tag = context.nbt ?: return
+        if (!tag.hasKey("OoenMaxSlots")) return
+        val used = tag.getInteger("OoenCatchSlots")
+        val max = tag.getInteger("OoenMaxSlots")
+        if (!tag.getBoolean("OoenHasWater")) {
+            tooltip.add(inspectionText("ooen.strainer.needs_water"))
+        } else if (used >= max) {
+            tooltip.add(inspectionText("ooen.strainer.full", used, max))
+        } else {
+            tooltip.add(inspectionText("ooen.strainer.catches", used, max))
+        }
+    }
+
     init {
         setBlockName("ooen.strainer${wood.suffix}")
         setHardness(STRAINER_HARDNESS)

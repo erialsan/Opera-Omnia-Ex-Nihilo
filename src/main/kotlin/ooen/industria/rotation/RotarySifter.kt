@@ -18,7 +18,9 @@ internal class RotarySifter : RotaryMachine("rotary_sifter") {
     override fun accepts(stack: ItemStack): Boolean =
         SieveRecipes.acceptsInput(stack, hasWater = true)
 
-    override fun canWork(): Boolean = sieveAt(blockPos().up()) != null
+    override fun canWork(): Boolean = hasSieveAbove()
+
+    internal fun hasSieveAbove(): Boolean = sieveAt(blockPos().up()) != null
 
     override fun process() {
         val origin = blockPos().up()

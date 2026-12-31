@@ -6,17 +6,24 @@ import com.gtnewhorizon.gtnhlib.api.blockstate.PropertyDefinition
 import com.gtnewhorizon.gtnhlib.util.DirectionUtil
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
+import kotlin.math.abs
 import net.minecraft.block.Block
 import net.minecraft.block.material.Material
 import net.minecraft.entity.EntityLivingBase
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.ItemStack
+import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.AxisAlignedBB
 import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
 import ooen.fundamentum.Fundamentum
+import ooen.vessel.BlockInspectionContext
+import ooen.vessel.InspectableBlock
+import ooen.vessel.appendBufferedInput
+import ooen.vessel.inspectionText
+import ooen.vessel.writeBufferedInput
 
 private var staticRenderId = -1
 
@@ -46,7 +53,52 @@ internal val ROTARY_FACING: MetaProperty<RotaryFacing> =
         RotaryFacing.WEST,
     )
 
-internal class RotaryBlock(val part: RotaryPart) : Block(part.material), IBlockWithProperties {
+internal class RotaryBlock(val part: RotaryPart) :
+    Block(part.material), InspectableBlock, IBlockWithProperties {
+    override fun writeInspectionData(
+        context: BlockInspectionContext,
+        tag: NBTTagCompound,
+    ) {
+        val machine = context.tile as? RotaryMachine
+        if (machine != null) {
+            tag.setInteger("OoenTorque", machine.currentTorque)
+            if (machine is RotarySifter) {
+                tag.setBoolean("OoenNeedsSieve", !machine.hasSieveAbove())
+            }
+            writeBufferedInput(tag, machine.inputStack)
+            tag.setInteger("OoenOutputSlots", machine.occupiedOutputCount)
+        } else {
+            val meta = context.world.getBlockMetadata(context.pos.x, context.pos.y, context.pos.z)
+            tag.setInteger(
+                "OoenTorque",
+                abs(context.world.rotaryPower(context.pos, RotationAxis.from(meta))),
+            )
+        }
+    }
+
+    override fun appendInspectionTooltip(
+        context: BlockInspectionContext,
+        tooltip: MutableList<String>,
+    ) {
+        val tag = context.nbt ?: return
+        if (tag.getBoolean("OoenNeedsSieve")) {
+            tooltip.add(inspectionText("ooen.rotary.needs_sieve"))
+        }
+        if (tag.hasKey("OoenTorque")) {
+            val torque = tag.getInteger("OoenTorque")
+            tooltip.add(
+                if (torque > 0) {
+                    inspectionText("ooen.rotary.torque", torque)
+                } else {
+                    inspectionText("ooen.rotary.no_torque")
+                }
+            )
+        }
+        appendBufferedInput(tag, tooltip)
+        val outputs = tag.getInteger("OoenOutputSlots")
+        if (outputs > 0) tooltip.add(inspectionText("ooen.rotary.output_slots", outputs))
+    }
+
     override fun defineProperties(builder: PropertyDefinition.Builder) {
         builder.add(ROTARY_FACING)
     }
