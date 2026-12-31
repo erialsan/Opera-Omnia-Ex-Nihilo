@@ -10,19 +10,14 @@ import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
 import ooen.core.data.CompactStack
 import ooen.core.data.DataDirectory
-import ooen.core.data.DataSource
 import ooen.core.data.EntryHeader
 import ooen.core.data.OreIdSet
 import ooen.core.data.RefResolver
-import ooen.core.data.StagedRegistry
+import ooen.core.data.StagedRow
 import ooen.core.data.StreamingJson
 import ooen.core.data.StreamingJson.nextIntExact
 
 internal object PlantInputs {
-    private const val RESOURCE = "/ooen/fundamentum/plant_inputs.json"
-    private const val COMPOST_RESOURCE = "/ooen/fundamentum/compost_inputs.json"
-    private val recipeResources = mutableListOf(RESOURCE)
-
     private var itemMetas = IdentityHashMap<Item, IntArray>()
     private var oreIds = OreIdSet.EMPTY
     private var oreNames = emptyArray<String>()
@@ -46,22 +41,17 @@ internal object PlantInputs {
         data class OreKey(val ore: String) : PlantEntry
     }
 
-    fun addRecipeResource(path: String) {
-        if (path !in recipeResources) recipeResources.add(path)
-    }
-
     fun load() {
-        val plantStaged = StagedRegistry<PlantEntry>()
-        for (source in DataDirectory.directorySources("registries/plant_inputs", recipeResources)) {
-            readPlantSource(source, plantStaged)
-        }
+        val plantStaged =
+            StreamingJson.loadStaged(DataDirectory.directorySources("registries/plant_inputs")) {
+                PlantRow()
+            }
         compilePlants(plantStaged.activeValues())
 
-        val compostStaged = StagedRegistry<CompostEntry>()
-        for (source in
-            DataDirectory.directorySources("registries/compost", listOf(COMPOST_RESOURCE))) {
-            readCompostSource(source, compostStaged)
-        }
+        val compostStaged =
+            StreamingJson.loadStaged(DataDirectory.directorySources("registries/compost")) {
+                CompostRow()
+            }
         val groupedCompost = IdentityHashMap<Item, LinkedHashMap<Int, CompostEntry>>()
         for (entry in compostStaged.activeValues()) {
             groupedCompost.getOrPut(entry.item, ::linkedMapOf)[entry.metadata] = entry
@@ -157,34 +147,26 @@ internal object PlantInputs {
             .toList()
 }
 
-private fun readPlantSource(
-    source: DataSource,
-    staged: StagedRegistry<PlantInputs.PlantEntry>,
-) {
-    StreamingJson.forEachObjectInArray(source) { _, reader ->
-        val header = EntryHeader()
-        var itemRef: String? = null
-        var ore: String? = null
-        var metadata: Int? = null
-        while (reader.hasNext()) {
-            val name = reader.nextName()
-            if (header.tryReadField(name, reader)) continue
-            when (name) {
-                "item" -> itemRef = reader.nextString()
-                "ore" -> ore = reader.nextString()
-                "metadata" -> metadata = reader.nextIntExact()
-                else -> reader.skipValue()
-            }
-        }
-        if (header.disabled) {
-            staged.disable(header.id)
-            return@forEachObjectInArray
-        }
-        if (!header.shouldLoad()) return@forEachObjectInArray
-        resolvePlantEntry(itemRef, ore, metadata, header.isOptional)?.let {
-            staged.put(header.id, it)
+private class PlantRow : StagedRow<PlantInputs.PlantEntry> {
+    override val header = EntryHeader()
+    var itemRef: String? = null
+    var ore: String? = null
+    var metadata: Int? = null
+
+    override fun readField(
+        name: String,
+        reader: JsonReader,
+    ) {
+        when (name) {
+            "item" -> itemRef = reader.nextString()
+            "ore" -> ore = reader.nextString()
+            "metadata" -> metadata = reader.nextIntExact()
+            else -> reader.skipValue()
         }
     }
+
+    override fun resolve(location: String): PlantInputs.PlantEntry? =
+        resolvePlantEntry(itemRef, ore, metadata, header.isOptional)
 }
 
 private fun resolvePlantEntry(
@@ -201,8 +183,7 @@ private fun resolvePlantEntry(
         require(metadata == null || metadata in 0..<OreDictionary.WILDCARD_VALUE) {
             "Invalid metadata $metadata for $itemRef"
         }
-        val ref = if (metadata != null && '@' !in itemRef) "$itemRef@$metadata" else itemRef
-        val resolved = RefResolver.resolveItem(ref)
+        val resolved = RefResolver.resolveItem(RefResolver.withMetadata(itemRef, metadata))
         require(resolved != null || isOptional) { "Unknown item: $itemRef" }
         resolved?.let {
             val meta =
@@ -215,28 +196,16 @@ private fun resolvePlantEntry(
 
 private const val MAX_COMPOST_UNITS = 64
 
-private fun readCompostSource(
-    source: DataSource,
-    staged: StagedRegistry<PlantInputs.CompostEntry>,
-) {
-    StreamingJson.forEachObjectInArray(source) { _, reader ->
-        val (header, entry) = parseCompostRow(reader)
-        if (header.disabled) {
-            staged.disable(header.id)
-            return@forEachObjectInArray
-        }
-        if (entry != null) staged.put(header.id, entry)
-    }
-}
-
-private fun parseCompostRow(reader: JsonReader): Pair<EntryHeader, PlantInputs.CompostEntry?> {
-    val header = EntryHeader()
+private class CompostRow : StagedRow<PlantInputs.CompostEntry> {
+    override val header = EntryHeader()
     var itemRef: String? = null
     var units = 1
     var outputRef: String? = null
-    while (reader.hasNext()) {
-        val name = reader.nextName()
-        if (header.tryReadField(name, reader)) continue
+
+    override fun readField(
+        name: String,
+        reader: JsonReader,
+    ) {
         when (name) {
             "item" -> itemRef = reader.nextString()
             "units" -> units = reader.nextIntExact()
@@ -244,13 +213,9 @@ private fun parseCompostRow(reader: JsonReader): Pair<EntryHeader, PlantInputs.C
             else -> reader.skipValue()
         }
     }
-    val entry =
-        if (header.shouldLoad()) {
-            resolveCompostEntry(header, itemRef, units, outputRef)
-        } else {
-            null
-        }
-    return header to entry
+
+    override fun resolve(location: String): PlantInputs.CompostEntry? =
+        resolveCompostEntry(header, itemRef, units, outputRef)
 }
 
 private fun resolveCompostEntry(

@@ -16,9 +16,10 @@ import net.minecraft.util.StatCollector
 import net.minecraftforge.common.util.FakePlayer
 import net.minecraftforge.event.entity.EntityJoinWorldEvent
 import net.minecraftforge.event.entity.living.LivingDeathEvent
-import ooen.core.BundledJson
 import ooen.core.OoenAchievement
 import ooen.core.OoenAchievements
+import ooen.core.data.DataDirectory
+import ooen.core.data.StreamingJson
 
 private const val STATE = "ooen_compressio:mob_compression"
 private const val ORDINARY: Byte = 1
@@ -27,8 +28,9 @@ private const val DECOMPRESSED: Byte = 3
 private const val RELEASE_SPREAD = 0.03
 
 internal fun defaultCompressedMobs(): Array<String> =
-    BundledJson.readArray("/ooen/compressio/compressed_mobs.json")
-        .map { it.asString }
+    StreamingJson.readStringList(
+            DataDirectory.bundledResource("/ooen/compressio/compressed_mobs.json")
+        )
         .toTypedArray()
 
 private fun defaultAllowedMobsProvider(): () -> Set<String> {

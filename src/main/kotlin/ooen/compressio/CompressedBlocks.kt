@@ -13,7 +13,7 @@ import ooen.core.data.CompactStack
 import ooen.core.data.DataDirectory
 import ooen.core.data.EntryHeader
 import ooen.core.data.RefResolver
-import ooen.core.data.StagedRegistry
+import ooen.core.data.StagedRow
 import ooen.core.data.StreamingJson
 import ooen.core.data.StreamingJson.nextIntExact
 import ooen.core.data.StreamingJson.nextStringList
@@ -22,8 +22,6 @@ import ooen.fundamentum.Fundamentum
 internal const val COMPRESSION_AMOUNT = 9
 
 internal object CompressedBlocks {
-    private const val RESOURCE = "/ooen/compressio/compressed_blocks.json"
-
     internal class Definition(
         val id: String,
         val base: CompactStack,
@@ -54,18 +52,12 @@ internal object CompressedBlocks {
         definitions?.let {
             return it
         }
-        val staged = StagedRegistry<Definition>()
-        for (source in
-            DataDirectory.directorySources("registries/compressed_blocks", listOf(RESOURCE))) {
-            StreamingJson.forEachObjectInArray(source) { _, reader ->
-                val row = CompressedBlockRow().also { it.read(reader) }
-                if (row.header.disabled) {
-                    staged.disable(row.header.id)
-                } else if (row.header.shouldLoad()) {
-                    row.toDefinition()?.let { staged.put(it.id, it) }
-                }
+        val staged =
+            StreamingJson.loadStaged(
+                DataDirectory.directorySources("registries/compressed_blocks")
+            ) {
+                CompressedBlockRow()
             }
-        }
         return staged.activeValues().toTypedArray().also { definitions = it }
     }
 
@@ -127,30 +119,29 @@ internal object CompressedBlocks {
             .distinctBy { it.item to it.itemDamage }
 }
 
-private class CompressedBlockRow {
-    val header = EntryHeader()
+private class CompressedBlockRow : StagedRow<CompressedBlocks.Definition> {
+    override val header = EntryHeader()
     var baseId: String? = null
     var baseOre: String? = null
     var metadata = 0
     var oreKeys: List<String> = emptyList()
     var legacy: List<Pair<String, Int>> = emptyList()
 
-    fun read(reader: JsonReader) {
-        while (reader.hasNext()) {
-            val name = reader.nextName()
-            if (header.tryReadField(name, reader)) continue
-            when (name) {
-                "base" -> baseId = reader.nextString()
-                "baseOre" -> baseOre = reader.nextString()
-                "metadata" -> metadata = reader.nextIntExact()
-                "ores" -> oreKeys = reader.nextStringList()
-                "legacy" -> legacy = readLegacyBlocks(reader)
-                else -> reader.skipValue()
-            }
+    override fun readField(
+        name: String,
+        reader: JsonReader,
+    ) {
+        when (name) {
+            "base" -> baseId = reader.nextString()
+            "baseOre" -> baseOre = reader.nextString()
+            "metadata" -> metadata = reader.nextIntExact()
+            "ores" -> oreKeys = reader.nextStringList()
+            "legacy" -> legacy = readLegacyBlocks(reader)
+            else -> reader.skipValue()
         }
     }
 
-    fun toDefinition(): CompressedBlocks.Definition? {
+    override fun resolve(location: String): CompressedBlocks.Definition? {
         require((baseId == null) != (baseOre == null)) { "Specify a base item or ore" }
         val base = resolveBase()
         if (base == null) {
@@ -170,8 +161,7 @@ private class CompressedBlockRow {
     private fun resolveBase(): CompactStack? {
         val id = baseId
         return if (id != null) {
-            val ref = if (metadata != 0 && '@' !in id) "$id@$metadata" else id
-            RefResolver.resolveItem(ref)
+            RefResolver.resolveItem(RefResolver.withMetadata(id, metadata.takeIf { it != 0 }))
         } else {
             RefResolver.resolveItem("ore:${requireNotNull(baseOre)}")
         }

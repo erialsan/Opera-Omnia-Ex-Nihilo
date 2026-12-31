@@ -11,11 +11,13 @@ import net.minecraftforge.oredict.OreDictionary
 import ooen.core.data.Condition
 import ooen.core.data.ConditionEvaluator
 import ooen.core.data.DataDirectory
+import ooen.core.data.DataPolicy
 import ooen.core.data.DataSource
+import ooen.core.data.EntryHeader
 import ooen.core.data.META_MASK_ALL
 import ooen.core.data.OreIdSet
 import ooen.core.data.RefResolver
-import ooen.core.data.StagedRegistry
+import ooen.core.data.StagedRow
 import ooen.core.data.StreamingJson
 import ooen.core.data.StreamingJson.nextIntExact
 import ooen.core.data.matchesMeta
@@ -25,7 +27,6 @@ import ooen.fundamentum.FundamentumConfig
 internal fun checkDataSystem() {
     val tempRoot = Files.createTempDirectory("ooen-data-regression").toFile()
     val prevRoot = DataDirectory.rootOverride
-    val prevStrict = FundamentumConfig.data.strictRecipeErrors
     val prevRegen = FundamentumConfig.data.regenerateDefaults
     try {
         DataDirectory.rootOverride = tempRoot
@@ -74,6 +75,18 @@ internal fun checkDataSystem() {
         )
         val (_, allMask) = requireNotNull(RefResolver.resolveBlock("minecraft:stone@*"))
         check(allMask == META_MASK_ALL && allMask.matchesMeta(7))
+        val (_, defaultAllMask) =
+            requireNotNull(RefResolver.resolveBlock("minecraft:stone", defaultMask = META_MASK_ALL))
+        check(defaultAllMask == META_MASK_ALL)
+        val (_, explicitMetaMask) =
+            requireNotNull(
+                RefResolver.resolveBlock(
+                    "minecraft:stone",
+                    explicitMetadata = 2,
+                    defaultMask = META_MASK_ALL,
+                )
+            )
+        check(explicitMetaMask == metaMask(2))
         check(RefResolver.resolveFluid("missing_fluid | fluid:water") === FluidRegistry.WATER)
 
         val cycleFailed =
@@ -127,33 +140,37 @@ internal fun checkDataSystem() {
             ]
             """
                 .trimIndent()
-        val staged = StagedRegistry<Int>()
-        FundamentumConfig.data.strictRecipeErrors = false
-        StreamingJson.forEachObjectInArray(
-            DataSource("memory:sample.json") { sampleJsonc.byteInputStream() }
-        ) { _, reader ->
-            var id: String? = null
-            var disabled = false
-            var value: Int? = null
-            while (reader.hasNext()) {
-                when (reader.nextName()) {
-                    "id" -> id = reader.nextString()
-                    "disabled" -> disabled = reader.nextBoolean()
-                    "value" -> value = reader.nextIntExact()
-                    else -> reader.skipValue()
+        val staged =
+            StreamingJson.loadStaged(
+                listOf(DataSource("memory:sample.json") { sampleJsonc.byteInputStream() }),
+                policy = DataPolicy(strictRecipeErrors = false),
+            ) {
+                object : StagedRow<Int> {
+                    override val header = EntryHeader()
+                    var value: Int? = null
+
+                    override fun readField(
+                        name: String,
+                        reader: com.google.gson.stream.JsonReader,
+                    ) {
+                        when (name) {
+                            "value" -> value = reader.nextIntExact()
+                            else -> reader.skipValue()
+                        }
+                    }
+
+                    override fun resolve(location: String): Int = requireNotNull(value)
                 }
             }
-            if (disabled) staged.disable(id) else staged.put(id, requireNotNull(value))
-        }
         check(staged.activeValues() == listOf(25)) {
             "Unexpected staged values: ${staged.activeValues()}"
         }
 
-        FundamentumConfig.data.strictRecipeErrors = true
         val strictThrew =
             runCatching {
                     StreamingJson.forEachObjectInArray(
-                        DataSource("memory:sample.json") { sampleJsonc.byteInputStream() }
+                        DataSource("memory:sample.json") { sampleJsonc.byteInputStream() },
+                        policy = DataPolicy(strictRecipeErrors = true),
                     ) { _, reader ->
                         while (reader.hasNext()) {
                             when (reader.nextName()) {
@@ -166,6 +183,15 @@ internal fun checkDataSystem() {
                 .isFailure
         check(strictThrew) { "strictRecipeErrors=true did not fail on invalid entry" }
 
+        val bundledOnly =
+            DataDirectory.directorySources(
+                "registries/sieve",
+                policy = DataPolicy(enableExternalData = false, loadCoreData = true),
+            )
+        check(bundledOnly.any { it.label == "/ooen/cribrum/sieve_drops.json" }) {
+            "Bundled fallback did not resolve registered channel resources"
+        }
+
         FundamentumConfig.data.regenerateDefaults = true
         DataDirectory.ensureDefaults(listOf("aliases.json"))
         check(!FundamentumConfig.data.regenerateDefaults)
@@ -174,7 +200,6 @@ internal fun checkDataSystem() {
         RefResolver.clearTransientState()
         check(RefResolver.resolveItem("\$my_stick") == null)
     } finally {
-        FundamentumConfig.data.strictRecipeErrors = prevStrict
         FundamentumConfig.data.regenerateDefaults = prevRegen
         DataDirectory.rootOverride = prevRoot
         RefResolver.clearTransientState()

@@ -8,7 +8,9 @@ import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.ShapedOreRecipe
-import ooen.core.BundledJson
+import ooen.core.data.DataDirectory
+import ooen.core.data.StreamingJson
+import ooen.core.data.StreamingJson.nextIntExact
 import ooen.cribrum.TreeSeed
 import ooen.fundamentum.BarrelMaterial
 import ooen.fundamentum.CompostBarrel
@@ -24,16 +26,31 @@ private const val THAUMIUM_HAMMER_DURABILITY = 400
 
 internal fun registerOtherWoodBarrels() {
     val planks = GameRegistry.findBlock("BiomesOPlenty", "planks") ?: return
-    for (element in BundledJson.readArray("/ooen/nexus/bop_barrels.json")) {
-        val row = element.asJsonObject
-        val id = "barrel_${row.get("wood").asString}"
-        val plank = row.get("planks").asInt
-        val slabId = row.get("slab").asString
+    StreamingJson.forEachObjectInArray(
+        DataDirectory.bundledResource("/ooen/nexus/bop_barrels.json"),
+        strictOverride = true,
+    ) { _, reader ->
+        var wood: String? = null
+        var plank = 0
+        var slabId: String? = null
+        var slabMetadata = 0
+        while (reader.hasNext()) {
+            when (reader.nextName()) {
+                "wood" -> wood = reader.nextString()
+                "planks" -> plank = reader.nextIntExact()
+                "slab" -> slabId = reader.nextString()
+                "slabMetadata" -> slabMetadata = reader.nextIntExact()
+                else -> reader.skipValue()
+            }
+        }
+        val id = "barrel_${requireNotNull(wood)}"
+        val resolvedSlabId = requireNotNull(slabId)
         val slab =
-            if (slabId == "minecraft:wooden_slab") {
+            if (resolvedSlabId == "minecraft:wooden_slab") {
                 Blocks.wooden_slab
             } else {
-                GameRegistry.findBlock("BiomesOPlenty", slabId) ?: continue
+                GameRegistry.findBlock("BiomesOPlenty", resolvedSlabId)
+                    ?: return@forEachObjectInArray
             }
         val barrel =
             CompostBarrel(
@@ -53,7 +70,7 @@ internal fun registerOtherWoodBarrels() {
             'P',
             ItemStack(planks, 1, plank),
             'S',
-            ItemStack(slab, 1, row.get("slabMetadata").asInt),
+            ItemStack(slab, 1, slabMetadata),
         )
     }
 }
@@ -61,9 +78,10 @@ internal fun registerOtherWoodBarrels() {
 internal fun registerFoodPlusSeeds() {
     if (!Loader.isModLoaded("FoodPlus")) return
     val saplings =
-        BundledJson.readArray("/ooen/nexus/food_plus_saplings.json").mapNotNull {
-            GameRegistry.findBlock("FoodPlus", it.asString)
-        }
+        StreamingJson.readStringList(
+                DataDirectory.bundledResource("/ooen/nexus/food_plus_saplings.json")
+            )
+            .mapNotNull { GameRegistry.findBlock("FoodPlus", it) }
     if (saplings.isEmpty()) return
     val id = "fruit_tree_seeds"
     GameRegistry.registerItem(TreeSeed(id, "ooen_nexus:rubber_seeds", saplings), id)

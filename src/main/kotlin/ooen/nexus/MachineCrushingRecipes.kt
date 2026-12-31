@@ -13,7 +13,7 @@ import net.minecraft.item.ItemStack
 import ooen.core.data.DataDirectory
 import ooen.core.data.EntryHeader
 import ooen.core.data.RefResolver
-import ooen.core.data.StagedRegistry
+import ooen.core.data.StagedRow
 import ooen.core.data.StreamingJson
 import ooen.core.data.StreamingJson.nextIntExact
 import ooen.malleus.CrushingRecipes
@@ -44,47 +44,33 @@ internal fun registerMachineCrushingRecipes(replace: Boolean) {
     }
 }
 
-private fun machineCrushingRecipes(): List<MachineCrushingRecipe> {
-    val staged = StagedRegistry<MachineCrushingRecipe>()
-    for (source in
-        DataDirectory.directorySources(
-            "registries/machine_crushing",
-            listOf("/ooen/nexus/machine_crushing.json"),
-        )) {
-        StreamingJson.forEachObjectInArray(source) { _, reader ->
-            val row = MachineCrushingRow().also { it.read(reader) }
-            if (row.header.disabled) {
-                staged.disable(row.header.id)
-            } else if (row.header.shouldLoad()) {
-                staged.put(row.header.id, row.toRecipe())
-            }
+private fun machineCrushingRecipes(): List<MachineCrushingRecipe> =
+    StreamingJson.loadStaged(DataDirectory.directorySources("registries/machine_crushing")) {
+            MachineCrushingRow()
         }
-    }
-    return staged.activeValues()
-}
+        .activeValues()
 
-private class MachineCrushingRow {
-    val header = EntryHeader()
+private class MachineCrushingRow : StagedRow<MachineCrushingRecipe> {
+    override val header = EntryHeader()
     var inputRef: String? = null
     var bonusRef: String? = null
     var bonusOre: String? = null
     var bonusChance = 0
 
-    fun read(reader: JsonReader) {
-        while (reader.hasNext()) {
-            val name = reader.nextName()
-            if (header.tryReadField(name, reader)) continue
-            when (name) {
-                "input" -> inputRef = reader.nextString()
-                "thermalBonus" -> bonusRef = reader.nextString()
-                "thermalBonusOre" -> bonusOre = reader.nextString()
-                "bonusChance" -> bonusChance = reader.nextIntExact()
-                else -> reader.skipValue()
-            }
+    override fun readField(
+        name: String,
+        reader: JsonReader,
+    ) {
+        when (name) {
+            "input" -> inputRef = reader.nextString()
+            "thermalBonus" -> bonusRef = reader.nextString()
+            "thermalBonusOre" -> bonusOre = reader.nextString()
+            "bonusChance" -> bonusChance = reader.nextIntExact()
+            else -> reader.skipValue()
         }
     }
 
-    fun toRecipe(): MachineCrushingRecipe {
+    override fun resolve(location: String): MachineCrushingRecipe {
         val rawInput = requireNotNull(inputRef) { "Missing field: input" }
         val block =
             requireNotNull(Block.getBlockFromName(rawInput)) {

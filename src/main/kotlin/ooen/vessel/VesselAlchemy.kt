@@ -10,20 +10,18 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
 import ooen.core.data.CompactStack
 import ooen.core.data.DataDirectory
-import ooen.core.data.DataSource
 import ooen.core.data.EntryHeader
 import ooen.core.data.RefResolver
-import ooen.core.data.StagedRegistry
+import ooen.core.data.StagedRow
 import ooen.core.data.StreamingJson
 import ooen.core.data.StreamingJson.nextIntExact
-
-private const val DEFAULT_WITCH_WATER_TICKS = 12_000
+import ooen.fundamentum.FundamentumConfig
 
 internal const val WITCH_WATER_NAME = "witch_water"
 internal const val BLOOD_FLUID_NAME = "ooen_blood"
 internal const val BRINE_FLUID_NAME = "ooen_brine"
 internal val WITCH_WATER_TICKS: Int
-    get() = VesselAlchemy.witchWaterBrewTicksProvider()
+    get() = FundamentumConfig.barrel.witchWaterBrewTicks
 internal val WITCH_WATER_SECONDS: Int
     get() = WITCH_WATER_TICKS / 20
 
@@ -49,11 +47,6 @@ internal data class BrewStep(
 )
 
 internal object VesselAlchemy {
-    internal var witchWaterBrewTicksProvider: () -> Int = { DEFAULT_WITCH_WATER_TICKS }
-    private const val RESOURCE = "/ooen/transmutatio/barrel_reactions.json"
-    private const val FLUID_MIXING_RESOURCE = "/ooen/defaults/registries/fluid_mixing.json"
-    private val recipeResources = mutableListOf(RESOURCE)
-
     var fluidAboveRules: List<FluidAboveRule> = emptyList()
         private set
 
@@ -146,17 +139,14 @@ internal object VesselAlchemy {
         return null
     }
 
-    fun addRecipeResource(path: String) {
-        if (path !in recipeResources) recipeResources.add(path)
-    }
-
     fun load() {
-        val staged = StagedRegistry<Reaction>()
-        for (source in
-            DataDirectory.directorySources("registries/barrel_reactions", recipeResources)) {
-            readReactionSource(source, staged)
-        }
-        val active = staged.activeValues()
+        val active =
+            StreamingJson.loadStaged(
+                    DataDirectory.directorySources("registries/barrel_reactions")
+                ) {
+                    ReactionRow()
+                }
+                .activeValues()
         entries = active
         val grouped = IdentityHashMap<Fluid, MutableList<Reaction>>()
         for (reaction in active) grouped.getOrPut(reaction.fluid, ::mutableListOf).add(reaction)
@@ -172,28 +162,13 @@ internal object VesselAlchemy {
     }
 
     private fun loadFluidMixing() {
-        val sources =
-            DataDirectory.directorySources(
-                "registries/fluid_mixing",
-                listOf(FLUID_MIXING_RESOURCE),
-            )
+        val sources = DataDirectory.directorySources("registries/fluid_mixing")
         if (sources.isEmpty()) {
             fluidAboveRules = emptyList()
             fluidAboveByVessel = emptyMap()
             return
         }
-        val staged = StagedRegistry<FluidAboveRule>()
-        for (source in sources) {
-            StreamingJson.forEachObjectInArray(source) { _, reader ->
-                val row = FluidMixingRow().also { it.read(reader) }
-                if (row.header.disabled) {
-                    staged.disable(row.header.id)
-                } else if (row.header.shouldLoad()) {
-                    row.toRule()?.let { staged.put(row.header.id, it) }
-                }
-            }
-        }
-        val active = staged.activeValues()
+        val active = StreamingJson.loadStaged(sources) { FluidMixingRow() }.activeValues()
         fluidAboveRules = active
         fluidAboveByVessel =
             active.groupBy { it.vesselFluidName }.mapValues { it.value.toTypedArray() }
@@ -243,46 +218,31 @@ internal object VesselAlchemy {
             )
         }
     }
-
-    private fun readReactionSource(
-        source: DataSource,
-        staged: StagedRegistry<Reaction>,
-    ) {
-        StreamingJson.forEachObjectInArray(source) { _, reader ->
-            val row = ReactionRow().also { it.read(reader) }
-            if (row.header.disabled) {
-                staged.disable(row.header.id)
-            } else if (row.header.shouldLoad()) {
-                row.toReaction()?.let { staged.put(row.header.id, it) }
-            }
-        }
-    }
 }
 
-private class FluidMixingRow {
-    val header = EntryHeader()
+private class FluidMixingRow : StagedRow<FluidAboveRule> {
+    override val header = EntryHeader()
     var vesselFluid: String? = null
     var aboveFluid: String? = null
     var outputRef: String? = null
     var consumesAboveSource = false
     var vesselKind: VesselKind? = null
 
-    fun read(reader: JsonReader) {
-        while (reader.hasNext()) {
-            val name = reader.nextName()
-            if (header.tryReadField(name, reader)) continue
-            when (name) {
-                "vesselFluid" -> vesselFluid = reader.nextString().removePrefix("fluid:")
-                "aboveFluid" -> aboveFluid = reader.nextString().removePrefix("fluid:")
-                "output" -> outputRef = reader.nextString()
-                "consumesAboveSource" -> consumesAboveSource = reader.nextBoolean()
-                "vesselKind" -> vesselKind = VesselKind.valueOf(reader.nextString())
-                else -> reader.skipValue()
-            }
+    override fun readField(
+        name: String,
+        reader: JsonReader,
+    ) {
+        when (name) {
+            "vesselFluid" -> vesselFluid = reader.nextString().removePrefix("fluid:")
+            "aboveFluid" -> aboveFluid = reader.nextString().removePrefix("fluid:")
+            "output" -> outputRef = reader.nextString()
+            "consumesAboveSource" -> consumesAboveSource = reader.nextBoolean()
+            "vesselKind" -> vesselKind = VesselKind.valueOf(reader.nextString())
+            else -> reader.skipValue()
         }
     }
 
-    fun toRule(): FluidAboveRule? {
+    override fun resolve(location: String): FluidAboveRule? {
         val vFluid = requireNotNull(vesselFluid) { "Missing field: vesselFluid" }
         val aFluid = requireNotNull(aboveFluid) { "Missing field: aboveFluid" }
         val outRef = requireNotNull(outputRef) { "Missing field: output" }
@@ -301,8 +261,8 @@ private class FluidMixingRow {
     }
 }
 
-private class ReactionRow {
-    val header = EntryHeader()
+private class ReactionRow : StagedRow<VesselAlchemy.Reaction> {
+    override val header = EntryHeader()
     var fluidName: String? = null
     var fallbackFluid: String? = null
     var inputRef: String? = null
@@ -319,12 +279,11 @@ private class ReactionRow {
     var singleSpawn = false
     var barrelOnly = false
 
-    fun read(reader: JsonReader) {
-        while (reader.hasNext()) {
-            val name = reader.nextName()
-            if (header.tryReadField(name, reader)) continue
-            if (!readPrimaryField(name, reader)) readMetaField(name, reader)
-        }
+    override fun readField(
+        name: String,
+        reader: JsonReader,
+    ) {
+        if (!readPrimaryField(name, reader)) readMetaField(name, reader)
     }
 
     private fun readPrimaryField(
@@ -393,7 +352,7 @@ private class ReactionRow {
         }
     }
 
-    fun toReaction(): VesselAlchemy.Reaction? {
+    override fun resolve(location: String): VesselAlchemy.Reaction? {
         val fName = requireNotNull(fluidName) { "Missing field: fluid" }
         val rawInput = requireNotNull(inputRef) { "Missing field: ingredient" }
         validate(rawInput)

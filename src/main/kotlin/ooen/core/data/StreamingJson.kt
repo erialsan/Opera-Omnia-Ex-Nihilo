@@ -12,6 +12,7 @@ import org.apache.logging.log4j.LogManager
 internal class EntryHeader {
     var id: String? = null
     var disabled = false
+    var disabledSpecified = false
     var optional = false
     var required: Boolean? = null
     var conditions: List<Condition> = emptyList()
@@ -31,6 +32,7 @@ internal class EntryHeader {
 
             "disabled" -> {
                 disabled = reader.nextBoolean()
+                disabledSpecified = true
                 true
             }
 
@@ -54,8 +56,21 @@ internal class EntryHeader {
             }
         }
 
-    fun shouldLoad(): Boolean =
-        !disabled && (conditions.isEmpty() || ConditionEvaluator.evaluateAll(conditions))
+    fun conditionsPass(): Boolean =
+        conditions.isEmpty() || ConditionEvaluator.evaluateAll(conditions)
+
+    fun shouldLoad(): Boolean = !disabled && conditionsPass()
+}
+
+internal interface StagedRow<T : Any> {
+    val header: EntryHeader
+
+    fun readField(
+        name: String,
+        reader: JsonReader,
+    )
+
+    fun resolve(location: String): T?
 }
 
 internal object StreamingJson {
@@ -65,9 +80,10 @@ internal object StreamingJson {
         location: String,
         message: String,
         cause: Throwable? = null,
+        policy: DataPolicy = DataPolicy.fromConfig(),
     ) {
         val full = "$location: $message"
-        if (DataSettings.strictRecipeErrors()) {
+        if (policy.strictRecipeErrors) {
             throw IllegalArgumentException(full, cause)
         }
         if (cause != null) {
@@ -79,55 +95,72 @@ internal object StreamingJson {
 
     fun <T> read(
         source: DataSource,
+        policy: DataPolicy = DataPolicy.fromConfig(),
         block: (JsonReader) -> T,
     ): T? =
         try {
             source.open().use { stream -> openReader(stream).use(block) }
         } catch (exception: IOException) {
-            handleSourceFailure(source.label, exception)
+            handleStreamFailure(logger, source.label, policy.strictRecipeErrors, exception)
+            null
         } catch (exception: IllegalArgumentException) {
-            handleSourceFailure(source.label, exception)
+            handleStreamFailure(logger, source.label, policy.strictRecipeErrors, exception)
+            null
         } catch (exception: IllegalStateException) {
-            handleSourceFailure(source.label, exception)
+            handleStreamFailure(logger, source.label, policy.strictRecipeErrors, exception)
+            null
         }
+
+    fun readStringList(source: DataSource): List<String> =
+        read(source, DataPolicy(strictRecipeErrors = true)) { reader -> reader.nextStringList() }
+            .orEmpty()
+
+    fun <T : Any> loadStaged(
+        sources: Iterable<DataSource>,
+        strictOverride: Boolean? = null,
+        policy: DataPolicy = DataPolicy.fromConfig(),
+        rowFactory: () -> StagedRow<T>,
+    ): StagedRegistry<T> {
+        val staged = StagedRegistry<T>()
+        for (source in sources) {
+            forEachObjectInArray(source, strictOverride, policy) { location, reader ->
+                val row = rowFactory()
+                while (reader.hasNext()) {
+                    val name = reader.nextName()
+                    if (!row.header.tryReadField(name, reader)) row.readField(name, reader)
+                }
+                when {
+                    row.header.disabled -> {
+                        staged.disable(row.header.id)
+                    }
+
+                    row.header.shouldLoad() -> {
+                        row.resolve(location)?.let { staged.put(row.header.id, it) }
+                    }
+                }
+            }
+        }
+        return staged
+    }
 
     fun forEachObjectInArray(
         source: DataSource,
         strictOverride: Boolean? = null,
+        policy: DataPolicy = DataPolicy.fromConfig(),
         onEntry: (location: String, reader: JsonReader) -> Unit,
     ) {
-        val strict = strictOverride ?: DataSettings.strictRecipeErrors()
+        val strict = strictOverride ?: policy.strictRecipeErrors
         try {
             source.open().use { stream -> readArrayStream(stream, source.label, strict, onEntry) }
         } catch (exception: StrictEntryException) {
             throw exception.wrapped
         } catch (exception: IOException) {
-            handleArrayFailure(source.label, strict, exception)
+            handleStreamFailure(logger, source.label, strict, exception)
         } catch (exception: IllegalStateException) {
-            handleArrayFailure(source.label, strict, exception)
+            handleStreamFailure(logger, source.label, strict, exception)
         } catch (exception: IllegalArgumentException) {
-            handleArrayFailure(source.label, strict, exception)
+            handleStreamFailure(logger, source.label, strict, exception)
         }
-    }
-
-    private fun handleSourceFailure(
-        label: String,
-        exception: Exception,
-    ): Nothing? {
-        if (DataSettings.strictRecipeErrors()) {
-            throw IllegalArgumentException("$label: ${exception.message}", exception)
-        }
-        logger.warn("Failed to parse {}: {}", label, exception.message)
-        return null
-    }
-
-    private fun handleArrayFailure(
-        label: String,
-        strict: Boolean,
-        exception: Exception,
-    ) {
-        if (strict) throw IllegalArgumentException("$label: ${exception.message}", exception)
-        logger.warn("Failed to parse {}: {}", label, exception.message)
     }
 
     internal fun handleEntryError(
@@ -163,6 +196,16 @@ internal object StreamingJson {
         endArray()
         return result
     }
+}
+
+private fun handleStreamFailure(
+    logger: org.apache.logging.log4j.Logger,
+    label: String,
+    strict: Boolean,
+    exception: Exception,
+) {
+    if (strict) throw IllegalArgumentException("$label: ${exception.message}", exception)
+    logger.warn("Failed to parse {}: {}", label, exception.message)
 }
 
 private fun openReader(stream: InputStream): DepthTrackingJsonReader =

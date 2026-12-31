@@ -13,9 +13,8 @@ import net.minecraft.entity.passive.EntitySheep
 import net.minecraft.entity.passive.EntitySquid
 import net.minecraft.entity.passive.EntityWolf
 import net.minecraft.world.World
-import ooen.core.data.Condition
-import ooen.core.data.ConditionEvaluator
 import ooen.core.data.DataDirectory
+import ooen.core.data.EntryHeader
 import ooen.core.data.StreamingJson
 import ooen.vita.BaitType.Habitat.COLD
 import ooen.vita.BaitType.Habitat.GRASS
@@ -93,11 +92,7 @@ internal enum class BaitType(
     companion object {
         fun loadCustomizations() {
             val byId = entries.associateBy { it.id }
-            for (source in
-                DataDirectory.directorySources(
-                    "registries/baits",
-                    listOf("/ooen/defaults/registries/baits.json"),
-                )) {
+            for (source in DataDirectory.directorySources("registries/baits")) {
                 StreamingJson.forEachObjectInArray(source) { _, reader ->
                     applyCustomizationRow(reader, byId)
                 }
@@ -108,24 +103,21 @@ internal enum class BaitType(
             reader: JsonReader,
             byId: Map<String, BaitType>,
         ) {
-            var id: String? = null
-            var disabled: Boolean? = null
-            var conditions: List<Condition> = emptyList()
+            val header = EntryHeader()
             var habitat: Habitat? = null
             var entity: String? = null
             while (reader.hasNext()) {
-                when (reader.nextName()) {
-                    "id" -> id = reader.nextString()
-                    "disabled" -> disabled = reader.nextBoolean()
-                    "conditions" -> conditions = ConditionEvaluator.readConditionList(reader)
+                val name = reader.nextName()
+                if (header.tryReadField(name, reader)) continue
+                when (name) {
                     "habitat" -> habitat = Habitat.valueOf(reader.nextString())
                     "entity" -> entity = reader.nextString()
                     else -> reader.skipValue()
                 }
             }
-            if (conditions.isNotEmpty() && !ConditionEvaluator.evaluateAll(conditions)) return
-            val target = id?.let(byId::get) ?: return
-            disabled?.let { target.disabledByData = it }
+            if (!header.conditionsPass()) return
+            val target = header.id?.let(byId::get) ?: return
+            if (header.disabledSpecified) target.disabledByData = header.disabled
             habitat?.let { target.habitat = it }
             if (entity != null) target.customEntityId = entity
         }

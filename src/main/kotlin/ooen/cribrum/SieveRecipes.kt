@@ -20,7 +20,7 @@ import ooen.core.data.DataSource
 import ooen.core.data.EntryHeader
 import ooen.core.data.META_MASK_ALL
 import ooen.core.data.RefResolver
-import ooen.core.data.StagedRegistry
+import ooen.core.data.StagedRow
 import ooen.core.data.StreamingJson
 import ooen.core.data.StreamingJson.nextDoubleFinite
 import ooen.core.data.StreamingJson.nextIntExact
@@ -32,7 +32,6 @@ import ooen.materia.MetalCatalog
 import ooen.materia.MetalForm
 import ooen.tool.fortuneMultiplier
 
-private const val SIEVE_RESOURCE = "/ooen/cribrum/sieve_drops.json"
 private const val SIEVE_METAL_TIERS = "/ooen/cribrum/metal_tiers.json"
 
 // Vanilla fish metadata, repeated in proportion to each catch's weight.
@@ -147,7 +146,6 @@ internal object SieveRecipes {
         }
     }
 
-    private val recipeResources = mutableListOf(SIEVE_RESOURCE)
     private val additionalDrops = mutableMapOf<Input, MutableList<Drop>>()
     private var byBlock: IdentityHashMap<Block, Array<Drop>> = IdentityHashMap()
 
@@ -165,10 +163,6 @@ internal object SieveRecipes {
             }
         }
         putAll(grouped)
-    }
-
-    fun addRecipeResource(path: String) {
-        if (path !in recipeResources) recipeResources.add(path)
     }
 
     fun addDrops(
@@ -193,10 +187,10 @@ internal object SieveRecipes {
     fun load() {
         val metalTiers = readSieveMetalTiers()
         val metalsByTier = MetalCatalog.names().groupBy { metalTiers[it] ?: MeshTier.IRON }
-        val staged = StagedRegistry<Pair<Block, Drop>>()
-        for (source in DataDirectory.directorySources("registries/sieve", recipeResources)) {
-            readSieveSource(source, metalsByTier, staged)
-        }
+        val staged =
+            StreamingJson.loadStaged(DataDirectory.directorySources("registries/sieve")) {
+                SieveRow(metalsByTier)
+            }
         val grouped = IdentityHashMap<Block, MutableList<Drop>>()
         for ((block, drop) in staged.activeValues()) {
             grouped.getOrPut(block, ::mutableListOf).add(drop)
@@ -317,14 +311,14 @@ internal fun readSieveDrops(
     entries: JsonArray,
     metalsByTier: Map<MeshTier, List<String>>,
 ): List<Pair<SieveRecipes.Input, SieveRecipes.Drop>> {
-    val staged = StagedRegistry<Pair<Block, SieveRecipes.Drop>>()
     val json = entries.toString()
-    readSieveSource(
-        DataSource(path) { json.byteInputStream() },
-        metalsByTier,
-        staged,
-        strictOverride = true,
-    )
+    val staged =
+        StreamingJson.loadStaged(
+            listOf(DataSource(path) { json.byteInputStream() }),
+            strictOverride = true,
+        ) {
+            SieveRow(metalsByTier)
+        }
     return staged.activeValues().map { (block, drop) ->
         val meta =
             if (drop.metaMask == META_MASK_ALL) {
@@ -336,8 +330,9 @@ internal fun readSieveDrops(
     }
 }
 
-private class SieveRow {
-    val header = EntryHeader()
+private class SieveRow(private val metalsByTier: Map<MeshTier, List<String>>) :
+    StagedRow<Pair<Block, SieveRecipes.Drop>> {
+    override val header = EntryHeader()
     var inputRef: String? = null
     var inputMeta: Int? = null
     var minimumMesh: String? = null
@@ -352,11 +347,10 @@ private class SieveRow {
     var preferredMeta: Int? = null
     var customChances: DoubleArray? = null
 
-    fun readField(
+    override fun readField(
         name: String,
         reader: JsonReader,
     ) {
-        if (header.tryReadField(name, reader)) return
         if (!readInputOrRuleField(name, reader)) readOutputField(name, reader)
     }
 
@@ -419,7 +413,7 @@ private class SieveRow {
         }
     }
 
-    fun resolve(metalsByTier: Map<MeshTier, List<String>>): Pair<Block, SieveRecipes.Drop>? {
+    override fun resolve(location: String): Pair<Block, SieveRecipes.Drop>? {
         val rawInput = requireNotNull(inputRef) { "Missing field: input" }
         val input = resolveInput(rawInput) ?: return null
         val minimum = MeshTier.valueOf(requireNotNull(minimumMesh) { "Missing field: minimumMesh" })
@@ -434,20 +428,7 @@ private class SieveRow {
     }
 
     private fun resolveInput(rawInput: String): Pair<Block, Short>? {
-        val meta = inputMeta
-        if (meta != null) require(meta in 0..15) { "Invalid input metadata: $meta" }
-        val resolved =
-            if ('@' in rawInput || '|' in rawInput || rawInput.startsWith('$')) {
-                RefResolver.resolveBlock(rawInput)
-            } else {
-                val block =
-                    if (Block.blockRegistry.containsKey(rawInput)) {
-                        Block.blockRegistry.getObject(rawInput) as? Block
-                    } else {
-                        null
-                    }
-                block?.let { it to metaMask(meta ?: 0) }
-            }
+        val resolved = RefResolver.resolveBlock(rawInput, explicitMetadata = inputMeta)
         if (resolved == null) {
             require(header.isOptional) { "Unknown input block: $rawInput" }
             return null
@@ -455,7 +436,7 @@ private class SieveRow {
         require(Item.getItemFromBlock(resolved.first) != null) {
             "Input block has no item: $rawInput"
         }
-        return resolved.first to (if (meta != null) metaMask(meta) else resolved.second)
+        return resolved
     }
 
     private fun resolveOutputs(metals: List<String>): List<CompactStack> {
@@ -488,39 +469,14 @@ private class SieveRow {
 
     private fun resolveItemOrPreferredOutputs(metals: List<String>): List<CompactStack> {
         val preferred = preferredItem?.let { id ->
-            val ref = if (preferredMeta != null && '@' !in id) "$id@$preferredMeta" else id
-            RefResolver.resolveItem(ref)
+            RefResolver.resolveItem(RefResolver.withMetadata(id, preferredMeta))
         }
         if (preferred != null) return listOf(preferred)
         val rawOutput = requireNotNull(outputRef) { "Missing field: output" }
-        val ref =
-            if (outputMeta != null && '@' !in rawOutput && !rawOutput.startsWith("metal:")) {
-                "$rawOutput@$outputMeta"
-            } else {
-                rawOutput
-            }
-        val resolved = RefResolver.resolveItems(ref, metals)
+        val resolved =
+            RefResolver.resolveItems(RefResolver.withMetadata(rawOutput, outputMeta), metals)
         require(resolved.isNotEmpty() || header.isOptional) { "Unknown output item: $rawOutput" }
         return resolved
-    }
-}
-
-private fun readSieveSource(
-    source: DataSource,
-    metalsByTier: Map<MeshTier, List<String>>,
-    staged: StagedRegistry<Pair<Block, SieveRecipes.Drop>>,
-    strictOverride: Boolean? = null,
-) {
-    StreamingJson.forEachObjectInArray(source, strictOverride) { _, reader ->
-        val row = SieveRow()
-        while (reader.hasNext()) row.readField(reader.nextName(), reader)
-        if (row.header.disabled) {
-            staged.disable(row.header.id)
-            return@forEachObjectInArray
-        }
-        if (!row.header.shouldLoad()) return@forEachObjectInArray
-        val resolved = row.resolve(metalsByTier) ?: return@forEachObjectInArray
-        staged.put(row.header.id, resolved)
     }
 }
 

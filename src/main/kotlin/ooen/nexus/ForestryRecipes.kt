@@ -1,6 +1,6 @@
 package ooen.nexus
 
-import com.google.gson.JsonObject
+import com.google.gson.stream.JsonReader
 import cpw.mods.fml.common.registry.GameRegistry
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -18,7 +18,11 @@ import net.minecraft.util.IIcon
 import net.minecraft.world.World
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.oredict.OreDictionary
-import ooen.core.BundledJson
+import ooen.core.data.DataDirectory
+import ooen.core.data.StreamingJson
+import ooen.core.data.StreamingJson.nextDoubleFinite
+import ooen.core.data.StreamingJson.nextIntExact
+import ooen.core.data.StreamingJson.nextStringList
 import ooen.cribrum.MeshTier
 import ooen.cribrum.SieveRecipes
 import ooen.fundamentum.Fundamentum
@@ -44,39 +48,81 @@ internal fun registerForestryRecipes() {
     registerBeeDrops()
 }
 
-private fun registerBeeDrops() {
-    val root = BeeManager.beeRoot ?: return
-    for (element in BundledJson.readArray("/ooen/nexus/forestry_sieve.json")) {
-        val row = element.asJsonObject
-        val template = root.getTemplate(row.get("species").asString) ?: continue
-        val inputs = beeSieveInputs(row)
-        if (inputs != null) {
-            val drops =
-                listOf(
-                        Triple(EnumBeeType.DRONE, false, "drone"),
-                        Triple(EnumBeeType.PRINCESS, false, "ignoble"),
-                        Triple(EnumBeeType.PRINCESS, true, "pristine"),
-                    )
-                    .mapNotNull { (type, natural, key) ->
-                        val bee =
-                            root.templateAsIndividual(template).apply { setIsNatural(natural) }
-                        val stack = root.getMemberStack(bee, type.ordinal) ?: return@mapNotNull null
-                        val chance = row.getAsJsonObject(key)
-                        val minimum = MeshTier.valueOf(chance.get("minimumMesh").asString)
-                        SieveRecipes.Drop(listOf(stack), minimum, chance.get("percent").asDouble)
-                    }
-            for (input in inputs) SieveRecipes.addDrops(input, drops)
+private data class BeeChance(
+    val minimum: MeshTier,
+    val percent: Double,
+)
+
+private class BeeSieveRow {
+    var species: String? = null
+    var input: String? = null
+    var inputOre: String? = null
+    var inputMetadata = 0
+    val chances = hashMapOf<String, BeeChance>()
+
+    fun read(reader: JsonReader) {
+        while (reader.hasNext()) {
+            when (val name = reader.nextName()) {
+                "species" -> species = reader.nextString()
+                "input" -> input = reader.nextString()
+                "inputOre" -> inputOre = reader.nextString()
+                "inputMetadata" -> inputMetadata = reader.nextIntExact()
+                "drone",
+                "ignoble",
+                "pristine" -> chances[name] = readBeeChance(reader)
+                else -> reader.skipValue()
+            }
         }
     }
 }
 
-private fun beeSieveInputs(row: JsonObject): List<SieveRecipes.Input>? {
-    val ore = row.get("inputOre")?.asString
+private fun readBeeChance(reader: JsonReader): BeeChance {
+    var minimum: MeshTier? = null
+    var percent = 0.0
+    reader.beginObject()
+    while (reader.hasNext()) {
+        when (reader.nextName()) {
+            "minimumMesh" -> minimum = MeshTier.valueOf(reader.nextString())
+            "percent" -> percent = reader.nextDoubleFinite()
+            else -> reader.skipValue()
+        }
+    }
+    reader.endObject()
+    return BeeChance(requireNotNull(minimum), percent)
+}
+
+private fun registerBeeDrops() {
+    val root = BeeManager.beeRoot ?: return
+    StreamingJson.forEachObjectInArray(
+        DataDirectory.bundledResource("/ooen/nexus/forestry_sieve.json"),
+        strictOverride = true,
+    ) { _, reader ->
+        val row = BeeSieveRow().also { it.read(reader) }
+        val template = root.getTemplate(requireNotNull(row.species)) ?: return@forEachObjectInArray
+        val inputs = beeSieveInputs(row) ?: return@forEachObjectInArray
+        val drops =
+            listOf(
+                    Triple(EnumBeeType.DRONE, false, "drone"),
+                    Triple(EnumBeeType.PRINCESS, false, "ignoble"),
+                    Triple(EnumBeeType.PRINCESS, true, "pristine"),
+                )
+                .mapNotNull { (type, natural, key) ->
+                    val bee = root.templateAsIndividual(template).apply { setIsNatural(natural) }
+                    val stack = root.getMemberStack(bee, type.ordinal) ?: return@mapNotNull null
+                    val chance = requireNotNull(row.chances[key])
+                    SieveRecipes.Drop(listOf(stack), chance.minimum, chance.percent)
+                }
+        for (input in inputs) SieveRecipes.addDrops(input, drops)
+    }
+}
+
+private fun beeSieveInputs(row: BeeSieveRow): List<SieveRecipes.Input>? {
+    val ore = row.inputOre
     return if (ore != null) {
         OreDictionary.getOres(ore, false).flatMap(::beeSieveOreInputs).distinct()
     } else {
-        val block = Block.getBlockFromName(row.get("input").asString) ?: return null
-        listOf(SieveRecipes.Input(block, row.get("inputMetadata")?.asInt ?: 0))
+        val block = Block.getBlockFromName(requireNotNull(row.input)) ?: return null
+        listOf(SieveRecipes.Input(block, row.inputMetadata))
     }
 }
 
@@ -139,24 +185,55 @@ private class ScentedHive(private val naturalHive: Block) : Hive("scented_hive")
         val neighbors: List<Neighbor>,
     )
 
-    private val outcomes =
-        BundledJson.readArray("/ooen/nexus/forestry_hives.json").map { element ->
-            val row = element.asJsonObject
-            val neighbors =
-                row.getAsJsonArray("adjacent").map { entry ->
-                    val match = entry.asJsonObject
-                    Neighbor(
-                        match
-                            .getAsJsonArray("blocks")
-                            ?.map { requireNotNull(Block.getBlockFromName(it.asString)) }
-                            .orEmpty()
-                            .toSet(),
-                        match.get("metadata")?.asInt,
-                        match.get("ore")?.asString?.let(OreDictionary::getOreID),
-                    )
+    private val outcomes: List<Outcome> = buildList {
+        StreamingJson.forEachObjectInArray(
+            DataDirectory.bundledResource("/ooen/nexus/forestry_hives.json"),
+            strictOverride = true,
+        ) { _, reader ->
+            var hiveMetadata = 0
+            var dimension = 0
+            val neighbors = mutableListOf<Neighbor>()
+            while (reader.hasNext()) {
+                when (reader.nextName()) {
+                    "hiveMetadata" -> hiveMetadata = reader.nextIntExact()
+                    "dimension" -> dimension = reader.nextIntExact()
+                    "adjacent" -> readHiveNeighbors(reader, neighbors)
+                    else -> reader.skipValue()
                 }
-            Outcome(row.get("hiveMetadata").asInt, row.get("dimension").asInt, neighbors)
+            }
+            add(Outcome(hiveMetadata, dimension, neighbors))
         }
+    }
+
+    private fun readHiveNeighbors(
+        reader: JsonReader,
+        target: MutableList<Neighbor>,
+    ) {
+        reader.beginArray()
+        while (reader.hasNext()) {
+            var blockNames = emptyList<String>()
+            var metadata: Int? = null
+            var ore: String? = null
+            reader.beginObject()
+            while (reader.hasNext()) {
+                when (reader.nextName()) {
+                    "blocks" -> blockNames = reader.nextStringList()
+                    "metadata" -> metadata = reader.nextIntExact()
+                    "ore" -> ore = reader.nextString()
+                    else -> reader.skipValue()
+                }
+            }
+            reader.endObject()
+            target.add(
+                Neighbor(
+                    blockNames.map { requireNotNull(Block.getBlockFromName(it)) }.toSet(),
+                    metadata,
+                    ore?.let(OreDictionary::getOreID),
+                )
+            )
+        }
+        reader.endArray()
+    }
 
     init {
         setTickRandomly(true)

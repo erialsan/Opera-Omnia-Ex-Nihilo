@@ -6,20 +6,19 @@ import java.util.Random
 import net.minecraft.block.Block
 import net.minecraft.item.ItemStack
 import net.minecraftforge.oredict.OreDictionary
+import ooen.compressio.CompressedBlocks
 import ooen.core.addStackCopies
 import ooen.core.data.CompactStack
 import ooen.core.data.DataDirectory
-import ooen.core.data.DataSource
 import ooen.core.data.EntryHeader
 import ooen.core.data.META_MASK_ALL
 import ooen.core.data.RefResolver
-import ooen.core.data.StagedRegistry
+import ooen.core.data.StagedRow
 import ooen.core.data.StreamingJson
 import ooen.core.data.StreamingJson.nextFloatFinite
 import ooen.core.data.StreamingJson.nextIntExact
 import ooen.core.data.firstMeta
 import ooen.core.data.matchesMeta
-import ooen.core.data.metaMask
 import ooen.materia.MetalCatalog
 import ooen.materia.MetalForm
 import ooen.materia.OreBlock
@@ -33,12 +32,6 @@ private const val SAWDUST_VARIATION = 3
 private const val COMPRESSION_AMOUNT = 9
 
 internal object CrushingRecipes {
-    internal var compressedVariantMatcher: (Block, Int?, Block, Int?) -> Boolean = { _, _, _, _ ->
-        false
-    }
-    private const val RESOURCE = "/ooen/malleus/crushing_recipes.json"
-    private val recipeResources = mutableListOf(RESOURCE)
-
     internal class Recipe(
         val input: Block,
         val metaMask: Short,
@@ -53,15 +46,11 @@ internal object CrushingRecipes {
     private var byInput = IdentityHashMap<Block, Array<Recipe>>()
     private var compressible = emptyArray<Recipe>()
 
-    fun addRecipeResource(path: String) {
-        if (path !in recipeResources) recipeResources.add(path)
-    }
-
     fun load() {
-        val staged = StagedRegistry<Recipe>()
-        for (source in DataDirectory.directorySources("registries/crushing", recipeResources)) {
-            readCrushingSource(source, staged)
-        }
+        val staged =
+            StreamingJson.loadStaged(DataDirectory.directorySources("registries/crushing")) {
+                CrushingRow()
+            }
         val grouped = IdentityHashMap<Block, MutableList<Recipe>>()
         val comp = mutableListOf<Recipe>()
         for (recipe in staged.activeValues()) {
@@ -111,7 +100,7 @@ internal object CrushingRecipes {
     ): ItemStack? =
         compressible
             .firstOrNull {
-                compressedVariantMatcher(it.input, it.explicitMetadata, input, metadata)
+                CompressedBlocks.hasVariant(it.input, it.explicitMetadata, input, metadata)
             }
             ?.output
             ?.toItemStack()
@@ -169,8 +158,8 @@ internal object CrushingRecipes {
         }
 }
 
-private class CrushingRow {
-    val header = EntryHeader()
+private class CrushingRow : StagedRow<CrushingRecipes.Recipe> {
+    override val header = EntryHeader()
     var inputRef: String? = null
     var inputMeta: Int? = null
     var outputRef: String? = null
@@ -182,11 +171,10 @@ private class CrushingRow {
     var chance = 1f
     var fortuneChance = 0f
 
-    fun readField(
+    override fun readField(
         name: String,
         reader: JsonReader,
     ) {
-        if (header.tryReadField(name, reader)) return
         when (name) {
             "input" -> inputRef = reader.nextString()
             "inputMetadata" -> inputMeta = reader.nextIntExact()
@@ -201,22 +189,9 @@ private class CrushingRow {
             else -> reader.skipValue()
         }
     }
-}
 
-private fun readCrushingSource(
-    source: DataSource,
-    staged: StagedRegistry<CrushingRecipes.Recipe>,
-) {
-    StreamingJson.forEachObjectInArray(source) { location, reader ->
-        val row = CrushingRow()
-        while (reader.hasNext()) row.readField(reader.nextName(), reader)
-        if (row.header.disabled) {
-            staged.disable(row.header.id)
-            return@forEachObjectInArray
-        }
-        if (!row.header.shouldLoad()) return@forEachObjectInArray
-        resolveCrushingRow(row, location)?.let { staged.put(row.header.id, it) }
-    }
+    override fun resolve(location: String): CrushingRecipes.Recipe? =
+        resolveCrushingRow(this, location)
 }
 
 private fun resolveCrushingRow(
@@ -224,35 +199,22 @@ private fun resolveCrushingRow(
     location: String,
 ): CrushingRecipes.Recipe? {
     val rawInput = requireNotNull(row.inputRef) { "Missing field: input" }
-    val input = resolveCrushingInput(rawInput, row.inputMeta, row.header.isOptional) ?: return null
+    val input =
+        RefResolver.resolveBlock(
+            rawInput,
+            explicitMetadata = row.inputMeta,
+            defaultMask = META_MASK_ALL,
+        )
+    if (input == null) {
+        require(row.header.isOptional) { "Unknown input block: $rawInput" }
+        return null
+    }
     validateCrushingProbabilities(row)
     val resolvedOutput = resolveCrushingOutput(row, location)
     return resolvedOutput?.let {
         val drop = CrushingDrop(it, row.chance, row.fortuneChance)
         CrushingRecipes.Recipe(input.first, input.second, drop, row.compressed, row.additional)
     }
-}
-
-private fun resolveCrushingInput(
-    rawInput: String,
-    inputMeta: Int?,
-    isOptional: Boolean,
-): Pair<Block, Short>? {
-    require(inputMeta == null || inputMeta in 0..15) { "Invalid inputMetadata for $rawInput" }
-    val resolved =
-        if ('@' in rawInput || '|' in rawInput || rawInput.startsWith('$')) {
-            RefResolver.resolveBlock(rawInput)
-        } else {
-            findBlock(rawInput)?.let {
-                it to (if (inputMeta == null) META_MASK_ALL else metaMask(inputMeta))
-            }
-        }
-    if (resolved == null) {
-        require(isOptional) { "Unknown input block: $rawInput" }
-        return null
-    }
-    val mask = if (inputMeta != null) metaMask(inputMeta) else resolved.second
-    return resolved.first to mask
 }
 
 private fun validateCrushingProbabilities(row: CrushingRow) {
@@ -278,7 +240,7 @@ private fun resolveCrushingOutput(
     val ore = row.ore
     if (ore != null) return RefResolver.resolveItem("ore:$ore*${row.quantity}")
     val base = requireNotNull(row.outputRef)
-    val withMeta = if (row.outputMeta != null && '@' !in base) "$base@${row.outputMeta}" else base
+    val withMeta = RefResolver.withMetadata(base, row.outputMeta)
     val withCount =
         if (row.quantity > 1 && '*' !in withMeta.substringAfter('@', withMeta)) {
             "$withMeta*${row.quantity}"
@@ -289,9 +251,6 @@ private fun resolveCrushingOutput(
     require(resolved != null || row.header.isOptional) { "$location: unknown output item $base" }
     return resolved
 }
-
-private fun findBlock(id: String): Block? =
-    if (Block.blockRegistry.containsKey(id)) Block.blockRegistry.getObject(id) as? Block else null
 
 internal class CrushingDrop(
     private val compact: CompactStack,

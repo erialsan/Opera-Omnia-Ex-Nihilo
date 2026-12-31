@@ -16,13 +16,7 @@ import ooen.client.OpenBlockRenderer
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenConfigRegistry
 import ooen.core.data.DataDirectory
-import ooen.cribrum.SieveRecipes
 import ooen.cribrum.TreeSeed
-import ooen.fundamentum.PlantInputs
-import ooen.malleus.CrushingRecipes
-import ooen.transmutatio.CrucibleHeat
-import ooen.transmutatio.CrucibleInputs
-import ooen.vessel.VesselAlchemy
 import ooen.vita.Dolls
 
 private const val PYROTHEUM = "pyrotheum"
@@ -118,15 +112,6 @@ object Nexus {
     }
 
     internal fun registerRecipeResources() {
-        SieveRecipes.addRecipeResource("/ooen/nexus/sieve_drops.json")
-        SieveRecipes.addRecipeResource("/ooen/nexus/ae2_sieve_drops.json")
-        SieveRecipes.addRecipeResource("/ooen/nexus/rubber_seeds.json")
-        SieveRecipes.addRecipeResource("/ooen/nexus/food_plus_seeds.json")
-        CrushingRecipes.addRecipeResource("/ooen/nexus/crushing_recipes.json")
-        VesselAlchemy.addRecipeResource("/ooen/nexus/barrel_reactions.json")
-        PlantInputs.addRecipeResource("/ooen/nexus/plant_inputs.json")
-        CrucibleHeat.addRecipeResource("/ooen/nexus/crucible_heat_sources.json")
-        CrucibleInputs.addMetalFluidAliases("/ooen/nexus/molten_fluid_aliases.json")
         DataDirectory.registerDefault(
             "registries/sieve/nexus_sieve_drops.json",
             "/ooen/nexus/sieve_drops.json",

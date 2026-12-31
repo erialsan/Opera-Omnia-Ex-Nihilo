@@ -11,12 +11,12 @@ import cpw.mods.fml.common.gameevent.PlayerEvent
 import net.minecraftforge.common.config.Configuration
 import net.minecraftforge.oredict.OreDictionary
 import ooen.Tags
-import ooen.core.BundledJson
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenAchievement
 import ooen.core.OoenAchievements
 import ooen.core.OoenConfigRegistry
-import ooen.core.data.RefResolver
+import ooen.core.data.DataDirectory
+import ooen.core.data.StreamingJson
 import org.apache.logging.log4j.LogManager
 
 internal const val MOD_ID = "ooen_materia"
@@ -38,17 +38,8 @@ object Materia {
 
     private var registeredMetals = emptyList<String>()
 
-    internal fun bindRefResolver() {
-        RefResolver.metalResolver = { metalSpec, formName, tierMetals ->
-            val form = MetalForm.valueOf(formName)
-            val metals = if (metalSpec == "*") tierMetals else listOf(metalSpec)
-            metals.mapNotNull { metal -> MetalCatalog.candidates(metal, form).firstOrNull() }
-        }
-    }
-
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
-        bindRefResolver()
         FMLCommonHandler.instance().bus().register(MateriaAchievementEvents)
         if (MateriaConfig.metalWhitelist.isEmpty()) {
             MateriaConfig.metalWhitelist = defaultMetalWhitelist()
@@ -77,7 +68,10 @@ object Materia {
 }
 
 internal fun defaultMetalWhitelist(): Array<String> =
-    BundledJson.readArray("/ooen/materia/metal_whitelist.json").map { it.asString }.toTypedArray()
+    StreamingJson.readStringList(
+            DataDirectory.bundledResource("/ooen/materia/metal_whitelist.json")
+        )
+        .toTypedArray()
 
 internal fun configureMateriaMetals(config: Configuration): List<String> {
     val defaults = defaultMetalWhitelist()

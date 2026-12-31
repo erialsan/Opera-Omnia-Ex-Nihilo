@@ -6,7 +6,9 @@ import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.fluids.FluidRegistry
-import ooen.core.BundledJson
+import ooen.core.data.DataDirectory
+import ooen.core.data.StreamingJson
+import ooen.core.data.StreamingJson.nextIntExact
 
 private const val HIVE_RECIPE_ENERGY = 10_000
 private const val SMELTER_MATERIAL_COUNT = 8
@@ -16,10 +18,21 @@ internal fun registerThermalHiveRecipes() {
     val scented = GameRegistry.findBlock("ooen_nexus", "scented_hive") ?: return
     val forestryHive = GameRegistry.findBlock("Forestry", "beehives") ?: return
     val extraHive = GameRegistry.findBlock("ExtraBees", "hive")
-    for (element in BundledJson.readArray("/ooen/nexus/thermal_hives.json")) {
-        val row = element.asJsonObject
-        val variant = row.get("variant").asInt
-        val material = row.get("material")?.asString
+    StreamingJson.forEachObjectInArray(
+        DataDirectory.bundledResource("/ooen/nexus/thermal_hives.json"),
+        strictOverride = true,
+    ) { _, reader ->
+        var variant = 0
+        var material: String? = null
+        var fluidName: String? = null
+        while (reader.hasNext()) {
+            when (reader.nextName()) {
+                "variant" -> variant = reader.nextIntExact()
+                "material" -> material = reader.nextString()
+                "fluid" -> fluidName = reader.nextString()
+                else -> reader.skipValue()
+            }
+        }
         if (material != null) {
             val ingredient = Item.itemRegistry.getObject(material) as? Item
             if (ingredient != null) {
@@ -30,10 +43,10 @@ internal fun registerThermalHiveRecipes() {
                     ItemStack(forestryHive, 1, variant),
                 )
             }
-        } else if (extraHive != null) {
+        } else if (extraHive != null && fluidName != null) {
             val fluid =
-                FluidRegistry.getFluidStack(row.get("fluid").asString, TRANSPOSER_FLUID_AMOUNT)
-                    ?: continue
+                FluidRegistry.getFluidStack(fluidName, TRANSPOSER_FLUID_AMOUNT)
+                    ?: return@forEachObjectInArray
             TransposerManager.addFillRecipe(
                 HIVE_RECIPE_ENERGY,
                 ItemStack(scented),

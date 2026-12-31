@@ -12,10 +12,9 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.oredict.OreDictionary
 import ooen.core.data.CompactStack
 import ooen.core.data.DataDirectory
-import ooen.core.data.DataSource
 import ooen.core.data.EntryHeader
 import ooen.core.data.RefResolver
-import ooen.core.data.StagedRegistry
+import ooen.core.data.StagedRow
 import ooen.core.data.StreamingJson
 import ooen.core.data.StreamingJson.nextIntExact
 import ooen.core.data.StreamingJson.nextStringList
@@ -25,12 +24,9 @@ import ooen.materia.MetalCatalog
 private const val UNSIGNED_SHORT_MASK = 0xFFFF
 
 internal object CrucibleInputs {
-    private const val RESOURCE = "/ooen/transmutatio/crucible_inputs.json"
     private const val MILLIBUCKETS_PER_INGOT = 144
     val ORE_BLOCK_MELT_AMOUNT: Int
         get() = TransmutatioConfig.crucible.oreBlockMeltAmount
-
-    private val metalAliasResources = mutableListOf<String>()
 
     private class ItemMelt(
         val meta: Short,
@@ -58,17 +54,14 @@ internal object CrucibleInputs {
     private var producedFluids = IdentityHashMap<Fluid, Boolean>()
     private var metalFluids = emptyMap<String, Fluid>()
 
-    fun addMetalFluidAliases(path: String) {
-        if (path !in metalAliasResources) metalAliasResources.add(path)
-    }
-
     fun load() {
-        val staged = StagedRegistry<StagedInput>()
-        for (source in
-            DataDirectory.directorySources("registries/crucible_melting", listOf(RESOURCE))) {
-            readMeltSource(source, staged)
-        }
-        val aliases = readMetalFluidAliases(metalAliasResources)
+        val staged =
+            StreamingJson.loadStaged(
+                DataDirectory.directorySources("registries/crucible_melting")
+            ) {
+                MeltRow()
+            }
+        val aliases = readMetalFluidAliases()
         metalFluids = resolveMetalFluids(aliases)
         compileInputs(staged.activeValues())
         RefResolver.logMemoryStats(
@@ -145,8 +138,8 @@ internal object CrucibleInputs {
     }
 }
 
-private class MeltRow {
-    val header = EntryHeader()
+private class MeltRow : StagedRow<CrucibleInputs.StagedInput> {
+    override val header = EntryHeader()
     var itemRef: String? = null
     var ore: String? = null
     var metadata: Int? = null
@@ -154,11 +147,10 @@ private class MeltRow {
     var fallbackFluids: List<String> = emptyList()
     var amount: Int? = null
 
-    fun readField(
+    override fun readField(
         name: String,
         reader: JsonReader,
     ) {
-        if (header.tryReadField(name, reader)) return
         when (name) {
             "item" -> itemRef = reader.nextString()
             "ore" -> ore = reader.nextString()
@@ -169,22 +161,8 @@ private class MeltRow {
             else -> reader.skipValue()
         }
     }
-}
 
-private fun readMeltSource(
-    source: DataSource,
-    staged: StagedRegistry<CrucibleInputs.StagedInput>,
-) {
-    StreamingJson.forEachObjectInArray(source) { _, reader ->
-        val row = MeltRow()
-        while (reader.hasNext()) row.readField(reader.nextName(), reader)
-        if (row.header.disabled) {
-            staged.disable(row.header.id)
-            return@forEachObjectInArray
-        }
-        if (!row.header.shouldLoad()) return@forEachObjectInArray
-        resolveMeltRow(row)?.let { staged.put(row.header.id, it) }
-    }
+    override fun resolve(location: String): CrucibleInputs.StagedInput? = resolveMeltRow(this)
 }
 
 private fun resolveMeltRow(row: MeltRow): CrucibleInputs.StagedInput? {
@@ -211,8 +189,7 @@ private fun resolveMeltRow(row: MeltRow): CrucibleInputs.StagedInput? {
 
 private fun resolveMeltItem(row: MeltRow): CompactStack? {
     val ref = row.itemRef ?: return null
-    val combined = if (row.metadata != null && '@' !in ref) "$ref@${row.metadata}" else ref
-    return RefResolver.resolveItem(combined).also {
+    return RefResolver.resolveItem(RefResolver.withMetadata(ref, row.metadata)).also {
         require(it != null || row.header.isOptional) { "Unknown item: $ref" }
     }
 }
@@ -226,11 +203,9 @@ private fun resolveMeltFluid(row: MeltRow): Fluid? {
     }
 }
 
-private fun readMetalFluidAliases(fallbackResources: List<String>): Map<String, List<String>> {
+private fun readMetalFluidAliases(): Map<String, List<String>> {
     val result = hashMapOf<String, List<String>>()
-    val sources =
-        DataDirectory.directorySources("registries/molten_fluid_aliases", fallbackResources)
-    for (source in sources) {
+    for (source in DataDirectory.directorySources("registries/molten_fluid_aliases")) {
         StreamingJson.forEachObjectInArray(source) { _, reader ->
             var metal: String? = null
             var fluids: List<String> = emptyList()

@@ -1,6 +1,7 @@
 package ooen
 
 import codechicken.nei.api.ItemInfo
+import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonParser
 import com.gtnewhorizon.gtnhlib.util.data.BlockMeta
@@ -36,7 +37,6 @@ import net.minecraftforge.oredict.OreDictionary
 import net.minecraftforge.oredict.ShapedOreRecipe
 import ooen.client.nei.hideInactiveMateriaItems
 import ooen.compressio.CompressedBlocks
-import ooen.core.BundledJson
 import ooen.core.VanillaWood
 import ooen.core.concreteOreStacks
 import ooen.core.data.RecipeSystem
@@ -71,9 +71,6 @@ internal object RegressionTests {
             .apply { isAccessible = true }
             .set(null, Side.SERVER)
         Bootstrap.func_151354_b()
-        Fundamentum.bindCoreHooks()
-        Materia.bindRefResolver()
-        CrushingRecipes.compressedVariantMatcher = CompressedBlocks::hasVariant
         FluidRegistry.registerFluid(Fluid(WITCH_WATER_NAME))
 
         val loader = Loader.instance()
@@ -161,7 +158,7 @@ internal object RegressionTests {
         checkCompressedCrook()
         ooen.fundamentum.registerFuelPieces()
         setActiveMod(controller, "ooen_cribrum")
-        for (row in BundledJson.readArray("/ooen/cribrum/sieve_drops.json")) {
+        for (row in readBundledJsonArray("/ooen/cribrum/sieve_drops.json")) {
             val output = row.asJsonObject.get("output")?.asString ?: continue
             if (!output.startsWith("ooen_cribrum:")) continue
             val id = output.substringAfter(':')
@@ -350,7 +347,7 @@ internal object RegressionTests {
         val dirt = SieveRecipes.Input(Blocks.dirt)
         val nexusRecipes = "/ooen/nexus/sieve_drops.json"
         val drops =
-            readSieveDrops(nexusRecipes, BundledJson.readArray(nexusRecipes), emptyMap())
+            readSieveDrops(nexusRecipes, readBundledJsonArray(nexusRecipes), emptyMap())
                 .filter { it.first == dirt }
                 .map { it.second }
         val witchwoodDrop = drops.single { it.outputs.any { stack -> stack.item === witchwood } }
@@ -361,7 +358,7 @@ internal object RegressionTests {
         val baseRecipes = "/ooen/cribrum/sieve_drops.json"
         val oreRows =
             JsonArray().apply {
-                BundledJson.readArray(baseRecipes)
+                readBundledJsonArray(baseRecipes)
                     .filter { it.asJsonObject.has("ore") }
                     .forEach(::add)
             }
@@ -617,7 +614,7 @@ internal object RegressionTests {
         val materials = expected + "Prometheum"
         val dustKeys = setOf("dustMagnesium", "dustBitumen", "dustPotash")
         val rows = JsonArray()
-        BundledJson.readArray(path)
+        readBundledJsonArray(path)
             .map { it.asJsonObject }
             .filter {
                 it.get("metal")?.asString in materials || it.get("ore")?.asString in dustKeys
@@ -874,6 +871,13 @@ internal object RegressionTests {
             check(remainder.item === bucket && remainder.stackSize == if (breaks) 0 else 1)
             check(filled.item.getContainerItem(filled)?.item === if (breaks) null else bucket)
             check(GameRegistry.getFuelValue(filled) == if (breaks) 20_000 else 0)
+        }
+    }
+
+    private fun readBundledJsonArray(path: String): JsonArray {
+        val stream = checkNotNull(javaClass.getResourceAsStream(path)) { "Missing resource: $path" }
+        return stream.bufferedReader(Charsets.UTF_8).use { reader ->
+            checkNotNull(Gson().fromJson(reader, JsonArray::class.java)) { "Empty JSON: $path" }
         }
     }
 

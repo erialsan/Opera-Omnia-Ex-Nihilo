@@ -12,11 +12,10 @@ import net.minecraft.item.ItemStack
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.oredict.OreDictionary
 import ooen.core.data.DataDirectory
-import ooen.core.data.DataSource
 import ooen.core.data.EntryHeader
 import ooen.core.data.META_MASK_ALL
 import ooen.core.data.RefResolver
-import ooen.core.data.StagedRegistry
+import ooen.core.data.StagedRow
 import ooen.core.data.StreamingJson
 import ooen.core.data.StreamingJson.nextIntExact
 import ooen.core.data.firstMeta
@@ -26,9 +25,6 @@ private val FLUID_TEMPERATURE_PER_HEAT: Int
     get() = TransmutatioConfig.crucible.fluidTemperaturePerHeat
 
 internal object CrucibleHeat {
-    private const val RESOURCE = "/ooen/transmutatio/crucible_heat_sources.json"
-    private val recipeResources = mutableListOf(RESOURCE)
-
     private class OreHeat(
         val oreId: Int,
         val oreName: String,
@@ -51,16 +47,11 @@ internal object CrucibleHeat {
     private var fluids = hashMapOf<String, Int>()
     private var ores = emptyArray<OreHeat>()
 
-    fun addRecipeResource(path: String) {
-        if (path !in recipeResources) recipeResources.add(path)
-    }
-
     fun load() {
-        val staged = StagedRegistry<HeatEntry>()
-        for (source in
-            DataDirectory.directorySources("registries/crucible_heat", recipeResources)) {
-            readHeatSource(source, staged)
-        }
+        val staged =
+            StreamingJson.loadStaged(DataDirectory.directorySources("registries/crucible_heat")) {
+                HeatRow()
+            }
         compileHeatEntries(staged.activeValues())
         RefResolver.logMemoryStats(
             "crucible_heat",
@@ -181,19 +172,18 @@ internal object CrucibleHeat {
     }
 }
 
-private class HeatRow {
-    val header = EntryHeader()
+private class HeatRow : StagedRow<CrucibleHeat.HeatEntry> {
+    override val header = EntryHeader()
     var rate: Int? = null
     var blockRef: String? = null
     var metadata: Int? = null
     var fluid: String? = null
     var ore: String? = null
 
-    fun readField(
+    override fun readField(
         name: String,
         reader: JsonReader,
     ) {
-        if (header.tryReadField(name, reader)) return
         when (name) {
             "mbPerTick" -> rate = reader.nextIntExact()
             "block" -> blockRef = reader.nextString()
@@ -203,22 +193,8 @@ private class HeatRow {
             else -> reader.skipValue()
         }
     }
-}
 
-private fun readHeatSource(
-    source: DataSource,
-    staged: StagedRegistry<CrucibleHeat.HeatEntry>,
-) {
-    StreamingJson.forEachObjectInArray(source) { _, reader ->
-        val row = HeatRow()
-        while (reader.hasNext()) row.readField(reader.nextName(), reader)
-        if (row.header.disabled) {
-            staged.disable(row.header.id)
-            return@forEachObjectInArray
-        }
-        if (!row.header.shouldLoad()) return@forEachObjectInArray
-        resolveHeatRow(row)?.let { staged.put(row.header.id, it) }
-    }
+    override fun resolve(location: String): CrucibleHeat.HeatEntry? = resolveHeatRow(this)
 }
 
 private fun resolveHeatRow(row: HeatRow): CrucibleHeat.HeatEntry? {
@@ -253,15 +229,8 @@ private fun resolveHeatBlock(
     mbPerTick: Int,
     isOptional: Boolean,
 ): CrucibleHeat.HeatEntry? {
-    require(metadata == null || metadata in 0..15) { "Invalid block metadata $metadata" }
     val resolved =
-        if ('@' in blockRef || '|' in blockRef || blockRef.startsWith('$')) {
-            RefResolver.resolveBlock(blockRef)
-        } else if (Block.blockRegistry.containsKey(blockRef)) {
-            (Block.blockRegistry.getObject(blockRef) as? Block)?.let { it to META_MASK_ALL }
-        } else {
-            null
-        }
+        RefResolver.resolveBlock(blockRef, explicitMetadata = metadata, defaultMask = META_MASK_ALL)
     if (resolved == null) {
         require(isOptional) { "Unknown block: $blockRef" }
         return null

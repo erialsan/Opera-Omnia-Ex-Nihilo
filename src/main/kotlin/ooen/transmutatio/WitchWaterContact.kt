@@ -21,17 +21,15 @@ import net.minecraft.world.World
 import ooen.core.OoenAchievement
 import ooen.core.OoenAchievements
 import ooen.core.data.DataDirectory
-import ooen.core.data.DataSource
 import ooen.core.data.EntryHeader
 import ooen.core.data.RefResolver
-import ooen.core.data.StagedRegistry
+import ooen.core.data.StagedRow
 import ooen.core.data.StreamingJson
 import ooen.core.data.StreamingJson.nextDoubleFinite
 import ooen.core.data.StreamingJson.nextFloatFinite
 import ooen.core.data.StreamingJson.nextIntExact
 import ooen.core.data.StreamingJson.nextStringList
 
-private const val WITCH_WATER_CONTACT_RESOURCE = "/ooen/transmutatio/witch_water_contact.json"
 private const val REFRESH_INTERVAL = 20
 private const val MAX_POTION_LEVEL = Byte.MAX_VALUE + 1
 
@@ -81,14 +79,12 @@ internal object WitchWaterContact {
 
     fun load() {
         val potions = Potion.potionTypes.filterNotNull().associateBy(Potion::getName)
-        val staged = StagedRegistry<ContactRule>()
-        for (source in
-            DataDirectory.directorySources(
-                "registries/witch_water_contact",
-                listOf(WITCH_WATER_CONTACT_RESOURCE),
-            )) {
-            readContactSource(source, potions, staged)
-        }
+        val staged =
+            StreamingJson.loadStaged(
+                DataDirectory.directorySources("registries/witch_water_contact")
+            ) {
+                ContactRow(potions)
+            }
         val entityMap = hashMapOf<String, MutableList<ContactRule>>()
         val groups = mutableListOf<ContactRule>()
         for (rule in staged.activeValues()) {
@@ -122,8 +118,8 @@ internal object WitchWaterContact {
     }
 }
 
-private class ContactRow(private val potions: Map<String, Potion>) {
-    val header = EntryHeader()
+private class ContactRow(private val potions: Map<String, Potion>) : StagedRow<ContactRule> {
+    override val header = EntryHeader()
     var entity: String? = null
     var group: Class<out EntityLivingBase>? = null
     var match = emptyArray<NbtField>()
@@ -135,11 +131,10 @@ private class ContactRow(private val potions: Map<String, Potion>) {
     var damage: Float? = null
     var effects = emptyArray<PotionEffect>()
 
-    fun readField(
+    override fun readField(
         name: String,
         reader: JsonReader,
     ) {
-        if (header.tryReadField(name, reader)) return
         when (name) {
             "entity" -> entity = reader.nextString()
             "group" -> group = parseContactGroup(reader.nextString())
@@ -155,7 +150,7 @@ private class ContactRow(private val potions: Map<String, Potion>) {
         }
     }
 
-    fun toRule(): ContactRule =
+    override fun resolve(location: String): ContactRule =
         ContactRule(
             entity = entity,
             group = group,
@@ -164,22 +159,6 @@ private class ContactRow(private val potions: Map<String, Potion>) {
             damage = damage,
             effects = effects,
         )
-}
-
-private fun readContactSource(
-    source: DataSource,
-    potions: Map<String, Potion>,
-    staged: StagedRegistry<ContactRule>,
-) {
-    StreamingJson.forEachObjectInArray(source) { _, reader ->
-        val row = ContactRow(potions)
-        while (reader.hasNext()) row.readField(reader.nextName(), reader)
-        if (row.header.disabled) {
-            staged.disable(row.header.id)
-            return@forEachObjectInArray
-        }
-        if (row.header.shouldLoad()) staged.put(row.header.id, row.toRule())
-    }
 }
 
 private fun parseContactGroup(name: String): Class<out EntityLivingBase> =

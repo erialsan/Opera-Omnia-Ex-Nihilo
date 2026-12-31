@@ -4,7 +4,6 @@ import com.google.gson.stream.JsonReader
 import net.minecraft.block.Block
 import net.minecraft.init.Blocks
 import net.minecraft.item.Item
-import net.minecraft.item.ItemStack
 import net.minecraft.nbt.JsonToNBT
 import net.minecraft.nbt.NBTException
 import net.minecraft.nbt.NBTTagCompound
@@ -12,6 +11,8 @@ import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.oredict.OreDictionary
 import ooen.core.concreteOreStacks
+import ooen.materia.MetalCatalog
+import ooen.materia.MetalForm
 import org.apache.logging.log4j.LogManager
 
 private const val BYTES_PER_MIB = 1024L * 1024L
@@ -19,15 +20,12 @@ private const val BYTES_PER_MIB = 1024L * 1024L
 internal object RefResolver {
     private val logger = LogManager.getLogger("ooen_data")
     private val aliases = hashMapOf<String, String>()
-    internal var metalResolver: (String, String, List<String>) -> List<ItemStack> = { _, _, _ ->
-        emptyList()
-    }
 
-    fun loadAliases() {
+    fun loadAliases(policy: DataPolicy = DataPolicy.fromConfig()) {
         aliases.clear()
         ConditionEvaluator.clearTransientState()
-        val source = DataDirectory.singleSource("aliases.json") ?: return
-        StreamingJson.read(source) { reader ->
+        val source = DataDirectory.singleSource("aliases.json", policy = policy) ?: return
+        StreamingJson.read(source, policy) { reader ->
             reader.beginObject()
             while (reader.hasNext()) {
                 when (reader.nextName()) {
@@ -48,12 +46,19 @@ internal object RefResolver {
     fun logMemoryStats(
         phase: String,
         counts: Map<String, Int>,
+        policy: DataPolicy = DataPolicy.fromConfig(),
     ) {
-        if (!DataSettings.logMemoryStats()) return
+        if (!policy.logMemoryStats) return
         val rt = Runtime.getRuntime()
         val usedMb = (rt.totalMemory() - rt.freeMemory()) / BYTES_PER_MIB
         logger.info("OOEN data [{}]: counts={} usedHeap={}MiB", phase, counts, usedMb)
     }
+
+    fun withMetadata(
+        ref: String,
+        metadata: Int?,
+    ): String =
+        if (metadata != null && '@' !in ref && !ref.startsWith("metal:")) "$ref@$metadata" else ref
 
     fun resolveItem(
         expression: String,
@@ -86,8 +91,21 @@ internal object RefResolver {
             .orEmpty()
     }
 
-    fun resolveBlock(expression: String): Pair<Block, Short>? =
-        expandCandidates(expression, aliases).firstNotNullOfOrNull(RefLookup::resolveSingleBlock)
+    fun resolveBlock(
+        expression: String,
+        explicitMetadata: Int? = null,
+        defaultMask: Short = metaMask(0),
+    ): Pair<Block, Short>? {
+        require(explicitMetadata == null || explicitMetadata in 0..15) {
+            "Invalid block metadata: $explicitMetadata"
+        }
+        val resolved =
+            expandCandidates(expression, aliases).firstNotNullOfOrNull {
+                RefLookup.resolveSingleBlock(it, defaultMask)
+            } ?: return null
+        val mask = explicitMetadata?.let(::metaMask) ?: resolved.second
+        return resolved.first to mask
+    }
 
     fun resolveFluid(expression: String): Fluid? =
         expandCandidates(expression, aliases).firstNotNullOfOrNull { candidate ->
@@ -149,7 +167,10 @@ private fun expandCandidates(
 }
 
 private object RefLookup {
-    fun resolveSingleBlock(candidate: String): Pair<Block, Short>? {
+    fun resolveSingleBlock(
+        candidate: String,
+        defaultMask: Short,
+    ): Pair<Block, Short>? {
         val (noCount, _) = splitCount(candidate)
         val stripped = noCount.removePrefix("block:").removePrefix("item:")
         val (id, metaPart) = splitMeta(stripped)
@@ -161,7 +182,7 @@ private object RefLookup {
             } ?: return null
         val mask =
             when (metaPart) {
-                null -> metaMask(0)
+                null -> defaultMask
                 "*" -> META_MASK_ALL
                 else -> metaMask(metaPart.toInt())
             }
@@ -242,15 +263,18 @@ private object RefLookup {
         val parts = body.removePrefix("metal:").split(':')
         require(parts.size == 2) { "Invalid metal ref (expected metal:<name|*>:FORM): $candidate" }
         val metalSpec = parts[0]
-        val formName = parts[1]
-        return RefResolver.metalResolver(metalSpec, formName, tierMetals).map { stack ->
-            CompactStack(
-                item = stack.item,
-                meta = stack.itemDamage.toShort(),
-                count = amount.toByte(),
-                nbt = nbt ?: (stack.tagCompound?.copy() as? NBTTagCompound),
-            )
-        }
+        val form = MetalForm.valueOf(parts[1])
+        val metals = if (metalSpec == "*") tierMetals else listOf(metalSpec)
+        return metals
+            .mapNotNull { metal -> MetalCatalog.candidates(metal, form).firstOrNull() }
+            .map { stack ->
+                CompactStack(
+                    item = stack.item,
+                    meta = stack.itemDamage.toShort(),
+                    count = amount.toByte(),
+                    nbt = nbt ?: (stack.tagCompound?.copy() as? NBTTagCompound),
+                )
+            }
     }
 
     fun splitCount(ref: String): Pair<String, Int?> {

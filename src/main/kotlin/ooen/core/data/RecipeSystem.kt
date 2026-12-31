@@ -59,12 +59,7 @@ internal object RecipeSystem {
     }
 
     fun loadAll(clearAfter: Boolean = true) {
-        val sources =
-            DataDirectory.directorySources(
-                "recipes",
-                defaultRecipeFiles.map { "/ooen/defaults/$it" },
-            )
-        loadSources(sources, clearAfter)
+        loadSources(DataDirectory.directorySources("recipes"), clearAfter)
     }
 
     fun loadFile(relativePath: String) {

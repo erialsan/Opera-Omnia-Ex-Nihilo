@@ -77,11 +77,7 @@ internal object Dolls {
     }
 
     fun loadCustomizations() {
-        for (source in
-            DataDirectory.directorySources(
-                "registries/dolls",
-                listOf("/ooen/defaults/registries/dolls.json"),
-            )) {
+        for (source in DataDirectory.directorySources("registries/dolls")) {
             StreamingJson.forEachObjectInArray(source) { _, reader -> applyDollEntry(reader) }
         }
     }
@@ -99,11 +95,8 @@ internal object Dolls {
                 else -> reader.skipValue()
             }
         }
-        val conditionsPass =
-            header.conditions.isEmpty() ||
-                ooen.core.data.ConditionEvaluator.evaluateAll(header.conditions)
         val doll =
-            if (conditionsPass) {
+            if (header.conditionsPass()) {
                 header.id?.let { Item.itemRegistry.getObject(it) as? SummoningDoll }
             } else {
                 null

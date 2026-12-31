@@ -15,7 +15,6 @@ import ooen.core.data.RecipeSystem
 import ooen.core.registerNeiMetadata
 import ooen.cribrum.Sieve
 import ooen.fundamentum.Fundamentum
-import ooen.malleus.CrushingRecipes
 
 @Mod(
     modid = "ooen_compressio",
@@ -39,7 +38,6 @@ object Compressio {
             CompressioConfig.allowedMobs = defaultCompressedMobs()
         }
         OoenConfigRegistry.register("compressio", CompressioConfig::class.java)
-        CrushingRecipes.compressedVariantMatcher = CompressedBlocks::hasVariant
         MinecraftForge.EVENT_BUS.register(CompressedMobs())
         val mesh = requireNotNull(GameRegistry.findItem("ooen_cribrum", "string_mesh"))
         for (wood in VanillaWood.entries) {
