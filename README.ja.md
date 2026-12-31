@@ -19,16 +19,12 @@
 
 1.0 未満のバージョン更新では破壊的変更を含むことがあります。旧版からの更新前にワールドと `config/ooen/` をバックアップし、対象版の [リリースノート](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases) を確認してください。
 
-## OOEN の長所
+## OOEN の特徴
 
-- **`!!` なしの Kotlin 実装。** MOD 本体の実装を Kotlin で書き（GTNHLib の `@Config` 定義のみ仕様上 Java を使用）、非 null アサーションを CI で禁止しています。外部 API
-  から値が得られない場面を明示的に扱い、null に強い実装にしています。
-- **必須ライブラリは 100% モダンな 1.7.10 向け。** Forgelin、GTNHLib、ModularUI2
-  を採用しています。 [依存関係](docs/getting-started.md#必須依存)
-- **JSONC によるデータ駆動カスタマイズと GTNHLib コンフィグ。** 全 10 モジュールの設定を `config/ooen/` 配下の `.cfg` とストリーミング読み込みの JSONC レジストリ・条件付きレシピで調整できます。 [カスタマイズとデータ設定](docs/customization.md)
-- **幅広い MOD 互換と、後発の Ex Nihilo 派生 MOD からのバックポート。** OreDictionary や JAOPCA を利用し、AE2 や Thermal
-  系などと連携します。Creatio の篩・回転動力・変換、Ex Compressum の圧縮・動物のエサ、Ex Deorum を参考にした散水などを 1.7.10
-  で遊べます。 [クレジットと参照元](docs/credits.md)
+- MOD 本体の実装を Kotlin で書き（GTNHLib の `@Config` 定義のみ仕様上 Java を使用）、非 null アサーション（`!!`）を CI で禁止しています。外部 API から値が得られない場面も明示的に扱います。
+- 必須ライブラリには Minecraft 1.7.10 向けの Forgelin、GTNHLib、ModularUI2 だけを採用しています。 [依存関係](docs/getting-started.md#必須依存)
+- 全 10 モジュールの設定を `config/ooen/` 配下の `.cfg`（GTNHLib 同期対応）と、ストリーミング読み込みの JSONC レジストリ・条件付きレシピで調整できます。 [カスタマイズとデータ設定](docs/customization.md)
+- OreDictionary や JAOPCA を使って AE2・Thermal 系などと連携し、Creatio の篩・回転動力・変換、Ex Compressum の圧縮・動物のエサ、Ex Deorum を参考にした散水などを 1.7.10 で遊べます。 [クレジットと参照元](docs/credits.md)
 
 ## 各モジュール
 

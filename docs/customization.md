@@ -165,5 +165,6 @@ config/ooen/
 
 ## マルチプレイとメモリ設計
 
-- **マルチプレイ**: `.cfg` のゲームプレイ設定は GTNHLib の `@Config.Sync` で自動同期される。`config/ooen/registries/` と `recipes/` のカスタマイズは Minecraft 1.7.10 の標準運用に従い、サーバー・クライアント間で同じ `config/ooen/` を配布する。
-- **メモリ最適化**: すべての JSONC は Gson `JsonReader` のストリーミングで読み込み、`IdentityHashMap`・`CompactStack`・16 bit メタデータビットマスク・`OreDictionary` ID 配列などの軽量構造へ直接変換する。読み込み完了後はエイリアス表や条件プリセットなど一時データを破棄する。
+`.cfg` のゲームプレイ設定は GTNHLib の `@Config.Sync` で自動同期される。`config/ooen/registries/` と `recipes/` のカスタマイズは Minecraft 1.7.10 の標準運用に従い、サーバー・クライアント間で同じ `config/ooen/` を配布する。
+
+すべての JSONC は Gson `JsonReader` のストリーミングで読み込み、`IdentityHashMap`・`CompactStack`・16 bit メタデータビットマスク・`OreDictionary` ID 配列などの軽量構造へ直接変換する。読み込み完了後はエイリアス表や条件プリセットなど一時データを破棄する。

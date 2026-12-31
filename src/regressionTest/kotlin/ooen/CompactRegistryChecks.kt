@@ -159,7 +159,7 @@ internal fun checkCompactRegistries() {
             .writeText("""[{ "id": "cow_bait", "habitat": "MYCELIUM" }]""")
         BaitType.loadCustomizations()
         check(BaitType.COW.habitat == BaitType.Habitat.MYCELIUM)
-        // Restore default for any subsequent checks.
+        // BaitType mutates global enum state that the finally block does not reload.
         File(tempRoot, "registries/baits/z_custom.json")
             .writeText("""[{ "id": "cow_bait", "habitat": "GRASS" }]""")
         BaitType.loadCustomizations()

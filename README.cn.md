@@ -18,12 +18,10 @@
 
 ## OOEN 的特点
 
-- **Kotlin 核心实现，不使用 `!!`。** 模组核心逻辑全部使用 Kotlin 编写（仅 GTNHLib `@Config` 配置类按其字段扫描要求使用 Java）。CI 禁止非空断言，代码显式处理外部接口可能返回的空值。
-- **必需依赖 100% 采用面向 1.7.10 的现代库。** 使用 Forgelin、GTNHLib 和
-  ModularUI2。 [依赖说明（日语）](docs/getting-started.md#必須依存)
-- **基于 JSONC 的数据驱动自定义与 GTNHLib 配置。** 全部十个模块均支持 `config/ooen/` 下的 `.cfg` 同步配置以及流式加载的 JSONC 注册表与条件配方。 [自定义指南（日语）](docs/customization.md)
-- **广泛的模组兼容与 Ex Nihilo 后续分支的功能移植。** 支持矿物词典与可选的 JAOPCA，并与 AE2、Thermal 系列等联动。移植或参考了
-  Creatio 的筛选、旋转动力和转化、Ex Compressum 的压缩和动物诱饵，以及 Ex Deorum 的浇水机制。 [鸣谢和来源（日语）](docs/credits.md)
+- 模组核心逻辑全部使用 Kotlin 编写（仅 GTNHLib `@Config` 配置类按其字段扫描要求使用 Java）。CI 禁止非空断言（`!!`），外部接口可能返回的空值均显式处理。
+- 必需依赖仅使用面向 Minecraft 1.7.10 的 Forgelin、GTNHLib 和 ModularUI2。 [依赖说明（日语）](docs/getting-started.md#必須依存)
+- 全部十个模块均支持 `config/ooen/` 下的 `.cfg` 同步配置，以及流式加载的 JSONC 注册表与条件配方。 [自定义指南（日语）](docs/customization.md)
+- 支持矿物词典与可选的 JAOPCA，并与 AE2、Thermal 系列等联动；移植或参考了 Creatio 的筛选、旋转动力与转化，Ex Compressum 的压缩与动物诱饵，以及 Ex Deorum 的浇水机制。 [鸣谢和来源（日语）](docs/credits.md)
 
 ## 模块
 

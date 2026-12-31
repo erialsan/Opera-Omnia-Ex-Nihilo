@@ -59,7 +59,7 @@ internal object SieveRecipes {
         }
     }
 
-    // Compact drop representation: no per-drop LinkedHashMap or redundant List<ItemStack>.
+    // Packed primitives and CompactStack arrays keep sieve drop tables small in heap.
     class Drop
     private constructor(
         internal val metaMask: Short,

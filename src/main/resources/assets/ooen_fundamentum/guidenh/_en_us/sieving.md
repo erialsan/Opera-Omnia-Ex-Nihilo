@@ -30,8 +30,8 @@ together up to two blocks away on either axis from the sieve you use. Waila show
 progress.
 
 Meshes progress from string to flint, iron, gold, diamond, and emerald. To upgrade one, put the previous mesh in the
-center and four units of the next material on its sides. Iron and gold use ingots. A registered netherite ingot unlocks
-the upgrade after emerald.
+center and four units of the next material on its sides. Iron and gold use ingots. A registered netherite ingot enables
+upgrading from emerald to netherite.
 
 ## Strainers
 

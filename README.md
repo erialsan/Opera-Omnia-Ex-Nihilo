@@ -18,21 +18,22 @@ sieve for seeds and ores, then scale up with compression, rotary power, and RF m
    sieve. [Play guide (Japanese)](docs/playtest.md)
 
 Optional integrations include CoFH Core for RF machines, Waila for tooltips, NEI for recipes, GuideNH for the English
-and Japanese in-game guide, and JAOPCA for metal classification and aliases.
+and Japanese in-game guide, and JAOPCA for metal classification and aliases. FalsePatternLib is optional and only needed
+when another installed mod requires it.
+
+Pre-1.0 updates may include breaking changes. Back up your world and `config/ooen/` before updating, and check the
+[release notes](https://github.com/erialsan/Opera-Omnia-Ex-Nihilo/releases) for your target version.
 
 ## What OOEN offers
 
-- **Kotlin implementation without `!!`.** All mod logic is written in Kotlin (only GTNHLib `@Config` definitions use
-  Java as required by its field scanner). CI forbids non-null assertions, and the code explicitly handles missing values
-  at integration points.
-- **100% modern Minecraft 1.7.10 libraries for required dependencies.** OOEN uses Forgelin, GTNHLib, and
-  ModularUI2. [Dependencies](docs/getting-started.md#必須依存)
-- **Data-driven JSONC customization and GTNHLib configs.** All 10 modules expose synced GTNHLib configs and streaming
-  JSONC registries and conditional recipes under `config/ooen/`. [Customization guide (Japanese)](docs/customization.md)
-- **Broad mod compatibility and backports from later Ex Nihilo forks.** OOEN supports OreDictionary and optional JAOPCA
-  and integrates with mods such as AE2 and the Thermal series. Features include Creatio sieving, rotary power, and
-  conversions, Ex Compressum-style compression and animal bait, and watering inspired by Ex
-  Deorum. [Credits and sources](docs/credits.md)
+- All mod logic is written in Kotlin (only GTNHLib `@Config` definitions use Java as required by its field scanner). CI
+  forbids non-null assertions (`!!`), and missing values at integration points are handled explicitly.
+- Required dependencies are Forgelin, GTNHLib, and ModularUI2. [Dependencies](docs/getting-started.md#必須依存)
+- All 10 modules expose synced GTNHLib configs alongside streaming JSONC registries and conditional recipes under
+  `config/ooen/`. [Customization guide (Japanese)](docs/customization.md)
+- OreDictionary, optional JAOPCA, and integrations with mods such as AE2 and the Thermal series are supported alongside
+  mechanics inspired by Ex Nihilo: Creatio (sieving, rotary power, conversions), Ex Compressum (compression, animal
+  bait), and Ex Deorum (watering). [Credits and sources](docs/credits.md)
 
 ## Modules
 
