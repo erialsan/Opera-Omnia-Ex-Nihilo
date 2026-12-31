@@ -1,40 +1,59 @@
 package ooen
 
+import com.gtnewhorizon.gtnhlib.util.data.BlockMeta
+import com.gtnewhorizon.gtnhlib.util.data.ImmutableBlockMeta
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.block.Block
+import net.minecraft.enchantment.Enchantment
 import net.minecraft.init.Blocks
 import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
+import net.minecraft.tileentity.TileEntity
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import net.minecraftforge.fluids.IFluidHandler
 import ooen.core.VanillaWood
 import ooen.fundamentum.*
 import ooen.transmutatio.CRUCIBLE_INPUT
 import ooen.transmutatio.Crucible
 import ooen.transmutatio.CrucibleContents
+import ooen.transmutatio.PORCELAIN_CRUCIBLE_CAPACITY
 import ooen.transmutatio.SaltBottle
 import ooen.vessel.*
 
-private class FakeBarrelWorld : BarrelWorld {
+internal class FakeVesselWorld : VesselWorld {
     override var isRemote: Boolean = false
     override var isPeaceful: Boolean = false
+    override var totalWorldTime: Long = 0L
+    override var blockBelow: ImmutableBlockMeta = BlockMeta(Blocks.air, 0)
+    var rainAmount: Int = 0
     var nearbyMyceliumCount: Int = 0
-    var myceliumBelow: Boolean = false
     var fluidAboveOutput: Block? = null
+    var lastFluidAboveKind: VesselKind? = null
     var seepageDrain: Int = 0
-    var dollSpawnResult: Boolean = true
-    var barrelPresent: Boolean = true
+    var mobSpawnResult: Boolean = true
+    var tilePresent: Boolean = true
     var mushroomChecks: Int = 0
     val spawnedMobs = mutableListOf<VesselAlchemy.Mob>()
-    val spawnedDolls = mutableListOf<SummoningDoll>()
+    val spawnedEntityNames = mutableListOf<String>()
 
-    override fun collectRain(barrel: BarrelContents) {}
+    override fun collectRain(tank: IFluidHandler) {
+        if (rainAmount > 0) {
+            tank.fill(ForgeDirection.UP, FluidStack(FluidRegistry.WATER, rainAmount), true)
+        }
+    }
 
-    override fun mixFluidAbove(fluid: Fluid): Block? = fluidAboveOutput
+    override fun mixFluidAbove(
+        kind: VesselKind,
+        fluid: Fluid,
+    ): Block? {
+        lastFluidAboveKind = kind
+        return fluidAboveOutput
+    }
 
     override fun nearbyMycelium(): Int = nearbyMyceliumCount
 
@@ -42,18 +61,16 @@ private class FakeBarrelWorld : BarrelWorld {
         mushroomChecks++
     }
 
-    override fun isMyceliumBelow(): Boolean = myceliumBelow
-
     override fun spawnReactionMobs(mob: VesselAlchemy.Mob) {
         spawnedMobs.add(mob)
     }
 
-    override fun spawnDoll(doll: SummoningDoll): Boolean {
-        spawnedDolls.add(doll)
-        return dollSpawnResult
+    override fun spawnMob(entityName: String): Boolean {
+        spawnedEntityNames.add(entityName)
+        return mobSpawnResult
     }
 
-    override fun isBarrelPresent(barrel: BarrelContents): Boolean = barrelPresent
+    override fun isTilePresent(tile: TileEntity): Boolean = tilePresent
 
     override fun applySeepage(fluid: FluidStack): Int = minOf(seepageDrain, fluid.amount)
 }
@@ -62,7 +79,8 @@ internal fun checkBarrelStateAndAlchemy() {
     checkFluidAboveRules()
     checkBarrelAcceptsPartialFluidContract()
     checkBarrelInProcessStateMachine()
-    checkWoodenCrucibleContainerRemainder()
+    checkWoodenCrucibleInProcessStateMachine()
+    checkPorcelainCrucibleInProcessStateMachine()
 }
 
 private fun checkFluidAboveRules() {
@@ -90,7 +108,7 @@ private fun checkFluidAboveRules() {
 }
 
 private fun checkBarrelAcceptsPartialFluidContract() {
-    val world = FakeBarrelWorld()
+    val world = FakeVesselWorld()
     val barrel =
         BarrelContents().apply {
             blockType = CompostBarrel(VanillaWood.OAK)
@@ -112,7 +130,7 @@ private fun checkBarrelAcceptsPartialFluidContract() {
 }
 
 private fun checkBarrelInProcessStateMachine() {
-    val world = FakeBarrelWorld()
+    val world = FakeVesselWorld()
     val woodBarrel = CompostBarrel(VanillaWood.OAK)
     val stoneBarrel = CompostBarrel(null)
 
@@ -178,12 +196,12 @@ private fun checkBarrelInProcessStateMachine() {
     check(
         curdler.fill(ForgeDirection.UP, FluidStack(milkFluid, BUCKET_VOLUME), true) == BUCKET_VOLUME
     )
-    world.myceliumBelow = true
+    world.blockBelow = BlockMeta(Blocks.mycelium, 0)
     curdler.updateEntity()
     check(curdler.state is BarrelState.Curdling)
     repeat(600) { curdler.updateEntity() }
     check(curdler.state is BarrelState.Solid)
-    world.myceliumBelow = false
+    world.blockBelow = BlockMeta(Blocks.air, 0)
 
     val summoner =
         BarrelContents().apply {
@@ -213,7 +231,7 @@ private fun checkBarrelInProcessStateMachine() {
     check((summonReloaded.state as BarrelState.Summoning).remainingSeconds == 30)
     world.isPeaceful = false
     repeat(30 * 20) { summonReloaded.updateEntity() }
-    check(summonReloaded.state == BarrelState.Empty && world.spawnedDolls.single() === blazeDoll)
+    check(summonReloaded.state == BarrelState.Empty && world.spawnedEntityNames.single() == "Blaze")
 
     val salter =
         BarrelContents().apply {
@@ -232,24 +250,131 @@ private fun checkBarrelInProcessStateMachine() {
     check(salter.canExtractItem(BARREL_INPUT, bottle, ForgeDirection.DOWN.ordinal))
 }
 
-private fun checkWoodenCrucibleContainerRemainder() {
-    val world = FeatureTestWorld()
+private fun checkWoodenCrucibleInProcessStateMachine() {
+    val world = FakeVesselWorld()
     val wooden = Crucible(VanillaWood.OAK)
-    val contents =
+
+    // Partial water rejects water reactions; full water reacts via buffered input.
+    val reactive =
         CrucibleContents().apply {
-            setWorldObj(world)
             blockType = wooden
+            worldAdapter = world
         }
-    check(contents.fill(ForgeDirection.UP, FluidStack(FluidRegistry.WATER, 500), true) == 500)
-    check(!contents.accepts(ItemStack(Items.snowball))) {
+    check(reactive.fill(ForgeDirection.UP, FluidStack(FluidRegistry.WATER, 500), true) == 500)
+    check(!reactive.accepts(ItemStack(Items.snowball))) {
         "Partially filled wooden crucible must reject water reactions in accepts()"
     }
-    check(contents.fill(ForgeDirection.UP, FluidStack(FluidRegistry.WATER, 500), true) == 500)
-    check(contents.accepts(ItemStack(Items.snowball)))
-    contents.setInventorySlotContents(CRUCIBLE_INPUT, ItemStack(Items.snowball))
-    contents.updateEntity()
-    check(contents.product?.item === ItemStack(Blocks.ice).item)
+    check(reactive.fill(ForgeDirection.UP, FluidStack(FluidRegistry.WATER, 500), true) == 500)
+    check(reactive.accepts(ItemStack(Items.snowball)))
+    reactive.setInventorySlotContents(CRUCIBLE_INPUT, ItemStack(Items.snowball))
+    reactive.updateEntity()
+    check(reactive.product?.item === ItemStack(Blocks.ice).item)
+
+    // Rain collection + Witch Water brewing + NBT round-trip without a Forge World.
+    val brewer =
+        CrucibleContents().apply {
+            blockType = wooden
+            worldAdapter = world
+        }
+    world.rainAmount = 20
+    brewer.updateEntity()
+    check(brewer.fluidAmount == 20 && brewer.fluid === FluidRegistry.WATER)
+    world.rainAmount = 0
+    check(
+        brewer.fill(
+            ForgeDirection.UP,
+            FluidStack(FluidRegistry.WATER, BUCKET_VOLUME - 20),
+            true,
+        ) == BUCKET_VOLUME - 20
+    )
+    world.nearbyMyceliumCount = 10
+    brewer.updateEntity()
+    check(brewer.witchWaterProgress != null && world.mushroomChecks == 1)
+    check(!brewer.canDrain(ForgeDirection.DOWN, FluidRegistry.WATER)) {
+        "Brewing wooden crucible must block draining until complete"
+    }
+    val savedBrew = NBTTagCompound().also(brewer::writeToNBT)
+    val reloadedBrew =
+        CrucibleContents().apply {
+            blockType = wooden
+            worldAdapter = world
+            readFromNBT(savedBrew)
+        }
+    check(reloadedBrew.witchWaterProgress != null)
+    world.nearbyMyceliumCount = WITCH_WATER_TICKS
+    reloadedBrew.updateEntity()
+    check(reloadedBrew.fluid?.name == WITCH_WATER_NAME && reloadedBrew.witchWaterProgress == null)
+    check(reloadedBrew.canDrain(ForgeDirection.DOWN, reloadedBrew.fluid))
+
+    // Fluid-above mixing in wooden crucible through VesselWorld.
+    world.nearbyMyceliumCount = 0
+    world.fluidAboveOutput = Blocks.cobblestone
+    val mixer =
+        CrucibleContents().apply {
+            blockType = wooden
+            worldAdapter = world
+        }
+    check(
+        mixer.fill(ForgeDirection.UP, FluidStack(FluidRegistry.WATER, BUCKET_VOLUME), true) ==
+            BUCKET_VOLUME
+    )
+    mixer.updateEntity()
+    check(world.lastFluidAboveKind == VesselKind.WOODEN_CRUCIBLE)
+    check(mixer.product?.item === ItemStack(Blocks.cobblestone).item && mixer.fluidAmount == 0)
+    world.fluidAboveOutput = null
+
     check(vesselContainerRemainder(ItemStack(SaltBottle))?.item === Items.glass_bottle)
     check(vesselContainerRemainder(ItemStack(Items.mushroom_stew))?.item === Items.bowl)
     check(vesselContainerRemainder(ItemStack(Items.milk_bucket))?.item === Items.bucket)
+}
+
+private fun checkPorcelainCrucibleInProcessStateMachine() {
+    val world = FakeVesselWorld()
+    val porcelain = Crucible(null)
+    val contents =
+        CrucibleContents().apply {
+            blockType = porcelain
+            worldAdapter = world
+        }
+    check(contents.addInput(ItemStack(Blocks.cobblestone)))
+    check(
+        contents.pending == 250 &&
+            contents.fluidAmount == 0 &&
+            contents.fluid === FluidRegistry.LAVA
+    )
+
+    // Cold block below: no melting.
+    world.blockBelow = BlockMeta(Blocks.air, 0)
+    contents.updateEntity()
+    check(contents.pending == 250 && contents.fluidAmount == 0)
+
+    // Lava below + Efficiency + Fire Aspect enchantments accelerate melting.
+    world.blockBelow = BlockMeta(Blocks.lava, 0)
+    val enchanted =
+        ItemStack(porcelain).apply {
+            addEnchantment(Enchantment.efficiency, 1)
+            addEnchantment(Enchantment.fireAspect, 1)
+        }
+    contents.applyEnchantments(enchanted, porcelain.vesselEnchantments)
+    val expectedRate = (porcelain.rate(world.blockBelow) + 1) * 2
+    check(expectedRate > 0)
+    contents.updateEntity()
+    check(contents.fluidAmount == expectedRate && contents.pending == 250 - expectedRate)
+
+    // NBT preserves molten/pending amounts and enchantments; drain updates tank cleanly.
+    val saved = NBTTagCompound().also(contents::writeToNBT)
+    val reloaded =
+        CrucibleContents().apply {
+            blockType = porcelain
+            worldAdapter = world
+            readFromNBT(saved)
+        }
+    check(reloaded.fluidAmount == expectedRate && reloaded.pending == 250 - expectedRate)
+    check(
+        reloaded.level(Enchantment.efficiency) == 1 && reloaded.level(Enchantment.fireAspect) == 1
+    )
+    check(reloaded.getTankInfo(ForgeDirection.UP).single().capacity == PORCELAIN_CRUCIBLE_CAPACITY)
+    val drained = reloaded.drain(ForgeDirection.DOWN, expectedRate, true)
+    check(drained?.getFluid() === FluidRegistry.LAVA && drained.amount == expectedRate)
+    check(reloaded.fluidAmount == 0)
 }

@@ -1,7 +1,9 @@
 package ooen.vessel
 
 import net.minecraft.entity.player.EntityPlayer
+import net.minecraft.init.Items
 import net.minecraft.inventory.ISidedInventory
+import net.minecraft.item.ItemBucketMilk
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.network.NetworkManager
@@ -172,3 +174,16 @@ internal fun <Tank> Tank.useProcessingInput(
         }
     }
 }
+
+internal fun vesselContainerRemainder(stack: ItemStack): ItemStack? =
+    when {
+        stack.item === Items.milk_bucket -> ItemStack(Items.bucket)
+        stack.item === Items.mushroom_stew -> ItemStack(Items.bowl)
+        stack.item is ItemBucketMilk ->
+            stack.item.getContainerItem(stack) ?: ItemStack(Items.bucket)
+        stack.item.hasContainerItem(stack) -> stack.item.getContainerItem(stack)
+        else -> null
+    }
+
+internal fun ItemStack.isVesselRemainder(): Boolean =
+    isEmptyBucket() || item === Items.bowl || item === Items.glass_bottle

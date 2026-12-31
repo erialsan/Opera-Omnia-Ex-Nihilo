@@ -1,7 +1,8 @@
 package ooen.transmutatio
 
-import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
+import com.gtnewhorizon.gtnhlib.util.data.BlockMeta
+import com.gtnewhorizon.gtnhlib.util.data.ImmutableBlockMeta
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.ItemStack
@@ -12,23 +13,22 @@ import net.minecraftforge.fluids.*
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import ooen.core.OoenAchievement
 import ooen.core.OoenAchievements
-import ooen.core.blockPos
+import ooen.core.getBlock
+import ooen.core.getBlockMetadata
 import ooen.vessel.*
 
 internal val PORCELAIN_CRUCIBLE_CAPACITY: Int
     get() = TransmutatioConfig.crucible.porcelainCapacity
 
-internal const val CRUCIBLE_INPUT = 0
-internal const val CRUCIBLE_OUTPUT = 1
+internal const val CRUCIBLE_INPUT = VESSEL_INPUT
+internal const val CRUCIBLE_OUTPUT = VESSEL_OUTPUT
 
-internal class CrucibleContents :
-    ProcessingVessel("tile.ooen.fired_crucible.name", 2), IFluidHandler {
+internal class CrucibleContents : ProcessingVessel("tile.ooen.fired_crucible.name") {
     private val crucible: Crucible?
-        get() = if (worldObj == null) null else getBlockType() as? Crucible
+        get() = tileBlock as? Crucible
 
     private var moltenFluid: Fluid? = null
     private var brewTicks = 0
-    private var inputIsRemainder = false
     val witchWaterProgress: Int?
         get() = VesselAlchemy.witchWaterProgress(brewTicks)
 
@@ -51,6 +51,9 @@ internal class CrucibleContents :
     val total: Int
         get() = pending + fluidAmount
 
+    override val canExtractOutputFromBottom: Boolean
+        get() = crucible?.isWooden == true
+
     private fun hasFullWater(crucible: Crucible): Boolean =
         crucible.isWooden && pending == 0 && fluidAmount == BUCKET_VOLUME
 
@@ -66,11 +69,13 @@ internal class CrucibleContents :
         )
     }
 
-    fun accepts(stack: ItemStack): Boolean {
+    override fun accepts(stack: ItemStack): Boolean {
         val crucible = crucible ?: return false
         if (stack.stackSize <= 0 || product != null || brewTicks > 0) return false
         return crucible.inputOutput(stack) != null || waterReaction(crucible, stack) != null
     }
+
+    override fun processInput(stack: ItemStack): Boolean = addInput(stack)
 
     fun addInput(stack: ItemStack): Boolean {
         val crucible = crucible ?: return false
@@ -106,7 +111,7 @@ internal class CrucibleContents :
         } else {
             val output = reaction.output(metadata) ?: return false
             finishReaction(output)
-            reaction.mob?.let { worldObj.spawnReactionMobs(blockPos(), it) }
+            reaction.mob?.let { vesselWorld?.spawnReactionMobs(it) }
         }
         return true
     }
@@ -115,15 +120,6 @@ internal class CrucibleContents :
         moltenFluid = null
         fluidAmount = 0
         setInventorySlotContents(CRUCIBLE_OUTPUT, output)
-    }
-
-    override fun setInventorySlotContents(
-        slot: Int,
-        stack: ItemStack?,
-    ) {
-        if (slot == CRUCIBLE_INPUT) inputIsRemainder = false
-        super.setInventorySlotContents(slot, stack)
-        if (slot == CRUCIBLE_OUTPUT) changes(sync = true)
     }
 
     override fun onFluidDrained(
@@ -144,40 +140,6 @@ internal class CrucibleContents :
             }
         }
     }
-
-    override fun getAccessibleSlotsFromSide(side: Int): IntArray {
-        if (side != ForgeDirection.DOWN.ordinal) return intArrayOf(CRUCIBLE_INPUT)
-        val hasRemainder =
-            getStackInSlot(CRUCIBLE_INPUT)?.let { inputIsRemainder || it.isVesselRemainder() } ==
-                true
-        return when {
-            crucible?.isWooden == true && hasRemainder ->
-                intArrayOf(CRUCIBLE_OUTPUT, CRUCIBLE_INPUT)
-            crucible?.isWooden == true -> intArrayOf(CRUCIBLE_OUTPUT)
-            hasRemainder -> intArrayOf(CRUCIBLE_INPUT)
-            else -> intArrayOf()
-        }
-    }
-
-    override fun isItemValidForSlot(
-        slot: Int,
-        stack: ItemStack,
-    ): Boolean = slot == CRUCIBLE_INPUT && accepts(stack)
-
-    override fun canInsertItem(
-        slot: Int,
-        stack: ItemStack,
-        side: Int,
-    ): Boolean = side != ForgeDirection.DOWN.ordinal && isItemValidForSlot(slot, stack)
-
-    override fun canExtractItem(
-        slot: Int,
-        stack: ItemStack,
-        side: Int,
-    ): Boolean =
-        side == ForgeDirection.DOWN.ordinal &&
-            (slot == CRUCIBLE_OUTPUT ||
-                (slot == CRUCIBLE_INPUT && (inputIsRemainder || stack.isVesselRemainder())))
 
     override fun canFill(
         from: ForgeDirection?,
@@ -202,7 +164,7 @@ internal class CrucibleContents :
         val fluid = resource.getFluid()
         if (!canFill(from, fluid)) return 0
         val amount = minOf(capacity - total, resource.amount)
-        if (doFill && !worldObj.isRemote) {
+        if (doFill && vesselWorld?.isRemote != true) {
             moltenFluid = fluid
             fluidAmount += amount
             changes(sync = true)
@@ -232,7 +194,7 @@ internal class CrucibleContents :
         val liquid = fluid ?: return null
         if (maxDrain <= 0 || !canDrain(from, liquid)) return null
         val amount = minOf(maxDrain, fluidAmount)
-        if (doDrain && !worldObj.isRemote) {
+        if (doDrain && vesselWorld?.isRemote != true) {
             fluidAmount -= amount
             if (total == 0) moltenFluid = null
             changes(sync = true)
@@ -249,58 +211,54 @@ internal class CrucibleContents :
         )
 
     override fun updateEntity() {
-        if (worldObj.isRemote) return
+        val world = vesselWorld ?: return
+        if (world.isRemote) return
         val crucible = crucible ?: return
         processBufferedInput()
-        val pos = blockPos()
         if (crucible.isWooden) {
-            collectRainWater(this, worldObj, pos)
+            world.collectRain(this)
             if (hasFullWater(crucible) && fluid === FluidRegistry.WATER) {
-                tickWaterRecipes(pos)
+                tickWaterRecipes(world)
             } else if (brewTicks > 0) {
                 brewTicks = 0
                 changes(sync = true)
             }
         }
         if (pending == 0) return
-        val amount = minOf(pending, effectiveMeltRate(worldObj, pos, crucible))
+        val amount = minOf(pending, effectiveMeltRate(world.blockBelow, crucible))
         if (amount == 0) return
         val wasEmpty = fluidAmount == 0
         pending -= amount
         fluidAmount += amount
-        changes(sync = wasEmpty || pending == 0 || worldObj.totalWorldTime % 5L == 0L)
+        changes(sync = wasEmpty || pending == 0 || world.totalWorldTime % 5L == 0L)
     }
 
-    private fun processBufferedInput() {
-        val stack = getStackInSlot(CRUCIBLE_INPUT) ?: return
-        val remainder = vesselContainerRemainder(stack)
-        if (remainder != null && stack.stackSize > 1) return
-        if (!addInput(stack)) return
-        if (remainder != null) {
-            setInventorySlotContents(CRUCIBLE_INPUT, remainder)
-            inputIsRemainder = true
-        } else {
-            decrStackSize(CRUCIBLE_INPUT, 1)
-        }
-    }
-
-    private fun tickWaterRecipes(pos: BlockPos) {
+    private fun tickWaterRecipes(world: VesselWorld) {
         if (brewTicks == 0) {
-            val output =
-                worldObj.mixFluidAbove(pos.up(), VesselKind.WOODEN_CRUCIBLE, FluidRegistry.WATER)
+            val output = world.mixFluidAbove(VesselKind.WOODEN_CRUCIBLE, FluidRegistry.WATER)
             if (output != null) {
                 finishReaction(ItemStack(output))
                 return
             }
         }
-        val witchWater = FluidRegistry.getFluid(WITCH_WATER_NAME) ?: return
-        val rate = worldObj.countNearbyMycelium(pos)
-        if (rate > 0) worldObj.maybeGrowMushroom(pos)
-        if (rate > 0 || brewTicks > 0) {
-            val step = VesselAlchemy.stepWitchWaterBrew(brewTicks, rate, efficiencyMultiplier)
-            brewTicks = step.ticks
-            if (step.completed) moltenFluid = witchWater
-            changes(sync = step.completed || step.progressChanged)
+        when (val outcome = advanceWitchWaterBrewing(world, brewTicks)) {
+            WitchWaterBrewOutcome.Idle -> {
+                if (brewTicks > 0) {
+                    brewTicks = 0
+                    changes(sync = true)
+                }
+            }
+
+            is WitchWaterBrewOutcome.Advanced -> {
+                brewTicks = outcome.ticks
+                changes(sync = outcome.progressChanged)
+            }
+
+            is WitchWaterBrewOutcome.Completed -> {
+                brewTicks = 0
+                moltenFluid = outcome.witchWater
+                changes(sync = true)
+            }
         }
     }
 
@@ -315,7 +273,6 @@ internal class CrucibleContents :
         tag.setInteger("WitchWaterTicks", brewTicks)
         val liquid = moltenFluid
         if (liquid != null) tag.setString("FluidName", liquid.name) else tag.removeTag("FluidName")
-        if (inputIsRemainder) tag.setBoolean("InputRemainder", true)
     }
 
     override fun readFromNBT(tag: NBTTagCompound) {
@@ -325,8 +282,6 @@ internal class CrucibleContents :
                 ?: maxOf(PORCELAIN_CRUCIBLE_CAPACITY, TransmutatioConfig.crucible.woodenCapacity)
         fluidAmount = tag.getInteger("FluidAmount").coerceIn(0, capacity)
         pending = tag.getInteger("Pending").coerceIn(0, capacity - fluidAmount)
-        inputIsRemainder =
-            tag.getBoolean("InputRemainder") && getStackInSlot(CRUCIBLE_INPUT) != null
         moltenFluid = FluidRegistry.getFluid(tag.getString("FluidName"))
         if (tag.hasKey("FluidName") && moltenFluid == null) {
             fluidAmount = 0
@@ -344,10 +299,21 @@ internal class CrucibleContents :
 }
 
 internal fun CrucibleContents.effectiveMeltRate(
+    below: ImmutableBlockMeta,
+    crucible: Crucible,
+): Int {
+    val fireAspect = if (crucible.isWooden) 0 else level(Enchantment.fireAspect)
+    return (crucible.rate(below) + fireAspect) * efficiencyMultiplier
+}
+
+internal fun CrucibleContents.effectiveMeltRate(
     world: World,
     pos: IBlockPos,
     crucible: Crucible,
 ): Int {
-    val fireAspect = if (crucible.isWooden) 0 else level(Enchantment.fireAspect)
-    return (crucible.rate(world, pos) + fireAspect) * efficiencyMultiplier
+    val below = pos.down()
+    return effectiveMeltRate(
+        BlockMeta(world.getBlock(below), world.getBlockMetadata(below)),
+        crucible,
+    )
 }

@@ -46,7 +46,7 @@ internal object SaltBottle : Item() {
         if (
             world.canMineBlock(player, x, y, z) && player.canPlayerEdit(x, y, z, event.face, held)
         ) {
-            if (!world.isRemote) player.exchangeBucket(held, this)
+            if (!world.isRemote) player.exchangeBucket(held, ItemStack(this))
             event.isCanceled = true
         }
     }

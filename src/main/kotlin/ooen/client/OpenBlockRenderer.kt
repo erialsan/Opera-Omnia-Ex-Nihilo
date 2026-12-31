@@ -13,10 +13,17 @@ import net.minecraft.client.renderer.OpenGlHelper
 import net.minecraft.client.renderer.RenderBlocks
 import net.minecraft.client.renderer.texture.TextureMap
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer
+import net.minecraft.init.Blocks
+import net.minecraft.init.Items
+import net.minecraft.item.ItemStack
 import net.minecraft.tileentity.TileEntity
 import net.minecraft.util.AxisAlignedBB
 import net.minecraft.util.IIcon
 import net.minecraft.world.IBlockAccess
+import net.minecraftforge.fluids.Fluid
+import net.minecraftforge.fluids.FluidRegistry
+import net.minecraftforge.fluids.FluidStack
+import ooen.vessel.WITCH_WATER_NAME
 import org.lwjgl.opengl.EXTBlendColor.GL_CONSTANT_ALPHA_EXT
 import org.lwjgl.opengl.EXTBlendColor.GL_ONE_MINUS_CONSTANT_ALPHA_EXT
 import org.lwjgl.opengl.GL11
@@ -54,6 +61,63 @@ internal object OpenBlockRenderer {
         RenderingRegistry.registerBlockHandler(ShellFallbackRenderer(id, parts))
         return id
     }
+
+    fun productSurface(
+        product: ItemStack,
+        height: Double,
+    ): Surface {
+        val block =
+            if (product.item == Items.quartz) {
+                Blocks.quartz_block
+            } else {
+                Block.getBlockFromItem(product.item)
+            }
+        return Surface(
+            block.getIcon(1, product.itemDamage) ?: Blocks.stone.getIcon(1, 0),
+            height,
+            block.getRenderColor(product.itemDamage),
+        )
+    }
+
+    fun fluidSurface(
+        fluid: Fluid,
+        height: Double,
+        brewingProgress: Int? = null,
+        amount: Int = 1,
+    ): Surface? =
+        when (fluid.name) {
+            WITCH_WATER_NAME -> {
+                Surface(witchWaterIcon(), height)
+            }
+
+            "water" -> {
+                brewingProgress?.let { brewingSurface(it, height) }
+                    ?: Surface(Blocks.water.getIcon(1, 0), height)
+            }
+
+            "lava" -> {
+                Surface(Blocks.lava.getIcon(1, 0), height)
+            }
+
+            else -> {
+                val stack = FluidStack(fluid, amount.coerceAtLeast(1))
+                val icon = fluid.getIcon(stack) ?: fluid.stillIcon ?: fluid.block?.getIcon(1, 0)
+                icon?.let { Surface(it, height, fluid.getColor(stack)) }
+            }
+        }
+
+    fun brewingSurface(
+        progress: Int,
+        height: Double,
+    ): Surface =
+        Surface.transition(
+            Surface(Blocks.water.getIcon(1, 0), height),
+            Surface(witchWaterIcon(), height),
+            progress,
+        )
+
+    private fun witchWaterIcon(): IIcon =
+        FluidRegistry.getFluid(WITCH_WATER_NAME)?.stillIcon ?: Blocks.water.getIcon(1, 0)
 
     private class ContentsRenderer<T : TileEntity>(
         private val innerMin: Double,

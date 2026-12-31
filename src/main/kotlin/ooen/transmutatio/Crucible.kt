@@ -3,6 +3,8 @@ package ooen.transmutatio
 import com.gtnewhorizon.gtnhlib.api.IBlockWithOutlineShape
 import com.gtnewhorizon.gtnhlib.api.OutlineShape
 import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
+import com.gtnewhorizon.gtnhlib.util.data.BlockMeta
+import com.gtnewhorizon.gtnhlib.util.data.ImmutableBlockMeta
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
@@ -239,16 +241,20 @@ internal class Crucible(private val wood: VanillaWood?) :
             CrucibleInputs.output(stack)
         }
 
-    fun rate(
-        world: World,
-        pos: IBlockPos,
-    ): Int =
+    fun rate(below: ImmutableBlockMeta): Int =
         if (isWooden) {
             WOOD_CRUCIBLE_RATE
         } else {
-            val below = pos.down()
-            CrucibleHeat.rate(world.getBlock(below), world.getBlockMetadata(below))
+            CrucibleHeat.rate(below.block, below.blockMeta)
         }
+
+    fun rate(
+        world: World,
+        pos: IBlockPos,
+    ): Int {
+        val below = pos.down()
+        return rate(BlockMeta(world.getBlock(below), world.getBlockMetadata(below)))
+    }
 
     @SideOnly(Side.CLIENT)
     override fun registerBlockIcons(register: IIconRegister) {

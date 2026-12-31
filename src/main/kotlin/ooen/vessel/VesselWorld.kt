@@ -1,26 +1,42 @@
-package ooen.fundamentum
+package ooen.vessel
 
 import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
+import com.gtnewhorizon.gtnhlib.util.data.BlockMeta
+import com.gtnewhorizon.gtnhlib.util.data.ImmutableBlockMeta
 import cpw.mods.fml.common.registry.GameRegistry
 import kotlin.math.pow
 import net.minecraft.block.Block
 import net.minecraft.entity.EntityList
 import net.minecraft.entity.EntityLiving
+import net.minecraft.entity.monster.EntitySlime
 import net.minecraft.init.Blocks
+import net.minecraft.nbt.NBTTagCompound
+import net.minecraft.tileentity.TileEntity
+import net.minecraft.util.MathHelper
 import net.minecraft.world.EnumDifficulty
 import net.minecraft.world.World
+import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
+import net.minecraftforge.fluids.IFluidBlock
+import net.minecraftforge.fluids.IFluidHandler
 import ooen.core.blockExists
 import ooen.core.getBlock
 import ooen.core.getBlockMetadata
 import ooen.core.getTileEntity
+import ooen.core.isAirBlock
 import ooen.core.setBlock
-import ooen.vessel.*
+import ooen.core.setBlockToAir
 
+private const val RAIN_COLLECTION_INTERVAL = 20L
+private const val RAIN_WATER_PER_INTERVAL = 20
+private const val WITCH_WATER_MUSHROOM_CHANCE = 0.005
+private const val REACTION_MOB_SPAWN_ATTEMPTS = 4
+private const val REACTION_MOB_SPAWN_RADIUS = 4.0
+private const val MOB_SPAWNER_PARTICLES_EVENT = 2004
 private const val SEEPAGE_INTERVAL = 20L
 private const val SEEPAGE_CHANCE_PER_TICK = 0.00006
 private const val RAIN_SEEPAGE_MULTIPLIER = 3
@@ -34,61 +50,166 @@ private data class Seepage(
     val cost: Int = 0,
 )
 
-internal interface BarrelWorld {
+internal fun fluidInBlock(block: Block): Fluid? =
+    when (block) {
+        Blocks.water,
+        Blocks.flowing_water -> FluidRegistry.WATER
+
+        Blocks.lava,
+        Blocks.flowing_lava -> FluidRegistry.LAVA
+
+        is IFluidBlock -> block.fluid
+
+        else -> FluidRegistry.lookupFluidForBlock(block)
+    }
+
+internal interface VesselWorld {
     val isRemote: Boolean
     val isPeaceful: Boolean
+    val totalWorldTime: Long
+    val blockBelow: ImmutableBlockMeta
 
-    fun collectRain(barrel: BarrelContents)
+    fun collectRain(tank: IFluidHandler)
 
-    fun mixFluidAbove(fluid: Fluid): Block?
+    fun mixFluidAbove(
+        kind: VesselKind,
+        fluid: Fluid,
+    ): Block?
 
     fun nearbyMycelium(): Int
 
     fun maybeGrowMushroom()
 
-    fun isMyceliumBelow(): Boolean
-
     fun spawnReactionMobs(mob: VesselAlchemy.Mob)
 
-    fun spawnDoll(doll: SummoningDoll): Boolean
+    fun spawnMob(entityName: String): Boolean
 
-    fun isBarrelPresent(barrel: BarrelContents): Boolean
+    fun isTilePresent(tile: TileEntity): Boolean
 
     fun applySeepage(fluid: FluidStack): Int
 }
 
-internal class ForgeBarrelWorld(
+internal class ForgeVesselWorld(
     private val world: World,
     private val pos: BlockPos,
-) : BarrelWorld {
+) : VesselWorld {
     override val isRemote: Boolean
         get() = world.isRemote
 
     override val isPeaceful: Boolean
         get() = world.difficultySetting == EnumDifficulty.PEACEFUL
 
-    override fun collectRain(barrel: BarrelContents) {
-        collectRainWater(barrel, world, pos)
+    override val totalWorldTime: Long
+        get() = world.totalWorldTime
+
+    override val blockBelow: ImmutableBlockMeta
+        get() {
+            val below = pos.down()
+            return BlockMeta(world.getBlock(below), world.getBlockMetadata(below))
+        }
+
+    override fun collectRain(tank: IFluidHandler) {
+        if (world.totalWorldTime % RAIN_COLLECTION_INTERVAL != 0L || !world.isRaining) return
+        if (
+            world.provider.canDoRainSnowIce(world.getChunkFromBlockCoords(pos.x, pos.z)) &&
+                world.canLightningStrikeAt(pos.x, pos.y + 1, pos.z)
+        ) {
+            tank.fill(
+                ForgeDirection.UP,
+                FluidStack(FluidRegistry.WATER, RAIN_WATER_PER_INTERVAL),
+                true,
+            )
+        }
     }
 
-    override fun mixFluidAbove(fluid: Fluid): Block? =
-        world.mixFluidAbove(pos.up(), VesselKind.BARREL, fluid)
+    override fun mixFluidAbove(
+        kind: VesselKind,
+        fluid: Fluid,
+    ): Block? {
+        val above = pos.up()
+        val rule =
+            VesselAlchemy.matchFluidAbove(kind, fluid, fluidInBlock(world.getBlock(above)))
+                ?: return null
+        val output = rule.resolveOutput()
+        return when {
+            output == null -> null
+            !rule.consumesAboveSource -> output
+            world.getBlockMetadata(above) == 0 && world.setBlockToAir(above) -> output
+            else -> null
+        }
+    }
 
-    override fun nearbyMycelium(): Int = world.countNearbyMycelium(pos)
+    override fun nearbyMycelium(): Int {
+        var count = 0
+        for (near in
+            BlockPos.getAllInBox(pos.x - 2, pos.y, pos.z - 2, pos.x + 2, pos.y, pos.z + 2)) {
+            if (!world.blockExists(near)) continue
+            if (world.getBlock(near.down()) == Blocks.mycelium) count++
+            if (world.getBlock(near) == Blocks.mycelium) count++
+        }
+        return count
+    }
 
     override fun maybeGrowMushroom() {
-        world.maybeGrowMushroom(pos)
+        if (world.rand.nextDouble() >= WITCH_WATER_MUSHROOM_CHANCE) return
+        for (target in
+            BlockPos.getAllInBox(pos.x - 1, pos.y, pos.z - 1, pos.x + 1, pos.y, pos.z + 1)) {
+            val canGrow =
+                world.blockExists(target) &&
+                    world.getBlock(target.down()) == Blocks.mycelium &&
+                    world.isAirBlock(target)
+            if (!canGrow) continue
+            val mushroom =
+                if (world.rand.nextBoolean()) Blocks.brown_mushroom else Blocks.red_mushroom
+            world.setBlock(target, mushroom)
+            return
+        }
     }
-
-    override fun isMyceliumBelow(): Boolean = world.getBlock(pos.down()) === Blocks.mycelium
 
     override fun spawnReactionMobs(mob: VesselAlchemy.Mob) {
-        world.spawnReactionMobs(pos, mob)
+        if (isPeaceful) return
+        repeat(REACTION_MOB_SPAWN_ATTEMPTS) {
+            val entity = EntityList.createEntityByName(mob.name, world) as? EntityLiving ?: return
+            if (entity is EntitySlime) {
+                val tag = NBTTagCompound().also(entity::writeEntityToNBT)
+                tag.setInteger("Size", 0)
+                entity.readEntityFromNBT(tag)
+                entity.health = entity.maxHealth
+            }
+
+            fun offset(
+                base: Int,
+                center: Double,
+            ): Int =
+                MathHelper.floor_double(
+                    base +
+                        (world.rand.nextDouble() - world.rand.nextDouble()) *
+                            REACTION_MOB_SPAWN_RADIUS +
+                        center
+                )
+
+            val spawnPos = BlockPos(offset(pos.x, 0.5), offset(pos.y, 0.0), offset(pos.z, 0.5))
+            if (spawnPos.y !in 0..<world.height || !world.blockExists(spawnPos)) {
+                return@repeat
+            }
+            entity.setPosition(
+                spawnPos.x.toDouble(),
+                spawnPos.y.toDouble(),
+                spawnPos.z.toDouble(),
+            )
+            if (
+                world.getCollidingBoundingBoxes(entity, entity.boundingBox).isEmpty() &&
+                    world.spawnEntityInWorld(entity)
+            ) {
+                world.playAuxSFX(MOB_SPAWNER_PARTICLES_EVENT, pos.x, pos.y, pos.z, 0)
+                entity.spawnExplosionParticle()
+                if (mob.singleSpawn) return
+            }
+        }
     }
 
-    override fun spawnDoll(doll: SummoningDoll): Boolean {
-        val mob =
-            EntityList.createEntityByName(doll.entityName, world) as? EntityLiving ?: return false
+    override fun spawnMob(entityName: String): Boolean {
+        val mob = EntityList.createEntityByName(entityName, world) as? EntityLiving ?: return false
         mob.setLocationAndAngles(
             pos.x + 0.5,
             pos.y + 1.0,
@@ -102,8 +223,7 @@ internal class ForgeBarrelWorld(
         return collisionFree && !world.isAnyLiquid(mob.boundingBox) && world.spawnEntityInWorld(mob)
     }
 
-    override fun isBarrelPresent(barrel: BarrelContents): Boolean =
-        world.getTileEntity(pos) === barrel
+    override fun isTilePresent(tile: TileEntity): Boolean = world.getTileEntity(pos) === tile
 
     override fun applySeepage(fluid: FluidStack): Int {
         if ((world.totalWorldTime + pos.x + pos.z) % SEEPAGE_INTERVAL != 0L) return 0

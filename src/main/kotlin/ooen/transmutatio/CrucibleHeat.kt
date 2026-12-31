@@ -10,7 +10,6 @@ import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraftforge.fluids.FluidRegistry
-import net.minecraftforge.fluids.IFluidBlock
 import net.minecraftforge.oredict.OreDictionary
 import ooen.core.data.DataDirectory
 import ooen.core.data.DataSource
@@ -21,6 +20,7 @@ import ooen.core.data.StagedRegistry
 import ooen.core.data.StreamingJson
 import ooen.core.data.StreamingJson.nextIntExact
 import ooen.core.data.firstMeta
+import ooen.vessel.fluidInBlock
 
 private val FLUID_TEMPERATURE_PER_HEAT: Int
     get() = TransmutatioConfig.crucible.fluidTemperaturePerHeat
@@ -160,15 +160,10 @@ internal object CrucibleHeat {
                     })
             .distinct()
 
-    private fun fluidRate(block: Block): Int? {
-        val fluid = (block as? IFluidBlock)?.fluid ?: FluidRegistry.lookupFluidForBlock(block)
-        return fluids[fluid?.name]
-    }
+    private fun fluidRate(block: Block): Int? = fluidInBlock(block)?.name?.let(fluids::get)
 
-    private fun fluidTemperatureRate(block: Block): Int {
-        val fluid = (block as? IFluidBlock)?.fluid ?: FluidRegistry.lookupFluidForBlock(block)
-        return (fluid?.temperature ?: 0).coerceAtLeast(0) / FLUID_TEMPERATURE_PER_HEAT
-    }
+    private fun fluidTemperatureRate(block: Block): Int =
+        (fluidInBlock(block)?.temperature ?: 0).coerceAtLeast(0) / FLUID_TEMPERATURE_PER_HEAT
 
     private fun oreRate(
         block: Block,

@@ -12,13 +12,11 @@ import net.minecraft.block.Block
 import net.minecraft.init.Items
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
-import net.minecraft.util.MovingObjectPosition.MovingObjectType
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.event.entity.player.FillBucketEvent
 import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry
 import net.minecraftforge.fluids.FluidRegistry
-import net.minecraftforge.fluids.IFluidBlock
 import ooen.Tags
 import ooen.core.COMMON_DEPENDENCIES
 import ooen.core.OoenAchievement
@@ -32,6 +30,7 @@ import ooen.fundamentum.Fundamentum
 import ooen.vessel.VesselAlchemy
 import ooen.vessel.VesselItem
 import ooen.vessel.WITCH_WATER_NAME
+import ooen.vessel.tryPickupFluidBucket
 
 @Mod(
     modid = "ooen_transmutatio",
@@ -155,29 +154,14 @@ object Transmutatio {
     }
 
     private fun fillVesselBucket(event: FillBucketEvent) {
-        val hit = event.target?.takeIf { it.typeOfHit == MovingObjectType.BLOCK } ?: return
-        val world = event.world
-        val x = hit.blockX
-        val y = hit.blockY
-        val z = hit.blockZ
-        val block = world.getBlock(x, y, z)
-        val bucket = fluidBuckets[block] ?: return
-        val canDrain = (block as? IFluidBlock)?.canDrain(world, x, y, z) == true
-        val player = event.entityPlayer
-        val canEdit =
-            canDrain &&
-                world.canMineBlock(player, x, y, z) &&
-                player.canPlayerEdit(x, y, z, hit.sideHit, event.current)
-        if (!canEdit) return
-        if (world.isRemote || player.capabilities.isCreativeMode || world.setBlockToAir(x, y, z)) {
-            if (!world.isRemote && block === witchWater) {
-                OoenAchievements.grant(player, OoenAchievement.WITCH_WATER)
-            }
-            event.result = ItemStack(bucket)
-            event.setResult(Result.ALLOW)
-        } else {
-            event.isCanceled = true
+        val pickup =
+            tryPickupFluidBucket(event) { block, _ -> fluidBuckets[block]?.let(::ItemStack) }
+                ?: return
+        if (!event.world.isRemote && pickup.block === witchWater) {
+            OoenAchievements.grant(event.entityPlayer, OoenAchievement.WITCH_WATER)
         }
+        event.result = pickup.filled
+        event.setResult(Result.ALLOW)
     }
 
     private fun ingredient(id: String): Item =

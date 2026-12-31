@@ -1,6 +1,5 @@
 package ooen.transmutatio
 
-import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import cpw.mods.fml.common.eventhandler.Event.Result
 import cpw.mods.fml.common.registry.GameRegistry
 import net.minecraft.block.Block
@@ -13,22 +12,18 @@ import net.minecraft.item.Item
 import net.minecraft.item.ItemBucket
 import net.minecraft.item.ItemBucketMilk
 import net.minecraft.item.ItemStack
-import net.minecraft.util.MovingObjectPosition
-import net.minecraft.util.MovingObjectPosition.MovingObjectType
 import net.minecraft.world.World
 import net.minecraftforge.event.entity.player.FillBucketEvent
 import net.minecraftforge.fluids.*
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import ooen.core.OoenAchievement
 import ooen.core.OoenAchievements
-import ooen.core.getBlock
-import ooen.core.getBlockMetadata
 import ooen.fundamentum.Fundamentum
 import ooen.fundamentum.MILK_FLUID_NAME
-import ooen.vessel.EmptyBucketItem
 import ooen.vessel.WITCH_WATER_NAME
 import ooen.vessel.exchangeBucket
-import ooen.vessel.placeBucketLiquid
+import ooen.vessel.tryPickupFluidBucket
+import ooen.vessel.tryPlaceFluidBlock
 
 private const val PORCELAIN_LAVA_BUCKET_BURN_TICKS = 20_000
 internal const val PORCELAIN_SMELTING_XP = 0.1f
@@ -86,72 +81,34 @@ private fun registerBucket(
 internal class PorcelainBucket(
     private val liquid: Block,
     private val remainder: Item? = null,
-) : ItemBucket(liquid), EmptyBucketItem {
-    override val isEmpty: Boolean
+) : ItemBucket(liquid) {
+    val isEmpty: Boolean
         get() = liquid === Blocks.air
 
     lateinit var milk: Item
 
     fun fillBucket(event: FillBucketEvent) {
         if (event.getResult() == Result.ALLOW) return
-        val filled = if (event.getResult() == Result.DEFAULT) pickUp(event) else null
-        if (filled == null) {
+        val pickup =
+            if (event.getResult() == Result.DEFAULT) {
+                tryPickupFluidBucket(event) { _, fluid ->
+                    FluidContainerRegistry.fillFluidContainer(
+                        FluidStack(fluid, BUCKET_VOLUME),
+                        event.current,
+                    )
+                }
+            } else {
+                null
+            }
+        if (pickup == null) {
             event.isCanceled = true
             return
         }
-        event.result = filled
-        event.setResult(Result.ALLOW)
-    }
-
-    private fun pickUp(event: FillBucketEvent): ItemStack? {
-        val hit = event.target?.takeIf { it.typeOfHit == MovingObjectType.BLOCK } ?: return null
-        val fluid = liquidSource(event, hit) ?: return null
-        val filled =
-            FluidContainerRegistry.fillFluidContainer(
-                FluidStack(fluid, BUCKET_VOLUME),
-                event.current,
-            ) ?: return null
-        val taken =
-            event.world.isRemote ||
-                event.entityPlayer.capabilities.isCreativeMode ||
-                event.world.setBlockToAir(hit.blockX, hit.blockY, hit.blockZ)
-        if (!taken) return null
-        if (!event.world.isRemote && fluid.name == WITCH_WATER_NAME) {
+        if (!event.world.isRemote && pickup.fluid.name == WITCH_WATER_NAME) {
             OoenAchievements.grant(event.entityPlayer, OoenAchievement.WITCH_WATER)
         }
-        return filled
-    }
-
-    private fun liquidSource(
-        event: FillBucketEvent,
-        hit: MovingObjectPosition,
-    ): Fluid? {
-        val world = event.world
-        val player = event.entityPlayer
-        val x = hit.blockX
-        val y = hit.blockY
-        val z = hit.blockZ
-        val canEdit =
-            world.canMineBlock(player, x, y, z) &&
-                player.canPlayerEdit(x, y, z, hit.sideHit, event.current)
-        if (!canEdit) return null
-        val block = world.getBlock(x, y, z)
-        val fluid =
-            when (block) {
-                Blocks.water,
-                Blocks.flowing_water -> FluidRegistry.WATER
-
-                Blocks.lava,
-                Blocks.flowing_lava -> FluidRegistry.LAVA
-
-                is IFluidBlock -> block.fluid
-
-                else -> null
-            }
-        return fluid?.takeIf {
-            world.getBlockMetadata(x, y, z) == 0 &&
-                (block !is IFluidBlock || block.canDrain(world, x, y, z))
-        }
+        event.result = pickup.filled
+        event.setResult(Result.ALLOW)
     }
 
     override fun onItemRightClick(
@@ -170,17 +127,11 @@ internal class PorcelainBucket(
         y: Int,
         z: Int,
     ): Boolean {
-        if (isEmpty || y !in 0..<world.height || !world.blockExists(x, y, z)) return false
+        if (isEmpty) return false
         if (liquid === Blocks.flowing_water && world.provider.isHellWorld) {
             return super.tryPlaceContainedLiquid(world, x, y, z)
         }
-        val pos = BlockPos(x, y, z)
-        val target = world.getBlock(pos)
-        return when {
-            target.material.isSolid -> false
-            target.material === liquid.material && world.getBlockMetadata(pos) == 0 -> false
-            else -> world.placeBucketLiquid(pos, target, liquid)
-        }
+        return world.tryPlaceFluidBlock(x, y, z, liquid, breakNonSolid = true)
     }
 
     override fun itemInteractionForEntity(
@@ -196,7 +147,7 @@ internal class PorcelainBucket(
                     ItemStack(milk),
                 )
             } else {
-                player.exchangeBucket(stack, milk)
+                player.exchangeBucket(stack, ItemStack(milk))
             }
         }
         return true

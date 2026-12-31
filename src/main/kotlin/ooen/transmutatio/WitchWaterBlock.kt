@@ -1,6 +1,5 @@
 package ooen.transmutatio
 
-import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
 import net.minecraft.block.Block
@@ -18,12 +17,11 @@ import net.minecraft.world.WorldServer
 import net.minecraftforge.common.util.ForgeDirection
 import net.minecraftforge.fluids.BlockFluidClassic
 import net.minecraftforge.fluids.Fluid
-import ooen.core.blockExists
 import ooen.core.concreteOreStacks
 import ooen.core.getBlock
 import ooen.core.getBlockMetadata
 import ooen.vessel.BLOOD_FLUID_NAME
-import ooen.vessel.placeBucketLiquid
+import ooen.vessel.tryPlaceFluidBlock
 
 private const val WITCH_WATER_HARDNESS = 100f
 private const val MIX_SOUND_PITCH = 2.6f
@@ -160,16 +158,7 @@ internal class WitchWaterBucket(private val liquid: WitchWaterBlock) : ItemBucke
         x: Int,
         y: Int,
         z: Int,
-    ): Boolean {
-        val pos = BlockPos(x, y, z)
-        if (pos.y !in 0..<world.height || !world.blockExists(pos)) return false
-        val target = world.getBlock(pos)
-        return when {
-            target === liquid && world.getBlockMetadata(pos) == 0 -> false
-            !target.material.isLiquid && !target.isReplaceable(world, pos.x, pos.y, pos.z) -> false
-            else -> world.placeBucketLiquid(pos, target, liquid)
-        }
-    }
+    ): Boolean = world.tryPlaceFluidBlock(x, y, z, liquid, breakNonSolid = false)
 }
 
 private const val BLOOD_BLOCK_WEIGHT = 17

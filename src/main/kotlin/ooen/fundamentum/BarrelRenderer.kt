@@ -2,25 +2,16 @@ package ooen.fundamentum
 
 import cpw.mods.fml.relauncher.Side
 import cpw.mods.fml.relauncher.SideOnly
-import net.minecraft.block.Block
 import net.minecraft.client.renderer.texture.IIconRegister
 import net.minecraft.init.Blocks
-import net.minecraft.init.Items
-import net.minecraft.item.ItemStack
-import net.minecraft.util.IIcon
 import net.minecraft.world.ColorizerFoliage
-import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import ooen.client.OpenBlockRenderer
 import ooen.client.OpenBlockRenderer.Surface
-import ooen.vessel.WITCH_WATER_NAME
 
 @SideOnly(Side.CLIENT)
 internal object BarrelRenderer {
-    private lateinit var witchWater: IIcon
-
     fun registerIcons(register: IIconRegister) {
-        witchWater = register.registerIcon("ooen_transmutatio:witch_water_still")
         BarrelMilking.registerIcons(register)
     }
 
@@ -45,38 +36,39 @@ internal object BarrelRenderer {
             }
 
             is BarrelState.Solid -> {
-                productSurface(state.product, FILL_TOP)
+                OpenBlockRenderer.productSurface(state.product, FILL_TOP)
             }
 
             is BarrelState.Liquid -> {
-                liquidSurface(
+                OpenBlockRenderer.fluidSurface(
                     state.fluid.getFluid(),
-                    null,
                     heightFor(state.fluid.amount / BUCKET_VOLUME.toDouble()),
+                    amount = state.fluid.amount,
                 )
             }
 
             is BarrelState.Brewing -> {
-                liquidSurface(
+                OpenBlockRenderer.fluidSurface(
                     state.fluid.getFluid(),
-                    state.progress,
                     heightFor(state.fluid.amount / BUCKET_VOLUME.toDouble()),
+                    brewingProgress = state.progress,
+                    amount = state.fluid.amount,
                 )
             }
 
             is BarrelState.Curdling -> {
-                liquidSurface(
+                OpenBlockRenderer.fluidSurface(
                     state.fluid.getFluid(),
-                    null,
                     heightFor(state.fluid.amount / BUCKET_VOLUME.toDouble()),
+                    amount = state.fluid.amount,
                 )
             }
 
             is BarrelState.Summoning -> {
-                liquidSurface(
+                OpenBlockRenderer.fluidSurface(
                     state.fluid.getFluid(),
-                    null,
                     heightFor(state.fluid.amount / BUCKET_VOLUME.toDouble()),
+                    amount = state.fluid.amount,
                 )
             }
 
@@ -97,57 +89,6 @@ internal object BarrelRenderer {
             }
         }
     }
-
-    fun productSurface(
-        product: ItemStack,
-        height: Double,
-    ): Surface {
-        val block =
-            if (product.item == Items.quartz) {
-                Blocks.quartz_block
-            } else {
-                Block.getBlockFromItem(product.item)
-            }
-        return Surface(
-            block.getIcon(1, product.itemDamage) ?: Blocks.stone.getIcon(1, 0),
-            height,
-            block.getRenderColor(product.itemDamage),
-        )
-    }
-
-    private fun liquidSurface(
-        fluid: Fluid,
-        brewing: Int?,
-        height: Double,
-    ): Surface? =
-        when (fluid.name) {
-            WITCH_WATER_NAME -> {
-                Surface(witchWater, height)
-            }
-
-            "water" -> {
-                brewing?.let { brewingSurface(it, height) }
-                    ?: Surface(Blocks.water.getIcon(1, 0), height)
-            }
-
-            "lava" -> {
-                Surface(Blocks.lava.getIcon(1, 0), height)
-            }
-
-            else -> {
-                fluid.stillIcon?.let { Surface(it, height, fluid.color) }
-            }
-        }
-
-    fun brewingSurface(
-        progress: Int,
-        height: Double,
-    ): Surface =
-        Surface.transition(
-            Surface(Blocks.water.getIcon(1, 0), height),
-            Surface(witchWater, height),
-            progress,
-        )
 
     private const val FILL_TOP = 15.0 / 16
 }

@@ -1,28 +1,13 @@
 package ooen.vessel
 
 import com.google.gson.stream.JsonReader
-import com.gtnewhorizon.gtnhlib.blockpos.BlockPos
-import com.gtnewhorizon.gtnhlib.blockpos.IBlockPos
 import com.gtnewhorizon.gtnhlib.util.data.ItemId
 import java.util.IdentityHashMap
 import net.minecraft.block.Block
-import net.minecraft.entity.EntityList
-import net.minecraft.entity.EntityLiving
-import net.minecraft.entity.monster.EntitySlime
-import net.minecraft.init.Blocks
-import net.minecraft.init.Items
-import net.minecraft.item.ItemBucketMilk
 import net.minecraft.item.ItemStack
-import net.minecraft.nbt.NBTTagCompound
-import net.minecraft.util.MathHelper
-import net.minecraft.world.EnumDifficulty
-import net.minecraft.world.World
 import net.minecraftforge.fluids.Fluid
-import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
-import net.minecraftforge.fluids.IFluidBlock
 import net.minecraftforge.oredict.OreDictionary
-import ooen.core.blockExists
 import ooen.core.data.CompactStack
 import ooen.core.data.DataDirectory
 import ooen.core.data.DataSource
@@ -31,11 +16,6 @@ import ooen.core.data.RefResolver
 import ooen.core.data.StagedRegistry
 import ooen.core.data.StreamingJson
 import ooen.core.data.StreamingJson.nextIntExact
-import ooen.core.getBlock
-import ooen.core.getBlockMetadata
-import ooen.core.isAirBlock
-import ooen.core.setBlock
-import ooen.core.setBlockToAir
 
 private const val DEFAULT_WITCH_WATER_TICKS = 12_000
 
@@ -46,11 +26,6 @@ internal val WITCH_WATER_TICKS: Int
     get() = VesselAlchemy.witchWaterBrewTicksProvider()
 internal val WITCH_WATER_SECONDS: Int
     get() = WITCH_WATER_TICKS / 20
-
-private const val REACTION_MOB_SPAWN_ATTEMPTS = 4
-private const val REACTION_MOB_SPAWN_RADIUS = 4
-private const val MOB_SPAWNER_PARTICLES_EVENT = 2004
-private const val WITCH_WATER_MUSHROOM_CHANCE = 0.005
 
 internal enum class VesselKind {
     BARREL,
@@ -489,113 +464,3 @@ private class ReactionRow {
         return RefResolver.resolveItem(fbRef)
     }
 }
-
-internal fun World.mixFluidAbove(
-    pos: IBlockPos,
-    kind: VesselKind,
-    vesselFluid: Fluid,
-): Block? {
-    val rule =
-        VesselAlchemy.matchFluidAbove(kind, vesselFluid, fluidInBlock(getBlock(pos))) ?: return null
-    val output = rule.resolveOutput()
-    return when {
-        output == null -> null
-        !rule.consumesAboveSource -> output
-        getBlockMetadata(pos) == 0 && setBlockToAir(pos) -> output
-        else -> null
-    }
-}
-
-internal fun World.countNearbyMycelium(pos: IBlockPos): Int {
-    var nearbyMycelium = 0
-    for (near in BlockPos.getAllInBox(pos.x - 2, pos.y, pos.z - 2, pos.x + 2, pos.y, pos.z + 2)) {
-        if (!blockExists(near)) continue
-        if (getBlock(near.down()) == Blocks.mycelium) nearbyMycelium++
-        if (getBlock(near) == Blocks.mycelium) nearbyMycelium++
-    }
-    return nearbyMycelium
-}
-
-internal fun World.maybeGrowMushroom(pos: IBlockPos) {
-    if (rand.nextDouble() >= WITCH_WATER_MUSHROOM_CHANCE) return
-    for (target in BlockPos.getAllInBox(pos.x - 1, pos.y, pos.z - 1, pos.x + 1, pos.y, pos.z + 1)) {
-        val canGrow =
-            blockExists(target) && getBlock(target.down()) == Blocks.mycelium && isAirBlock(target)
-        if (!canGrow) continue
-        val mushroom = if (rand.nextBoolean()) Blocks.brown_mushroom else Blocks.red_mushroom
-        setBlock(target, mushroom)
-        return
-    }
-}
-
-internal fun World.spawnReactionMobs(
-    pos: IBlockPos,
-    spawn: VesselAlchemy.Mob,
-) {
-    if (difficultySetting == EnumDifficulty.PEACEFUL) return
-    repeat(REACTION_MOB_SPAWN_ATTEMPTS) {
-        val mob = EntityList.createEntityByName(spawn.name, this) as? EntityLiving ?: return
-        if (mob is EntitySlime) {
-            val tag = NBTTagCompound().also(mob::writeEntityToNBT)
-            tag.setInteger("Size", 0)
-            mob.readEntityFromNBT(tag)
-            mob.health = mob.maxHealth
-        }
-
-        fun offset(
-            base: Int,
-            center: Double,
-        ): Int =
-            MathHelper.floor_double(
-                base + (rand.nextDouble() - rand.nextDouble()) * REACTION_MOB_SPAWN_RADIUS + center
-            )
-
-        val spawnPos = BlockPos(offset(pos.x, 0.5), offset(pos.y, 0.0), offset(pos.z, 0.5))
-        if (spawnPos.y !in 0..<height || !blockExists(spawnPos)) {
-            return@repeat
-        }
-        mob.setPosition(spawnPos.x.toDouble(), spawnPos.y.toDouble(), spawnPos.z.toDouble())
-        if (getCollidingBoundingBoxes(mob, mob.boundingBox).isEmpty() && spawnEntityInWorld(mob)) {
-            playAuxSFX(MOB_SPAWNER_PARTICLES_EVENT, pos.x, pos.y, pos.z, 0)
-            mob.spawnExplosionParticle()
-            if (spawn.singleSpawn) return
-        }
-    }
-}
-
-internal fun fluidInBlock(block: Block): Fluid? =
-    when (block) {
-        Blocks.water,
-        Blocks.flowing_water -> FluidRegistry.WATER
-
-        Blocks.lava,
-        Blocks.flowing_lava -> FluidRegistry.LAVA
-
-        else -> (block as? IFluidBlock)?.fluid
-    }
-
-internal fun vesselContainerRemainder(stack: ItemStack): ItemStack? =
-    when {
-        stack.item === Items.milk_bucket -> {
-            ItemStack(Items.bucket)
-        }
-
-        stack.item === Items.mushroom_stew -> {
-            ItemStack(Items.bowl)
-        }
-
-        stack.item is ItemBucketMilk -> {
-            stack.item.getContainerItem(stack) ?: ItemStack(Items.bucket)
-        }
-
-        stack.item.hasContainerItem(stack) -> {
-            stack.item.getContainerItem(stack)
-        }
-
-        else -> {
-            null
-        }
-    }
-
-internal fun ItemStack.isVesselRemainder(): Boolean =
-    isEmptyBucket() || item === Items.bowl || item === Items.glass_bottle

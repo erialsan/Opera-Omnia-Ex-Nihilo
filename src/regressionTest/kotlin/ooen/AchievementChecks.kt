@@ -4,13 +4,11 @@ import cpw.mods.fml.common.DummyModContainer
 import cpw.mods.fml.common.LoadController
 import cpw.mods.fml.common.ModMetadata
 import cpw.mods.fml.common.registry.GameRegistry
-import net.minecraft.block.Block
 import net.minecraft.init.Blocks
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraftforge.common.AchievementPage
-import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidContainerRegistry.BUCKET_VOLUME
 import net.minecraftforge.fluids.FluidRegistry
 import net.minecraftforge.fluids.FluidStack
@@ -20,14 +18,11 @@ import ooen.core.VanillaWood
 import ooen.cribrum.MeshTier
 import ooen.fundamentum.BARREL_OUTPUT
 import ooen.fundamentum.BarrelContents
-import ooen.fundamentum.BarrelWorld
 import ooen.fundamentum.COMPOST_CAPACITY
 import ooen.fundamentum.COMPOST_TICKS
 import ooen.fundamentum.CompostBarrel
-import ooen.fundamentum.SummoningDoll
 import ooen.transmutatio.ALL_GLASS_BARRELS_MASK
 import ooen.transmutatio.glassBarrelBit
-import ooen.vessel.VesselAlchemy
 
 internal fun checkAchievements(controller: LoadController) {
     OoenAchievements.grant(null, OoenAchievement.CROOK)
@@ -189,29 +184,7 @@ private fun checkAchievementLangFiles() {
 }
 
 private fun checkBarrelCompostAchievementFlag() {
-    val stubWorld =
-        object : BarrelWorld {
-            override val isRemote = false
-            override val isPeaceful = false
-
-            override fun collectRain(barrel: BarrelContents) {}
-
-            override fun mixFluidAbove(fluid: Fluid): Block? = null
-
-            override fun nearbyMycelium() = 0
-
-            override fun maybeGrowMushroom() {}
-
-            override fun isMyceliumBelow() = false
-
-            override fun spawnReactionMobs(mob: VesselAlchemy.Mob) {}
-
-            override fun spawnDoll(doll: SummoningDoll) = false
-
-            override fun isBarrelPresent(barrel: BarrelContents) = true
-
-            override fun applySeepage(fluid: FluidStack) = 0
-        }
+    val stubWorld = FakeVesselWorld()
 
     val barrel = BarrelContents().apply { worldAdapter = stubWorld }
     repeat(COMPOST_CAPACITY) { check(barrel.process(ItemStack(Blocks.sapling))) }
