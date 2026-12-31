@@ -1,6 +1,6 @@
 package ooen.client
 
-import com.gtnewhorizon.gtnhlib.client.model.loading.ModelRegistry
+import com.gtnewhorizon.gtnhlib.api.model.BlockModels
 import com.gtnewhorizon.gtnhlib.client.renderer.TessellatorManager
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.api.util.ColorARGB
 import cpw.mods.fml.client.registry.ClientRegistry
@@ -35,7 +35,7 @@ private const val CONTENTS_INSET = 0.001
 @SideOnly(Side.CLIENT)
 internal object OpenBlockRenderer {
     fun registerModels(modid: String) {
-        ModelRegistry.registerModid(modid)
+        BlockModels.registerModid(modid)
     }
 
     fun <T : TileEntity> registerContents(

@@ -113,10 +113,8 @@ internal class HardStoneCuring : TileEntity() {
     private fun grantBedrockAchievement() {
         placerId?.let { uuid ->
             worldObj.playerEntities
-                .firstOrNull { (it as? EntityPlayer)?.uniqueID == uuid }
-                ?.let {
-                    OoenAchievements.grant(it as? EntityPlayer, OoenAchievement.HARD_STONE_BEDROCK)
-                }
+                .firstOrNull { it.uniqueID == uuid }
+                ?.let { OoenAchievements.grant(it, OoenAchievement.HARD_STONE_BEDROCK) }
         }
         val area =
             AxisAlignedBB.getBoundingBox(
